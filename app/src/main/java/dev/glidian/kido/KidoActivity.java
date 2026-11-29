@@ -76,11 +76,12 @@ import java.util.Set;
  * new section draws itself in. A fixed HUD holds the clock, section tabs and focus status.
  */
 public class KidoActivity extends Activity {
-    private static final int[][] ZONES = {{0, 0}, {1900, 220}, {720, 1180}, {720, 2260}};
+    private static final int[][] ZONES = {{0, 0}, {1900, 220}, {2640, 1180}, {720, 2260}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int CALENDAR_X = 2640, CALENDAR_Y = 1180;
-    private static final int TIMELINE_X = 4560, TIMELINE_Y = 1180;
+    private static final int METRO_X = 720, METRO_Y = 1180;
+    private static final int CALENDAR_X = 4560, CALENDAR_Y = 1180;
+    private static final int TIMELINE_X = 6480, TIMELINE_Y = 1180;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -98,6 +99,7 @@ public class KidoActivity extends Activity {
     private MusicView musicView;
     private CalendarView calendarView;
     private TimelineView timelineView;
+    private MetroView metroView;
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
@@ -116,10 +118,10 @@ public class KidoActivity extends Activity {
     private int[] musicHudVisibility;
     private String previousFooterZone;
     private GradientDrawable plateBg, subBg, glowBg;
-    private final TextView[] tabText = new TextView[6];
+    private final TextView[] tabText = new TextView[7];
     private final GlowView[] zoneGlow = new GlowView[3];
     private GlowView plateHalo;
-    private final GradientDrawable[] tabBg = new GradientDrawable[6];
+    private final GradientDrawable[] tabBg = new GradientDrawable[7];
     private boolean audioTabActive;
     private TextView dateText;
     private View menuOrigin;
@@ -285,7 +287,7 @@ public class KidoActivity extends Activity {
 
         board = new FrameLayout(this);
         board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
-        root.addView(board, new FrameLayout.LayoutParams(Kido.px(6540), Kido.px(3340)));
+        root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
         List<App> apps = loadApps();
         channelCount = apps.size();
         appsByPkg.clear();
@@ -316,6 +318,7 @@ public class KidoActivity extends Activity {
         buildMain(zone(0), favs);
         buildNetwork(zone(1), rest);
         buildSystem(zone(2));
+        buildMetroView();
         buildCalendar();
         buildTimeline();
         linkEdges();
@@ -726,6 +729,22 @@ public class KidoActivity extends Activity {
         place(z, audioHint, 122, 966, 1676, 34);
     }
 
+    private void buildMetroView() {
+        metroView = new MetroView(this);
+        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
+        room.leftMargin = Kido.px(METRO_X);
+        room.topMargin = Kido.px(METRO_Y);
+        board.addView(metroView, room);
+        metroView.setOnFocusChangeListener((view, hasFocus) -> {
+            if (!hasFocus) return;
+            boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
+            if (zone != 6) {
+                if (byKey) beeps.section();
+                moveTo(6);
+            }
+        });
+    }
+
     private void buildCalendar() {
         calendarView = new CalendarView(this);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
@@ -768,6 +787,7 @@ public class KidoActivity extends Activity {
         for (View v : sysViews) v.setId(View.generateViewId());
         calendarView.setId(View.generateViewId());
         timelineView.setId(View.generateViewId());
+        metroView.setId(View.generateViewId());
         for (int i = 0; i < favViews.size(); i++) {
             View f = favViews.get(i);
             f.setNextFocusUpId(f.getId());
@@ -810,12 +830,13 @@ public class KidoActivity extends Activity {
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
-            first.setNextFocusLeftId(hexViews.isEmpty() ? first.getId() : hexViews.get(hexViews.size() - 1).getId());
+            first.setNextFocusLeftId(metroView.getId());
             View last = sysViews.get(sysViews.size() - 1);
             last.setNextFocusRightId(calendarView.getId());
             calendarView.setNextFocusLeftId(last.getId());
             calendarView.setNextFocusRightId(timelineView.getId());
             timelineView.setNextFocusLeftId(calendarView.getId());
+            metroView.setNextFocusRightId(first.getId());
         }
     }
 
@@ -859,15 +880,15 @@ public class KidoActivity extends Activity {
         buildNowPlaying(hud);
 
         // Five-column, three-row map: MAIN / APPS, CTRL / EVENT / SEQN, AUDIO.
-        int[] tabRows = {1, 2, 0, 0, 1, 1};
-        int[] tabColumns = {4, 2, 2, 3, 2, 3};
-        for (int i = 0; i < 6; i++) {
+        int[] tabRows = {1, 2, 0, 0, 1, 1, 1};
+        int[] tabColumns = {4, 2, 2, 3, 2, 3, 1};
+        for (int i = 0; i < 7; i++) {
             int x = TAB_X + tabColumns[i] * TAB_STEP;
             int y = 204 + tabRows[i] * 44;
             FrameLayout tab = new FrameLayout(this);
             tabBg[i] = box(Kido.withAlpha(Kido.GREEN, 0.1f), Kido.withAlpha(Kido.GREEN, 0.45f), 2);
             tab.setBackground(tabBg[i]);
-            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : str(ZONE_TABS[i - 2]);
+            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : str(ZONE_TABS[i - 2]);
             tabText[i] = text(tabLabel, Kido.condBold, 18, Kido.withAlpha(Kido.LIME, 0.85f), 0.1f);
             tabText[i].setGravity(Gravity.CENTER);
             tabText[i].setSingleLine(true);
@@ -1273,6 +1294,19 @@ public class KidoActivity extends Activity {
 
     private void moveTo(int z, Runnable onPanEnd) {
         zone = z;
+        if (z == 6) {
+            handler.removeCallbacks(arrive);
+            board.animate().translationX(-Kido.px(METRO_X)).translationY(-Kido.px(METRO_Y))
+                    .setDuration(620).setInterpolator(fluid).withEndAction(() -> {
+                        if (metroView != null) metroView.intro();
+                        if (onPanEnd != null) onPanEnd.run();
+                    }).start();
+            showTabs(6);
+            footerZone.setText("SEC-03 // METRO EXPLORER");
+            setStatus("路線", "PUNE METRO", "PINK LINE // 22 STATIONS", "OFFLINE", 0xFFE91E8F);
+            log("SEC-03 // METRO EXPLORER");
+            return;
+        }
         if (z == 5) {
             if (timelineView != null) timelineView.resetToToday();
             handler.removeCallbacks(arrive);
@@ -1323,6 +1357,10 @@ public class KidoActivity extends Activity {
 
     /** Draws a section in: the frame traces itself, the accent bar extends and the header count runs up. */
     private void intro(int z) {
+        if (z == 6) {
+            if (metroView != null) metroView.intro();
+            return;
+        }
         if (z == 5) {
             if (timelineView != null) timelineView.intro();
             return;
@@ -1359,8 +1397,9 @@ public class KidoActivity extends Activity {
     }
 
     private void showTabs(int z) {
-        for (int i = 0; i < 6; i++) {
-            boolean on = audioTabActive ? i == 1 : i == (z == 4 ? 5 : z == 5 ? 0 : z + 2);
+        for (int i = 0; i < 7; i++) {
+            int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z + 2;
+            boolean on = audioTabActive ? i == 1 : i == activeTab;
             tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
             tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
             tabText[i].setTextColor(on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
@@ -1628,6 +1667,37 @@ public class KidoActivity extends Activity {
             if (down && event.getRepeatCount() == 0) openMusicView();
             return true;
         }
+        if (zone == 6 && metroView != null && current == metroView) {
+            int key = event.getKeyCode();
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (down && (event.getRepeatCount() == 0 || SystemClock.uptimeMillis() - lastMoveAt >= HOLD_STEP_MS)) {
+                    lastMoveAt = SystemClock.uptimeMillis();
+                    boolean moved = key == KeyEvent.KEYCODE_DPAD_LEFT
+                            ? metroView.movePrevious() : metroView.moveNext();
+                    if (!moved && key == KeyEvent.KEYCODE_DPAD_RIGHT && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
+                    MetroView.Station station = metroView.getSelectedStation();
+                    if (station != null) setStatus("駅", "PUNE METRO", station.name, String.format(Locale.ROOT, "%02d / 22", station.number), 0xFFE91E8F);
+                }
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_CHANNEL_UP || key == KeyEvent.KEYCODE_VOLUME_UP) {
+                if (down && event.getRepeatCount() == 0) metroView.zoomIn();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_CHANNEL_DOWN || key == KeyEvent.KEYCODE_VOLUME_DOWN) {
+                if (down && event.getRepeatCount() == 0) metroView.zoomOut();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
+                if (down && event.getRepeatCount() == 0) { metroView.toggleDetails(); beeps.tick(); }
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_BACK) {
+                if (up && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
+                return true;
+            }
+            if (isArrow(key)) return true;
+        }
         if (zone == 5 && timelineView != null && current == timelineView) {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -1773,6 +1843,10 @@ public class KidoActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (zone == 6 && metroView != null) {
+            if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
+            return;
+        }
         if (zone == 5 && calendarView != null) {
             calendarView.requestFocus();
             return;
