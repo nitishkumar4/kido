@@ -185,7 +185,8 @@
 			"latitude": 18.53228,
 			"longitude": 73.84997,
 			"x_km": -0.646,
-			"y_km": 0.44
+			"y_km": 0.44,
+			"interchange_id": "shivaji_nagar"
 		},
 		{
 			"station_number": 22,
@@ -193,7 +194,8 @@
 			"latitude": 18.52833,
 			"longitude": 73.85609,
 			"x_km": 0,
-			"y_km": 0
+			"y_km": 0,
+			"interchange_id": "district_court"
 		}
 	]
 }

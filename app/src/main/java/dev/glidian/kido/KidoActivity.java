@@ -731,6 +731,15 @@ public class KidoActivity extends Activity {
         place(z, audioHint, 122, 966, 1676, 34);
     }
 
+    private void updateMetroStatus() {
+        if (metroView == null) return;
+        MetroView.Station station = metroView.getSelectedStation();
+        String line = metroView.getLineName();
+        int color = metroView.getLineColor();
+        setStatus("路線", line, station != null ? station.name : "METRO DATA UNAVAILABLE",
+                station != null ? String.format(Locale.ROOT, "%02d / %02d", station.number, metroView.getSelectedCount()) : "OFFLINE", color);
+    }
+
     private void buildMetroView() {
         metroView = new MetroView(this);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
@@ -1305,9 +1314,7 @@ public class KidoActivity extends Activity {
                     }).start();
             showTabs(6);
             footerZone.setText("SEC-03 // METRO EXPLORER");
-            MetroView.Station station = metroView != null ? metroView.getSelectedStation() : null;
-            setStatus("路線", "PUNE METRO", station != null ? station.name : "PINK LINE // 22 STATIONS",
-                    station != null ? String.format(Locale.ROOT, "%02d / 22", station.number) : "OFFLINE", 0xFFE91E8F);
+            updateMetroStatus();
             log("SEC-03 // METRO EXPLORER");
             return;
         }
@@ -1676,11 +1683,17 @@ public class KidoActivity extends Activity {
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (down && (event.getRepeatCount() == 0 || SystemClock.uptimeMillis() - lastMoveAt >= HOLD_STEP_MS)) {
                     lastMoveAt = SystemClock.uptimeMillis();
-                    boolean moved = key == KeyEvent.KEYCODE_DPAD_LEFT
-                            ? metroView.movePrevious() : metroView.moveNext();
-                    if (!moved && key == KeyEvent.KEYCODE_DPAD_RIGHT && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
-                    MetroView.Station station = metroView.getSelectedStation();
-                    if (station != null) setStatus("駅", "PUNE METRO", station.name, String.format(Locale.ROOT, "%02d / 22", station.number), 0xFFE91E8F);
+                    if (key == KeyEvent.KEYCODE_DPAD_LEFT) metroView.movePrevious();
+                    else metroView.moveNext();
+                    updateMetroStatus();
+                }
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (down && event.getRepeatCount() == 0) {
+                    metroView.switchLine(key == KeyEvent.KEYCODE_DPAD_DOWN);
+                    updateMetroStatus();
+                    beeps.tick();
                 }
                 return true;
             }
