@@ -27,7 +27,8 @@
 			"x_km": -9.456,
 			"y_km": -10,
 			"address": "Khadakwasla Rd, near Khadakwasla Dam / NDA approach, Pune, Maharashtra 411024",
-			"info": "Western terminal station (approved/upcoming) of Pune Metro Line 4 (Orange Line) near Khadakwasla. Know before you go: Station concourse locations are indicative at the planning stage; weekend and holiday traffic toward Khadakwasla Dam and NDA can be heavy."
+			"info": "Know before you go: Station concourse locations are indicative at the planning stage; weekend and holiday traffic toward Khadakwasla Dam and NDA can be heavy.",
+			"type": "Western terminal station (approved/upcoming) of Pune Metro Line 4 (Orange Line) near Khadakwasla."
 		},
 		{
 			"station_number": 2,
@@ -37,7 +38,8 @@
 			"x_km": -7.767,
 			"y_km": -9.221,
 			"address": "Sinhagad Rd / Khadakwasla–Nanded stretch, Dalvewadi, Pune, Maharashtra 411024",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 along the Khadakwasla–Nanded corridor. Know before you go: Indicative alignment stop; verify exact entry/exit details once construction progresses."
+			"info": "Know before you go: Indicative alignment stop; verify exact entry/exit details once construction progresses.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 along the Khadakwasla–Nanded corridor."
 		},
 		{
 			"station_number": 3,
@@ -47,7 +49,8 @@
 			"x_km": -6.184,
 			"y_km": -7.773,
 			"address": "Sinhagad Rd, Nanded City, Pune, Maharashtra 411041",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 serving Nanded City and Sinhagad Road. Know before you go: Indicative station placement; Sinhagad Road experiences peak-hour commuter congestion."
+			"info": "Know before you go: Indicative station placement; Sinhagad Road experiences peak-hour commuter congestion.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving Nanded City and Sinhagad Road."
 		},
 		{
 			"station_number": 4,
@@ -57,7 +60,8 @@
 			"x_km": -5.34,
 			"y_km": -6.772,
 			"address": "Sinhagad Rd, Dhayari Phata Junction, Dhayari, Pune, Maharashtra 411041",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 at the Dhayari Phata junction on Sinhagad Road. Know before you go: Indicative station stop; heavy local and highway traffic passes through Dhayari Phata."
+			"info": "Know before you go: Indicative station stop; heavy local and highway traffic passes through Dhayari Phata.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 at the Dhayari Phata junction on Sinhagad Road."
 		},
 		{
 			"station_number": 5,
@@ -67,8 +71,9 @@
 			"x_km": -4.495,
 			"y_km": -5.658,
 			"address": "Sinhagad Rd, Manik Baug, Anand Nagar, Pune, Maharashtra 411051",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 and junction/terminus link with spur Line 4A (Nal Stop–Warje–Manik Baug). Know before you go: Indicative station location; expect busy Sinhagad Road traffic during commute hours.",
-			"interchange_id": "manik_baug"
+			"info": "Know before you go: Indicative station location; expect busy Sinhagad Road traffic during commute hours.",
+			"interchange_id": "manik_baug",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 and junction/terminus link with spur Line 4A (Nal Stop–Warje–Manik Baug)."
 		},
 		{
 			"station_number": 6,
@@ -78,7 +83,8 @@
 			"x_km": -3.757,
 			"y_km": -4.768,
 			"address": "Sinhagad Rd, Hingane Khurd / Hingane Chowk, Pune, Maharashtra 411051",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 along Sinhagad Road near Hingane Chowk. Know before you go: Indicative station stop; serves nearby residential colonies and educational institutes."
+			"info": "Know before you go: Indicative station stop; serves nearby residential colonies and educational institutes.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 along Sinhagad Road near Hingane Chowk."
 		},
 		{
 			"station_number": 7,
@@ -88,7 +94,8 @@
 			"x_km": -3.123,
 			"y_km": -3.989,
 			"address": "Sinhagad Rd, near Rajaram Bridge, Pune, Maharashtra 411030",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 near Rajaram Bridge on Sinhagad Road. Know before you go: Indicative station placement; approach roads see dense traffic near the bridge junction."
+			"info": "Know before you go: Indicative station placement; approach roads see dense traffic near the bridge junction.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Rajaram Bridge on Sinhagad Road."
 		},
 		{
 			"station_number": 8,
@@ -98,7 +105,8 @@
 			"x_km": -2.384,
 			"y_km": -3.432,
 			"address": "Sinhagad Rd / Parvati approach, near Deshpande Udyan, Pune, Maharashtra 411030",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 near Deshpande Udyan. Know before you go: Indicative station stop; verify final street alignment and station amenities upon detailed project rollout."
+			"info": "Know before you go: Indicative station stop; verify final street alignment and station amenities upon detailed project rollout.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Deshpande Udyan."
 		},
 		{
 			"station_number": 9,
@@ -108,7 +116,8 @@
 			"x_km": -1.329,
 			"y_km": -3.098,
 			"address": "Dandekar Pul, Sinhagad Rd / Parvati, Pune, Maharashtra 411030",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 near Dandekar Pul. Know before you go: Indicative station location; dense urban streets surround the canal/bridge area."
+			"info": "Know before you go: Indicative station location; dense urban streets surround the canal/bridge area.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Dandekar Pul."
 		},
 		{
 			"station_number": 10,
@@ -118,7 +127,8 @@
 			"x_km": -0.168,
 			"y_km": -2.653,
 			"address": "Swargate approach, near Swargate Bus Stand, Pune, Maharashtra 411042",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 near Swargate, linking toward the existing Purple Line Swargate hub. Know before you go: Indicative station stop; Swargate is a major bus and metro transit zone with heavy crowd levels."
+			"info": "Know before you go: Indicative station stop; Swargate is a major bus and metro transit zone with heavy crowd levels.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Swargate, linking toward the existing Purple Line Swargate hub."
 		},
 		{
 			"station_number": 11,
@@ -128,7 +138,8 @@
 			"x_km": 0.993,
 			"y_km": -2.541,
 			"address": "Seven Loves Chowk, Gultekdi / Salisbury Park, Pune, Maharashtra 411037",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 at Seven Loves Chowk. Know before you go: Indicative station location; multi-road junction sees heavy commuter traffic."
+			"info": "Know before you go: Indicative station location; multi-road junction sees heavy commuter traffic.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 at Seven Loves Chowk."
 		},
 		{
 			"station_number": 12,
@@ -138,7 +149,8 @@
 			"x_km": 2.049,
 			"y_km": -2.207,
 			"address": "Camp / Pune Cantonment area, Pune, Maharashtra 411001",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 serving the Pune Cantonment Board area. Know before you go: Indicative station placement; Cantonment and Camp areas have regulated road rules and heritage/institutional zones."
+			"info": "Know before you go: Indicative station placement; Cantonment and Camp areas have regulated road rules and heritage/institutional zones.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving the Pune Cantonment Board area."
 		},
 		{
 			"station_number": 13,
@@ -148,7 +160,8 @@
 			"x_km": 3.421,
 			"y_km": -2.43,
 			"address": "near Pune Race Course, Wanowrie / Camp, Pune, Maharashtra 411001",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 near Pune Race Course. Know before you go: Indicative station stop; event days and surrounding institutional/defense land affect local traffic flow."
+			"info": "Know before you go: Indicative station stop; event days and surrounding institutional/defense land affect local traffic flow.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Pune Race Course."
 		},
 		{
 			"station_number": 14,
@@ -158,7 +171,8 @@
 			"x_km": 4.582,
 			"y_km": -2.653,
 			"address": "Fatima Nagar Junction, Wanowrie, Pune, Maharashtra 411013",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 at the Fatima Nagar junction in Wanowrie. Know before you go: Indicative station location; Fatima Nagar is a major traffic bottleneck during peak hours."
+			"info": "Know before you go: Indicative station location; Fatima Nagar is a major traffic bottleneck during peak hours.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 at the Fatima Nagar junction in Wanowrie."
 		},
 		{
 			"station_number": 15,
@@ -168,7 +182,8 @@
 			"x_km": 5.849,
 			"y_km": -2.875,
 			"address": "Ramtekdi Industrial Estate, Hadapsar, Pune, Maharashtra 411013",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 serving the Ramtekdi area between Wanowrie and Hadapsar. Know before you go: Indicative station stop; mixed commercial and industrial traffic operates along the stretch."
+			"info": "Know before you go: Indicative station stop; mixed commercial and industrial traffic operates along the stretch.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving the Ramtekdi area between Wanowrie and Hadapsar."
 		},
 		{
 			"station_number": 16,
@@ -178,7 +193,8 @@
 			"x_km": 7.432,
 			"y_km": -2.207,
 			"address": "Hadapsar, Pune–Solapur Rd, Pune, Maharashtra 411028",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 in Hadapsar, linking toward planned eastern extensions (such as Loni Kalbhor and Saswad Road). Know before you go: Indicative station placement; Hadapsar sees heavy highway and bus commute traffic."
+			"info": "Know before you go: Indicative station placement; Hadapsar sees heavy highway and bus commute traffic.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 in Hadapsar, linking toward planned eastern extensions (such as Loni Kalbhor and Saswad Road)."
 		},
 		{
 			"station_number": 17,
@@ -188,7 +204,8 @@
 			"x_km": 7.748,
 			"y_km": -1.874,
 			"address": "Magarpatta City South approach, Hadapsar, Pune, Maharashtra 411028",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 serving the southern side of Magarpatta City. Know before you go: Indicative station stop; IT and residential park timings drive peak-hour footfall."
+			"info": "Know before you go: Indicative station stop; IT and residential park timings drive peak-hour footfall.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving the southern side of Magarpatta City."
 		},
 		{
 			"station_number": 18,
@@ -198,7 +215,8 @@
 			"x_km": 7.854,
 			"y_km": -1.428,
 			"address": "Magarpatta City, Hadapsar, Pune, Maharashtra 411013",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 serving central Magarpatta City. Know before you go: Indicative station location; heavy office and township commute traffic during weekday peak hours."
+			"info": "Know before you go: Indicative station location; heavy office and township commute traffic during weekday peak hours.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving central Magarpatta City."
 		},
 		{
 			"station_number": 19,
@@ -208,7 +226,8 @@
 			"x_km": 7.96,
 			"y_km": -0.983,
 			"address": "Magarpatta City North approach, Hadapsar / Mundhwa, Pune, Maharashtra 411013",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 on the northern side of Magarpatta City. Know before you go: Indicative station stop; verify exact pedestrian and road connectivity once station construction begins."
+			"info": "Know before you go: Indicative station stop; verify exact pedestrian and road connectivity once station construction begins.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 on the northern side of Magarpatta City."
 		},
 		{
 			"station_number": 20,
@@ -218,7 +237,8 @@
 			"x_km": 8.276,
 			"y_km": -0.204,
 			"address": "near Hadapsar Railway Station, Hadapsar / Mundhwa, Pune, Maharashtra 411028",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 near Hadapsar Railway Station. Know before you go: Indicative station placement; planned to support rail-to-metro connectivity once operational."
+			"info": "Know before you go: Indicative station placement; planned to support rail-to-metro connectivity once operational.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Hadapsar Railway Station."
 		},
 		{
 			"station_number": 21,
@@ -228,7 +248,8 @@
 			"x_km": 8.698,
 			"y_km": 0.909,
 			"address": "Sainath Nagar, Kharadi–Hadapsar link, Pune, Maharashtra 411014",
-			"info": "Station (approved/upcoming) on Pune Metro Line 4 along the Sainath Nagar stretch between Hadapsar and Kharadi. Know before you go: Indicative station stop; surrounding roads are undergoing rapid urban and infrastructure growth."
+			"info": "Know before you go: Indicative station stop; surrounding roads are undergoing rapid urban and infrastructure growth.",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 along the Sainath Nagar stretch between Hadapsar and Kharadi."
 		},
 		{
 			"station_number": 22,
@@ -238,7 +259,8 @@
 			"x_km": 9.121,
 			"y_km": 2.468,
 			"address": "Kharadi Chowk, Kharadi, Pune, Maharashtra 411014",
-			"info": "Eastern terminal station (approved/upcoming) of Pune Metro Line 4 in Kharadi. Know before you go: Indicative station placement near Kharadi's IT and commercial corridor; heavy peak-hour traffic is common in Kharadi."
+			"info": "Know before you go: Indicative station placement near Kharadi's IT and commercial corridor; heavy peak-hour traffic is common in Kharadi.",
+			"type": "Eastern terminal station (approved/upcoming) of Pune Metro Line 4 in Kharadi."
 		},
 		{
 			"station_number": 23,
@@ -248,7 +270,8 @@
 			"x_km": 8.487,
 			"y_km": 5.218,
 			"address": "Pune–Ahmednagar Rd, Kharadi Bypass Junction, Kharadi, Pune, Maharashtra 411014",
-			"info": "Shared interchange station with Aqua Line at Kharadi Bypass. Orange Line 4 continues east/north from Kharadi Chowk to this station."
+			"info": "Orange Line 4 continues east/north from Kharadi Chowk to this station.",
+			"type": "Shared interchange station with Aqua Line at Kharadi Bypass."
 		}
 	]
 }
