@@ -64,7 +64,6 @@ final class MetroView extends View {
 	private static final int PURPLE = 0xFF9B5DE5;
 	private static final int AQUA = 0xFF00B8D9;
 	private static final int ORANGE = 0xFFFF8C24;
-	private static final int GREEN = 0xFF78C850;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
 	private static final int PANEL = 0xCC0A080D;
@@ -77,8 +76,8 @@ final class MetroView extends View {
 		loadLine(context, "metro_line_3.json", "line_3", "Pink Line", PINK, 21);
 		loadLine(context, "metro_line_1.json", "line_1", "Purple Line", PURPLE, 14);
 		loadLine(context, "metro_line_2.json", "line_2", "Aqua Line", AQUA, 10);
-		loadLine(context, "metro_line_4.json", "line_4", "Orange Line", ORANGE, 9);
-		loadLine(context, "metro_line_4a.json", "line_4a", "Line 4A", GREEN, 4);
+		loadLine(context, "metro_line_4.json", "line_4", "Orange Line 4", ORANGE, 9);
+		loadLine(context, "metro_line_4a.json", "line_4a", "Orange Line 4A", ORANGE, 4);
 	}
 
 	boolean movePrevious() {
@@ -229,11 +228,10 @@ final class MetroView extends View {
 		paint.setColor(AQUA);
 		canvas.drawText("AQUA", 1495, 402, paint);
 		paint.setColor(ORANGE);
-		canvas.drawText("ORANGE", 1600, 402, paint);
-		paint.setColor(GREEN);
-		canvas.drawText("4A", 1750, 402, paint);
+		canvas.drawText("ORANGE 4", 1590, 402, paint);
+		canvas.drawText("ORANGE 4A", 1735, 402, paint);
 		paint.setColor(getLineColor());
-		int[] markers = {1234, 1339, 1479, 1584, 1734};
+		int[] markers = {1234, 1339, 1479, 1574, 1719};
 		canvas.drawCircle(markers[Math.min(focusedLine, markers.length - 1)], 395, 4, paint);
 	}
 
