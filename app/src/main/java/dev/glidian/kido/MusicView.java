@@ -94,7 +94,7 @@ final class MusicView extends FrameLayout {
 		sectionTitle.addView(gap(18));
 		sectionTitle.addView(label("AUDIO ARCHIVE", Kido.condBold, 30, Kido.INK, 0.14f));
 		sectionTitle.addView(gap(14));
-		sectionTitle.addView(label("SEC-04", Kido.mono, 22, Kido.DIM));
+		sectionTitle.addView(label("SEC-05", Kido.mono, 22, Kido.DIM));
 		place(sectionTitle, 120, 360, -1, 58);
 
 		trackCountLabel = label("AUDIO NODES  //  "
