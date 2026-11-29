@@ -1,0 +1,199 @@
+{
+	"city": "Pune",
+	"line": {
+		"id": "line_3",
+		"name": "Pink Line",
+		"color": "#E91E8F",
+		"direction": "Maan to District Court"
+	},
+	"projection": {
+		"type": "equirectangular",
+		"unit": "km",
+		"origin_station": "District Court Pune",
+		"origin_latitude": 18.52833,
+		"origin_longitude": 73.85609,
+		"earth_km_per_degree": 111.32,
+		"x_formula": "(longitude - origin_longitude) * 111.32 * cos(origin_latitude)",
+		"y_formula": "(latitude - origin_latitude) * 111.32",
+		"x_direction": "east_positive",
+		"y_direction": "north_positive"
+	},
+	"stations": [
+		{
+			"station_number": 1,
+			"name": "Maan - MIDC Circle Phase-II (Megapolis Circle)",
+			"latitude": 18.57922,
+			"longitude": 73.688,
+			"x_km": -17.742,
+			"y_km": 5.665
+		},
+		{
+			"station_number": 2,
+			"name": "Maan Bus Depot",
+			"latitude": 18.5881,
+			"longitude": 73.7029,
+			"x_km": -16.169,
+			"y_km": 6.654
+		},
+		{
+			"station_number": 3,
+			"name": "Hinjawadi Phase-II Circle-II",
+			"latitude": 18.5942,
+			"longitude": 73.70922,
+			"x_km": -15.502,
+			"y_km": 7.333
+		},
+		{
+			"station_number": 4,
+			"name": "Hinjawadi Phase-II Circle-I",
+			"latitude": 18.59195,
+			"longitude": 73.7195,
+			"x_km": -14.417,
+			"y_km": 7.082
+		},
+		{
+			"station_number": 5,
+			"name": "Padmabhushan Chowk",
+			"latitude": 18.5914,
+			"longitude": 73.7277,
+			"x_km": -13.552,
+			"y_km": 7.021
+		},
+		{
+			"station_number": 6,
+			"name": "Shree Shiv Chhatrapati Shivaji Maharaj Chowk Hinjawadi",
+			"latitude": 18.59259,
+			"longitude": 73.73719,
+			"x_km": -12.55,
+			"y_km": 7.153
+		},
+		{
+			"station_number": 7,
+			"name": "Hinjawadi Phase-I",
+			"latitude": 18.5916,
+			"longitude": 73.7458,
+			"x_km": -11.641,
+			"y_km": 7.043
+		},
+		{
+			"station_number": 8,
+			"name": "Wakad Chowk",
+			"latitude": 18.5902,
+			"longitude": 73.7562,
+			"x_km": -10.543,
+			"y_km": 6.887
+		},
+		{
+			"station_number": 9,
+			"name": "Shree Shiv Chhatrapati Sports Complex Mahalunge",
+			"latitude": 18.5812,
+			"longitude": 73.7634,
+			"x_km": -9.783,
+			"y_km": 5.885
+		},
+		{
+			"station_number": 10,
+			"name": "Mitcon Balewadi",
+			"latitude": 18.5758,
+			"longitude": 73.7676,
+			"x_km": -9.34,
+			"y_km": 5.284
+		},
+		{
+			"station_number": 11,
+			"name": "R K Laxman Museum Balewadi",
+			"latitude": 18.5714,
+			"longitude": 73.7706,
+			"x_km": -9.023,
+			"y_km": 4.795
+		},
+		{
+			"station_number": 12,
+			"name": "Balewadi High Street",
+			"latitude": 18.5678,
+			"longitude": 73.7745,
+			"x_km": -8.612,
+			"y_km": 4.394
+		},
+		{
+			"station_number": 13,
+			"name": "Balewadi Phata",
+			"latitude": 18.56419,
+			"longitude": 73.77944,
+			"x_km": -8.09,
+			"y_km": 3.992
+		},
+		{
+			"station_number": 14,
+			"name": "Baner Gaon",
+			"latitude": 18.5593,
+			"longitude": 73.7885,
+			"x_km": -7.134,
+			"y_km": 3.448
+		},
+		{
+			"station_number": 15,
+			"name": "Baner Pashan Link Road",
+			"latitude": 18.5554,
+			"longitude": 73.7972,
+			"x_km": -6.216,
+			"y_km": 3.013
+		},
+		{
+			"station_number": 16,
+			"name": "Aundh",
+			"latitude": 18.55031,
+			"longitude": 73.80826,
+			"x_km": -5.048,
+			"y_km": 2.447
+		},
+		{
+			"station_number": 17,
+			"name": "Sakal Nagar",
+			"latitude": 18.5476,
+			"longitude": 73.8185,
+			"x_km": -3.968,
+			"y_km": 2.145
+		},
+		{
+			"station_number": 18,
+			"name": "Savitribai Phule Pune University",
+			"latitude": 18.55124,
+			"longitude": 73.82611,
+			"x_km": -3.164,
+			"y_km": 2.55
+		},
+		{
+			"station_number": 19,
+			"name": "Bhosalenagar - RBI",
+			"latitude": 18.53669,
+			"longitude": 73.83644,
+			"x_km": -2.074,
+			"y_km": 0.931
+		},
+		{
+			"station_number": 20,
+			"name": "Agriculture College",
+			"latitude": 18.5342,
+			"longitude": 73.8436,
+			"x_km": -1.318,
+			"y_km": 0.653
+		},
+		{
+			"station_number": 21,
+			"name": "Shivaji Nagar",
+			"latitude": 18.53228,
+			"longitude": 73.84997,
+			"x_km": -0.646,
+			"y_km": 0.44
+		},
+		{
+			"station_number": 22,
+			"name": "District Court Pune",
+			"latitude": 18.52833,
+			"longitude": 73.85609,
+			"x_km": 0,
+			"y_km": 0
+		}
+	]
+}
