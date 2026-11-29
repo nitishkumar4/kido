@@ -261,6 +261,7 @@ public class KidoActivity extends Activity {
         musicView = null;
         calendarView = null;
         timelineView = null;
+        metroView = null;
         musicActive = false;
         musicPreparationRequested = false;
         musicPreparing = false;
@@ -399,7 +400,8 @@ public class KidoActivity extends Activity {
         title.addView(gap(18));
         title.addView(text(str(ZONE_TITLES[index]), Kido.condBold, 30, Kido.INK, 0.14f));
         title.addView(gap(14));
-        title.addView(text("SEC-0" + (index + 1), Kido.mono, 22, Kido.DIM, 0));
+        int sector = index + 1 + (index >= 2 ? 1 : 0);
+        title.addView(text(String.format(Locale.ROOT, "SEC-%02d", sector), Kido.mono, 22, Kido.DIM, 0));
         place(z, title, 120, 360, -1, -1);
         return z;
     }
@@ -440,7 +442,7 @@ public class KidoActivity extends Activity {
         read.addView(readName);
         place(z, read, 122, 880, 1676, 74);
 
-        place(z, text("▼ 制御 " + str(R.string.zone_system_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
+        place(z, text("◀ METRO EXPLORER", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
         place(z, hint(), 560, 970, 800, -1);
         TextView right = text("アプリ " + str(R.string.zone_apps_tab) + " ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
@@ -1303,7 +1305,9 @@ public class KidoActivity extends Activity {
                     }).start();
             showTabs(6);
             footerZone.setText("SEC-03 // METRO EXPLORER");
-            setStatus("路線", "PUNE METRO", "PINK LINE // 22 STATIONS", "OFFLINE", 0xFFE91E8F);
+            MetroView.Station station = metroView != null ? metroView.getSelectedStation() : null;
+            setStatus("路線", "PUNE METRO", station != null ? station.name : "PINK LINE // 22 STATIONS",
+                    station != null ? String.format(Locale.ROOT, "%02d / 22", station.number) : "OFFLINE", 0xFFE91E8F);
             log("SEC-03 // METRO EXPLORER");
             return;
         }
@@ -1316,9 +1320,9 @@ public class KidoActivity extends Activity {
                         if (onPanEnd != null) onPanEnd.run();
                     }).start();
             showTabs(5);
-            footerZone.setText("SEC-06 // TIMELINE");
+            footerZone.setText("SEC-07 // TIMELINE");
             updateTimelineStatus();
-            log(str(R.string.log_sector, 6, "TIMELINE"));
+            log(str(R.string.log_sector, 7, "TIMELINE"));
             return;
         }
         if (z == 4) {
@@ -1326,8 +1330,8 @@ public class KidoActivity extends Activity {
             board.animate().translationX(-Kido.px(CALENDAR_X)).translationY(-Kido.px(CALENDAR_Y))
                     .setDuration(620).setInterpolator(fluid).withEndAction(onPanEnd).start();
             showTabs(4);
-            footerZone.setText("SEC-05 // EVENT ARCHIVE");
-            log(str(R.string.log_sector, 5, "EVENT ARCHIVE"));
+            footerZone.setText("SEC-06 // EVENT ARCHIVE");
+            log(str(R.string.log_sector, 6, "EVENT ARCHIVE"));
             handler.postDelayed(arrive, 420);
             return;
         }
@@ -1680,11 +1684,11 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_CHANNEL_UP || key == KeyEvent.KEYCODE_VOLUME_UP) {
+            if (key == KeyEvent.KEYCODE_CHANNEL_UP) {
                 if (down && event.getRepeatCount() == 0) metroView.zoomIn();
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_CHANNEL_DOWN || key == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (key == KeyEvent.KEYCODE_CHANNEL_DOWN) {
                 if (down && event.getRepeatCount() == 0) metroView.zoomOut();
                 return true;
             }
@@ -2009,7 +2013,7 @@ public class KidoActivity extends Activity {
 
     private void showMusicFooterOnly() {
         previousFooterZone = footerZone.getText().toString();
-        footerZone.setText("SEC-04 // AUDIO ARCHIVE");
+        footerZone.setText("SEC-05 // AUDIO ARCHIVE");
         musicHudVisibility = new int[hud.getChildCount()];
         for (int i = 0; i < hud.getChildCount(); i++) {
             musicHudVisibility[i] = hud.getChildAt(i).getVisibility();
