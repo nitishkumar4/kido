@@ -13,7 +13,7 @@
 		"origin_latitude": 18.52833,
 		"origin_longitude": 73.85609,
 		"earth_km_per_degree": 111.32,
-		"x_formula": "(longitude - origin_longitude) * 111.32 * cos(origin_latitude)",
+		"x_formula": "(longitude - origin_longitude) * 111.32 * cos(origin_latitude * PI / 180)",
 		"y_formula": "(latitude - origin_latitude) * 111.32",
 		"x_direction": "east_positive",
 		"y_direction": "north_positive"
