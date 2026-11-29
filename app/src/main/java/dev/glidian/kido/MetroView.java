@@ -40,7 +40,6 @@ final class MetroView extends View {
 	private int selectedIndex;
 	private float zoom = 112f;
 	private boolean detailsExpanded;
-	private float intro = 1f;
 	private static final int PINK = 0xFFE91E8F;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
@@ -91,8 +90,8 @@ final class MetroView extends View {
 	}
 
 	void intro() {
-		intro = 0f;
 		animate().cancel();
+		setAlpha(0f);
 		animate().alpha(1f).setDuration(420).start();
 		invalidate();
 	}
