@@ -67,7 +67,8 @@
 			"x_km": -3.197,
 			"y_km": -2.107,
 			"address": "Karve Rd, Paud Phata Junction, Erandwane, Pune, Maharashtra 411038",
-			"info": "Operational elevated station on Pune Metro Line 2 at the busy Paud Phata junction on Karve Road. Know before you go: Equipped with lifts, escalators, and restrooms; frequent PMPML buses and auto-rickshaws operate along Karve Road and Paud Road."
+			"info": "Operational elevated station on Pune Metro Line 2 at the busy Paud Phata junction on Karve Road. Know before you go: Equipped with lifts, escalators, and restrooms; frequent PMPML buses and auto-rickshaws operate along Karve Road and Paud Road.",
+			"interchange_id": "paud_phata"
 		},
 		{
 			"station_number": 6,
