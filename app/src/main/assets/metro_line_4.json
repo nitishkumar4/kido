@@ -62,10 +62,10 @@
 		{
 			"station_number": 5,
 			"name": "Manik Baug",
-			"latitude": 18.47489,
-			"longitude": 73.82108,
-			"x_km": -3.695,
-			"y_km": -5.949,
+			"latitude": 18.4775,
+			"longitude": 73.8135,
+			"x_km": -4.495,
+			"y_km": -5.658,
 			"address": "Sinhagad Rd, Manik Baug, Anand Nagar, Pune, Maharashtra 411051",
 			"info": "Station (approved/upcoming) on Pune Metro Line 4 and junction/terminus link with spur Line 4A (Nal Stop–Warje–Manik Baug). Know before you go: Indicative station location; expect busy Sinhagad Road traffic during commute hours.",
 			"interchange_id": "manik_baug"
