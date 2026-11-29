@@ -25,7 +25,10 @@
 			"latitude": 18.57922,
 			"longitude": 73.688,
 			"x_km": -17.742,
-			"y_km": 5.665
+			"y_km": 5.665,
+			"address": "Metro Station, Maan, MIDC Circle, near Quadron, Hinjawadi Phase II, Rajiv Gandhi Infotech Park, Hinjawadi, Pimpri-Chinchwad, Maharashtra 411057",
+			"info": "Know before you go: No specific accessibility or restroom amenities are listed on its Google Maps pin; verify service status and last-mile feeder availability in Hinjawadi Phase II before traveling.",
+			"type": "Western terminal station of Pune Metro Line 3 (Pink Line) near Quadron and MIDC Circle in Hinjawadi Phase II."
 		},
 		{
 			"station_number": 2,
@@ -33,7 +36,10 @@
 			"latitude": 18.5881,
 			"longitude": 73.7029,
 			"x_km": -16.169,
-			"y_km": 6.654
+			"y_km": 6.654,
+			"address": "IT City Metro Rail Limited, Metro Station, Hinjawadi Phase 2 Rd, near Dohler, Hinjawadi Phase II, Rajiv Gandhi Infotech Park, Hinjawadi, Pune, Maharashtra 411057",
+			"info": "Know before you go: No specific amenity or accessibility tags are listed on its Google Maps pin; expect active corridor work and IT park commute traffic nearby.",
+			"type": "Elevated station on Pune Metro Line 3 along Hinjawadi Phase 2 Rd near Dohler."
 		},
 		{
 			"station_number": 3,
@@ -41,7 +47,10 @@
 			"latitude": 18.5942,
 			"longitude": 73.70922,
 			"x_km": -15.502,
-			"y_km": 7.333
+			"y_km": 7.333,
+			"address": "IT City Metro Rail Limited, near Infosys, Hinjawadi Phase II, Rajiv Gandhi Infotech Park, Hinjawadi, Pune, Maharashtra 411057",
+			"info": "Know before you go: No amenity or accessibility details are listed on its Google Maps pin; peak hours around IT park shift timings see heavy road congestion below.",
+			"type": "Elevated station on Pune Metro Line 3 in Hinjawadi Phase II near the Infosys campus."
 		},
 		{
 			"station_number": 4,
@@ -49,7 +58,10 @@
 			"latitude": 18.59195,
 			"longitude": 73.7195,
 			"x_km": -14.417,
-			"y_km": 7.082
+			"y_km": 7.082,
+			"address": "IT City Metro Rail Limited, near Wipro, Hinjawadi Phase II, Rajiv Gandhi Infotech Park, Hinjawadi, Pune, Maharashtra 411057",
+			"info": "Know before you go: No specific accessibility or restroom tags appear on Google Maps; plan extra buffer time during Hinjawadi Phase II rush hours.",
+			"type": "Elevated station on Pune Metro Line 3 in Hinjawadi Phase II near Wipro."
 		},
 		{
 			"station_number": 5,
@@ -57,7 +69,10 @@
 			"latitude": 18.5914,
 			"longitude": 73.7277,
 			"x_km": -13.552,
-			"y_km": 7.021
+			"y_km": 7.021,
+			"address": "IT City Metro Rail Limited, near Pall India, Hinjawadi Phase II, Rajiv Gandhi Infotech Park, Hinjawadi, Pune, Maharashtra 411057",
+			"info": "Know before you go: No specific facility or accessibility attributes are listed on Google Maps; check operational status before planning a trip.",
+			"type": "Elevated station on Pune Metro Line 3 in Hinjawadi Phase II near Pall India."
 		},
 		{
 			"station_number": 6,
@@ -65,7 +80,10 @@
 			"latitude": 18.59259,
 			"longitude": 73.73719,
 			"x_km": -12.55,
-			"y_km": 7.153
+			"y_km": 7.153,
+			"address": "HPVP+2VJ, Hinjawadi Phase 2 Rd, Hinjawadi, Maharashtra 411057",
+			"info": "Know before you go: Google Maps lists wheelchair-accessible entrance and wheelchair-accessible parking lot.",
+			"type": "Elevated station on Pune Metro Line 3 along Hinjawadi Phase 2 Rd."
 		},
 		{
 			"station_number": 7,
@@ -73,7 +91,10 @@
 			"latitude": 18.5916,
 			"longitude": 73.7458,
 			"x_km": -11.641,
-			"y_km": 7.043
+			"y_km": 7.043,
+			"address": "IT City Metro Rail Limited, Hinjewadi - Wakad Rd, near HP petrol pump, Hinjawadi, Pune, Maharashtra 411057",
+			"info": "Know before you go: No specific amenity or accessibility tags are listed on Google Maps; traffic around Hinjawadi Phase 1 and Wakad Rd can be heavy.",
+			"type": "Elevated station on Pune Metro Line 3 along Hinjewadi - Wakad Rd near the HP petrol pump."
 		},
 		{
 			"station_number": 8,
@@ -81,7 +102,10 @@
 			"latitude": 18.5902,
 			"longitude": 73.7562,
 			"x_km": -10.543,
-			"y_km": 6.887
+			"y_km": 6.887,
+			"address": "IT City Metro Rail Limited, NH48, near Wakad Bridge, Bhujbal Vasti, Wakad, Pune, Pimpri-Chinchwad, Maharashtra 411057",
+			"info": "Know before you go: Listed hours on Google Maps are 6:00 AM – 12:00 AM daily, with no additional amenity or accessibility tags listed; NH48/Wakad Bridge sees heavy highway and local traffic.",
+			"type": "Elevated station on Pune Metro Line 3 near Wakad Bridge on NH48."
 		},
 		{
 			"station_number": 9,
@@ -89,7 +113,10 @@
 			"latitude": 18.5812,
 			"longitude": 73.7634,
 			"x_km": -9.783,
-			"y_km": 5.885
+			"y_km": 5.885,
+			"address": "Survey No. 27, 1/2/6, Patil Nagar, Balewadi, Pune, Maharashtra 411045",
+			"info": "Know before you go: Google Maps lists restroom, wheelchair-accessible entrance, wheelchair-accessible parking lot, and wheelchair-accessible restroom; event days at the stadium can increase crowd levels.",
+			"type": "Elevated station on Pune Metro Line 3 serving the Balewadi sports complex area."
 		},
 		{
 			"station_number": 10,
@@ -97,7 +124,10 @@
 			"latitude": 18.5758,
 			"longitude": 73.7676,
 			"x_km": -9.34,
-			"y_km": 5.284
+			"y_km": 5.284,
+			"address": "IT City Metro Rail Limited, near Nicmar College Road, Ram Nagar, Balewadi, Pune, Maharashtra 411045",
+			"info": "Know before you go: Listed hours on Google Maps are 6:00 AM – 11:30 PM daily, with no specific accessibility or restroom tags listed.",
+			"type": "Elevated station on Pune Metro Line 3 near NICMAR College Road in Ram Nagar, Balewadi."
 		},
 		{
 			"station_number": 11,
@@ -105,7 +135,10 @@
 			"latitude": 18.5714,
 			"longitude": 73.7706,
 			"x_km": -9.023,
-			"y_km": 4.795
+			"y_km": 4.795,
+			"address": "IT City Metro Rail Limited, opp. SKP Campus, Ram Nagar, Balewadi, Pune, Maharashtra 411045",
+			"info": "Know before you go: Listed hours on Google Maps are 6:00 AM – 11:30 PM daily, with no specific accessibility or restroom tags listed; note that the nearby R. K. Laxman Museum has separate visiting hours and is closed on Mondays.",
+			"type": "Elevated station on Pune Metro Line 3 opposite SKP Campus in Ram Nagar, Balewadi."
 		},
 		{
 			"station_number": 12,
@@ -113,7 +146,10 @@
 			"latitude": 18.5678,
 			"longitude": 73.7745,
 			"x_km": -8.612,
-			"y_km": 4.394
+			"y_km": 4.394,
+			"address": "2, Balewadi High St, Laxman Nagar, Baner, Pune, Maharashtra 411045",
+			"info": "Know before you go: No specific amenity or accessibility attributes are listed on Google Maps; commercial and dining areas nearby draw evening crowds.",
+			"type": "Elevated station on Pune Metro Line 3 at Balewadi High Street in Laxman Nagar, Baner."
 		},
 		{
 			"station_number": 13,
@@ -121,7 +157,10 @@
 			"latitude": 18.56419,
 			"longitude": 73.77944,
 			"x_km": -8.09,
-			"y_km": 3.992
+			"y_km": 3.992,
+			"address": "HQ7H+MQF, Baner - Mahalunge Rd, Lalit Estate, Baner, Pune, Maharashtra 411045",
+			"info": "Know before you go: Google Maps lists restroom, wheelchair-accessible entrance, wheelchair-accessible parking lot, and wheelchair-accessible restroom.",
+			"type": "Elevated station on Pune Metro Line 3 along Baner - Mahalunge Rd."
 		},
 		{
 			"station_number": 14,
@@ -129,7 +168,10 @@
 			"latitude": 18.5593,
 			"longitude": 73.7885,
 			"x_km": -7.134,
-			"y_km": 3.448
+			"y_km": 3.448,
+			"address": "Plot 16, Essencia Heights, B-602, off Baner - Mahalunge Road, opp. Orchid Hotel, Baner, Pune, Maharashtra 411069",
+			"info": "Know before you go: Google Maps lists wheelchair-accessible entrance; check exact street access as surrounding stretches have seen active corridor construction.",
+			"type": "Station on Pune Metro Line 3 off Baner - Mahalunge Road near Baner Gaon."
 		},
 		{
 			"station_number": 15,
@@ -137,7 +179,10 @@
 			"latitude": 18.5554,
 			"longitude": 73.7972,
 			"x_km": -6.216,
-			"y_km": 3.013
+			"y_km": 3.013,
+			"address": "Main Commercial Hub, Pune IT City Metro Rail Limited, Baner Rd, Pune, Maharashtra 411069",
+			"info": "Know before you go: No specific amenity or accessibility tags are listed on Google Maps; Baner Rd experiences heavy traffic during peak hours.",
+			"type": "Station on Pune Metro Line 3 on Baner Rd near the Baner–Pashan Link Road junction."
 		},
 		{
 			"station_number": 16,
@@ -145,7 +190,10 @@
 			"latitude": 18.55031,
 			"longitude": 73.80826,
 			"x_km": -5.048,
-			"y_km": 2.447
+			"y_km": 2.447,
+			"address": "IT City Metro Rail Limited, Baner Rd, near ICAR-IARI Center, Aundh, Pune, Maharashtra 411067",
+			"info": "Know before you go: Listed hours on Google Maps are 6:00 AM – 11:40 PM daily, with no additional amenity or accessibility attributes listed.",
+			"type": "Station on Pune Metro Line 3 on Baner Rd near ICAR-IARI Center in Aundh."
 		},
 		{
 			"station_number": 17,
@@ -153,7 +201,10 @@
 			"latitude": 18.5476,
 			"longitude": 73.8185,
 			"x_km": -3.968,
-			"y_km": 2.145
+			"y_km": 2.145,
+			"address": "Chavan Nagar, Pune, Maharashtra 411007",
+			"info": "Know before you go: Google Maps lists no amenity or accessibility details for this pin; plan ahead if you need restrooms or step-free access.",
+			"type": "Station on Pune Metro Line 3 serving the Sakal Nagar / Aundh area."
 		},
 		{
 			"station_number": 18,
@@ -161,7 +212,10 @@
 			"latitude": 18.55124,
 			"longitude": 73.82611,
 			"x_km": -3.164,
-			"y_km": 2.55
+			"y_km": 2.55,
+			"address": "Ganeshkhind, Aundh, Pune, Maharashtra 411007",
+			"info": "Know before you go: Google Maps campus details note free parking and wheelchair-accessible parking, but state no wheelchair-accessible entrance; verify dedicated station entry/exit gates before arriving.",
+			"type": "Station on Pune Metro Line 3 near Savitribai Phule Pune University on Ganeshkhind Rd."
 		},
 		{
 			"station_number": 19,
@@ -169,7 +223,10 @@
 			"latitude": 18.53669,
 			"longitude": 73.83644,
 			"x_km": -2.074,
-			"y_km": 0.931
+			"y_km": 0.931,
+			"address": "GRPP+MH5, opp. E-SQUARE Leisure, Model Colony, Shivajinagar, Pune, Maharashtra 411016",
+			"info": "Know before you go: Google Maps lists restroom, wheelchair-accessible entrance, wheelchair-accessible parking lot, and wheelchair-accessible restroom.",
+			"type": "Station on Pune Metro Line 3 opposite E-SQUARE Leisure in Model Colony, Shivajinagar."
 		},
 		{
 			"station_number": 20,
@@ -177,7 +234,10 @@
 			"latitude": 18.5342,
 			"longitude": 73.8436,
 			"x_km": -1.318,
-			"y_km": 0.653
+			"y_km": 0.653,
+			"address": "1109, University Rd, Modibaug, Model Colony, Shivajinagar, Pune, Maharashtra 411016",
+			"info": "Know before you go: No specific accessibility or restroom tags are listed on Google Maps; University Rd sees brisk commuter and student traffic.",
+			"type": "Station on Pune Metro Line 3 along University Rd near College of Agriculture in Shivajinagar."
 		},
 		{
 			"station_number": 21,
@@ -186,7 +246,10 @@
 			"longitude": 73.84997,
 			"x_km": -0.646,
 			"y_km": 0.44,
-			"interchange_id": "shivaji_nagar"
+			"interchange_id": "shivaji_nagar",
+			"address": "Narveer Tanaji Wadi, Shivajinagar, Pune, Maharashtra 411005",
+			"info": "Know before you go: Google Maps lists restroom availability; check interchange and transfer arrangements if connecting to Pune Metro's Purple Line.",
+			"type": "Central Shivajinagar station on Pune Metro Line 3 in Narveer Tanaji Wadi."
 		},
 		{
 			"station_number": 22,
@@ -195,7 +258,10 @@
 			"longitude": 73.85609,
 			"x_km": 0,
 			"y_km": 0,
-			"interchange_id": "district_court"
+			"interchange_id": "district_court",
+			"address": "Kamgar Putala Vasahat, Shivajinagar, Pune, Maharashtra 411005",
+			"info": "Know before you go: Google Maps lists restroom, wheelchair-accessible entrance, wheelchair-accessible parking lot, wheelchair-accessible restroom, wheelchair-accessible seating, and free/paid parking; expect busy interchange footfall.",
+			"type": "Eastern terminus and interchange hub of Pune Metro Line 3 (connecting with the Purple and Aqua lines) in Shivajinagar."
 		}
 	]
 }
