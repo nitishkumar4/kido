@@ -238,6 +238,16 @@
 			"y_km": 2.468,
 			"address": "Kharadi Chowk, Kharadi, Pune, Maharashtra 411014",
 			"info": "Eastern terminal station (approved/upcoming) of Pune Metro Line 4 in Kharadi. Know before you go: Indicative station placement near Kharadi's IT and commercial corridor; heavy peak-hour traffic is common in Kharadi."
+		},
+		{
+			"station_number": 23,
+			"name": "Kharadi Bypass",
+			"latitude": 18.5752,
+			"longitude": 73.9365,
+			"x_km": 8.487,
+			"y_km": 5.218,
+			"address": "Pune–Ahmednagar Rd, Kharadi Bypass Junction, Kharadi, Pune, Maharashtra 411014",
+			"info": "Shared interchange station with Aqua Line at Kharadi Bypass. Orange Line 4 continues east/north from Kharadi Chowk to this station."
 		}
 	]
 }
