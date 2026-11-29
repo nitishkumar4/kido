@@ -195,14 +195,14 @@ final class MetroView extends View {
 					paint.setColor(PINK);
 					canvas.drawCircle(x, y, 19, paint);
 				}
-				if (active || Math.abs(x - cx) < 300 && Math.abs(y - cy) < 150) {
+				if (active || Math.abs(i - selectedIndex) == 1) {
 					paint.setStyle(Paint.Style.FILL);
 					paint.setColor(active ? WHITE : 0xFFB9AEBB);
 					paint.setTypeface(Typeface.create("sans-serif", active ? Typeface.BOLD : Typeface.NORMAL));
 					paint.setTextSize(active ? 19 : 15);
-					String label = station.number + "  " + station.name;
+					String label = active ? station.name : String.format(Locale.ROOT, "%02d", station.number);
 					float labelX = x + 16;
-					if (labelX > plot.right - 330) labelX = x - 330;
+					if (labelX > plot.right - 330) labelX = x - (active ? 330 : 42);
 					canvas.drawText(label, labelX, y - 13, paint);
 				}
 			}
