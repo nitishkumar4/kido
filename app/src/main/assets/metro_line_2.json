@@ -122,13 +122,15 @@
 		{
 			"station_number": 11,
 			"name": "District Court Pune (Civil Court)",
-			"latitude": 18.52689,
-			"longitude": 73.85802,
-			"x_km": 0.204,
-			"y_km": -0.16,
+			"latitude": 18.52833,
+			"longitude": 73.85609,
+			"x_km": 0,
+			"y_km": 0,
 			"address": "Kamgar Putala Vasahat, Nyaymurti Ranade Path, Shivajinagar, Pune, Maharashtra 411005",
 			"info": "Operational elevated/multi-level interchange hub on Pune Metro Line 2 connecting with the Purple Line and Pink Line. Know before you go: Full wheelchair accessibility, lifts, escalators, restrooms, and parking available; follow station signage carefully when switching lines.",
-			"interchange_id": "district_court"
+			"interchange_id": "district_court",
+			"source_latitude": 18.52689,
+			"source_longitude": 73.85802
 		},
 		{
 			"station_number": 12,
