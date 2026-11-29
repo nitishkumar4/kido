@@ -62,6 +62,7 @@ final class MetroView extends View {
 	private boolean detailsExpanded;
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
+	private static final int AQUA = 0xFF00B8D9;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
 	private static final int PANEL = 0xCC0A080D;
@@ -73,6 +74,7 @@ final class MetroView extends View {
 		setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 		loadLine(context, "metro_line_3.json", "line_3", "Pink Line", PINK, 21);
 		loadLine(context, "metro_line_1.json", "line_1", "Purple Line", PURPLE, 14);
+		loadLine(context, "metro_line_2.json", "line_2", "Aqua Line", AQUA, 10);
 	}
 
 	boolean movePrevious() {
@@ -99,13 +101,25 @@ final class MetroView extends View {
 		Station station = current != null ? current.selected() : null;
 		int targetIndex = (focusedLine + (next ? 1 : lines.size() - 1)) % lines.size();
 		Line target = lines.get(targetIndex);
-		if (station != null && !station.interchangeId.isEmpty()) {
+		if (station != null) {
+			int nearest = 0;
+			double nearestDistance = Double.MAX_VALUE;
 			for (int i = 0; i < target.stations.size(); i++) {
-				if (station.interchangeId.equals(target.stations.get(i).interchangeId)) {
-					target.selectedIndex = i;
+				Station candidate = target.stations.get(i);
+				if (!station.interchangeId.isEmpty() && station.interchangeId.equals(candidate.interchangeId)) {
+					nearest = i;
+					nearestDistance = -1;
 					break;
 				}
+				double dx = candidate.xKm - station.xKm;
+				double dy = candidate.yKm - station.yKm;
+				double distance = dx * dx + dy * dy;
+				if (distance < nearestDistance) {
+					nearestDistance = distance;
+					nearest = i;
+				}
 			}
+			target.selectedIndex = nearest;
 		}
 		focusedLine = targetIndex;
 		detailsExpanded = false;
@@ -209,8 +223,10 @@ final class MetroView extends View {
 		canvas.setDrawFilter(null);
 		paint.setColor(PURPLE);
 		canvas.drawText("PURPLE", 1475, 402, paint);
+		paint.setColor(AQUA);
+		canvas.drawText("AQUA", 1625, 402, paint);
 		paint.setColor(getLineColor());
-		canvas.drawCircle(focusedLine == 0 ? 1344 : 1459, 395, 4, paint);
+		canvas.drawCircle(focusedLine == 0 ? 1344 : focusedLine == 1 ? 1459 : 1609, 395, 4, paint);
 	}
 
 	private void drawGraph(Canvas canvas) {
