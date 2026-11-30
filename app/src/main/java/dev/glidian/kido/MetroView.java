@@ -560,7 +560,7 @@ final class MetroView extends FrameLayout {
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(15);
 			paint.setTextAlign(Paint.Align.CENTER);
-			paint.setColor(Kido.withAlpha(Kido.CREAM, 0.72f));
+			paint.setColor(Kido.withAlpha(Kido.CREAM, 0.42f));
 			paint.setShadowLayer(3, 0, 1, 0xDD000000);
 
 			for (MapLabel label : mapLabels) {
