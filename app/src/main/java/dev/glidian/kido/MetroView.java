@@ -46,14 +46,15 @@ final class MetroView extends FrameLayout {
 	}
 
 	private static final class Line {
-		final String id, name;
+		final String id, name, direction;
 		final int color;
 		final List<Station> stations = new ArrayList<>();
 		int selectedIndex;
 
-		Line(String id, String name, int color) {
+		Line(String id, String name, String direction, int color) {
 			this.id = id;
 			this.name = name;
+			this.direction = direction;
 			this.color = color;
 		}
 
@@ -270,14 +271,16 @@ final class MetroView extends FrameLayout {
 			String row;
 			while ((row = reader.readLine()) != null) source.append(row);
 			JSONObject root = new JSONObject(source.toString());
-			line = new Line(id, name, color);
+			JSONObject metadata = root.optJSONObject("line");
+			String direction = metadata != null ? metadata.optString("direction", "") : "";
+			line = new Line(id, name, direction, color);
 			JSONArray array = root.getJSONArray("stations");
 			for (int i = 0; i < array.length(); i++) {
 				JSONObject station = array.optJSONObject(i);
 				if (station != null) line.stations.add(new Station(station));
 			}
 		} catch (Exception ignored) {
-			line = new Line(id, name, color);
+			line = new Line(id, name, "", color);
 		}
 		line.selectedIndex = Math.min(initialIndex, Math.max(0, line.stations.size() - 1));
 		lines.add(line);
@@ -439,10 +442,7 @@ final class MetroView extends FrameLayout {
 		}
 		stationFooter.setText(station.name.toUpperCase(Locale.ROOT));
 		stationFooter.setTextColor(line.color);
-		Station first = line.stations.get(0);
-		Station last = line.stations.get(line.stations.size() - 1);
-		routeEndpoints.setText(first.name.toUpperCase(Locale.ROOT) + "  >  "
-				+ last.name.toUpperCase(Locale.ROOT));
+		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
