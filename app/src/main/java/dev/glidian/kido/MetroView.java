@@ -3,6 +3,7 @@ package dev.glidian.kido;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -46,15 +47,19 @@ final class MetroView extends FrameLayout {
 	}
 
 	private static final class Line {
-		final String id, name, direction;
+		final String id, name, direction, hudKanji, mapKanji, colorName;
 		final int color;
 		final List<Station> stations = new ArrayList<>();
 		int selectedIndex;
 
-		Line(String id, String name, String direction, int color) {
+		Line(String id, String name, String direction, String hudKanji,
+				String mapKanji, String colorName, int color) {
 			this.id = id;
 			this.name = name;
 			this.direction = direction;
+			this.hudKanji = hudKanji;
+			this.mapKanji = mapKanji;
+			this.colorName = colorName;
 			this.color = color;
 		}
 
@@ -90,11 +95,11 @@ final class MetroView extends FrameLayout {
 		setFocusableInTouchMode(true);
 		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 
-		loadLine(context, "metro_line_3.json", "line_3", "Pink Line", PINK, 21);
-		loadLine(context, "metro_line_1.json", "line_1", "Purple Line", PURPLE, 14);
-		loadLine(context, "metro_line_2.json", "line_2", "Aqua Line", AQUA, 10);
-		loadLine(context, "metro_line_4.json", "line_4", "Orange Line 4", ORANGE, 9);
-		loadLine(context, "metro_line_4a.json", "line_4a", "Yellow Line 4A", YELLOW, 4);
+		loadLine(context, "metro_line_3.json", 21);
+		loadLine(context, "metro_line_1.json", 14);
+		loadLine(context, "metro_line_2.json", 10);
+		loadLine(context, "metro_line_4.json", 9);
+		loadLine(context, "metro_line_4a.json", 4);
 
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
@@ -246,14 +251,7 @@ final class MetroView extends FrameLayout {
 
 	String getLineKanji() {
 		Line line = focused();
-		if (line == null) return "路線";
-		switch (line.id) {
-			case "line_3": return "桃色線";
-			case "line_1": return "紫色線";
-			case "line_2": return "水色線";
-			case "line_4a": return "黄色線";
-			default: return "橙色線";
-		}
+		return line != null ? line.hudKanji : "路線";
 	}
 
 	String getLineName() {
@@ -285,7 +283,7 @@ final class MetroView extends FrameLayout {
 		
 	}
 
-	private void loadLine(Context context, String asset, String id, String name, int color, int initialIndex) {
+	private void loadLine(Context context, String asset, int initialIndex) {
 		Line line;
 		try (InputStream input = context.getAssets().open(asset);
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
@@ -293,16 +291,22 @@ final class MetroView extends FrameLayout {
 			String row;
 			while ((row = reader.readLine()) != null) source.append(row);
 			JSONObject root = new JSONObject(source.toString());
-			JSONObject metadata = root.optJSONObject("line");
-			String direction = metadata != null ? metadata.optString("direction", "") : "";
-			line = new Line(id, name, direction, color);
+			JSONObject metadata = root.getJSONObject("line");
+			String id = metadata.getString("id");
+			String name = metadata.getString("name");
+			String direction = metadata.optString("direction", "");
+			String hudKanji = metadata.optString("hud_kanji", "路線");
+			String mapKanji = metadata.optString("map_kanji", "");
+			String colorName = metadata.optString("color_name", "");
+			int color = Color.parseColor(metadata.getString("color"));
+			line = new Line(id, name, direction, hudKanji, mapKanji, colorName, color);
 			JSONArray array = root.getJSONArray("stations");
 			for (int i = 0; i < array.length(); i++) {
 				JSONObject station = array.optJSONObject(i);
 				if (station != null) line.stations.add(new Station(station));
 			}
 		} catch (Exception ignored) {
-			line = new Line(id, name, "", color);
+			line = new Line(asset, "METRO DATA UNAVAILABLE", "", "路線", "", "", WHITE);
 		}
 		line.selectedIndex = Math.min(initialIndex, Math.max(0, line.stations.size() - 1));
 		lines.add(line);
@@ -666,36 +670,9 @@ final class MetroView extends FrameLayout {
 			Line line = focused();
 			if (line == null) return;
 
-			String kanji;
-			String route;
-			String colorName;
-			switch (line.id) {
-				case "line_3":
-					kanji = "桃";
-					route = "LINE 3";
-					colorName = "PINK";
-					break;
-				case "line_1":
-					kanji = "紫";
-					route = "LINE 1";
-					colorName = "PURPLE";
-					break;
-				case "line_2":
-					kanji = "青";
-					route = "LINE 2";
-					colorName = "AQUA";
-					break;
-				case "line_4a":
-					kanji = "黄";
-					route = "YELLOW LINE";
-					colorName = "YELLOW";
-					break;
-				default:
-					kanji = "橙";
-					route = "ORANGE LINE";
-					colorName = "ORANGE";
-					break;
-			}
+			String kanji = line.mapKanji;
+			String route = line.name.toUpperCase(Locale.ROOT);
+			String colorName = line.colorName;
 
 			float x = plot.left + 24;
 			float y = plot.top + 24;
