@@ -143,8 +143,10 @@ final class MetroView extends FrameLayout {
 		stationFooter.addView(longitudeTag);
 		place(stationFooter, 122, 966, 350, 34);
 
-		controls = label("LEFT / RIGHT // STATION     UP / DOWN // LINE     CH + / - // ZOOM     OK // DETAILS",
-				Kido.mono, 20, Kido.DIM, 0.08f);
+		controls = label("LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS",
+				Kido.mono, 18, Kido.DIM, 0.02f);
+		controls.setSingleLine(true);
+		controls.setEllipsize(android.text.TextUtils.TruncateAt.END);
 		place(controls, 500, 966, 1000, 34);
 		controls.setGravity(Gravity.CENTER);
 
@@ -455,7 +457,7 @@ final class MetroView extends FrameLayout {
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
-				: "LEFT / RIGHT // STATION     UP / DOWN // LINE     CH + / - // ZOOM     OK // DETAILS");
+				: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS");
 	}
 
 	private TextView createCoordinateTag(Context context) {
@@ -657,27 +659,27 @@ final class MetroView extends FrameLayout {
 			String colorName;
 			switch (line.id) {
 				case "line_3":
-					kanji = "桃色線";
+					kanji = "桃";
 					route = "LINE 3";
 					colorName = "PINK";
 					break;
 				case "line_1":
-					kanji = "紫色線";
+					kanji = "紫";
 					route = "LINE 1";
 					colorName = "PURPLE";
 					break;
 				case "line_2":
-					kanji = "水色線";
+					kanji = "青";
 					route = "LINE 2";
 					colorName = "AQUA";
 					break;
 				case "line_4a":
-					kanji = "黄色線";
+					kanji = "黄";
 					route = "LINE 4A";
 					colorName = "YELLOW";
 					break;
 				default:
-					kanji = "橙色線";
+					kanji = "橙";
 					route = "LINE 4";
 					colorName = "ORANGE";
 					break;
