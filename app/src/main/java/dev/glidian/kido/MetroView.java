@@ -487,7 +487,7 @@ final class MetroView extends FrameLayout {
 			paint.setColor(Kido.LINE);
 			canvas.drawRect(plot, paint);
 			paint.setStrokeWidth(3);
-			paint.setColor(0xAA827783);
+			paint.setColor(Kido.DIM);
 			float corner = 34;
 			canvas.drawLine(plot.left, plot.top, plot.left + corner, plot.top, paint);
 			canvas.drawLine(plot.left, plot.top, plot.left, plot.top + corner, paint);
@@ -640,7 +640,7 @@ final class MetroView extends FrameLayout {
 			paint.setColor(line.color);
 			canvas.drawLine(x + 112, y + 111, x + 232, y + 111, paint);
 			paint.setStrokeWidth(1);
-			paint.setColor(0x6659616F);
+			paint.setColor(Kido.LINE);
 			canvas.drawLine(x + 112, y + 119, x + 196, y + 119, paint);
 		}
 
@@ -651,7 +651,7 @@ final class MetroView extends FrameLayout {
 
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(2);
-			paint.setColor(0x887F7783);
+			paint.setColor(Kido.LINE);
 			canvas.drawCircle(cx, cy, radius, paint);
 			canvas.drawLine(cx, cy - radius - 7, cx, cy + radius + 7, paint);
 			canvas.drawLine(cx - radius - 7, cy, cx + radius + 7, cy, paint);
@@ -688,7 +688,7 @@ final class MetroView extends FrameLayout {
 			// Minimal MAGI-style corner marks, with no backing panel.
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(1.2f);
-			paint.setColor(0x9959616F);
+			paint.setColor(Kido.LINE);
 			canvas.drawLine(left, top, left + 18, top, paint);
 			canvas.drawLine(left, top, left, top + 12, paint);
 			canvas.drawLine(right - 18, bottom, right, bottom, paint);
@@ -698,7 +698,7 @@ final class MetroView extends FrameLayout {
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeCap(Paint.Cap.SQUARE);
 			paint.setStrokeWidth(5);
-			paint.setColor(0x6659616F);
+			paint.setColor(Kido.LINE);
 			canvas.drawLine(x, y, x + length, y, paint);
 			paint.setStrokeWidth(2.5f);
 			paint.setColor(Kido.AMBER);
@@ -706,6 +706,7 @@ final class MetroView extends FrameLayout {
 			paint.setStrokeWidth(2);
 			canvas.drawLine(x, y - 8, x, y + 8, paint);
 			canvas.drawLine(x + length, y - 8, x + length, y + 8, paint);
+			paint.setColor(Kido.ORANGE);
 			canvas.drawLine(x + length / 2f, y - 4, x + length / 2f, y + 4, paint);
 
 			paint.setStyle(Paint.Style.FILL);
@@ -731,7 +732,7 @@ final class MetroView extends FrameLayout {
 			// Open-corner instrument frame, matching the scale's MAGI treatment.
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(1.2f);
-			paint.setColor(0x9959616F);
+			paint.setColor(Kido.LINE);
 			canvas.drawLine(x, top, x + 14, top, paint);
 			canvas.drawLine(x, top, x, top + 10, paint);
 			canvas.drawLine(x + width + 82, top + 46, x + width + 96, top + 46, paint);
@@ -750,14 +751,14 @@ final class MetroView extends FrameLayout {
 
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(3);
-			paint.setColor(0x6659616F);
+			paint.setColor(Kido.LINE);
 			canvas.drawLine(x + 2, barY, x + width, barY, paint);
 			paint.setStrokeWidth(3.5f);
 			paint.setColor(Kido.AMBER);
 			canvas.drawLine(x + 2, barY, x + 2 + fill, barY, paint);
 
 			paint.setStrokeWidth(1);
-			paint.setColor(0xAA827783);
+			paint.setColor(Kido.DIM);
 			for (int i = 0; i <= 8; i++) {
 				float tickX = x + 2 + width * i / 8f;
 				float tickHeight = i % 2 == 0 ? 7 : 4;
@@ -765,7 +766,7 @@ final class MetroView extends FrameLayout {
 			}
 
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(Kido.AMBER);
+			paint.setColor(Kido.ORANGE);
 			canvas.drawCircle(x + 2 + fill, barY, 4, paint);
 			paint.setColor(Kido.DIM);
 			paint.setTextSize(9);
