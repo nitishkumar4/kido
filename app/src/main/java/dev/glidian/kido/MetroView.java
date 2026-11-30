@@ -398,28 +398,38 @@ final class MetroView extends FrameLayout {
 			vectorPaint.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
 			vectorPaint.setTextAlign(Paint.Align.LEFT);
 			vectorPaint.setStyle(Paint.Style.FILL);
-			vectorPaint.setTextSize(11);
-			vectorPaint.setColor(Kido.DIM);
-			canvas.drawText("ROUTE VECTOR  /  ACTIVE", 0, 12, vectorPaint);
-
 			vectorPaint.setTextSize(19);
 			vectorPaint.setColor(Kido.CREAM);
-			canvas.drawText(activeLine.direction.toUpperCase(Locale.ROOT), 0, 36, vectorPaint);
+			canvas.drawText(activeLine.direction.toUpperCase(Locale.ROOT), 0, 20, vectorPaint);
+
+			float pathStart = 0;
+			float pathEnd = 688;
+			float pathY = 32;
+			float progress = activeLine.stations.size() <= 1 ? 0f
+					: activeLine.selectedIndex / (float) (activeLine.stations.size() - 1);
+			float markerX = pathStart + (pathEnd - pathStart) * progress;
 
 			vectorPaint.setStyle(Paint.Style.STROKE);
 			vectorPaint.setStrokeWidth(1.5f);
 			vectorPaint.setColor(Kido.LINE);
-			canvas.drawLine(0, 47, 688, 47, vectorPaint);
-			vectorPaint.setStrokeWidth(2.5f);
+			canvas.drawLine(pathStart, pathY, pathEnd, pathY, vectorPaint);
+			vectorPaint.setStrokeWidth(3f);
 			vectorPaint.setColor(activeLine.color);
-			canvas.drawLine(0, 47, 112, 47, vectorPaint);
-			canvas.drawLine(676, 47, 688, 47, vectorPaint);
-			canvas.drawLine(681, 42, 688, 47, vectorPaint);
-			canvas.drawLine(681, 52, 688, 47, vectorPaint);
+			canvas.drawLine(pathStart, pathY, markerX, pathY, vectorPaint);
+			canvas.drawLine(676, pathY - 5, 688, pathY, vectorPaint);
+			canvas.drawLine(676, pathY + 5, 688, pathY, vectorPaint);
 
 			vectorPaint.setStyle(Paint.Style.FILL);
 			vectorPaint.setColor(activeLine.color);
-			canvas.drawRect(0, 43, 5, 51, vectorPaint);
+			canvas.drawCircle(markerX, pathY, 5, vectorPaint);
+			vectorPaint.setColor(Kido.CREAM);
+			canvas.drawCircle(markerX, pathY, 2, vectorPaint);
+
+			vectorPaint.setTextSize(11);
+			vectorPaint.setColor(Kido.DIM);
+			String position = String.format(Locale.ROOT, "ROUTE VECTOR  /  ACTIVE     STATION %02d / %02d",
+					activeLine.selectedIndex + 1, activeLine.stations.size());
+			canvas.drawText(position, 0, 54, vectorPaint);
 			canvas.restore();
 		}
 	}
