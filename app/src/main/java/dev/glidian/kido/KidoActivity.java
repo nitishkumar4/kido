@@ -1864,7 +1864,8 @@ public class KidoActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (zone == 6 && metroView != null) {
-            if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
+            if (metroView.isDetailsExpanded()) metroView.toggleDetails();
+            else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
             return;
         }
         if (zone == 5 && calendarView != null) {
