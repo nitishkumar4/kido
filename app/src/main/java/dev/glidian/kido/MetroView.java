@@ -244,6 +244,18 @@ final class MetroView extends FrameLayout {
 		return line != null ? line.selected() : null;
 	}
 
+	String getLineKanji() {
+		Line line = focused();
+		if (line == null) return "路線";
+		switch (line.id) {
+			case "line_3": return "桃色線";
+			case "line_1": return "紫色線";
+			case "line_2": return "水色線";
+			case "line_4a": return "黄色線";
+			default: return "橙色線";
+		}
+	}
+
 	String getLineName() {
 		Line line = focused();
 		return line != null ? line.name.toUpperCase(Locale.ROOT) : "METRO";
