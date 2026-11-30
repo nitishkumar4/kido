@@ -27,12 +27,13 @@ import java.util.Locale;
 final class MetroView extends FrameLayout {
 	static final class Station {
 		final int number;
-		final String name, address, info, interchangeId;
+		final String name, type, address, info, interchangeId;
 		final double latitude, longitude, xKm, yKm;
 
 		Station(JSONObject json) {
 			number = json.optInt("station_number");
 			name = json.optString("name");
+			type = json.optString("type");
 			address = json.optString("address");
 			info = json.optString("info");
 			interchangeId = json.optString("interchange_id", "");
@@ -74,6 +75,7 @@ final class MetroView extends FrameLayout {
 	private final TraceView frame;
 	private final View accent;
 	private final TextView routeMeta, stationName, coordinates, details, controls, neighbor;
+	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
 	private boolean detailsExpanded;
@@ -141,6 +143,12 @@ final class MetroView extends FrameLayout {
 		neighbor.setGravity(Gravity.END);
 		place(neighbor, 1510, 1006, 298, 34);
 
+		detailsOverlay = new FrameLayout(context);
+		detailsOverlay.setPivotX(Kido.px(960));
+		detailsOverlay.setPivotY(Kido.px(650));
+		detailsOverlay.setVisibility(View.GONE);
+		addView(detailsOverlay, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+
 		updateReadout();
 	}
 
@@ -149,6 +157,7 @@ final class MetroView extends FrameLayout {
 		if (line == null || line.selectedIndex <= 0) return false;
 		line.selectedIndex--;
 		detailsExpanded = false;
+		hideDetailsImmediately();
 		updateReadout();
 		mapCanvas.invalidate();
 		return true;
@@ -208,6 +217,8 @@ final class MetroView extends FrameLayout {
 
 	void toggleDetails() {
 		detailsExpanded = !detailsExpanded;
+		if (detailsExpanded) showDetails();
+		else hideDetails();
 		updateReadout();
 	}
 
@@ -275,6 +286,86 @@ final class MetroView extends FrameLayout {
 		return String.format(Locale.ROOT, "%02d ROUTES  //  %03d STATION RECORDS", lines.size(), stations);
 	}
 
+
+	private FrameLayout.LayoutParams panelParams(int x, int y, int width, int height) {
+		FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+				Kido.px(width), Kido.px(height));
+		params.leftMargin = Kido.px(x);
+		params.topMargin = Kido.px(y);
+		return params;
+	}
+
+	private View createInfoPanel(Context context, String eyebrow, String heading,
+			String content, int color) {
+		LinearLayout panel = new LinearLayout(context);
+		panel.setOrientation(LinearLayout.VERTICAL);
+		panel.setPadding(Kido.px(24), Kido.px(22), Kido.px(24), Kido.px(20));
+		GradientDrawable background = new GradientDrawable();
+		background.setColor(0xF20A0D15);
+		background.setCornerRadius(Kido.px(8));
+		background.setStroke(Kido.px(2), (color & 0x00FFFFFF) | 0xCC000000);
+		panel.setBackground(background);
+		TextView tag = label(eyebrow, Kido.mono, 17, color, 0.08f);
+		panel.addView(tag, new LinearLayout.LayoutParams(-1, Kido.px(26)));
+		TextView title = label(heading, Kido.condBold, 23, WHITE, 0.04f);
+		LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, Kido.px(34));
+		titleParams.topMargin = Kido.px(12);
+		panel.addView(title, titleParams);
+		View rule = new View(context);
+		rule.setBackgroundColor((color & 0x00FFFFFF) | 0x77000000);
+		LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(-1, Kido.px(2));
+		ruleParams.topMargin = Kido.px(12);
+		ruleParams.bottomMargin = Kido.px(16);
+		panel.addView(rule, ruleParams);
+		TextView body = label(content, Kido.mono, 18, Kido.CREAM, 0.01f);
+		body.setLineSpacing(Kido.px(5), 1f);
+		body.setMaxLines(7);
+		body.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		panel.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
+		return panel;
+	}
+
+	private void showDetails() {
+		Station station = getSelectedStation();
+		Line line = focused();
+		if (station == null || line == null) return;
+		detailsOverlay.removeAllViews();
+		View scrim = new View(getContext());
+		scrim.setBackgroundColor(0xB8000000);
+		detailsOverlay.addView(scrim, panelParams(100, 438, 1720, 390));
+		detailsOverlay.addView(createInfoPanel(getContext(), "01  /  TYPE",
+				"STATION CLASSIFICATION", station.type, line.color),
+				panelParams(112, 500, 536, 300));
+		detailsOverlay.addView(createInfoPanel(getContext(), "02  /  ADDRESS",
+				"LOCATION REFERENCE", station.address, PURPLE),
+				panelParams(692, 500, 536, 300));
+		detailsOverlay.addView(createInfoPanel(getContext(), "03  /  KNOW BEFORE YOU GO",
+				"TRAVEL INFORMATION", station.info, ORANGE),
+				panelParams(1272, 500, 536, 300));
+		detailsOverlay.setVisibility(View.VISIBLE);
+		detailsOverlay.animate().cancel();
+		detailsOverlay.setAlpha(0f);
+		detailsOverlay.setScaleX(0.985f);
+		detailsOverlay.setScaleY(0.985f);
+		detailsOverlay.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260)
+				.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
+				.start();
+	}
+
+	private void hideDetails() {
+		detailsOverlay.animate().cancel();
+		detailsOverlay.animate().alpha(0f).scaleX(0.99f).scaleY(0.99f).setDuration(180)
+				.withEndAction(() -> detailsOverlay.setVisibility(View.GONE)).start();
+	}
+
+	private void hideDetailsImmediately() {
+		detailsOverlay.animate().cancel();
+		detailsOverlay.setAlpha(0f);
+		detailsOverlay.setScaleX(1f);
+		detailsOverlay.setScaleY(1f);
+		detailsOverlay.setVisibility(View.GONE);
+	}
+
 	private void updateReadout() {
 		Line line = focused();
 		Station station = getSelectedStation();
@@ -291,11 +382,10 @@ final class MetroView extends FrameLayout {
 		coordinates.setText(String.format(Locale.ROOT,
 				"LAT %.5f   LON %.5f   X %+.2f KM   Y %+.2f KM   //   SCALE %.0f PX/KM",
 				station.latitude, station.longitude, station.xKm, station.yKm, zoom));
-		if (detailsExpanded) {
-			details.setText(station.address + "   //   " + station.info);
-		} else {
-			details.setText("OK  //  SHOW STATION ADDRESS AND LOCAL INFORMATION");
-		}
+		details.setText("");
+		controls.setText(detailsExpanded
+				? "OK / BACK  CLOSE STATION DATA"
+				: "LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS");
 	}
 
 	private TextView label(String value, Typeface face, int size, int color, float spacing) {
