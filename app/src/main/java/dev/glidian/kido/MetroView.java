@@ -46,14 +46,15 @@ final class MetroView extends FrameLayout {
 	}
 
 	private static final class Line {
-		final String id, name;
+		final String id, name, direction;
 		final int color;
 		final List<Station> stations = new ArrayList<>();
 		int selectedIndex;
 
-		Line(String id, String name, int color) {
+		Line(String id, String name, String direction, int color) {
 			this.id = id;
 			this.name = name;
+			this.direction = direction;
 			this.color = color;
 		}
 
@@ -252,19 +253,24 @@ final class MetroView extends FrameLayout {
 	}
 
 	private void loadLine(Context context, String asset, String id, String name, int color, int initialIndex) {
-		Line line = new Line(id, name, color);
+		String direction = "";
+		Line line;
 		try (InputStream input = context.getAssets().open(asset);
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
 			StringBuilder source = new StringBuilder();
 			String row;
 			while ((row = reader.readLine()) != null) source.append(row);
-			JSONArray array = new JSONObject(source.toString()).getJSONArray("stations");
+			JSONObject root = new JSONObject(source.toString());
+			JSONObject lineInfo = root.optJSONObject("line");
+			direction = lineInfo != null ? lineInfo.optString("direction", "") : "";
+			line = new Line(id, name, direction, color);
+			JSONArray array = root.getJSONArray("stations");
 			for (int i = 0; i < array.length(); i++) {
 				JSONObject station = array.optJSONObject(i);
 				if (station != null) line.stations.add(new Station(station));
 			}
 		} catch (Exception ignored) {
-			line.stations.clear();
+			line = new Line(id, name, direction, color);
 		}
 		line.selectedIndex = Math.min(initialIndex, Math.max(0, line.stations.size() - 1));
 		lines.add(line);
@@ -640,6 +646,16 @@ final class MetroView extends FrameLayout {
 			paint.setStrokeWidth(1);
 			paint.setColor(Kido.LINE);
 			canvas.drawLine(x + 112, y + 119, x + 196, y + 119, paint);
+
+			if (!line.direction.isEmpty()) {
+				paint.setStyle(Paint.Style.FILL);
+				paint.setTextSize(12);
+				paint.setColor(Kido.DIM);
+				canvas.drawText("DIRECTION", x + 112, y + 145, paint);
+				paint.setTextSize(17);
+				paint.setColor(Kido.CREAM);
+				canvas.drawText(line.direction, x + 112, y + 169, paint);
+			}
 		}
 
 		private void drawCompass(Canvas canvas) {
