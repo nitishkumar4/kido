@@ -1,0 +1,23 @@
+[
+	{ "label": "PUNE AIRPORT", "latitude": 18.5822, "longitude": 73.9197, "category": "transit" },
+	{ "label": "PUNE JUNCTION", "latitude": 18.5289, "longitude": 73.8744, "category": "transit" },
+	{ "label": "SWARGATE", "latitude": 18.5018, "longitude": 73.8636, "category": "transit" },
+	{ "label": "HINJEWADI IT PARK", "latitude": 18.5913, "longitude": 73.7389, "category": "it" },
+	{ "label": "KHARADI IT PARK", "latitude": 18.5515, "longitude": 73.9348, "category": "it" },
+	{ "label": "MAGARPATTA CITY", "latitude": 18.5158, "longitude": 73.9272, "category": "it" },
+	{ "label": "VIMAN NAGAR", "latitude": 18.5679, "longitude": 73.9143, "category": "it" },
+	{ "label": "PHOENIX MARKETCITY", "latitude": 18.5623, "longitude": 73.9167, "category": "mall" },
+	{ "label": "AMANORA MALL", "latitude": 18.5188, "longitude": 73.9361, "category": "mall" },
+	{ "label": "THE PAVILLION MALL", "latitude": 18.5328, "longitude": 73.8297, "category": "mall" },
+	{ "label": "RUBY HALL CLINIC", "latitude": 18.5336, "longitude": 73.8772, "category": "hospital" },
+	{ "label": "DEENANATH HOSPITAL", "latitude": 18.5024, "longitude": 73.8321, "category": "hospital" },
+	{ "label": "SHANIWAR WADA", "latitude": 18.5195, "longitude": 73.8553, "category": "landmark" },
+	{ "label": "AGA KHAN PALACE", "latitude": 18.5525, "longitude": 73.9015, "category": "landmark" },
+	{ "label": "PASHAN LAKE", "latitude": 18.5362, "longitude": 73.7885, "category": "nature" },
+	{ "label": "KHADAKWASLA DAM", "latitude": 18.4422, "longitude": 73.7676, "category": "nature" },
+	{ "label": "PARVATI HILL", "latitude": 18.4969, "longitude": 73.8465, "category": "nature" },
+	{ "label": "KOREGAON PARK", "latitude": 18.5362, "longitude": 73.8940, "category": "hub" },
+	{ "label": "FC ROAD", "latitude": 18.5226, "longitude": 73.8415, "category": "hub" },
+	{ "label": "BALEWADI HIGH STREET", "latitude": 18.5764, "longitude": 73.7764, "category": "hub" },
+	{ "label": "PUNE UNIVERSITY", "latitude": 18.5529, "longitude": 73.8246, "category": "hub" }
+]

@@ -80,30 +80,6 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
-	private static final List<MapLabel> MAP_LABELS = java.util.Arrays.asList(
-			new MapLabel("PUNE AIRPORT", 18.5822, 73.9197),
-			new MapLabel("PUNE JUNCTION", 18.5289, 73.8744),
-			new MapLabel("SWARGATE", 18.5018, 73.8636),
-			new MapLabel("HINJEWADI IT PARK", 18.5913, 73.7389),
-			new MapLabel("KHARADI IT PARK", 18.5515, 73.9348),
-			new MapLabel("MAGARPATTA CITY", 18.5158, 73.9272),
-			new MapLabel("VIMAN NAGAR", 18.5679, 73.9143),
-			new MapLabel("PHOENIX MARKETCITY", 18.5623, 73.9167),
-			new MapLabel("AMANORA MALL", 18.5188, 73.9361),
-			new MapLabel("THE PAVILLION MALL", 18.5328, 73.8297),
-			new MapLabel("RUBY HALL CLINIC", 18.5336, 73.8772),
-			new MapLabel("DEENANATH HOSPITAL", 18.5024, 73.8321),
-			new MapLabel("SHANIWAR WADA", 18.5195, 73.8553),
-			new MapLabel("AGA KHAN PALACE", 18.5525, 73.9015),
-			new MapLabel("PASHAN LAKE", 18.5362, 73.7885),
-			new MapLabel("KHADAKWASLA DAM", 18.4422, 73.7676),
-			new MapLabel("PARVATI HILL", 18.4969, 73.8465),
-			new MapLabel("KOREGAON PARK", 18.5362, 73.8940),
-			new MapLabel("FC ROAD", 18.5226, 73.8415),
-			new MapLabel("BALEWADI HIGH STREET", 18.5764, 73.7764),
-			new MapLabel("PUNE UNIVERSITY", 18.5529, 73.8246)
-	);
-
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
 	private static final int AQUA = 0xFF00B8D9;
@@ -114,6 +90,7 @@ final class MetroView extends FrameLayout {
 	private static final int PANEL = 0xE60A080D;
 
 	private final List<Line> lines = new ArrayList<>();
+	private final List<MapLabel> mapLabels = new ArrayList<>();
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
@@ -135,6 +112,7 @@ final class MetroView extends FrameLayout {
 		loadLine(context, "metro_line_2.json", 10);
 		loadLine(context, "metro_line_4.json", 9);
 		loadLine(context, "metro_line_4a.json", 4);
+		loadMapLabels(context);
 
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
@@ -345,6 +323,26 @@ final class MetroView extends FrameLayout {
 		}
 		line.selectedIndex = Math.min(initialIndex, Math.max(0, line.stations.size() - 1));
 		lines.add(line);
+	}
+
+	private void loadMapLabels(Context context) {
+		try (InputStream input = context.getAssets().open("pune_map_labels.json");
+				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
+			StringBuilder source = new StringBuilder();
+			String row;
+			while ((row = reader.readLine()) != null) source.append(row);
+			JSONArray array = new JSONArray(source.toString());
+			for (int i = 0; i < array.length(); i++) {
+				JSONObject item = array.optJSONObject(i);
+				if (item == null) continue;
+				String name = item.optString("label", "").trim();
+				if (name.isEmpty()) continue;
+				mapLabels.add(new MapLabel(name,
+						item.optDouble("latitude"), item.optDouble("longitude")));
+			}
+		} catch (Exception ignored) {
+			mapLabels.clear();
+		}
 	}
 
 	private String networkSummary() {
@@ -578,7 +576,7 @@ final class MetroView extends FrameLayout {
 			paint.setColor(Kido.withAlpha(Kido.CREAM, 0.72f));
 			paint.setShadowLayer(3, 0, 1, 0xDD000000);
 
-			for (MapLabel label : MAP_LABELS) {
+			for (MapLabel label : mapLabels) {
 				double xKm = (label.longitude - originLongitude) * longitudeScale;
 				double yKm = (label.latitude - originLatitude) * 111.32;
 				float x = cx + (float) (xKm - selected.xKm) * zoom;
