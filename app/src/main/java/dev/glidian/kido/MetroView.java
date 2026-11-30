@@ -593,7 +593,7 @@ final class MetroView extends FrameLayout {
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(30);
-			paint.setColor(WHITE);
+			paint.setColor(secondary);
 			canvas.drawText("STATION TYPE", x + 28, y + 119, paint);
 
 			paint.setTypeface(mono);
@@ -607,8 +607,8 @@ final class MetroView extends FrameLayout {
 
 			paint.setTypeface(mono);
 			paint.setTextSize(18);
-			paint.setColor(Kido.CREAM);
-			String remaining = station.type == null ? "" : station.type.trim();
+			paint.setColor(secondary);
+			String remaining = station.type == null ? "" : station.type.trim().toUpperCase(Locale.ROOT);
 			float textX = x + 28;
 			float baseline = y + 190;
 			float available = width - 56;
