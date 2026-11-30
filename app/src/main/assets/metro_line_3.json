@@ -4,7 +4,10 @@
 		"id": "line_3",
 		"name": "Pink Line",
 		"color": "#E91E8F",
-		"direction": "Maan to District Court"
+		"direction": "Maan to District Court",
+		"hud_kanji": "桃色線",
+		"map_kanji": "桃",
+		"color_name": "PINK"
 	},
 	"projection": {
 		"type": "equirectangular",
