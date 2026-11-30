@@ -115,7 +115,7 @@ final class MetroView extends FrameLayout {
 		title.setGravity(Gravity.BOTTOM);
 		title.addView(label("路線", Kido.mincho, 46, Kido.AMBER, 0));
 		title.addView(gap(18));
-		title.addView(label("METRO EXPLORER", Kido.condBold, 30, Kido.INK, 0.14f));
+		title.addView(label("METRO NAVIGATOR", Kido.condBold, 30, Kido.INK, 0.14f));
 		title.addView(gap(14));
 		title.addView(label("SEC-03", Kido.mono, 22, Kido.DIM, 0));
 		place(title, 120, 360, -1, 58);
@@ -657,27 +657,27 @@ final class MetroView extends FrameLayout {
 			String colorName;
 			switch (line.id) {
 				case "line_3":
-					kanji = "桃";
+					kanji = "桃色線";
 					route = "LINE 3";
 					colorName = "PINK";
 					break;
 				case "line_1":
-					kanji = "紫";
+					kanji = "紫色線";
 					route = "LINE 1";
 					colorName = "PURPLE";
 					break;
 				case "line_2":
-					kanji = "青";
+					kanji = "水色線";
 					route = "LINE 2";
 					colorName = "AQUA";
 					break;
 				case "line_4a":
-					kanji = "黄";
+					kanji = "黄色線";
 					route = "LINE 4A";
 					colorName = "YELLOW";
 					break;
 				default:
-					kanji = "橙";
+					kanji = "橙色線";
 					route = "LINE 4";
 					colorName = "ORANGE";
 					break;
