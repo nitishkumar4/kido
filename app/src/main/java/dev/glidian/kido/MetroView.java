@@ -97,13 +97,14 @@ final class MetroView extends FrameLayout {
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
 
 		frame = new TraceView(context);
-		place(frame, 30, 432, 1840, 640);
+		place(frame, 30, 432, 1840, 608);
 
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
 				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
 						Kido.withAlpha(Kido.RED, 0.55f)}));
 		accent.setPivotX(0);
+		accent.setScaleX(0f);
 		place(accent, 30, 344, 1500, 8);
 
 		LinearLayout title = new LinearLayout(context);
@@ -124,11 +125,12 @@ final class MetroView extends FrameLayout {
 
 		controls = label("LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS",
 				Kido.mono, 17, Kido.DIM, 0.045f);
-		place(controls, 112, 1010, 1420, 28);
+		place(controls, 500, 966, 1000, 34);
+		controls.setGravity(Gravity.CENTER);
 
-		neighbor = label("SYSTEM  ▶", Kido.condBold, 24, Kido.DIM, 0.12f);
+		neighbor = label("系統  SYSTEM  ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
 		neighbor.setGravity(Gravity.END);
-		place(neighbor, 1510, 1006, 298, 34);
+		place(neighbor, 122, 966, 1676, 34);
 
 		detailsOverlay = new FrameLayout(context);
 		detailsOverlay.setPivotX(Kido.px(960));
@@ -246,12 +248,7 @@ final class MetroView extends FrameLayout {
 		accent.animate().scaleX(1f).setDuration(560)
 				.setInterpolator(new android.view.animation.PathInterpolator(0.77f, 0f, 0.18f, 1f))
 				.start();
-		mapCanvas.animate().cancel();
-		mapCanvas.setAlpha(0f);
-		mapCanvas.setTranslationY(Kido.px(10));
-		mapCanvas.animate().alpha(1f).translationY(0).setDuration(440)
-				.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
-				.start();
+		
 	}
 
 	private void loadLine(Context context, String asset, String id, String name, int color, int initialIndex) {
@@ -479,7 +476,7 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawGraph(Canvas canvas) {
-			plot.set(112, 452, 1808, 982);
+			plot.set(112, 452, 1808, 952);
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(PANEL);
 			canvas.drawRoundRect(plot, 12, 12, paint);
