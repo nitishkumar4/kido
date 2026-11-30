@@ -29,7 +29,6 @@
 			"longitude": 73.7618,
 			"x_km": -9.952,
 			"y_km": 13.745,
-			"address": "Old Mumbai - Pune Hwy, Bhakti Shakti Chowk, Nigdi, Pimpri-Chinchwad, Maharashtra 411044",
 			"type": "Elevated northern terminal station (under construction) of Pune Metro Line 1 (Purple Line) at Bhakti Shakti Chowk in Nigdi."
 		},
 		{
@@ -39,7 +38,6 @@
 			"longitude": 73.7705,
 			"x_km": -9.034,
 			"y_km": 13.266,
-			"address": "Old Mumbai - Pune Hwy, Tilak Chowk, Nigdi, Pimpri-Chinchwad, Maharashtra 411044",
 			"type": "Elevated station (under construction) on Pune Metro Line 1 serving Nigdi Pradhikaran and Tilak Chowk along Old Mumbai-Pune Highway."
 		},
 		{
@@ -49,7 +47,6 @@
 			"longitude": 73.7815,
 			"x_km": -7.873,
 			"y_km": 12.709,
-			"address": "Old Mumbai - Pune Hwy, near Khandoba Mal Chowk, Akurdi, Pimpri-Chinchwad, Maharashtra 411035",
 			"type": "Elevated station (under construction) on Pune Metro Line 1 near Khandoba Mal Chowk in Akurdi."
 		},
 		{
@@ -59,7 +56,6 @@
 			"longitude": 73.7945,
 			"x_km": -6.501,
 			"y_km": 11.819,
-			"address": "Old Mumbai - Pune Hwy, Chinchwad Station Rd Junction, Chinchwad, Pimpri-Chinchwad, Maharashtra 411019",
 			"type": "Elevated station (under construction) on Pune Metro Line 1 near Chinchwad Railway Station on Old Mumbai-Pune Highway."
 		},
 		{
@@ -69,7 +65,6 @@
 			"longitude": 73.8031,
 			"x_km": -5.593,
 			"y_km": 11.151,
-			"address": "Old Mumbai - Pune Hwy, opposite PCMC Main Building, Pimpri, Pimpri-Chinchwad, Maharashtra 411018",
 			"type": "Operational elevated station on Pune Metro Line 1 opposite Pimpri-Chinchwad Municipal Corporation (PCMC) headquarters."
 		},
 		{
@@ -79,7 +74,6 @@
 			"longitude": 73.8124,
 			"x_km": -4.611,
 			"y_km": 10.238,
-			"address": "Old Mumbai - Pune Hwy, Sant Tukaram Nagar, Pimpri, Pimpri-Chinchwad, Maharashtra 411018",
 			"type": "Operational elevated station on Pune Metro Line 1 near Vallabhnagar ST Bus Stand and YCM Hospital."
 		},
 		{
@@ -89,7 +83,6 @@
 			"longitude": 73.8214,
 			"x_km": -3.662,
 			"y_km": 9.047,
-			"address": "Old Mumbai - Pune Hwy, Nashik Phata Flyover Junction, Kasarwadi, Pimpri-Chinchwad, Maharashtra 411034",
 			"type": "Operational elevated station on Pune Metro Line 1 at the busy Nashik Phata junction connecting Pune-Nashik Highway."
 		},
 		{
@@ -99,7 +92,6 @@
 			"longitude": 73.8239,
 			"x_km": -3.398,
 			"y_km": 7.989,
-			"address": "Old Mumbai - Pune Hwy, near Kasarwadi Railway Station, Kasarwadi, Pimpri-Chinchwad, Maharashtra 411034",
 			"type": "Operational elevated station on Pune Metro Line 1 adjacent to Kasarwadi Suburban Railway Station."
 		},
 		{
@@ -109,7 +101,6 @@
 			"longitude": 73.8286,
 			"x_km": -2.902,
 			"y_km": 6.843,
-			"address": "Old Mumbai - Pune Hwy, Phugewadi, Dapodi, Pimpri-Chinchwad, Maharashtra 411012",
 			"type": "Operational elevated station on Pune Metro Line 1 serving Phugewadi and Dapodi border neighborhoods."
 		},
 		{
@@ -119,7 +110,6 @@
 			"longitude": 73.8331,
 			"x_km": -2.427,
 			"y_km": 5.652,
-			"address": "Old Mumbai - Pune Hwy, near Dapodi Railway Station, Dapodi, Pune, Maharashtra 411012",
 			"type": "Operational elevated station on Pune Metro Line 1 near Dapodi Railway Station and Harris Bridge."
 		},
 		{
@@ -129,7 +119,6 @@
 			"longitude": 73.8369,
 			"x_km": -2.026,
 			"y_km": 4.405,
-			"address": "Old Mumbai - Pune Hwy, Bopodi, Pune, Maharashtra 411020",
 			"type": "Operational elevated station on Pune Metro Line 1 serving Bopodi and Aundh-Khadki approach roads."
 		},
 		{
@@ -139,7 +128,6 @@
 			"longitude": 73.8412,
 			"x_km": -1.572,
 			"y_km": 3.325,
-			"address": "Old Mumbai - Pune Hwy, near Khadki Railway Station, Khadki, Pune, Maharashtra 411003",
 			"type": "Elevated station on Pune Metro Line 1 located right beside Khadki Railway Station and Khadki Cantonment."
 		},
 		{
@@ -149,7 +137,6 @@
 			"longitude": 73.8458,
 			"x_km": -1.086,
 			"y_km": 1.911,
-			"address": "Range Hills Rd, near Range Hills Depot, Khadki, Pune, Maharashtra 411020",
 			"type": "Elevated station (under construction) on Pune Metro Line 1 adjacent to the Pune Metro Range Hills Maintenance Depot."
 		},
 		{
@@ -159,7 +146,6 @@
 			"longitude": 73.84997,
 			"x_km": -0.646,
 			"y_km": 0.44,
-			"address": "Narveer Tanaji Wadi, near Shivajinagar Railway Station & MSRTC Bus Stand, Shivajinagar, Pune, Maharashtra 411005",
 			"interchange_id": "shivaji_nagar",
 			"type": "Operational underground station on Pune Metro Line 1 serving Shivajinagar Railway Station and the ST Bus Stand."
 		},
@@ -170,7 +156,6 @@
 			"longitude": 73.85609,
 			"x_km": 0,
 			"y_km": 0,
-			"address": "Kamgar Putala Vasahat, Nyaymurti Ranade Path, Shivajinagar, Pune, Maharashtra 411005",
 			"interchange_id": "district_court",
 			"source_latitude": 18.52689,
 			"source_longitude": 73.85802,
@@ -183,7 +168,6 @@
 			"longitude": 73.8584,
 			"x_km": 0.244,
 			"y_km": -1.083,
-			"address": "Shivaji Rd, near Kasba Ganpati Mandir, Kasba Peth, Pune, Maharashtra 411011",
 			"type": "Operational underground station on Pune Metro Line 1 serving historic Kasba Peth, Shaniwar Wada, and Lal Mahal."
 		},
 		{
@@ -193,7 +177,6 @@
 			"longitude": 73.8569,
 			"x_km": 0.085,
 			"y_km": -1.907,
-			"address": "Shivaji Rd, near Mahatma Phule Mandai, Budhwar Peth, Pune, Maharashtra 411002",
 			"type": "Operational underground station on Pune Metro Line 1 in the heart of Pune's traditional market district near Tulshibaug and Dagdusheth Ganpati."
 		},
 		{
@@ -203,7 +186,6 @@
 			"longitude": 73.8589,
 			"x_km": 0.297,
 			"y_km": -2.953,
-			"address": "Jedhe Chowk, near Swargate ST Bus Stand, Swargate, Pune, Maharashtra 411042",
 			"type": "Operational underground multimodal hub and current southern terminus of Pune Metro Line 1 beneath Jedhe Chowk."
 		},
 		{
@@ -213,7 +195,6 @@
 			"longitude": 73.8645,
 			"x_km": 0.888,
 			"y_km": -4.434,
-			"address": "Pune - Satara Rd, near Gultekdi Market Yard, Gultekdi, Pune, Maharashtra 411037",
 			"type": "Underground station (under construction) on Pune Metro Line 1 southern extension serving Gultekdi Market Yard along Pune-Satara Road."
 		},
 		{
@@ -223,7 +204,6 @@
 			"longitude": 73.8615,
 			"x_km": 0.571,
 			"y_km": -5.658,
-			"address": "Pune - Satara Rd, near Pushpa Mangal Karyalaya, Bibwewadi, Pune, Maharashtra 411037",
 			"type": "Underground station (under construction) on Pune Metro Line 1 along Pune-Satara Road serving Bibwewadi and Mukund Nagar."
 		},
 		{
@@ -233,7 +213,6 @@
 			"longitude": 73.8585,
 			"x_km": 0.254,
 			"y_km": -6.772,
-			"address": "Pune - Satara Rd, near Padmavati Corner, Sahakar Nagar, Pune, Maharashtra 411043",
 			"type": "Underground station (under construction) on Pune Metro Line 1 serving Padmavati, Sahakar Nagar, and Dhankawadi."
 		},
 		{
@@ -243,7 +222,6 @@
 			"longitude": 73.8575,
 			"x_km": 0.149,
 			"y_km": -7.773,
-			"address": "Pune - Satara Rd, Balaji Nagar, Dhankawadi, Pune, Maharashtra 411043",
 			"type": "Underground station (under construction) on Pune Metro Line 1 serving Balaji Nagar and Bharati Vidyapeeth area along Pune-Satara Road."
 		},
 		{
@@ -253,7 +231,6 @@
 			"longitude": 73.858,
 			"x_km": 0.202,
 			"y_km": -8.887,
-			"address": "Pune - Satara Rd, near Katraj Chowk & Rajiv Gandhi Zoological Park, Katraj, Pune, Maharashtra 411046",
 			"type": "Underground southern terminal station (under construction) of Pune Metro Line 1 near Katraj Chowk and Katraj Bus Depot."
 		}
 	]
