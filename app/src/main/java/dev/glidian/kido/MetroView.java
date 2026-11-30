@@ -687,12 +687,12 @@ final class MetroView extends FrameLayout {
 					break;
 				case "line_4a":
 					kanji = "黄";
-					route = "LINE 4A";
+					route = "YELLOW LINE";
 					colorName = "YELLOW";
 					break;
 				default:
 					kanji = "橙";
-					route = "LINE 4";
+					route = "ORANGE LINE";
 					colorName = "ORANGE";
 					break;
 			}
