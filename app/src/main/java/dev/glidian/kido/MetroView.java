@@ -69,6 +69,41 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
+	private static final class MapLabel {
+		final String label;
+		final double latitude, longitude;
+
+		MapLabel(String label, double latitude, double longitude) {
+			this.label = label;
+			this.latitude = latitude;
+			this.longitude = longitude;
+		}
+	}
+
+	private static final List<MapLabel> MAP_LABELS = java.util.Arrays.asList(
+			new MapLabel("PUNE AIRPORT", 18.5822, 73.9197),
+			new MapLabel("PUNE JUNCTION", 18.5289, 73.8744),
+			new MapLabel("SWARGATE", 18.5018, 73.8636),
+			new MapLabel("HINJEWADI IT PARK", 18.5913, 73.7389),
+			new MapLabel("KHARADI IT PARK", 18.5515, 73.9348),
+			new MapLabel("MAGARPATTA CITY", 18.5158, 73.9272),
+			new MapLabel("VIMAN NAGAR", 18.5679, 73.9143),
+			new MapLabel("PHOENIX MARKETCITY", 18.5623, 73.9167),
+			new MapLabel("AMANORA MALL", 18.5188, 73.9361),
+			new MapLabel("THE PAVILLION MALL", 18.5328, 73.8297),
+			new MapLabel("RUBY HALL CLINIC", 18.5336, 73.8772),
+			new MapLabel("DEENANATH HOSPITAL", 18.5024, 73.8321),
+			new MapLabel("SHANIWAR WADA", 18.5195, 73.8553),
+			new MapLabel("AGA KHAN PALACE", 18.5525, 73.9015),
+			new MapLabel("PASHAN LAKE", 18.5362, 73.7885),
+			new MapLabel("KHADAKWASLA DAM", 18.4422, 73.7676),
+			new MapLabel("PARVATI HILL", 18.4969, 73.8465),
+			new MapLabel("KOREGAON PARK", 18.5362, 73.8940),
+			new MapLabel("FC ROAD", 18.5226, 73.8415),
+			new MapLabel("BALEWADI HIGH STREET", 18.5764, 73.7764),
+			new MapLabel("PUNE UNIVERSITY", 18.5529, 73.8246)
+	);
+
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
 	private static final int AQUA = 0xFF00B8D9;
@@ -511,6 +546,8 @@ final class MetroView extends FrameLayout {
 						}
 					}
 				}
+				drawMapLabels(canvas, selected, cx, cy);
+
 				paint.setStyle(Paint.Style.STROKE);
 				paint.setStrokeWidth(2);
 				paint.setColor(0x66FFFFFF);
@@ -526,6 +563,47 @@ final class MetroView extends FrameLayout {
 			drawScale(canvas);
 			if (detailsExpanded) drawStationCallouts(canvas);
 			canvas.restore();
+		}
+
+		private void drawMapLabels(Canvas canvas, Station selected, float cx, float cy) {
+			final double originLatitude = 18.52833;
+			final double originLongitude = 73.85609;
+			final double longitudeScale = 111.32 * Math.cos(Math.toRadians(originLatitude));
+			final ArrayList<RectF> occupied = new ArrayList<>();
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(15);
+			paint.setTextAlign(Paint.Align.CENTER);
+			paint.setColor(Kido.withAlpha(Kido.CREAM, 0.72f));
+			paint.setShadowLayer(3, 0, 1, 0xDD000000);
+
+			for (MapLabel label : MAP_LABELS) {
+				double xKm = (label.longitude - originLongitude) * longitudeScale;
+				double yKm = (label.latitude - originLatitude) * 111.32;
+				float x = cx + (float) (xKm - selected.xKm) * zoom;
+				float y = cy - (float) (yKm - selected.yKm) * zoom;
+
+				if (x < plot.left + 8 || x > plot.right - 8
+						|| y < plot.top + 18 || y > plot.bottom - 8) continue;
+
+				float width = paint.measureText(label.label);
+				RectF bounds = new RectF(x - width / 2f - 5, y - 17, x + width / 2f + 5, y + 4);
+				boolean overlaps = false;
+				for (RectF previous : occupied) {
+					if (RectF.intersects(bounds, previous)) {
+						overlaps = true;
+						break;
+					}
+				}
+				if (overlaps) continue;
+
+				occupied.add(bounds);
+				canvas.drawText(label.label, x, y, paint);
+			}
+
+			paint.clearShadowLayer();
+			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
 		private float typeGlow = 1f;
