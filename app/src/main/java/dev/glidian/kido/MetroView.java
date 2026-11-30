@@ -75,7 +75,7 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final TextView controls, neighbor;
+	private final TextView stationFooter, controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -122,6 +122,11 @@ final class MetroView extends FrameLayout {
 		place(networkCount, 1120, 382, 688, 28);
 
 		place(new RulerView(context, 440), 36, 446, 64, 540);
+
+		stationFooter = label("", Kido.mono, 18, Kido.CREAM, 0.04f);
+		stationFooter.setSingleLine(true);
+		stationFooter.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(stationFooter, 122, 966, 350, 34);
 
 		controls = label("LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS",
 				Kido.mono, 20, Kido.DIM, 0.08f);
@@ -426,6 +431,8 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
+		stationFooter.setText(station.name.toUpperCase(Locale.ROOT));
+		stationFooter.setTextColor(line.color);
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
