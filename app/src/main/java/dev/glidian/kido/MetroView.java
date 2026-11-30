@@ -68,6 +68,7 @@ final class MetroView extends FrameLayout {
 	private static final int PURPLE = 0xFF9B5DE5;
 	private static final int AQUA = 0xFF00B8D9;
 	private static final int ORANGE = 0xFFFF8C24;
+	private static final int YELLOW = 0xFFFFD400;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
 	private static final int PANEL = 0xE60A080D;
@@ -92,7 +93,7 @@ final class MetroView extends FrameLayout {
 		loadLine(context, "metro_line_1.json", "line_1", "Purple Line", PURPLE, 14);
 		loadLine(context, "metro_line_2.json", "line_2", "Aqua Line", AQUA, 10);
 		loadLine(context, "metro_line_4.json", "line_4", "Orange Line 4", ORANGE, 9);
-		loadLine(context, "metro_line_4a.json", "line_4a", "Orange Line 4A", ORANGE, 4);
+		loadLine(context, "metro_line_4a.json", "line_4a", "Yellow Line 4A", YELLOW, 4);
 
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
@@ -591,7 +592,6 @@ final class MetroView extends FrameLayout {
 			String name = station.name.toUpperCase(Locale.ROOT);
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(23);
-			paint.setLetterSpacing(0);
 			float textWidth = paint.measureText(name);
 			float width = Math.min(560, textWidth + 56);
 			float left = cx - width / 2f;
@@ -650,9 +650,9 @@ final class MetroView extends FrameLayout {
 					colorName = "AQUA";
 					break;
 				case "line_4a":
-					kanji = "橙";
+					kanji = "黄";
 					route = "LINE 4A";
-					colorName = "ORANGE";
+					colorName = "YELLOW";
 					break;
 				default:
 					kanji = "橙";
