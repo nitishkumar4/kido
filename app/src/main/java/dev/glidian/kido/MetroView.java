@@ -527,23 +527,32 @@ final class MetroView extends FrameLayout {
 			float topX = 700, topY = 474, topW = 520, topH = 142;
 			float leftX = 130, leftY = 650, sideW = 560, sideH = 164;
 
+			int typeColor = Kido.LIME;
+			int addressColor = Kido.GREEN;
+
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2);
-			paint.setColor((line.color & 0x00FFFFFF) | 0xCC000000);
+			paint.setStrokeWidth(2.5f);
+			paint.setColor(Kido.withAlpha(typeColor, 0.9f));
+			paint.setShadowLayer(12, 0, 0, Kido.withAlpha(typeColor, 0.85f));
 			// Angled leader lines, drawn first so they tuck beneath the dialogue boxes.
 			canvas.drawLine(anchorX, anchorY, anchorX, topY + topH + 22, paint);
 			canvas.drawLine(anchorX, topY + topH + 22, topX + topW / 2f, topY + topH, paint);
+			paint.setColor(Kido.withAlpha(addressColor, 0.9f));
+			paint.setShadowLayer(12, 0, 0, Kido.withAlpha(addressColor, 0.85f));
 			canvas.drawLine(anchorX, anchorY, leftX + sideW + 24, anchorY, paint);
 			canvas.drawLine(leftX + sideW + 24, anchorY, leftX + sideW, leftY + sideH / 2f, paint);
+			paint.clearShadowLayer();
 
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(line.color);
+			paint.setColor(Kido.LIME);
+			paint.setShadowLayer(14, 0, 0, Kido.withAlpha(Kido.LIME, 0.9f));
 			canvas.drawCircle(anchorX, anchorY, 5, paint);
+			paint.clearShadowLayer();
 
 			drawCallout(canvas, topX, topY, topW, topH,
-					"01  /  TYPE", "STATION CLASSIFICATION", station.type, line.color, 3);
+					"01  /  TYPE", "STATION CLASSIFICATION", station.type, typeColor, 3);
 			drawCallout(canvas, leftX, leftY, sideW, sideH,
-					"02  /  ADDRESS", "LOCATION REFERENCE", station.address, PURPLE, 4);
+					"02  /  ADDRESS", "LOCATION REFERENCE", station.address, addressColor, 4);
 		}
 
 		private void drawCallout(Canvas canvas, float x, float y, float width, float height,
@@ -553,9 +562,11 @@ final class MetroView extends FrameLayout {
 			canvas.drawRect(x, y, x + width, y + height, paint);
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(1.5f);
-			paint.setColor((color & 0x00FFFFFF) | 0xEE000000);
+			paint.setStrokeWidth(1.8f);
+			paint.setColor(Kido.withAlpha(color, 0.96f));
+			paint.setShadowLayer(16, 0, 0, Kido.withAlpha(color, 0.82f));
 			canvas.drawRect(x, y, x + width, y + height, paint);
+			paint.clearShadowLayer();
 
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(color);
@@ -572,9 +583,11 @@ final class MetroView extends FrameLayout {
 			paint.setColor(WHITE);
 			canvas.drawText(heading, x + 18, y + 48, paint);
 
-			paint.setStrokeWidth(1);
-			paint.setColor((color & 0x00FFFFFF) | 0x66000000);
+			paint.setStrokeWidth(1.2f);
+			paint.setColor(Kido.withAlpha(color, 0.55f));
+			paint.setShadowLayer(7, 0, 0, Kido.withAlpha(color, 0.45f));
 			canvas.drawLine(x + 18, y + 58, x + width - 18, y + 58, paint);
+			paint.clearShadowLayer();
 
 			paint.setTypeface(mono);
 			paint.setTextSize(16);
