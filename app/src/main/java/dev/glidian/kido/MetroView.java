@@ -603,10 +603,7 @@ final class MetroView extends FrameLayout {
 			float top = y - 48;
 			float bottom = y + 17;
 
-			// Compact MAGI instrument housing; deliberately inset from the map border.
-			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(0xD9080B12);
-			canvas.drawRect(left, top, right, bottom, paint);
+			// Minimal MAGI-style corner marks, with no backing panel.
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(1.2f);
 			paint.setColor(0x9959616F);
@@ -638,7 +635,7 @@ final class MetroView extends FrameLayout {
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(11);
 			paint.setColor(Kido.DIM);
-			canvas.drawText("RANGE / METRIC", left + 10, bottom - 7, paint);
+			canvas.drawText("RANGE / METRIC", left + 10, y + 31, paint);
 
 			paint.setTextSize(14);
 			canvas.drawText(String.format(Locale.ROOT, "ZOOM  %.0f PX/KM", zoom), plot.left + 18, y - 12, paint);
