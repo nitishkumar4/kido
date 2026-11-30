@@ -736,7 +736,7 @@ public class KidoActivity extends Activity {
         MetroView.Station station = metroView.getSelectedStation();
         String line = metroView.getLineName();
         int color = metroView.getLineColor();
-        setStatus("路線", line, station != null ? station.name : "METRO DATA UNAVAILABLE",
+        setStatus(metroView.getLineKanji(), line, station != null ? station.name : "METRO DATA UNAVAILABLE",
                 station != null ? String.format(Locale.ROOT, "%02d / %02d", station.number, metroView.getSelectedCount()) : "OFFLINE", color);
     }
 
