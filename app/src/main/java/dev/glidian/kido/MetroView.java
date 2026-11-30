@@ -124,7 +124,7 @@ final class MetroView extends FrameLayout {
 		place(new RulerView(context, 440), 36, 446, 64, 540);
 
 		controls = label("LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS",
-				Kido.mono, 17, Kido.DIM, 0.045f);
+				Kido.mono, 20, Kido.DIM, 0.045f);
 		place(controls, 500, 966, 1000, 34);
 		controls.setGravity(Gravity.CENTER);
 
