@@ -327,13 +327,13 @@ final class MetroView extends FrameLayout {
 
 	private void showDetails() {
 		detailsOverlay.setVisibility(View.GONE);
-		mapCanvas.invalidate();
+		mapCanvas.revealStationType();
 	}
 
 	private void hideDetails() {
 		detailsOverlay.animate().cancel();
 		detailsOverlay.setVisibility(View.GONE);
-		mapCanvas.invalidate();
+		mapCanvas.stopStationTypeReveal();
 	}
 
 	private void hideDetailsImmediately() {
@@ -342,7 +342,7 @@ final class MetroView extends FrameLayout {
 		detailsOverlay.setScaleX(1f);
 		detailsOverlay.setScaleY(1f);
 		detailsOverlay.setVisibility(View.GONE);
-		mapCanvas.invalidate();
+		mapCanvas.stopStationTypeReveal();
 	}
 
 	private void updateReadout() {
@@ -515,105 +515,63 @@ final class MetroView extends FrameLayout {
 			canvas.restore();
 		}
 
-		private void drawStationCallouts(Canvas canvas) {
-			Station station = getSelectedStation();
-			Line line = focused();
-			if (station == null || line == null) return;
+		private float typeGlow = 1f;
+		private ValueAnimator typeAnimator;
 
-			// A single MAGI classification dossier: the map stays live behind the instrument.
-			float anchorX = plot.centerX();
-			float anchorY = plot.centerY();
-			float x = 1030, y = 570, width = 740, height = 300;
-			float targetX = x;
-			float targetY = y + 166;
-
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeCap(Paint.Cap.SQUARE);
-			paint.setStrokeWidth(2.5f);
-			paint.setColor(Kido.withAlpha(Kido.GREEN, 0.95f));
-			paint.setShadowLayer(16, 0, 0, Kido.withAlpha(Kido.GREEN, 0.8f));
-			canvas.drawLine(anchorX, anchorY, anchorX + 38, anchorY, paint);
-			canvas.drawLine(anchorX + 38, anchorY, targetX - 28, targetY, paint);
-			canvas.drawLine(targetX - 28, targetY, targetX, targetY, paint);
-			paint.clearShadowLayer();
-
-			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(Kido.LIME);
-			paint.setShadowLayer(18, 0, 0, Kido.withAlpha(Kido.LIME, 0.95f));
-			canvas.drawCircle(anchorX, anchorY, 6, paint);
-			paint.clearShadowLayer();
-
-			drawStationDossier(canvas, station, line, x, y, width, height);
+		void revealStationType() {
+			if (typeAnimator != null) typeAnimator.cancel();
+			typeGlow = 0f;
+			typeAnimator = ValueAnimator.ofFloat(0.02f, 0.08f, 0.01f, 0.42f,
+					0.12f, 0.78f, 0.48f, 1f);
+			typeAnimator.setDuration(920);
+			typeAnimator.addUpdateListener(animation -> {
+				typeGlow = (float) animation.getAnimatedValue();
+				invalidate();
+			});
+			typeAnimator.start();
 		}
 
-		private void drawStationDossier(Canvas canvas, Station station, Line line,
-				float x, float y, float width, float height) {
-			int primary = Kido.GREEN;
-			int secondary = Kido.LIME;
+		void stopStationTypeReveal() {
+			if (typeAnimator != null) {
+				typeAnimator.cancel();
+				typeAnimator = null;
+			}
+			typeGlow = 1f;
+			invalidate();
+		}
 
-			// Layered dark glass and an outer phosphor halo.
+		private void drawStationCallouts(Canvas canvas) {
+			Station station = getSelectedStation();
+			if (station == null) return;
+
+			String type = station.type == null ? "" : station.type.trim().toUpperCase(Locale.ROOT);
+			if (type.isEmpty()) return;
+
+			// Bare phosphor typography: no dossier, panel, border, or connector.
+			float x = 1240;
+			float right = plot.right - 72;
+			float centerY = plot.centerY();
+			float alpha = Math.max(0.02f, Math.min(1f, typeGlow));
+			int glowColor = Kido.withAlpha(Kido.GREEN, alpha);
+			int textColor = Kido.withAlpha(Kido.LIME, Math.min(1f, 0.35f + alpha * 0.65f));
+
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(0xF407100B);
-			canvas.drawRect(x, y, x + width, y + height, paint);
-
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2);
-			paint.setColor(primary);
-			paint.setShadowLayer(22, 0, 0, Kido.withAlpha(primary, 0.9f));
-			canvas.drawRect(x, y, x + width, y + height, paint);
-			paint.clearShadowLayer();
-
-			// MAGI-style segmented corners and a live status rail.
-			paint.setStrokeWidth(5);
-			paint.setColor(secondary);
-			canvas.drawLine(x, y, x + 58, y, paint);
-			canvas.drawLine(x, y, x, y + 48, paint);
-			canvas.drawLine(x + width - 58, y + height, x + width, y + height, paint);
-			canvas.drawLine(x + width, y + height - 48, x + width, y + height, paint);
-			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(primary);
-			canvas.drawRect(x + 2, y + 68, x + 7, y + height - 18, paint);
-			paint.setColor(Kido.withAlpha(secondary, 0.22f));
-			canvas.drawRect(x + 18, y + 78, x + width - 18, y + 80, paint);
-
 			paint.setTypeface(mono);
-			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(15);
-			paint.setColor(secondary);
-			paint.setShadowLayer(8, 0, 0, Kido.withAlpha(secondary, 0.8f));
-			canvas.drawText("MAGI  //  STATION CLASSIFICATION", x + 28, y + 34, paint);
-			paint.clearShadowLayer();
-
 			paint.setTextAlign(Paint.Align.RIGHT);
-			paint.setTextSize(14);
-			paint.setColor(primary);
-			canvas.drawText(String.format(Locale.ROOT, "RECORD  %03d", station.number),
-					x + width - 28, y + 34, paint);
-			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setTextSize(15);
+			paint.setColor(glowColor);
+			paint.setShadowLayer(5 + alpha * 18, 0, 0, glowColor);
+			canvas.drawText("STATION TYPE", right, centerY - 24, paint);
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(30);
-			paint.setColor(secondary);
-			canvas.drawText("STATION TYPE", x + 28, y + 119, paint);
+			paint.setColor(textColor);
+			paint.setShadowLayer(8 + alpha * 24, 0, 0, glowColor);
 
-			paint.setTypeface(mono);
-			paint.setTextSize(13);
-			paint.setColor(Kido.DIM);
-			canvas.drawText("STRUCTURAL / OPERATIONAL PROFILE", x + 28, y + 143, paint);
-
-			paint.setStrokeWidth(1);
-			paint.setColor(Kido.withAlpha(primary, 0.4f));
-			canvas.drawLine(x + 28, y + 158, x + width - 28, y + 158, paint);
-
-			paint.setTypeface(mono);
-			paint.setTextSize(18);
-			paint.setColor(secondary);
-			String remaining = station.type == null ? "" : station.type.trim().toUpperCase(Locale.ROOT);
-			float textX = x + 28;
-			float baseline = y + 190;
-			float available = width - 56;
+			float available = right - x;
 			ArrayList<String> wrapped = new ArrayList<>();
-			while (!remaining.isEmpty() && wrapped.size() < 5) {
+			String remaining = type;
+			while (!remaining.isEmpty() && wrapped.size() < 4) {
 				int count = paint.breakText(remaining, true, available, null);
 				if (count <= 0) break;
 				int end = count;
@@ -632,19 +590,12 @@ final class MetroView extends FrameLayout {
 				}
 				wrapped.set(lastIndex, last + "…");
 			}
-			for (String text : wrapped) {
-				canvas.drawText(text, textX, baseline, paint);
-				baseline += 24;
+			float baseline = centerY + 20;
+			for (String row : wrapped) {
+				canvas.drawText(row, right, baseline, paint);
+				baseline += 38;
 			}
-
-			paint.setTypeface(mono);
-			paint.setTextSize(11);
-			paint.setColor(Kido.withAlpha(secondary, 0.85f));
-			canvas.drawText("LOCAL NETWORK ARCHIVE  //  DATA LINK NOMINAL",
-					x + 28, y + height - 18, paint);
-			paint.setTextAlign(Paint.Align.RIGHT);
-			paint.setColor(line.color);
-			canvas.drawText(line.colorName + " LINE", x + width - 28, y + height - 18, paint);
+			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
