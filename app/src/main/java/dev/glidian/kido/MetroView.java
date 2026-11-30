@@ -97,7 +97,7 @@ final class MetroView extends FrameLayout {
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
 
 		frame = new TraceView(context);
-		place(frame, 30, 432, 1840, 560);
+		place(frame, 30, 432, 1840, 640);
 
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
