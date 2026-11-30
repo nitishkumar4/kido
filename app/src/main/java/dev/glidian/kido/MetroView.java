@@ -1,5 +1,6 @@
 package dev.glidian.kido;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -303,32 +304,77 @@ final class MetroView extends FrameLayout {
 
 	private View createInfoPanel(Context context, String eyebrow, String heading,
 			String content, int color) {
+		FrameLayout frame = new FrameLayout(context);
+		GradientDrawable background = new GradientDrawable();
+		background.setColor(0xF5080B12);
+		background.setCornerRadius(Kido.px(3));
+		background.setStroke(Kido.px(1), 0xAA59616F);
+		frame.setBackground(background);
+
 		LinearLayout panel = new LinearLayout(context);
 		panel.setOrientation(LinearLayout.VERTICAL);
-		panel.setPadding(Kido.px(24), Kido.px(22), Kido.px(24), Kido.px(20));
-		GradientDrawable background = new GradientDrawable();
-		background.setColor(0xF20A0D15);
-		background.setCornerRadius(Kido.px(8));
-		background.setStroke(Kido.px(2), (color & 0x00FFFFFF) | 0xCC000000);
-		panel.setBackground(background);
-		TextView tag = label(eyebrow, Kido.mono, 17, color, 0.08f);
+		panel.setPadding(Kido.px(25), Kido.px(23), Kido.px(25), Kido.px(22));
+		TextView tag = label(eyebrow, Kido.mono, 17, color, 0.12f);
 		panel.addView(tag, new LinearLayout.LayoutParams(-1, Kido.px(26)));
-		TextView title = label(heading, Kido.condBold, 23, WHITE, 0.04f);
+		TextView title = label(heading, Kido.condBold, 23, WHITE, 0.09f);
 		LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, Kido.px(34));
 		titleParams.topMargin = Kido.px(12);
 		panel.addView(title, titleParams);
+
 		View rule = new View(context);
-		rule.setBackgroundColor((color & 0x00FFFFFF) | 0x77000000);
+		rule.setBackgroundColor((color & 0x00FFFFFF) | 0x99000000);
 		LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(-1, Kido.px(2));
-		ruleParams.topMargin = Kido.px(12);
-		ruleParams.bottomMargin = Kido.px(16);
+		ruleParams.topMargin = Kido.px(13);
+		ruleParams.bottomMargin = Kido.px(17);
 		panel.addView(rule, ruleParams);
-		TextView body = label(content, Kido.mono, 18, Kido.CREAM, 0.01f);
-		body.setLineSpacing(Kido.px(5), 1f);
+
+		TextView body = label(content, Kido.mono, 18, Kido.CREAM, 0.015f);
+		body.setLineSpacing(Kido.px(6), 1f);
 		body.setMaxLines(7);
 		body.setEllipsize(android.text.TextUtils.TruncateAt.END);
 		panel.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
-		return panel;
+		frame.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+		frame.addView(new MagiFrameView(context, color),
+				new FrameLayout.LayoutParams(-1, -1));
+		return frame;
+	}
+
+	/** Angular MAGI-style frame details, drawn with lightweight vector strokes. */
+	private final class MagiFrameView extends View {
+		private final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final int accent;
+
+		MagiFrameView(Context context, int accent) {
+			super(context);
+			this.accent = accent;
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			canvas.save();
+			canvas.scale(getWidth() / 536f, getHeight() / 300f);
+			framePaint.setStyle(Paint.Style.STROKE);
+			framePaint.setStrokeWidth(1.5f);
+			framePaint.setColor((accent & 0x00FFFFFF) | 0xDD000000);
+			canvas.drawLine(2, 22, 2, 2, framePaint);
+			canvas.drawLine(2, 2, 22, 2, framePaint);
+			canvas.drawLine(514, 2, 534, 2, framePaint);
+			canvas.drawLine(534, 2, 534, 22, framePaint);
+			canvas.drawLine(2, 278, 2, 298, framePaint);
+			canvas.drawLine(2, 298, 22, 298, framePaint);
+			canvas.drawLine(514, 298, 534, 298, framePaint);
+			canvas.drawLine(534, 278, 534, 298, framePaint);
+			framePaint.setStyle(Paint.Style.FILL);
+			framePaint.setColor(accent);
+			canvas.drawRect(28, 0, 116, 3, framePaint);
+			canvas.drawRect(122, 0, 136, 3, framePaint);
+			canvas.drawRect(400, 297, 508, 300, framePaint);
+			framePaint.setColor(0x8899A7B8);
+			canvas.drawRect(500, 12, 503, 18, framePaint);
+			canvas.drawRect(508, 12, 511, 18, framePaint);
+			canvas.restore();
+		}
 	}
 
 	private void showDetails() {
@@ -336,26 +382,43 @@ final class MetroView extends FrameLayout {
 		Line line = focused();
 		if (station == null || line == null) return;
 		detailsOverlay.removeAllViews();
+
 		View scrim = new View(getContext());
 		scrim.setBackgroundColor(0xB8000000);
 		detailsOverlay.addView(scrim, panelParams(100, 438, 1720, 390));
-		detailsOverlay.addView(createInfoPanel(getContext(), "01  /  TYPE",
-				"STATION CLASSIFICATION", station.type, line.color),
-				panelParams(112, 500, 536, 300));
-		detailsOverlay.addView(createInfoPanel(getContext(), "02  /  ADDRESS",
-				"LOCATION REFERENCE", station.address, PURPLE),
-				panelParams(692, 500, 536, 300));
-		detailsOverlay.addView(createInfoPanel(getContext(), "03  /  KNOW BEFORE YOU GO",
-				"TRAVEL INFORMATION", station.info, ORANGE),
-				panelParams(1272, 500, 536, 300));
+
+		View typePanel = createInfoPanel(getContext(), "01  /  TYPE",
+				"STATION CLASSIFICATION", station.type, line.color);
+		View addressPanel = createInfoPanel(getContext(), "02  /  ADDRESS",
+				"LOCATION REFERENCE", station.address, PURPLE);
+		View travelPanel = createInfoPanel(getContext(), "03  /  KNOW BEFORE YOU GO",
+				"TRAVEL INFORMATION", station.info, ORANGE);
+		View[] panels = {typePanel, addressPanel, travelPanel};
+		detailsOverlay.addView(typePanel, panelParams(112, 500, 536, 300));
+		detailsOverlay.addView(addressPanel, panelParams(692, 500, 536, 300));
+		detailsOverlay.addView(travelPanel, panelParams(1272, 500, 536, 300));
+
 		detailsOverlay.setVisibility(View.VISIBLE);
-		detailsOverlay.animate().cancel();
-		detailsOverlay.setAlpha(0f);
-		detailsOverlay.setScaleX(0.985f);
-		detailsOverlay.setScaleY(0.985f);
-		detailsOverlay.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260)
-				.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
-				.start();
+		detailsOverlay.setAlpha(1f);
+		detailsOverlay.setScaleX(1f);
+		detailsOverlay.setScaleY(1f);
+		// A single synchronized fluorescent ignition flicker for all panels.
+		for (View panel : panels) {
+			panel.setAlpha(0.08f);
+			panel.setScaleX(0.985f);
+			panel.setScaleY(0.985f);
+			panel.animate().scaleX(1f).scaleY(1f).setDuration(420)
+					.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
+					.start();
+		}
+		ValueAnimator ignition = ValueAnimator.ofFloat(0.08f, 0.92f, 0.22f, 1f, 0.58f, 1f);
+		ignition.setDuration(520);
+		ignition.setInterpolator(new android.view.animation.LinearInterpolator());
+		ignition.addUpdateListener(animator -> {
+			float alpha = (float) animator.getAnimatedValue();
+			for (View panel : panels) panel.setAlpha(alpha);
+		});
+		ignition.start();
 	}
 
 	private void hideDetails() {
