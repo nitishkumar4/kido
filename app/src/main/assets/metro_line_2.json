@@ -4,7 +4,10 @@
 		"id": "line_2",
 		"name": "Aqua Line",
 		"color": "#00B8D9",
-		"direction": "Chandni Chowk to Vitthalwadi"
+		"direction": "Chandni Chowk to Vitthalwadi",
+		"hud_kanji": "水色線",
+		"map_kanji": "青",
+		"color_name": "AQUA"
 	},
 	"projection": {
 		"type": "equirectangular",
