@@ -6,6 +6,8 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -425,6 +427,17 @@ final class MetroView extends FrameLayout {
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(PANEL);
 			canvas.drawRect(plot, paint);
+
+			// A diffuse, theme-aware phosphor wash gives the empty map some depth
+			// without adding labels, shapes, animation, or competing with the routes.
+			paint.setShader(new RadialGradient(plot.centerX(), plot.centerY() + 24,
+					820, new int[]{
+						Kido.withAlpha(Kido.GREEN, 0.075f),
+						Kido.withAlpha(Kido.GREEN, 0.025f),
+						0x00000000
+				}, new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP));
+			canvas.drawRect(plot, paint);
+			paint.setShader(null);
 
 			// Square MAGI-style perimeter with restrained segmented corner accents.
 			paint.setStyle(Paint.Style.STROKE);
