@@ -432,8 +432,8 @@ final class MetroView extends FrameLayout {
 			// without adding labels, shapes, animation, or competing with the routes.
 			paint.setShader(new RadialGradient(plot.centerX(), plot.centerY() + 24,
 					820, new int[]{
-						Kido.withAlpha(Kido.GREEN, 0.075f),
-						Kido.withAlpha(Kido.GREEN, 0.025f),
+						Kido.withAlpha(Kido.GREEN, 0.18f),
+						Kido.withAlpha(Kido.GREEN, 0.07f),
 						0x00000000
 				}, new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP));
 			canvas.drawRect(plot, paint);
