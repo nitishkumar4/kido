@@ -637,8 +637,60 @@ final class MetroView extends FrameLayout {
 			paint.setColor(Kido.DIM);
 			canvas.drawText("RANGE / METRIC", left + 5, y + 31, paint);
 
-			paint.setTextSize(14);
-			canvas.drawText(String.format(Locale.ROOT, "ZOOM  %.0f PX/KM", zoom), plot.left + 18, y - 12, paint);
+			drawZoomIndicator(canvas, plot.left + 24, y - 42);
+		}
+
+		private void drawZoomIndicator(Canvas canvas, float x, float top) {
+			float width = 224;
+			float barY = top + 37;
+			float normalized = (zoom - 48f) / (260f - 48f);
+			float fill = width * Math.max(0f, Math.min(1f, normalized));
+
+			// Open-corner instrument frame, matching the scale's MAGI treatment.
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(1.2f);
+			paint.setColor(0x9959616F);
+			canvas.drawLine(x, top, x + 14, top, paint);
+			canvas.drawLine(x, top, x, top + 10, paint);
+			canvas.drawLine(x + width + 82, top + 46, x + width + 96, top + 46, paint);
+			canvas.drawLine(x + width + 96, top + 36, x + width + 96, top + 46, paint);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTypeface(mono);
+			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setTextSize(12);
+			paint.setColor(Kido.DIM);
+			canvas.drawText("ZOOM LEVEL", x + 2, top + 13, paint);
+
+			paint.setTextSize(18);
+			paint.setColor(Kido.AMBER);
+			canvas.drawText(String.format(Locale.ROOT, "%.0f PX/KM", zoom), x + 104, top + 15, paint);
+
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(3);
+			paint.setColor(0x6659616F);
+			canvas.drawLine(x + 2, barY, x + width, barY, paint);
+			paint.setStrokeWidth(3.5f);
+			paint.setColor(Kido.AMBER);
+			canvas.drawLine(x + 2, barY, x + 2 + fill, barY, paint);
+
+			paint.setStrokeWidth(1);
+			paint.setColor(0xAA827783);
+			for (int i = 0; i <= 8; i++) {
+				float tickX = x + 2 + width * i / 8f;
+				float tickHeight = i % 2 == 0 ? 7 : 4;
+				canvas.drawLine(tickX, barY - tickHeight, tickX, barY + tickHeight, paint);
+			}
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(Kido.AMBER);
+			canvas.drawCircle(x + 2 + fill, barY, 4, paint);
+			paint.setColor(Kido.DIM);
+			paint.setTextSize(9);
+			canvas.drawText("MIN", x + 2, top + 51, paint);
+			paint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText("MAX", x + width, top + 51, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
 		}
 	}
 }
