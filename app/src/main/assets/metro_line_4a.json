@@ -30,7 +30,6 @@
 			"x_km": -3.197,
 			"y_km": -2.107,
 			"address": "Karve Rd / Nal Stop Junction, Erandwane / Kothrud, Pune, Maharashtra 411004",
-			"info": "Know before you go: Station concourse alignment is indicative at the planning stage; heavy traffic passes through Karve Road and Paud Phata during peak hours.",
 			"interchange_id": "paud_phata",
 			"type": "Northern interchange/start node (approved Phase-2 spur) of Pune Metro Line 4A connecting with the existing Aqua Line near Nal Stop / Paud Phata on Karve Road."
 		},
@@ -42,7 +41,6 @@
 			"x_km": -3.366,
 			"y_km": -2.731,
 			"address": "Karve Rd, near Karve Putla Chowk, Kothrud, Pune, Maharashtra 411038",
-			"info": "Know before you go: Indicative station placement; dense commercial and residential activity along Karve Road causes steady daytime traffic.",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A along Karve Road near Karve Putla Chowk."
 		},
 		{
@@ -53,7 +51,6 @@
 			"x_km": -4.042,
 			"y_km": -3.465,
 			"address": "Karve Rd / Dahanukar Colony approach, Kothrud, Pune, Maharashtra 411038",
-			"info": "Know before you go: Indicative alignment stop; verify exact entry/exit points and street access once civil construction begins.",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A near Dahanukar Colony on Karve Road."
 		},
 		{
@@ -64,7 +61,6 @@
 			"x_km": -4.601,
 			"y_km": -4.067,
 			"address": "Karve Nagar Rd, Karve Nagar, Pune, Maharashtra 411052",
-			"info": "Know before you go: Indicative station stop; internal neighborhood lanes are narrow, so walking or short feeder trips are typically easier than driving.",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A serving the Karve Nagar residential neighborhood."
 		},
 		{
@@ -75,7 +71,6 @@
 			"x_km": -5.203,
 			"y_km": -4.768,
 			"address": "Warje / Karve Nagar–Warje link Rd, Warje, Pune, Maharashtra 411058",
-			"info": "Know before you go: Indicative station location; nearby NH48 / Warje flyover approaches see heavy commuter traffic during peak hours.",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A serving Warje and nearby highway approaches."
 		},
 		{
@@ -86,7 +81,6 @@
 			"x_km": -4.886,
 			"y_km": -5.291,
 			"address": "Daulat Nagar / Warje–Manik Baug link, Pune, Maharashtra 411052",
-			"info": "Know before you go: Indicative station stop; check official Pune Metro updates for alignment and commissioning timelines.",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A between Warje and Manik Baug."
 		},
 		{
@@ -97,7 +91,6 @@
 			"x_km": -4.495,
 			"y_km": -5.658,
 			"address": "Sinhagad Rd, Manik Baug, Anand Nagar, Pune, Maharashtra 411051",
-			"info": "Know before you go: Indicative station location; expect busy Sinhagad Road traffic during commute hours.",
 			"interchange_id": "manik_baug",
 			"type": "Southern terminus (approved Phase-2 spur) of Pune Metro Line 4A connecting into Line 4 (Kharadi–Khadakwasla) along Sinhagad Road."
 		}
