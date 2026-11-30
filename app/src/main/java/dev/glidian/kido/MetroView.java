@@ -334,8 +334,8 @@ final class MetroView extends FrameLayout {
 
 	private void hideDetails() {
 		detailsOverlay.animate().cancel();
-		detailsOverlay.animate().alpha(0f).scaleX(0.99f).scaleY(0.99f).setDuration(180)
-				.withEndAction(() -> detailsOverlay.setVisibility(View.GONE)).start();
+		detailsOverlay.setVisibility(View.GONE);
+		mapCanvas.invalidate();
 	}
 
 	private void hideDetailsImmediately() {
@@ -344,6 +344,7 @@ final class MetroView extends FrameLayout {
 		detailsOverlay.setScaleX(1f);
 		detailsOverlay.setScaleY(1f);
 		detailsOverlay.setVisibility(View.GONE);
+		mapCanvas.invalidate();
 	}
 
 	private void updateReadout() {
