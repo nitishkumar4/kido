@@ -327,123 +327,9 @@ final class MetroView extends FrameLayout {
 		return params;
 	}
 
-	private View createInfoPanel(Context context, String eyebrow, String heading,
-			String content, int color) {
-		FrameLayout frame = new FrameLayout(context);
-		GradientDrawable background = new GradientDrawable();
-		background.setColor(0xF5080B12);
-		background.setCornerRadius(Kido.px(3));
-		background.setStroke(Kido.px(1), 0xAA59616F);
-		frame.setBackground(background);
-
-		LinearLayout panel = new LinearLayout(context);
-		panel.setOrientation(LinearLayout.VERTICAL);
-		panel.setPadding(Kido.px(25), Kido.px(23), Kido.px(25), Kido.px(22));
-		TextView tag = label(eyebrow, Kido.mono, 17, color, 0.12f);
-		panel.addView(tag, new LinearLayout.LayoutParams(-1, Kido.px(26)));
-		TextView title = label(heading, Kido.condBold, 23, WHITE, 0.09f);
-		LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, Kido.px(34));
-		titleParams.topMargin = Kido.px(12);
-		panel.addView(title, titleParams);
-
-		View rule = new View(context);
-		rule.setBackgroundColor((color & 0x00FFFFFF) | 0x99000000);
-		LinearLayout.LayoutParams ruleParams = new LinearLayout.LayoutParams(-1, Kido.px(2));
-		ruleParams.topMargin = Kido.px(13);
-		ruleParams.bottomMargin = Kido.px(17);
-		panel.addView(rule, ruleParams);
-
-		TextView body = label(content, Kido.mono, 18, Kido.CREAM, 0.015f);
-		body.setLineSpacing(Kido.px(6), 1f);
-		body.setMaxLines(7);
-		body.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		panel.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
-		frame.addView(panel, new FrameLayout.LayoutParams(-1, -1));
-		frame.addView(new MagiFrameView(context, color),
-				new FrameLayout.LayoutParams(-1, -1));
-		return frame;
-	}
-
-	/** Angular MAGI-style frame details, drawn with lightweight vector strokes. */
-	private final class MagiFrameView extends View {
-		private final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final int accent;
-
-		MagiFrameView(Context context, int accent) {
-			super(context);
-			this.accent = accent;
-		}
-
-		@Override
-		protected void onDraw(Canvas canvas) {
-			super.onDraw(canvas);
-			canvas.save();
-			canvas.scale(getWidth() / 536f, getHeight() / 300f);
-			framePaint.setStyle(Paint.Style.STROKE);
-			framePaint.setStrokeWidth(1.5f);
-			framePaint.setColor((accent & 0x00FFFFFF) | 0xDD000000);
-			canvas.drawLine(2, 22, 2, 2, framePaint);
-			canvas.drawLine(2, 2, 22, 2, framePaint);
-			canvas.drawLine(514, 2, 534, 2, framePaint);
-			canvas.drawLine(534, 2, 534, 22, framePaint);
-			canvas.drawLine(2, 278, 2, 298, framePaint);
-			canvas.drawLine(2, 298, 22, 298, framePaint);
-			canvas.drawLine(514, 298, 534, 298, framePaint);
-			canvas.drawLine(534, 278, 534, 298, framePaint);
-			framePaint.setStyle(Paint.Style.FILL);
-			framePaint.setColor(accent);
-			canvas.drawRect(28, 0, 116, 3, framePaint);
-			canvas.drawRect(122, 0, 136, 3, framePaint);
-			canvas.drawRect(400, 297, 508, 300, framePaint);
-			framePaint.setColor(0x8899A7B8);
-			canvas.drawRect(500, 12, 503, 18, framePaint);
-			canvas.drawRect(508, 12, 511, 18, framePaint);
-			canvas.restore();
-		}
-	}
-
 	private void showDetails() {
-		Station station = getSelectedStation();
-		Line line = focused();
-		if (station == null || line == null) return;
-		detailsOverlay.removeAllViews();
-
-		View scrim = new View(getContext());
-		scrim.setBackgroundColor(0xB8000000);
-		detailsOverlay.addView(scrim, panelParams(100, 438, 1720, 390));
-
-		View typePanel = createInfoPanel(getContext(), "01  /  TYPE",
-				"STATION CLASSIFICATION", station.type, line.color);
-		View addressPanel = createInfoPanel(getContext(), "02  /  ADDRESS",
-				"LOCATION REFERENCE", station.address, PURPLE);
-		View travelPanel = createInfoPanel(getContext(), "03  /  KNOW BEFORE YOU GO",
-				"TRAVEL INFORMATION", station.info, ORANGE);
-		View[] panels = {typePanel, addressPanel, travelPanel};
-		detailsOverlay.addView(typePanel, panelParams(112, 500, 536, 300));
-		detailsOverlay.addView(addressPanel, panelParams(692, 500, 536, 300));
-		detailsOverlay.addView(travelPanel, panelParams(1272, 500, 536, 300));
-
-		detailsOverlay.setVisibility(View.VISIBLE);
-		detailsOverlay.setAlpha(1f);
-		detailsOverlay.setScaleX(1f);
-		detailsOverlay.setScaleY(1f);
-		// A single synchronized fluorescent ignition flicker for all panels.
-		for (View panel : panels) {
-			panel.setAlpha(0.08f);
-			panel.setScaleX(0.985f);
-			panel.setScaleY(0.985f);
-			panel.animate().scaleX(1f).scaleY(1f).setDuration(420)
-					.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
-					.start();
-		}
-		ValueAnimator ignition = ValueAnimator.ofFloat(0.08f, 0.92f, 0.22f, 1f, 0.58f, 1f);
-		ignition.setDuration(520);
-		ignition.setInterpolator(new android.view.animation.LinearInterpolator());
-		ignition.addUpdateListener(animator -> {
-			float alpha = (float) animator.getAnimatedValue();
-			for (View panel : panels) panel.setAlpha(alpha);
-		});
-		ignition.start();
+		detailsOverlay.setVisibility(View.GONE);
+		mapCanvas.invalidate();
 	}
 
 	private void hideDetails() {
@@ -618,13 +504,114 @@ final class MetroView extends FrameLayout {
 				paint.setColor(0x66FFFFFF);
 				canvas.drawCircle(cx, cy, 30, paint);
 				Line activeLine = focused();
-				if (activeLine != null) drawSelectedStationLabel(canvas, selected, activeLine, cx, cy);
+				if (!detailsExpanded && activeLine != null) {
+					drawSelectedStationLabel(canvas, selected, activeLine, cx, cy);
+				}
 			}
 
 			drawLineIdentity(canvas);
 			drawCompass(canvas);
 			drawScale(canvas);
+			if (detailsExpanded) drawStationCallouts(canvas);
 			canvas.restore();
+		}
+
+		private void drawStationCallouts(Canvas canvas) {
+			Station station = getSelectedStation();
+			Line line = focused();
+			if (station == null || line == null) return;
+
+			// Three compact callouts orbit the selected station without dimming the map.
+			float anchorX = plot.centerX();
+			float anchorY = plot.centerY();
+			float topX = 700, topY = 474, topW = 520, topH = 142;
+			float leftX = 130, leftY = 650, sideW = 560, sideH = 164;
+			float rightX = 1230, rightY = 650;
+
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(2);
+			paint.setColor((line.color & 0x00FFFFFF) | 0xCC000000);
+			// Angled leader lines, drawn first so they tuck beneath the dialogue boxes.
+			canvas.drawLine(anchorX, anchorY, anchorX, topY + topH + 22, paint);
+			canvas.drawLine(anchorX, topY + topH + 22, topX + topW / 2f, topY + topH, paint);
+			canvas.drawLine(anchorX, anchorY, leftX + sideW + 24, anchorY, paint);
+			canvas.drawLine(leftX + sideW + 24, anchorY, leftX + sideW, leftY + sideH / 2f, paint);
+			canvas.drawLine(anchorX, anchorY, rightX - 24, anchorY, paint);
+			canvas.drawLine(rightX - 24, anchorY, rightX, rightY + sideH / 2f, paint);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(line.color);
+			canvas.drawCircle(anchorX, anchorY, 5, paint);
+
+			drawCallout(canvas, topX, topY, topW, topH,
+					"01  /  TYPE", "STATION CLASSIFICATION", station.type, line.color, 3);
+			drawCallout(canvas, leftX, leftY, sideW, sideH,
+					"02  /  ADDRESS", "LOCATION REFERENCE", station.address, PURPLE, 4);
+			drawCallout(canvas, rightX, rightY, sideW, sideH,
+					"03  /  KNOW BEFORE YOU GO", "TRAVEL INFORMATION", station.info, ORANGE, 4);
+		}
+
+		private void drawCallout(Canvas canvas, float x, float y, float width, float height,
+				String tag, String heading, String content, int color, int maxLines) {
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(0xF20A080D);
+			canvas.drawRect(x, y, x + width, y + height, paint);
+
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(1.5f);
+			paint.setColor((color & 0x00FFFFFF) | 0xEE000000);
+			canvas.drawRect(x, y, x + width, y + height, paint);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(color);
+			canvas.drawRect(x, y, x + 54, y + 3, paint);
+			canvas.drawRect(x + width - 54, y + height - 3, x + width, y + height, paint);
+
+			paint.setTypeface(mono);
+			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setTextSize(14);
+			paint.setColor(color);
+			canvas.drawText(tag, x + 18, y + 23, paint);
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(19);
+			paint.setColor(WHITE);
+			canvas.drawText(heading, x + 18, y + 48, paint);
+
+			paint.setStrokeWidth(1);
+			paint.setColor((color & 0x00FFFFFF) | 0x66000000);
+			canvas.drawLine(x + 18, y + 58, x + width - 18, y + 58, paint);
+
+			paint.setTypeface(mono);
+			paint.setTextSize(16);
+			paint.setColor(Kido.CREAM);
+			String remaining = content == null ? "" : content.trim();
+			float textX = x + 18;
+			float baseline = y + 83;
+			float available = width - 36;
+			int linesDrawn = 0;
+			while (!remaining.isEmpty() && linesDrawn < maxLines) {
+				int count = paint.breakText(remaining, true, available, null);
+				if (count <= 0) break;
+				int end = count;
+				if (count < remaining.length()) {
+					int space = remaining.lastIndexOf(' ', count);
+					if (space > 0) end = space;
+				}
+				String part = remaining.substring(0, end).trim();
+				canvas.drawText(part, textX, baseline, paint);
+				remaining = remaining.substring(end).trim();
+				baseline += 21;
+				linesDrawn++;
+			}
+			if (!remaining.isEmpty() && linesDrawn > 0) {
+				String last = remaining;
+				while (paint.measureText(last + "…") > available && last.length() > 1) {
+					last = last.substring(0, last.length() - 1);
+				}
+				// Replace the final visible line with an ellipsis when the text is clipped.
+				paint.setColor(Kido.CREAM);
+				canvas.drawText(last + "…", textX, baseline - 21, paint);
+			}
 		}
 
 		private void drawSelectedStationLabel(Canvas canvas, Station station, Line line,
