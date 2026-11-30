@@ -570,27 +570,60 @@ final class MetroView extends FrameLayout {
 							paint.setColor(line.color);
 							canvas.drawCircle(x, y, 19, paint);
 						}
-						if (active) {
-							paint.setStyle(Paint.Style.FILL);
-							paint.setColor(WHITE);
-							paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-							paint.setTextSize(19);
-							float labelX = x + 16;
-							if (labelX > plot.right - 330) labelX = x - 330;
-							canvas.drawText(station.name, labelX, y - 13, paint);
-						}
 					}
 				}
 				paint.setStyle(Paint.Style.STROKE);
 				paint.setStrokeWidth(2);
 				paint.setColor(0x66FFFFFF);
 				canvas.drawCircle(cx, cy, 30, paint);
+				Line activeLine = focused();
+				if (activeLine != null) drawSelectedStationLabel(canvas, selected, activeLine, cx, cy);
 			}
 
 			drawLineIdentity(canvas);
 			drawCompass(canvas);
 			drawScale(canvas);
 			canvas.restore();
+		}
+
+		private void drawSelectedStationLabel(Canvas canvas, Station station, Line line,
+				float cx, float cy) {
+			String name = station.name.toUpperCase(Locale.ROOT);
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(23);
+			paint.setLetterSpacing(0);
+			float textWidth = paint.measureText(name);
+			float width = Math.min(560, textWidth + 56);
+			float left = cx - width / 2f;
+			float top = cy + 48;
+			float right = left + width;
+			float bottom = top + 48;
+
+			// Opaque instrument plate keeps the station name clear of route strokes.
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(0xF20A080D);
+			canvas.drawRect(left, top, right, bottom, paint);
+
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(1.5f);
+			paint.setColor(line.color);
+			canvas.drawRect(left, top, right, bottom, paint);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(line.color);
+			canvas.drawRect(left, top, left + 42, top + 3, paint);
+			canvas.drawRect(right - 42, bottom - 3, right, bottom, paint);
+
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(23);
+			paint.setTextAlign(Paint.Align.CENTER);
+			paint.setColor(WHITE);
+			String displayName = name;
+			while (paint.measureText(displayName) > width - 28 && displayName.length() > 4) {
+				displayName = displayName.substring(0, displayName.length() - 2) + "…";
+			}
+			canvas.drawText(displayName, cx, top + 31, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
 		private void drawLineIdentity(Canvas canvas) {
