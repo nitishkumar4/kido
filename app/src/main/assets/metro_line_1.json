@@ -3,8 +3,11 @@
 	"line": {
 		"id": "line_1",
 		"name": "Purple Line",
-		"color": "#7B2CBF",
-		"direction": "Bhakti Shakti to Katraj"
+		"color": "#9B5DE5",
+		"direction": "Bhakti Shakti to Katraj",
+		"hud_kanji": "紫色線",
+		"map_kanji": "紫",
+		"color_name": "PURPLE"
 	},
 	"projection": {
 		"type": "equirectangular",
