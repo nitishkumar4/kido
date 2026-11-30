@@ -441,7 +441,8 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
-		stationFooter.setText(station.name.toUpperCase(Locale.ROOT));
+		stationFooter.setText(String.format(Locale.ROOT, "LAT %.5f  LON %.5f",
+				station.latitude, station.longitude));
 		stationFooter.setTextColor(line.color);
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		controls.setText(detailsExpanded
