@@ -75,7 +75,7 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final TextView stationFooter, controls, neighbor;
+	private final TextView stationFooter, routeEndpoints, controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -117,9 +117,15 @@ final class MetroView extends FrameLayout {
 		title.addView(label("SEC-03", Kido.mono, 22, Kido.DIM, 0));
 		place(title, 120, 360, -1, 58);
 
-		TextView networkCount = label(networkSummary(), Kido.mono, 18, Kido.DIM, 0.07f);
+		routeEndpoints = label("", Kido.mono, 22, Kido.DIM, 0.08f);
+		routeEndpoints.setGravity(Gravity.CENTER);
+		routeEndpoints.setSingleLine(true);
+		routeEndpoints.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(routeEndpoints, 620, 382, 660, 28);
+
+		TextView networkCount = label(networkSummary(), Kido.mono, 22, Kido.DIM, 0.08f);
 		networkCount.setGravity(Gravity.END);
-		place(networkCount, 1120, 382, 688, 28);
+		place(networkCount, 1300, 382, 508, 28);
 
 		place(new RulerView(context, 440), 36, 446, 64, 540);
 
@@ -433,6 +439,10 @@ final class MetroView extends FrameLayout {
 		}
 		stationFooter.setText(station.name.toUpperCase(Locale.ROOT));
 		stationFooter.setTextColor(line.color);
+		Station first = line.stations.get(0);
+		Station last = line.stations.get(line.stations.size() - 1);
+		routeEndpoints.setText(first.name.toUpperCase(Locale.ROOT) + "  >  "
+				+ last.name.toUpperCase(Locale.ROOT));
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
