@@ -168,6 +168,7 @@ final class MetroView extends FrameLayout {
 		if (line == null || line.selectedIndex >= line.stations.size() - 1) return false;
 		line.selectedIndex++;
 		detailsExpanded = false;
+		hideDetailsImmediately();
 		updateReadout();
 		mapCanvas.invalidate();
 		return true;
@@ -201,6 +202,7 @@ final class MetroView extends FrameLayout {
 		}
 		focusedLine = targetIndex;
 		detailsExpanded = false;
+		hideDetailsImmediately();
 		updateReadout();
 		mapCanvas.invalidate();
 	}
