@@ -588,8 +588,8 @@ final class MetroView extends FrameLayout {
 			float textX = x + 18;
 			float baseline = y + 83;
 			float available = width - 36;
-			int linesDrawn = 0;
-			while (!remaining.isEmpty() && linesDrawn < maxLines) {
+			ArrayList<String> wrapped = new ArrayList<>();
+			while (!remaining.isEmpty() && wrapped.size() < maxLines) {
 				int count = paint.breakText(remaining, true, available, null);
 				if (count <= 0) break;
 				int end = count;
@@ -597,20 +597,20 @@ final class MetroView extends FrameLayout {
 					int space = remaining.lastIndexOf(' ', count);
 					if (space > 0) end = space;
 				}
-				String part = remaining.substring(0, end).trim();
-				canvas.drawText(part, textX, baseline, paint);
+				wrapped.add(remaining.substring(0, end).trim());
 				remaining = remaining.substring(end).trim();
-				baseline += 21;
-				linesDrawn++;
 			}
-			if (!remaining.isEmpty() && linesDrawn > 0) {
-				String last = remaining;
+			if (!remaining.isEmpty() && !wrapped.isEmpty()) {
+				int lastIndex = wrapped.size() - 1;
+				String last = wrapped.get(lastIndex);
 				while (paint.measureText(last + "…") > available && last.length() > 1) {
 					last = last.substring(0, last.length() - 1);
 				}
-				// Replace the final visible line with an ellipsis when the text is clipped.
-				paint.setColor(Kido.CREAM);
-				canvas.drawText(last + "…", textX, baseline - 21, paint);
+				wrapped.set(lastIndex, last + "…");
+			}
+			for (String text : wrapped) {
+				canvas.drawText(text, textX, baseline, paint);
+				baseline += 21;
 			}
 		}
 
