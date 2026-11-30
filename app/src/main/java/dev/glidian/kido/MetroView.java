@@ -143,7 +143,7 @@ final class MetroView extends FrameLayout {
 		stationFooter.addView(longitudeTag);
 		place(stationFooter, 122, 966, 350, 34);
 
-		controls = label("LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS",
+		controls = label("LEFT / RIGHT // STATION     UP / DOWN // LINE     CH + / - // ZOOM     OK // DETAILS",
 				Kido.mono, 20, Kido.DIM, 0.08f);
 		place(controls, 500, 966, 1000, 34);
 		controls.setGravity(Gravity.CENTER);
@@ -455,7 +455,7 @@ final class MetroView extends FrameLayout {
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
-				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
+				: "LEFT / RIGHT // STATION     UP / DOWN // LINE     CH + / - // ZOOM     OK // DETAILS");
 	}
 
 	private TextView createCoordinateTag(Context context) {
