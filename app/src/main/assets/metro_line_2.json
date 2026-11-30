@@ -29,7 +29,6 @@
 			"longitude": 73.7812,
 			"x_km": -7.905,
 			"y_km": -2.408,
-			"address": "Paud Rd, Chandni Chowk Grade Separator Junction, Bavdhan / Kothrud, Pune, Maharashtra 411021",
 			"type": "Elevated station (under construction) on Pune Metro Line 2A (Vanaz–Chandni Chowk western extension) near the Chandni Chowk flyover junction."
 		},
 		{
@@ -39,7 +38,6 @@
 			"longitude": 73.7925,
 			"x_km": -6.712,
 			"y_km": -2.285,
-			"address": "Paud Rd, near Kothrud Bus Depot, Kothrud, Pune, Maharashtra 411038",
 			"type": "Elevated station (under construction) on Pune Metro Line 2A along Paud Road near Kothrud Bus Depot."
 		},
 		{
@@ -49,7 +47,6 @@
 			"longitude": 73.8065,
 			"x_km": -5.234,
 			"y_km": -2.241,
-			"address": "Paud Rd, Vanaz, Kothrud, Pune, Maharashtra 411038",
 			"type": "Operational elevated station and western terminus (between extensions) of Pune Metro Line 2 (Aqua Line) on Paud Road, adjacent to the Vanaz Metro Depot."
 		},
 		{
@@ -59,7 +56,6 @@
 			"longitude": 73.8174,
 			"x_km": -4.084,
 			"y_km": -2.163,
-			"address": "Karve Rd, Anand Nagar, Kothrud, Pune, Maharashtra 411038",
 			"type": "Operational elevated station on Pune Metro Line 2 serving Anand Nagar and Karve Road."
 		},
 		{
@@ -69,7 +65,6 @@
 			"longitude": 73.8258,
 			"x_km": -3.197,
 			"y_km": -2.107,
-			"address": "Karve Rd, Paud Phata Junction, Erandwane, Pune, Maharashtra 411038",
 			"interchange_id": "paud_phata",
 			"type": "Operational elevated station on Pune Metro Line 2 at the busy Paud Phata junction on Karve Road."
 		},
@@ -80,7 +75,6 @@
 			"longitude": 73.8336,
 			"x_km": -2.374,
 			"y_km": -1.985,
-			"address": "Karve Rd, near SNDT Women's University, Erandwane, Pune, Maharashtra 411004",
 			"type": "Operational elevated station on Pune Metro Line 2 near SNDT College on Karve Road."
 		},
 		{
@@ -90,7 +84,6 @@
 			"longitude": 73.8415,
 			"x_km": -1.54,
 			"y_km": -1.573,
-			"address": "Karve Rd, near Garware College, Deccan Gymkhana, Pune, Maharashtra 411004",
 			"type": "Operational elevated station on Pune Metro Line 2 near Garware College and Deccan Gymkhana."
 		},
 		{
@@ -100,7 +93,6 @@
 			"longitude": 73.8418,
 			"x_km": -1.508,
 			"y_km": -1.35,
-			"address": "FC Rd / Jangli Maharaj Rd approach, Deccan Gymkhana, Pune, Maharashtra 411004",
 			"type": "Operational elevated station on Pune Metro Line 2 serving Deccan Gymkhana, FC Road, and JM Road."
 		},
 		{
@@ -110,7 +102,6 @@
 			"longitude": 73.8467,
 			"x_km": -0.991,
 			"y_km": -1.194,
-			"address": "JM Rd, adjacent to Chhatrapati Sambhaji Maharaj Udyan, Shivajinagar, Pune, Maharashtra 411004",
 			"type": "Operational elevated station on Pune Metro Line 2 right beside Chhatrapati Sambhaji Udyan on Jangli Maharaj Road."
 		},
 		{
@@ -120,7 +111,6 @@
 			"longitude": 73.8548,
 			"x_km": -0.136,
 			"y_km": -0.95,
-			"address": "Shivaji Rd, near Pune Municipal Corporation (PMC) Headquarters, Shivajinagar, Pune, Maharashtra 411005",
 			"type": "Operational elevated station on Pune Metro Line 2 near the Pune Municipal Corporation main building and riverfront."
 		},
 		{
@@ -130,7 +120,6 @@
 			"longitude": 73.85609,
 			"x_km": 0,
 			"y_km": 0,
-			"address": "Kamgar Putala Vasahat, Nyaymurti Ranade Path, Shivajinagar, Pune, Maharashtra 411005",
 			"interchange_id": "district_court",
 			"source_latitude": 18.52689,
 			"source_longitude": 73.85802,
@@ -143,7 +132,6 @@
 			"longitude": 73.8685,
 			"x_km": 1.31,
 			"y_km": -0.426,
-			"address": "RTO Rd / Mangalwar Peth, near Pune RTO, Pune, Maharashtra 411011",
 			"type": "Operational elevated station on Pune Metro Line 2 near Pune RTO and Mangalwar Peth."
 		},
 		{
@@ -153,7 +141,6 @@
 			"longitude": 73.8744,
 			"x_km": 1.933,
 			"y_km": 0.008,
-			"address": "Station Rd, near Pune Junction Railway Station, Agarkar Nagar / Camp, Pune, Maharashtra 411001",
 			"type": "Operational elevated station on Pune Metro Line 2 serving Pune Junction Railway Station and Pune Station Bus Depot."
 		},
 		{
@@ -163,7 +150,6 @@
 			"longitude": 73.8789,
 			"x_km": 2.408,
 			"y_km": 0.642,
-			"address": "Sassoon Rd / Koregaon Park approach, near Ruby Hall Clinic, Pune, Maharashtra 411001",
 			"type": "Operational elevated station on Pune Metro Line 2 near Ruby Hall Clinic and Koregaon Park."
 		},
 		{
@@ -173,7 +159,6 @@
 			"longitude": 73.8842,
 			"x_km": 2.967,
 			"y_km": 1.099,
-			"address": "Bund Garden Rd, near Bund Garden, Yerwada / Sangamvadi, Pune, Maharashtra 411001",
 			"type": "Operational elevated station on Pune Metro Line 2 along Bund Garden Road."
 		},
 		{
@@ -183,7 +168,6 @@
 			"longitude": 73.8902,
 			"x_km": 3.6,
 			"y_km": 2.056,
-			"address": "Pune–Ahmednagar Rd, Yerwada, Pune, Maharashtra 411006",
 			"type": "Operational elevated station on Pune Metro Line 2 along the Pune–Ahmednagar corridor in Yerwada."
 		},
 		{
@@ -193,7 +177,6 @@
 			"longitude": 73.8998,
 			"x_km": 4.614,
 			"y_km": 2.579,
-			"address": "Pune–Ahmednagar Rd, Kalyani Nagar, Pune, Maharashtra 411006",
 			"type": "Operational elevated station on Pune Metro Line 2 serving Kalyani Nagar and nearby business/lifestyle hubs."
 		},
 		{
@@ -203,7 +186,6 @@
 			"longitude": 73.90895,
 			"x_km": 5.579,
 			"y_km": 3.261,
-			"address": "Pune–Ahmednagar Rd, Ramwadi, Wadgaon Sheri / Viman Nagar, Pune, Maharashtra 411014",
 			"type": "Operational elevated eastern terminus (between extensions) of Pune Metro Line 2 near Ramwadi BRT stop and Viman Nagar access."
 		},
 		{
@@ -213,7 +195,6 @@
 			"longitude": 73.9144,
 			"x_km": 6.155,
 			"y_km": 4.405,
-			"address": "Symbiosis Society Rd / Viman Nagar Rd, Viman Nagar, Pune, Maharashtra 411014",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B (Ramwadi–Wagholi/Vitthalwadi eastern extension) serving Viman Nagar."
 		},
 		{
@@ -223,7 +204,6 @@
 			"longitude": 73.9245,
 			"x_km": 7.221,
 			"y_km": 4.917,
-			"address": "Pune–Ahmednagar Rd, Somnath Nagar, Wadgaon Sheri / Kharadi, Pune, Maharashtra 411014",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B along the Pune–Ahmednagar corridor."
 		},
 		{
@@ -233,7 +213,6 @@
 			"longitude": 73.9365,
 			"x_km": 8.487,
 			"y_km": 5.218,
-			"address": "Pune–Ahmednagar Rd, Kharadi Bypass Junction, Kharadi, Pune, Maharashtra 411014",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B near the Kharadi Bypass junction."
 		},
 		{
@@ -243,7 +222,6 @@
 			"longitude": 73.9475,
 			"x_km": 9.648,
 			"y_km": 5.396,
-			"address": "Pune–Ahmednagar Rd, Tulaja Bhavani Nagar, Kharadi, Pune, Maharashtra 411014",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B along Pune–Ahmednagar Road in Kharadi."
 		},
 		{
@@ -253,7 +231,6 @@
 			"longitude": 73.9585,
 			"x_km": 10.809,
 			"y_km": 5.552,
-			"address": "Pune–Ahmednagar Rd, Ubale Nagar, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B along Pune–Ahmednagar Road near Ubale Nagar."
 		},
 		{
@@ -263,7 +240,6 @@
 			"longitude": 73.9685,
 			"x_km": 11.865,
 			"y_km": 5.696,
-			"address": "Pune–Ahmednagar Rd, Upper Kharadi approach, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B along Pune–Ahmednagar Road."
 		},
 		{
@@ -273,7 +249,6 @@
 			"longitude": 73.9778,
 			"x_km": 12.846,
 			"y_km": 5.819,
-			"address": "Pune–Ahmednagar Rd, near Wagheshwar Temple, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B near Wagheshwar Temple in Wagholi."
 		},
 		{
@@ -283,7 +258,6 @@
 			"longitude": 73.9865,
 			"x_km": 13.765,
 			"y_km": 5.952,
-			"address": "Pune–Ahmednagar Rd, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B serving central Wagholi along Pune–Ahmednagar Road."
 		},
 		{
@@ -293,7 +267,6 @@
 			"longitude": 73.9948,
 			"x_km": 14.641,
 			"y_km": 6.075,
-			"address": "Pune–Ahmednagar Rd, Siddharth Nagar, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B along Pune–Ahmednagar Road in Wagholi."
 		},
 		{
@@ -303,7 +276,6 @@
 			"longitude": 74.0035,
 			"x_km": 15.559,
 			"y_km": 6.208,
-			"address": "Pune–Ahmednagar Rd, Bakori Phata, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated station (under construction) on Pune Metro Line 2B near Bakori Phata on Pune–Ahmednagar Road."
 		},
 		{
@@ -313,7 +285,6 @@
 			"longitude": 74.0125,
 			"x_km": 16.509,
 			"y_km": 6.364,
-			"address": "Pune–Ahmednagar Rd, Vitthalwadi, Wagholi, Pune, Maharashtra 412207",
 			"type": "Elevated eastern terminus station (under construction) of Pune Metro Line 2B along Pune–Ahmednagar Road."
 		}
 	]
