@@ -602,39 +602,88 @@ final class MetroView extends FrameLayout {
 		private void drawSelectedStationLabel(Canvas canvas, Station station, Line line,
 				float cx, float cy) {
 			String name = station.name.toUpperCase(Locale.ROOT);
-			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(23);
+			Typeface displayFace = Typeface.create("sans-serif-condensed", Typeface.BOLD);
+			paint.setTypeface(displayFace);
+			paint.setTextSize(25);
 			float textWidth = paint.measureText(name);
-			float width = Math.min(560, textWidth + 56);
+			float width = Math.min(620, Math.max(300, textWidth + 76));
 			float left = cx - width / 2f;
 			float top = cy + 48;
 			float right = left + width;
-			float bottom = top + 48;
+			float bottom = top + 76;
+			int accentColor = line.color;
+			int phosphor = Kido.LIME;
 
-			// Opaque instrument plate keeps the station name clear of route strokes.
+			// MAGI target-acquisition readout: dark glass, open corners, route-coloured phosphor.
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(0xF20A080D);
+			paint.setColor(0xE9090D0B);
 			canvas.drawRect(left, top, right, bottom, paint);
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(1.5f);
-			paint.setColor(line.color);
-			canvas.drawRect(left, top, right, bottom, paint);
+			paint.setStrokeWidth(1);
+			paint.setColor(Kido.withAlpha(accentColor, 0.62f));
+			canvas.drawRect(left + 5, top + 5, right - 5, bottom - 5, paint);
 
+			// Four separated corner brackets give the plate a targeting-reticle silhouette.
+			paint.setStrokeWidth(3);
+			paint.setColor(accentColor);
+			canvas.drawLine(left, top + 17, left, top, paint);
+			canvas.drawLine(left, top, left + 26, top, paint);
+			canvas.drawLine(right - 26, top, right, top, paint);
+			canvas.drawLine(right, top, right, top + 17, paint);
+			canvas.drawLine(left, bottom - 17, left, bottom, paint);
+			canvas.drawLine(left, bottom, left + 26, bottom, paint);
+			canvas.drawLine(right - 26, bottom, right, bottom, paint);
+			canvas.drawLine(right, bottom - 17, right, bottom, paint);
+
+			// Header telemetry.
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(line.color);
-			canvas.drawRect(left, top, left + 42, top + 3, paint);
-			canvas.drawRect(right - 42, bottom - 3, right, bottom, paint);
+			paint.setTypeface(mono);
+			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setTextSize(10);
+			paint.setColor(phosphor);
+			paint.setShadowLayer(6, 0, 0, Kido.withAlpha(phosphor, 0.85f));
+			canvas.drawText("MAGI  //  TARGET ACQUIRED", left + 18, top + 20, paint);
+			paint.clearShadowLayer();
+			paint.setTextAlign(Paint.Align.RIGHT);
+			paint.setTextSize(11);
+			paint.setColor(accentColor);
+			canvas.drawText(String.format(Locale.ROOT, "STN-%03d", station.number),
+					right - 18, top + 20, paint);
 
-			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(23);
+			// Fine telemetry rule with a bright target-lock segment.
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(1);
+			paint.setColor(Kido.withAlpha(phosphor, 0.34f));
+			canvas.drawLine(left + 18, top + 28, right - 18, top + 28, paint);
+			paint.setStrokeWidth(2);
+			paint.setColor(accentColor);
+			canvas.drawLine(left + 18, top + 28, left + Math.min(width - 36, 92), top + 28, paint);
+
+			// Station name is the primary signal, glowing in the active line's own colour.
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTypeface(displayFace);
+			paint.setTextSize(25);
 			paint.setTextAlign(Paint.Align.CENTER);
-			paint.setColor(WHITE);
 			String displayName = name;
-			while (paint.measureText(displayName) > width - 28 && displayName.length() > 4) {
+			while (paint.measureText(displayName) > width - 38 && displayName.length() > 4) {
 				displayName = displayName.substring(0, displayName.length() - 2) + "…";
 			}
-			canvas.drawText(displayName, cx, top + 31, paint);
+			paint.setColor(accentColor);
+			paint.setShadowLayer(10, 0, 0, Kido.withAlpha(accentColor, 0.95f));
+			canvas.drawText(displayName, cx, top + 58, paint);
+			paint.clearShadowLayer();
+
+			// Small phosphor ticks make the readout feel like a live instrument.
+			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setStrokeWidth(2);
+			paint.setColor(phosphor);
+			canvas.drawLine(left + 18, bottom - 12, left + 42, bottom - 12, paint);
+			canvas.drawLine(left + 48, bottom - 12, left + 56, bottom - 12, paint);
+			paint.setTextSize(8);
+			paint.setTypeface(mono);
+			paint.setColor(Kido.withAlpha(phosphor, 0.82f));
+			canvas.drawText("LOCK", right - 48, bottom - 10, paint);
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
