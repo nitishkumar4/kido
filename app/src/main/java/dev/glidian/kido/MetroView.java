@@ -29,7 +29,7 @@ import java.util.Locale;
 final class MetroView extends FrameLayout {
 	static final class Station {
 		final int number;
-		final String name, type, address, info, interchangeId;
+		final String name, type, address, interchangeId;
 		final double latitude, longitude, xKm, yKm;
 
 		Station(JSONObject json) {
@@ -37,7 +37,6 @@ final class MetroView extends FrameLayout {
 			name = json.optString("name");
 			type = json.optString("type");
 			address = json.optString("address");
-			info = json.optString("info");
 			interchangeId = json.optString("interchange_id", "");
 			latitude = json.optDouble("latitude");
 			longitude = json.optDouble("longitude");
@@ -537,8 +536,6 @@ final class MetroView extends FrameLayout {
 			canvas.drawLine(anchorX, topY + topH + 22, topX + topW / 2f, topY + topH, paint);
 			canvas.drawLine(anchorX, anchorY, leftX + sideW + 24, anchorY, paint);
 			canvas.drawLine(leftX + sideW + 24, anchorY, leftX + sideW, leftY + sideH / 2f, paint);
-			canvas.drawLine(anchorX, anchorY, rightX - 24, anchorY, paint);
-			canvas.drawLine(rightX - 24, anchorY, rightX, rightY + sideH / 2f, paint);
 
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(line.color);
@@ -548,8 +545,6 @@ final class MetroView extends FrameLayout {
 					"01  /  TYPE", "STATION CLASSIFICATION", station.type, line.color, 3);
 			drawCallout(canvas, leftX, leftY, sideW, sideH,
 					"02  /  ADDRESS", "LOCATION REFERENCE", station.address, PURPLE, 4);
-			drawCallout(canvas, rightX, rightY, sideW, sideH,
-					"03  /  KNOW BEFORE YOU GO", "TRAVEL INFORMATION", station.info, ORANGE, 4);
 		}
 
 		private void drawCallout(Canvas canvas, float x, float y, float width, float height,
