@@ -29,7 +29,6 @@
 			"longitude": 73.8258,
 			"x_km": -3.197,
 			"y_km": -2.107,
-			"address": "Karve Rd / Nal Stop Junction, Erandwane / Kothrud, Pune, Maharashtra 411004",
 			"interchange_id": "paud_phata",
 			"type": "Northern interchange/start node (approved Phase-2 spur) of Pune Metro Line 4A connecting with the existing Aqua Line near Nal Stop / Paud Phata on Karve Road."
 		},
@@ -40,7 +39,6 @@
 			"longitude": 73.8242,
 			"x_km": -3.366,
 			"y_km": -2.731,
-			"address": "Karve Rd, near Karve Putla Chowk, Kothrud, Pune, Maharashtra 411038",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A along Karve Road near Karve Putla Chowk."
 		},
 		{
@@ -50,7 +48,6 @@
 			"longitude": 73.8178,
 			"x_km": -4.042,
 			"y_km": -3.465,
-			"address": "Karve Rd / Dahanukar Colony approach, Kothrud, Pune, Maharashtra 411038",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A near Dahanukar Colony on Karve Road."
 		},
 		{
@@ -60,7 +57,6 @@
 			"longitude": 73.8125,
 			"x_km": -4.601,
 			"y_km": -4.067,
-			"address": "Karve Nagar Rd, Karve Nagar, Pune, Maharashtra 411052",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A serving the Karve Nagar residential neighborhood."
 		},
 		{
@@ -70,7 +66,6 @@
 			"longitude": 73.8068,
 			"x_km": -5.203,
 			"y_km": -4.768,
-			"address": "Warje / Karve Nagar–Warje link Rd, Warje, Pune, Maharashtra 411058",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A serving Warje and nearby highway approaches."
 		},
 		{
@@ -80,7 +75,6 @@
 			"longitude": 73.8098,
 			"x_km": -4.886,
 			"y_km": -5.291,
-			"address": "Daulat Nagar / Warje–Manik Baug link, Pune, Maharashtra 411052",
 			"type": "Elevated station (approved Phase-2 spur) on Pune Metro Line 4A between Warje and Manik Baug."
 		},
 		{
@@ -90,7 +84,6 @@
 			"longitude": 73.8135,
 			"x_km": -4.495,
 			"y_km": -5.658,
-			"address": "Sinhagad Rd, Manik Baug, Anand Nagar, Pune, Maharashtra 411051",
 			"interchange_id": "manik_baug",
 			"type": "Southern terminus (approved Phase-2 spur) of Pune Metro Line 4A connecting into Line 4 (Kharadi–Khadakwasla) along Sinhagad Road."
 		}
