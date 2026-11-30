@@ -123,8 +123,8 @@ final class MetroView extends FrameLayout {
 
 		place(new RulerView(context, 440), 36, 446, 64, 540);
 
-		controls = label("LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS",
-				Kido.mono, 20, Kido.DIM, 0.045f);
+		controls = label("LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS",
+				Kido.mono, 20, Kido.DIM, 0.08f);
 		place(controls, 500, 966, 1000, 34);
 		controls.setGravity(Gravity.CENTER);
 
@@ -425,8 +425,8 @@ final class MetroView extends FrameLayout {
 			return;
 		}
 		controls.setText(detailsExpanded
-				? "OK / BACK  CLOSE STATION DATA"
-				: "LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS");
+				? "OK // BACK  CLOSE STATION DATA"
+				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
 	}
 
 	private TextView label(String value, Typeface face, int size, int color, float spacing) {
