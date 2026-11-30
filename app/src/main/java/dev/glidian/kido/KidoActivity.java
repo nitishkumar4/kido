@@ -1710,7 +1710,10 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
+                if (up) {
+                    if (metroView.isDetailsExpanded()) metroView.toggleDetails();
+                    else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
+                }
                 return true;
             }
             if (isArrow(key)) return true;
