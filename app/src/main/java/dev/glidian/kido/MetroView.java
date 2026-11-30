@@ -215,6 +215,10 @@ final class MetroView extends FrameLayout {
 		mapCanvas.invalidate();
 	}
 
+	boolean isDetailsExpanded() {
+		return detailsExpanded;
+	}
+
 	void toggleDetails() {
 		detailsExpanded = !detailsExpanded;
 		if (detailsExpanded) showDetails();
