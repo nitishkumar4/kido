@@ -77,6 +77,7 @@ final class MetroView extends FrameLayout {
 	private final TraceView frame;
 	private final View accent;
 	private final TextView controls, neighbor;
+	private final RouteVectorView routeVector;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -120,7 +121,10 @@ final class MetroView extends FrameLayout {
 
 		TextView networkCount = label(networkSummary(), Kido.mono, 18, Kido.DIM, 0.07f);
 		networkCount.setGravity(Gravity.END);
-		place(networkCount, 1120, 382, 688, 28);
+		place(networkCount, 1120, 404, 688, 22);
+
+		routeVector = new RouteVectorView(context);
+		place(routeVector, 1120, 340, 688, 56);
 
 		place(new RulerView(context, 440), 36, 446, 64, 540);
 
@@ -366,6 +370,60 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
+	/** Compact MAGI-style route vector in the header, outside the map frame. */
+	private final class RouteVectorView extends View {
+		private final Paint vectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private Line activeLine;
+
+		RouteVectorView(Context context) {
+			super(context);
+		}
+
+		void setLine(Line line) {
+			if (activeLine == line) return;
+			activeLine = line;
+			invalidate();
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			if (activeLine == null || activeLine.direction.isEmpty()) return;
+
+			float sx = getWidth() / 688f;
+			float sy = getHeight() / 56f;
+			canvas.save();
+			canvas.scale(sx, sy);
+
+			vectorPaint.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
+			vectorPaint.setTextAlign(Paint.Align.LEFT);
+			vectorPaint.setStyle(Paint.Style.FILL);
+			vectorPaint.setTextSize(11);
+			vectorPaint.setColor(Kido.DIM);
+			canvas.drawText("ROUTE VECTOR  /  ACTIVE", 0, 12, vectorPaint);
+
+			vectorPaint.setTextSize(19);
+			vectorPaint.setColor(Kido.CREAM);
+			canvas.drawText(activeLine.direction.toUpperCase(Locale.ROOT), 0, 36, vectorPaint);
+
+			vectorPaint.setStyle(Paint.Style.STROKE);
+			vectorPaint.setStrokeWidth(1.5f);
+			vectorPaint.setColor(Kido.LINE);
+			canvas.drawLine(0, 47, 688, 47, vectorPaint);
+			vectorPaint.setStrokeWidth(2.5f);
+			vectorPaint.setColor(activeLine.color);
+			canvas.drawLine(0, 47, 112, 47, vectorPaint);
+			canvas.drawLine(676, 47, 688, 47, vectorPaint);
+			canvas.drawLine(681, 42, 688, 47, vectorPaint);
+			canvas.drawLine(681, 52, 688, 47, vectorPaint);
+
+			vectorPaint.setStyle(Paint.Style.FILL);
+			vectorPaint.setColor(activeLine.color);
+			canvas.drawRect(0, 43, 5, 51, vectorPaint);
+			canvas.restore();
+		}
+	}
+
 	private void showDetails() {
 		Station station = getSelectedStation();
 		Line line = focused();
@@ -433,6 +491,7 @@ final class MetroView extends FrameLayout {
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
+		routeVector.setLine(line);
 	}
 
 	private TextView label(String value, Typeface face, int size, int color, float spacing) {
@@ -647,15 +706,6 @@ final class MetroView extends FrameLayout {
 			paint.setColor(Kido.LINE);
 			canvas.drawLine(x + 112, y + 119, x + 196, y + 119, paint);
 
-			if (!line.direction.isEmpty()) {
-				paint.setStyle(Paint.Style.FILL);
-				paint.setTextSize(12);
-				paint.setColor(Kido.DIM);
-				canvas.drawText("DIRECTION", x + 112, y + 145, paint);
-				paint.setTextSize(17);
-				paint.setColor(Kido.CREAM);
-				canvas.drawText(line.direction, x + 112, y + 169, paint);
-			}
 		}
 
 		private void drawCompass(Canvas canvas) {
