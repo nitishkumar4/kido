@@ -5,7 +5,13 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,7 +24,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Offline, geographically positioned Pune Metro network explorer. */
-final class MetroView extends View {
+final class MetroView extends FrameLayout {
 	static final class Station {
 		final int number;
 		final String name, address, info, interchangeId;
@@ -50,34 +56,92 @@ final class MetroView extends View {
 		}
 
 		Station selected() {
-			return stations.isEmpty() ? null : stations.get(Math.max(0, Math.min(selectedIndex, stations.size() - 1)));
+			return stations.isEmpty() ? null
+					: stations.get(Math.max(0, Math.min(selectedIndex, stations.size() - 1)));
 		}
 	}
 
-	private final List<Line> lines = new ArrayList<>();
-	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-	private final RectF plot = new RectF();
-	private int focusedLine;
-	private float zoom = 112f;
-	private boolean detailsExpanded;
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
 	private static final int AQUA = 0xFF00B8D9;
 	private static final int ORANGE = 0xFFFF8C24;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
-	private static final int PANEL = 0xCC0A080D;
+	private static final int PANEL = 0xE60A080D;
+
+	private final List<Line> lines = new ArrayList<>();
+	private final MapCanvas mapCanvas;
+	private final TraceView frame;
+	private final View accent;
+	private final TextView routeMeta, stationName, coordinates, details, controls, neighbor;
+	private int focusedLine;
+	private float zoom = 112f;
+	private boolean detailsExpanded;
 
 	MetroView(Context context) {
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
-		setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+
 		loadLine(context, "metro_line_3.json", "line_3", "Pink Line", PINK, 21);
 		loadLine(context, "metro_line_1.json", "line_1", "Purple Line", PURPLE, 14);
 		loadLine(context, "metro_line_2.json", "line_2", "Aqua Line", AQUA, 10);
 		loadLine(context, "metro_line_4.json", "line_4", "Orange Line 4", ORANGE, 9);
 		loadLine(context, "metro_line_4a.json", "line_4a", "Orange Line 4A", ORANGE, 4);
+
+		mapCanvas = new MapCanvas(context);
+		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+
+		frame = new TraceView(context);
+		place(frame, 30, 432, 1840, 608);
+
+		accent = new View(context);
+		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
+						Kido.withAlpha(Kido.RED, 0.55f)}));
+		accent.setPivotX(0);
+		place(accent, 30, 344, 1500, 8);
+
+		LinearLayout title = new LinearLayout(context);
+		title.setOrientation(LinearLayout.HORIZONTAL);
+		title.setGravity(Gravity.BOTTOM);
+		title.addView(label("路線", Kido.mincho, 46, Kido.AMBER, 0));
+		title.addView(gap(18));
+		title.addView(label("METRO EXPLORER", Kido.condBold, 30, Kido.INK, 0.14f));
+		title.addView(gap(14));
+		title.addView(label("SEC-03", Kido.mono, 22, Kido.DIM, 0));
+		place(title, 120, 360, -1, 58);
+
+		TextView networkCount = label(networkSummary(), Kido.mono, 18, Kido.DIM, 0.07f);
+		networkCount.setGravity(Gravity.END);
+		place(networkCount, 1120, 382, 688, 28);
+
+		place(new RulerView(context, 440), 36, 446, 64, 580);
+
+		routeMeta = label("", Kido.mono, 18, Kido.AMBER, 0.08f);
+		place(routeMeta, 112, 850, 1670, 26);
+
+		stationName = label("", Kido.condBold, 34, Kido.CREAM, 0.02f);
+		place(stationName, 112, 880, 1670, 42);
+
+		coordinates = label("", Kido.mono, 17, Kido.DIM, 0.04f);
+		place(coordinates, 112, 924, 1670, 24);
+
+		details = label("", Kido.mono, 15, Kido.INK, 0.015f);
+		details.setMaxLines(2);
+		details.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(details, 112, 952, 1620, 42);
+
+		controls = label("LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS",
+				Kido.mono, 17, Kido.DIM, 0.045f);
+		place(controls, 112, 1010, 1420, 28);
+
+		neighbor = label("SYSTEM  ▶", Kido.condBold, 24, Kido.DIM, 0.12f);
+		neighbor.setGravity(Gravity.END);
+		place(neighbor, 1510, 1006, 298, 34);
+
+		updateReadout();
 	}
 
 	boolean movePrevious() {
@@ -85,7 +149,8 @@ final class MetroView extends View {
 		if (line == null || line.selectedIndex <= 0) return false;
 		line.selectedIndex--;
 		detailsExpanded = false;
-		invalidate();
+		updateReadout();
+		mapCanvas.invalidate();
 		return true;
 	}
 
@@ -94,7 +159,8 @@ final class MetroView extends View {
 		if (line == null || line.selectedIndex >= line.stations.size() - 1) return false;
 		line.selectedIndex++;
 		detailsExpanded = false;
-		invalidate();
+		updateReadout();
+		mapCanvas.invalidate();
 		return true;
 	}
 
@@ -126,22 +192,23 @@ final class MetroView extends View {
 		}
 		focusedLine = targetIndex;
 		detailsExpanded = false;
-		invalidate();
+		updateReadout();
+		mapCanvas.invalidate();
 	}
 
 	void zoomIn() {
 		zoom = Math.min(260f, zoom * 1.22f);
-		invalidate();
+		mapCanvas.invalidate();
 	}
 
 	void zoomOut() {
 		zoom = Math.max(48f, zoom / 1.22f);
-		invalidate();
+		mapCanvas.invalidate();
 	}
 
 	void toggleDetails() {
 		detailsExpanded = !detailsExpanded;
-		invalidate();
+		updateReadout();
 	}
 
 	Station getSelectedStation() {
@@ -169,10 +236,18 @@ final class MetroView extends View {
 	}
 
 	void intro() {
-		animate().cancel();
-		setAlpha(0f);
-		animate().alpha(1f).setDuration(420).start();
-		invalidate();
+		frame.trace(620);
+		accent.animate().cancel();
+		accent.setScaleX(0f);
+		accent.animate().scaleX(1f).setDuration(560)
+				.setInterpolator(new android.view.animation.PathInterpolator(0.77f, 0f, 0.18f, 1f))
+				.start();
+		mapCanvas.animate().cancel();
+		mapCanvas.setAlpha(0f);
+		mapCanvas.setTranslationY(Kido.px(10));
+		mapCanvas.animate().alpha(1f).translationY(0).setDuration(440)
+				.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
+				.start();
 	}
 
 	private void loadLine(Context context, String asset, String id, String name, int color, int initialIndex) {
@@ -194,182 +269,184 @@ final class MetroView extends View {
 		lines.add(line);
 	}
 
-	@Override
-	protected void onDraw(Canvas canvas) {
-		super.onDraw(canvas);
-		float sx = getWidth() / 1920f;
-		float sy = getHeight() / 1080f;
-		canvas.save();
-		canvas.scale(sx, sy);
-		drawHeader(canvas);
-		drawGraph(canvas);
-		drawFooter(canvas);
-		canvas.restore();
+	private String networkSummary() {
+		int stations = 0;
+		for (Line line : lines) stations += line.stations.size();
+		return String.format(Locale.ROOT, "%02d ROUTES  //  %03d STATION RECORDS", lines.size(), stations);
 	}
 
-	private void drawHeader(Canvas canvas) {
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(0xFF040308);
-		canvas.drawRect(0, 0, 1920, 1080, paint);
-		paint.setColor(getLineColor());
-		canvas.drawRect(30, 344, 1530, 352, paint);
-		paint.setColor(WHITE);
-		paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-		paint.setTextSize(42);
-		canvas.drawText("路線", 120, 405, paint);
-		paint.setTextSize(30);
-		canvas.drawText("PUNE METRO  /  NETWORK EXPLORER", 220, 402, paint);
-		paint.setTypeface(Typeface.create("monospace", Typeface.BOLD));
-		paint.setTextSize(19);
-		paint.setColor(PINK);
-		canvas.drawText("PINK", 1250, 402, paint);
-		paint.setColor(PURPLE);
-		canvas.drawText("PURPLE", 1355, 402, paint);
-		paint.setColor(AQUA);
-		canvas.drawText("AQUA", 1495, 402, paint);
-		paint.setColor(ORANGE);
-		canvas.drawText("ORANGE 4", 1590, 402, paint);
-		canvas.drawText("ORANGE 4A", 1735, 402, paint);
-		paint.setColor(getLineColor());
-		int[] markers = {1234, 1339, 1479, 1574, 1719};
-		canvas.drawCircle(markers[Math.min(focusedLine, markers.length - 1)], 395, 4, paint);
-	}
-
-	private void drawGraph(Canvas canvas) {
-		plot.set(70, 448, 1850, 830);
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(PANEL);
-		canvas.drawRoundRect(plot, 12, 12, paint);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(2);
-		paint.setColor(0x553D3440);
-		canvas.drawRoundRect(plot, 12, 12, paint);
-		canvas.save();
-		canvas.clipRect(plot);
-		for (int x = 130; x < 1850; x += 100) {
-			paint.setColor(0x182F2632);
-			paint.setStrokeWidth(1);
-			canvas.drawLine(x, plot.top, x, plot.bottom, paint);
-		}
-		for (int y = 470; y < 830; y += 70) canvas.drawLine(plot.left, y, plot.right, y, paint);
-
-		Station selected = getSelectedStation();
-		if (selected != null) {
-			float cx = plot.centerX();
-			float cy = plot.centerY();
-			for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
-				Line line = lines.get(lineIndex);
-				if (line.stations.size() < 2) continue;
-				boolean active = lineIndex == focusedLine;
-				paint.setStyle(Paint.Style.STROKE);
-				paint.setStrokeWidth(active ? 7 : 4);
-				paint.setStrokeCap(Paint.Cap.ROUND);
-				paint.setColor(active ? line.color : (line.color & 0x00FFFFFF) | 0x99000000);
-				for (int i = 0; i < line.stations.size() - 1; i++) {
-					Station a = line.stations.get(i), b = line.stations.get(i + 1);
-					float x1 = cx + (float) (a.xKm - selected.xKm) * zoom;
-					float y1 = cy - (float) (a.yKm - selected.yKm) * zoom;
-					float x2 = cx + (float) (b.xKm - selected.xKm) * zoom;
-					float y2 = cy - (float) (b.yKm - selected.yKm) * zoom;
-					canvas.drawLine(x1, y1, x2, y2, paint);
-				}
-			}
-
-			for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
-				Line line = lines.get(lineIndex);
-				boolean activeLine = lineIndex == focusedLine;
-				for (int i = 0; i < line.stations.size(); i++) {
-					Station station = line.stations.get(i);
-					float x = cx + (float) (station.xKm - selected.xKm) * zoom;
-					float y = cy - (float) (station.yKm - selected.yKm) * zoom;
-					if (x < plot.left - 20 || x > plot.right + 20 || y < plot.top - 20 || y > plot.bottom + 20) continue;
-					boolean active = activeLine && i == line.selectedIndex;
-					boolean neighbor = activeLine && Math.abs(i - line.selectedIndex) == 1;
-					boolean interchange = !station.interchangeId.isEmpty();
-					paint.setStyle(Paint.Style.FILL);
-					paint.setColor(active ? WHITE : activeLine ? line.color : interchange ? 0xFFD8C7E8 : 0x887D7480);
-					canvas.drawCircle(x, y, active ? 11 : interchange ? 7 : activeLine ? 6 : 4, paint);
-					if (active) {
-						paint.setStyle(Paint.Style.STROKE);
-						paint.setStrokeWidth(3);
-						paint.setColor(line.color);
-						canvas.drawCircle(x, y, 19, paint);
-					}
-					if (active || neighbor || (!activeLine && interchange)) {
-						paint.setStyle(Paint.Style.FILL);
-						paint.setColor(active ? WHITE : activeLine ? 0xFFB9AEBB : 0xFFB9AEBB);
-						paint.setTypeface(Typeface.create("sans-serif", active ? Typeface.BOLD : Typeface.NORMAL));
-						paint.setTextSize(active ? 19 : 15);
-						String label = active ? station.name : String.format(Locale.ROOT, "%02d", station.number);
-						float labelX = x + 16;
-						if (labelX > plot.right - 330) labelX = x - (active ? 330 : 42);
-						canvas.drawText(label, labelX, y - 13, paint);
-					}
-				}
-			}
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2);
-			paint.setColor(0x66FFFFFF);
-			canvas.drawCircle(cx, cy, 30, paint);
-		}
-		canvas.restore();
-	}
-
-	private void drawFooter(Canvas canvas) {
+	private void updateReadout() {
 		Line line = focused();
 		Station station = getSelectedStation();
 		if (station == null || line == null) {
-			paint.setColor(WHITE);
-			paint.setTextSize(24);
-			canvas.drawText("METRO DATA UNAVAILABLE", 120, 900, paint);
+			routeMeta.setText("METRO DATA UNAVAILABLE");
+			stationName.setText("");
+			coordinates.setText("");
+			details.setText("");
 			return;
 		}
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(line.color);
-		paint.setTextSize(18);
-		paint.setTypeface(Typeface.create("monospace", Typeface.BOLD));
-		canvas.drawText(String.format(Locale.ROOT, "%s  //  STATION %02d / %02d",
-				line.name.toUpperCase(Locale.ROOT), station.number, line.stations.size()), 120, 884, paint);
-		paint.setColor(WHITE);
-		paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-		paint.setTextSize(34);
-		canvas.drawText(station.name, 120, 932, paint);
-		paint.setColor(MUTED);
-		paint.setTypeface(Typeface.create("monospace", Typeface.NORMAL));
-		paint.setTextSize(18);
-		canvas.drawText(String.format(Locale.ROOT, "LAT %.5f   LON %.5f   X %+.2f KM   Y %+.2f KM",
-				station.latitude, station.longitude, station.xKm, station.yKm), 120, 970, paint);
+		routeMeta.setText(String.format(Locale.ROOT, "%s  //  STATION %02d OF %02d",
+				line.name.toUpperCase(Locale.ROOT), station.number, line.stations.size()));
+		stationName.setText(station.name);
+		coordinates.setText(String.format(Locale.ROOT,
+				"LAT %.5f   LON %.5f   X %+.2f KM   Y %+.2f KM   //   SCALE %.0f PX/KM",
+				station.latitude, station.longitude, station.xKm, station.yKm, zoom));
 		if (detailsExpanded) {
-			paint.setColor(WHITE);
-			paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-			paint.setTextSize(16);
-			drawWrapped(canvas, station.address, 120, 997, 1660, 19, 1);
-			paint.setColor(0xFFBDB3C2);
-			drawWrapped(canvas, station.info, 120, 1020, 1660, 19, 2);
+			details.setText(station.address + "   //   " + station.info);
 		} else {
-			paint.setColor(MUTED);
-			paint.setTextSize(16);
-			canvas.drawText("LEFT / RIGHT  STATION     UP / DOWN  LINE FOCUS     CH + / -  ZOOM     OK  DETAILS     BACK  SYSTEM", 120, 1010, paint);
+			details.setText("OK  //  SHOW STATION ADDRESS AND LOCAL INFORMATION");
 		}
 	}
 
-	private void drawWrapped(Canvas canvas, String text, float x, float y, float maxWidth, float lineHeight, int maxLines) {
-		if (text == null || text.isEmpty()) return;
-		StringBuilder line = new StringBuilder();
-		int drawn = 0;
-		for (String word : text.split("\\s+")) {
-			String candidate = line.length() == 0 ? word : line + " " + word;
-			if (paint.measureText(candidate) > maxWidth && line.length() > 0) {
-				canvas.drawText(line.toString(), x, y + drawn * lineHeight, paint);
-				drawn++;
-				if (drawn >= maxLines) return;
-				line.setLength(0);
-				line.append(word);
-			} else {
-				if (line.length() > 0) line.append(' ');
-				line.append(word);
-			}
+	private TextView label(String value, Typeface face, int size, int color, float spacing) {
+		TextView view = new TextView(getContext());
+		view.setText(value);
+		view.setTypeface(face);
+		view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(size));
+		view.setTextColor(color);
+		view.setIncludeFontPadding(false);
+		if (spacing != 0f) view.setLetterSpacing(spacing);
+		return view;
+	}
+
+	private View gap(int width) {
+		View view = new View(getContext());
+		view.setLayoutParams(new LinearLayout.LayoutParams(Kido.px(width), 1));
+		return view;
+	}
+
+	private void place(View view, int x, int y, int width, int height) {
+		FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+				width < 0 ? width : Kido.px(width), height < 0 ? height : Kido.px(height));
+		params.leftMargin = Kido.px(x);
+		params.topMargin = Kido.px(y);
+		addView(view, params);
+	}
+
+	private final class MapCanvas extends View {
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final RectF plot = new RectF();
+		private final Typeface mono = Typeface.create("monospace", Typeface.NORMAL);
+
+		MapCanvas(Context context) {
+			super(context);
+			setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 		}
-		if (line.length() > 0 && drawn < maxLines) canvas.drawText(line.toString(), x, y + drawn * lineHeight, paint);
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float sx = getWidth() / 1920f;
+			float sy = getHeight() / 1080f;
+			canvas.save();
+			canvas.scale(sx, sy);
+			drawGraph(canvas);
+			canvas.restore();
+		}
+
+		private void drawGraph(Canvas canvas) {
+			plot.set(112, 452, 1808, 836);
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(PANEL);
+			canvas.drawRoundRect(plot, 12, 12, paint);
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(2);
+			paint.setColor(Kido.LINE);
+			canvas.drawRoundRect(plot, 12, 12, paint);
+
+			canvas.save();
+			canvas.clipRect(plot);
+			for (int x = 150; x < 1808; x += 100) {
+				paint.setColor(0x182F2632);
+				paint.setStrokeWidth(1);
+				canvas.drawLine(x, plot.top, x, plot.bottom, paint);
+			}
+			for (int y = 472; y < 836; y += 70) {
+				canvas.drawLine(plot.left, y, plot.right, y, paint);
+			}
+
+			Station selected = getSelectedStation();
+			if (selected != null) {
+				float cx = plot.centerX();
+				float cy = plot.centerY();
+				for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
+					Line line = lines.get(lineIndex);
+					if (line.stations.size() < 2) continue;
+					boolean active = lineIndex == focusedLine;
+					paint.setStyle(Paint.Style.STROKE);
+					paint.setStrokeWidth(active ? 7 : 4);
+					paint.setStrokeCap(Paint.Cap.ROUND);
+					paint.setColor(active ? line.color : (line.color & 0x00FFFFFF) | 0x99000000);
+					for (int i = 0; i < line.stations.size() - 1; i++) {
+						Station a = line.stations.get(i), b = line.stations.get(i + 1);
+						float x1 = cx + (float) (a.xKm - selected.xKm) * zoom;
+						float y1 = cy - (float) (a.yKm - selected.yKm) * zoom;
+						float x2 = cx + (float) (b.xKm - selected.xKm) * zoom;
+						float y2 = cy - (float) (b.yKm - selected.yKm) * zoom;
+						canvas.drawLine(x1, y1, x2, y2, paint);
+					}
+				}
+
+				for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
+					Line line = lines.get(lineIndex);
+					boolean activeLine = lineIndex == focusedLine;
+					for (int i = 0; i < line.stations.size(); i++) {
+						Station station = line.stations.get(i);
+						float x = cx + (float) (station.xKm - selected.xKm) * zoom;
+						float y = cy - (float) (station.yKm - selected.yKm) * zoom;
+						if (x < plot.left - 20 || x > plot.right + 20 || y < plot.top - 20 || y > plot.bottom + 20) continue;
+						boolean active = activeLine && i == line.selectedIndex;
+						boolean neighborStation = activeLine && Math.abs(i - line.selectedIndex) == 1;
+						boolean interchange = !station.interchangeId.isEmpty();
+						paint.setStyle(Paint.Style.FILL);
+						paint.setColor(active ? WHITE : activeLine ? line.color
+								: interchange ? 0xFFD8C7E8 : 0x887D7480);
+						canvas.drawCircle(x, y, active ? 11 : interchange ? 7 : activeLine ? 6 : 4, paint);
+						if (active) {
+							paint.setStyle(Paint.Style.STROKE);
+							paint.setStrokeWidth(3);
+							paint.setColor(line.color);
+							canvas.drawCircle(x, y, 19, paint);
+						}
+						if (active || neighborStation || (!activeLine && interchange)) {
+							paint.setStyle(Paint.Style.FILL);
+							paint.setColor(active ? WHITE : 0xFFB9AEBB);
+							paint.setTypeface(active ? Typeface.create("sans-serif", Typeface.BOLD) : mono);
+							paint.setTextSize(active ? 19 : 15);
+							String text = active ? station.name : String.format(Locale.ROOT, "%02d", station.number);
+							float labelX = x + 16;
+							if (labelX > plot.right - 330) labelX = x - (active ? 330 : 42);
+							canvas.drawText(text, labelX, y - 13, paint);
+						}
+					}
+				}
+				paint.setStyle(Paint.Style.STROKE);
+				paint.setStrokeWidth(2);
+				paint.setColor(0x66FFFFFF);
+				canvas.drawCircle(cx, cy, 30, paint);
+			}
+
+			drawScale(canvas);
+			canvas.restore();
+		}
+
+		private void drawScale(Canvas canvas) {
+			float x = plot.right - 174;
+			float y = plot.bottom - 28;
+			float length = 100;
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(3);
+			paint.setColor(WHITE);
+			canvas.drawLine(x, y, x + length, y, paint);
+			canvas.drawLine(x, y - 7, x, y + 7, paint);
+			canvas.drawLine(x + length, y - 7, x + length, y + 7, paint);
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTypeface(mono);
+			paint.setTextSize(15);
+			paint.setColor(Kido.DIM);
+			canvas.drawText(String.format(Locale.ROOT, "%.2f KM", length / zoom), x, y - 12, paint);
+			paint.setTextSize(14);
+			canvas.drawText(String.format(Locale.ROOT, "ZOOM  %.0f PX/KM", zoom), plot.left + 18, y - 12, paint);
+		}
 	}
 }
