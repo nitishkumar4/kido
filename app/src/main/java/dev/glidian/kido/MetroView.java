@@ -29,14 +29,13 @@ import java.util.Locale;
 final class MetroView extends FrameLayout {
 	static final class Station {
 		final int number;
-		final String name, type, address, interchangeId;
+		final String name, type, interchangeId;
 		final double latitude, longitude, xKm, yKm;
 
 		Station(JSONObject json) {
 			number = json.optInt("station_number");
 			name = json.optString("name");
 			type = json.optString("type");
-			address = json.optString("address");
 			interchangeId = json.optString("interchange_id", "");
 			latitude = json.optDouble("latitude");
 			longitude = json.optDouble("longitude");
@@ -521,83 +520,100 @@ final class MetroView extends FrameLayout {
 			Line line = focused();
 			if (station == null || line == null) return;
 
-			// Two compact callouts orbit the selected station without dimming the map.
+			// A single MAGI classification dossier: the map stays live behind the instrument.
 			float anchorX = plot.centerX();
 			float anchorY = plot.centerY();
-			float topX = 700, topY = 474, topW = 520, topH = 142;
-			float leftX = 130, leftY = 650, sideW = 560, sideH = 164;
-
-			int typeColor = Kido.LIME;
-			int addressColor = Kido.GREEN;
+			float x = 1030, y = 570, width = 740, height = 300;
+			float targetX = x;
+			float targetY = y + 166;
 
 			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeCap(Paint.Cap.SQUARE);
 			paint.setStrokeWidth(2.5f);
-			paint.setColor(Kido.withAlpha(typeColor, 0.9f));
-			paint.setShadowLayer(12, 0, 0, Kido.withAlpha(typeColor, 0.85f));
-			// Angled leader lines, drawn first so they tuck beneath the dialogue boxes.
-			canvas.drawLine(anchorX, anchorY, anchorX, topY + topH + 22, paint);
-			canvas.drawLine(anchorX, topY + topH + 22, topX + topW / 2f, topY + topH, paint);
-			paint.setColor(Kido.withAlpha(addressColor, 0.9f));
-			paint.setShadowLayer(12, 0, 0, Kido.withAlpha(addressColor, 0.85f));
-			canvas.drawLine(anchorX, anchorY, leftX + sideW + 24, anchorY, paint);
-			canvas.drawLine(leftX + sideW + 24, anchorY, leftX + sideW, leftY + sideH / 2f, paint);
+			paint.setColor(Kido.withAlpha(Kido.GREEN, 0.95f));
+			paint.setShadowLayer(16, 0, 0, Kido.withAlpha(Kido.GREEN, 0.8f));
+			canvas.drawLine(anchorX, anchorY, anchorX + 38, anchorY, paint);
+			canvas.drawLine(anchorX + 38, anchorY, targetX - 28, targetY, paint);
+			canvas.drawLine(targetX - 28, targetY, targetX, targetY, paint);
 			paint.clearShadowLayer();
 
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(Kido.LIME);
-			paint.setShadowLayer(14, 0, 0, Kido.withAlpha(Kido.LIME, 0.9f));
-			canvas.drawCircle(anchorX, anchorY, 5, paint);
+			paint.setShadowLayer(18, 0, 0, Kido.withAlpha(Kido.LIME, 0.95f));
+			canvas.drawCircle(anchorX, anchorY, 6, paint);
 			paint.clearShadowLayer();
 
-			drawCallout(canvas, topX, topY, topW, topH,
-					"01  /  TYPE", "STATION CLASSIFICATION", station.type, typeColor, 3);
-			drawCallout(canvas, leftX, leftY, sideW, sideH,
-					"02  /  ADDRESS", "LOCATION REFERENCE", station.address, addressColor, 4);
+			drawStationDossier(canvas, station, line, x, y, width, height);
 		}
 
-		private void drawCallout(Canvas canvas, float x, float y, float width, float height,
-				String tag, String heading, String content, int color, int maxLines) {
+		private void drawStationDossier(Canvas canvas, Station station, Line line,
+				float x, float y, float width, float height) {
+			int primary = Kido.GREEN;
+			int secondary = Kido.LIME;
+
+			// Layered dark glass and an outer phosphor halo.
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(0xF20A080D);
+			paint.setColor(0xF407100B);
 			canvas.drawRect(x, y, x + width, y + height, paint);
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(1.8f);
-			paint.setColor(Kido.withAlpha(color, 0.96f));
-			paint.setShadowLayer(16, 0, 0, Kido.withAlpha(color, 0.82f));
+			paint.setStrokeWidth(2);
+			paint.setColor(primary);
+			paint.setShadowLayer(22, 0, 0, Kido.withAlpha(primary, 0.9f));
 			canvas.drawRect(x, y, x + width, y + height, paint);
 			paint.clearShadowLayer();
 
+			// MAGI-style segmented corners and a live status rail.
+			paint.setStrokeWidth(5);
+			paint.setColor(secondary);
+			canvas.drawLine(x, y, x + 58, y, paint);
+			canvas.drawLine(x, y, x, y + 48, paint);
+			canvas.drawLine(x + width - 58, y + height, x + width, y + height, paint);
+			canvas.drawLine(x + width, y + height - 48, x + width, y + height, paint);
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(color);
-			canvas.drawRect(x, y, x + 54, y + 3, paint);
-			canvas.drawRect(x + width - 54, y + height - 3, x + width, y + height, paint);
+			paint.setColor(primary);
+			canvas.drawRect(x + 2, y + 68, x + 7, y + height - 18, paint);
+			paint.setColor(Kido.withAlpha(secondary, 0.22f));
+			canvas.drawRect(x + 18, y + 78, x + width - 18, y + 80, paint);
 
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(14);
-			paint.setColor(color);
-			canvas.drawText(tag, x + 18, y + 23, paint);
-			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(19);
-			paint.setColor(WHITE);
-			canvas.drawText(heading, x + 18, y + 48, paint);
-
-			paint.setStrokeWidth(1.2f);
-			paint.setColor(Kido.withAlpha(color, 0.55f));
-			paint.setShadowLayer(7, 0, 0, Kido.withAlpha(color, 0.45f));
-			canvas.drawLine(x + 18, y + 58, x + width - 18, y + 58, paint);
+			paint.setTextSize(15);
+			paint.setColor(secondary);
+			paint.setShadowLayer(8, 0, 0, Kido.withAlpha(secondary, 0.8f));
+			canvas.drawText("MAGI  //  STATION CLASSIFICATION", x + 28, y + 34, paint);
 			paint.clearShadowLayer();
 
+			paint.setTextAlign(Paint.Align.RIGHT);
+			paint.setTextSize(14);
+			paint.setColor(primary);
+			canvas.drawText(String.format(Locale.ROOT, "RECORD  %03d", station.number),
+					x + width - 28, y + 34, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
+
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(30);
+			paint.setColor(WHITE);
+			canvas.drawText("STATION TYPE", x + 28, y + 119, paint);
+
 			paint.setTypeface(mono);
-			paint.setTextSize(16);
+			paint.setTextSize(13);
+			paint.setColor(Kido.DIM);
+			canvas.drawText("STRUCTURAL / OPERATIONAL PROFILE", x + 28, y + 143, paint);
+
+			paint.setStrokeWidth(1);
+			paint.setColor(Kido.withAlpha(primary, 0.4f));
+			canvas.drawLine(x + 28, y + 158, x + width - 28, y + 158, paint);
+
+			paint.setTypeface(mono);
+			paint.setTextSize(18);
 			paint.setColor(Kido.CREAM);
-			String remaining = content == null ? "" : content.trim();
-			float textX = x + 18;
-			float baseline = y + 83;
-			float available = width - 36;
+			String remaining = station.type == null ? "" : station.type.trim();
+			float textX = x + 28;
+			float baseline = y + 190;
+			float available = width - 56;
 			ArrayList<String> wrapped = new ArrayList<>();
-			while (!remaining.isEmpty() && wrapped.size() < maxLines) {
+			while (!remaining.isEmpty() && wrapped.size() < 5) {
 				int count = paint.breakText(remaining, true, available, null);
 				if (count <= 0) break;
 				int end = count;
@@ -618,8 +634,18 @@ final class MetroView extends FrameLayout {
 			}
 			for (String text : wrapped) {
 				canvas.drawText(text, textX, baseline, paint);
-				baseline += 21;
+				baseline += 24;
 			}
+
+			paint.setTypeface(mono);
+			paint.setTextSize(11);
+			paint.setColor(Kido.withAlpha(secondary, 0.85f));
+			canvas.drawText("LOCAL NETWORK ARCHIVE  //  DATA LINK NOMINAL",
+					x + 28, y + height - 18, paint);
+			paint.setTextAlign(Paint.Align.RIGHT);
+			paint.setColor(line.color);
+			canvas.drawText(line.colorName + " LINE", x + width - 28, y + height - 18, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
 		private void drawSelectedStationLabel(Canvas canvas, Station station, Line line,
