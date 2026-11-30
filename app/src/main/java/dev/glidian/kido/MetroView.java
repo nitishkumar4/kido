@@ -77,7 +77,8 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final TextView stationFooter, routeEndpoints, controls, neighbor;
+	private final LinearLayout stationFooter;
+	private final TextView latitudeTag, longitudeTag, routeEndpoints, controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -131,9 +132,15 @@ final class MetroView extends FrameLayout {
 
 		place(new RulerView(context, 440), 36, 446, 64, 540);
 
-		stationFooter = label("", Kido.mono, 18, Kido.CREAM, 0.04f);
-		stationFooter.setSingleLine(true);
-		stationFooter.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		stationFooter = new LinearLayout(context);
+		stationFooter.setOrientation(LinearLayout.HORIZONTAL);
+		stationFooter.setGravity(Gravity.CENTER_VERTICAL);
+		latitudeTag = createCoordinateTag(context);
+		longitudeTag = createCoordinateTag(context);
+		stationFooter.addView(latitudeTag);
+		View coordinateGap = gap(8);
+		stationFooter.addView(coordinateGap);
+		stationFooter.addView(longitudeTag);
 		place(stationFooter, 122, 966, 350, 34);
 
 		controls = label("LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS",
@@ -441,13 +448,27 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
-		stationFooter.setText(String.format(Locale.ROOT, "LAT %.5f  LON %.5f",
-				station.latitude, station.longitude));
-		stationFooter.setTextColor(line.color);
+		latitudeTag.setText(String.format(Locale.ROOT, "%.5f", station.latitude));
+		longitudeTag.setText(String.format(Locale.ROOT, "%.5f", station.longitude));
+		((GradientDrawable) latitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
+		((GradientDrawable) longitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: "LEFT // STATION     UP // LINE     CH + / - // ZOOM     OK // DETAILS");
+	}
+
+	private TextView createCoordinateTag(Context context) {
+		TextView tag = label("", Kido.mono, 18, Kido.CREAM, 0.04f);
+		tag.setSingleLine(true);
+		tag.setGravity(Gravity.CENTER);
+		tag.setPadding(Kido.px(9), Kido.px(4), Kido.px(9), Kido.px(4));
+		GradientDrawable background = new GradientDrawable();
+		background.setColor(0xCC0A080D);
+		background.setCornerRadius(Kido.px(2));
+		background.setStroke(Kido.px(1), Kido.LINE);
+		tag.setBackground(background);
+		return tag;
 	}
 
 	private TextView label(String value, Typeface face, int size, int color, float spacing) {
