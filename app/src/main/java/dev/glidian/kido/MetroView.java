@@ -479,11 +479,24 @@ final class MetroView extends FrameLayout {
 			plot.set(112, 452, 1808, 952);
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(PANEL);
-			canvas.drawRoundRect(plot, 12, 12, paint);
+			canvas.drawRect(plot, paint);
+
+			// Square MAGI-style perimeter with restrained segmented corner accents.
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2);
+			paint.setStrokeWidth(1.5f);
 			paint.setColor(Kido.LINE);
-			canvas.drawRoundRect(plot, 12, 12, paint);
+			canvas.drawRect(plot, paint);
+			paint.setStrokeWidth(3);
+			paint.setColor(0xAA827783);
+			float corner = 34;
+			canvas.drawLine(plot.left, plot.top, plot.left + corner, plot.top, paint);
+			canvas.drawLine(plot.left, plot.top, plot.left, plot.top + corner, paint);
+			canvas.drawLine(plot.right - corner, plot.top, plot.right, plot.top, paint);
+			canvas.drawLine(plot.right, plot.top, plot.right, plot.top + corner, paint);
+			canvas.drawLine(plot.left, plot.bottom - corner, plot.left, plot.bottom, paint);
+			canvas.drawLine(plot.left, plot.bottom, plot.left + corner, plot.bottom, paint);
+			canvas.drawLine(plot.right - corner, plot.bottom, plot.right, plot.bottom, paint);
+			canvas.drawLine(plot.right, plot.bottom - corner, plot.right, plot.bottom, paint);
 
 			canvas.save();
 			canvas.clipRect(plot);
