@@ -75,7 +75,7 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final TextView routeMeta, stationName, coordinates, details, controls, neighbor;
+	private final TextView controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -97,7 +97,7 @@ final class MetroView extends FrameLayout {
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
 
 		frame = new TraceView(context);
-		place(frame, 30, 432, 1840, 608);
+		place(frame, 30, 432, 1840, 560);
 
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
@@ -120,21 +120,7 @@ final class MetroView extends FrameLayout {
 		networkCount.setGravity(Gravity.END);
 		place(networkCount, 1120, 382, 688, 28);
 
-		place(new RulerView(context, 440), 36, 446, 64, 580);
-
-		routeMeta = label("", Kido.mono, 18, Kido.AMBER, 0.08f);
-		place(routeMeta, 112, 850, 1670, 26);
-
-		stationName = label("", Kido.condBold, 34, Kido.CREAM, 0.02f);
-		place(stationName, 112, 880, 1670, 42);
-
-		coordinates = label("", Kido.mono, 17, Kido.DIM, 0.04f);
-		place(coordinates, 112, 924, 1670, 24);
-
-		details = label("", Kido.mono, 15, Kido.INK, 0.015f);
-		details.setMaxLines(2);
-		details.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(details, 112, 952, 1620, 42);
+		place(new RulerView(context, 440), 36, 446, 64, 540);
 
 		controls = label("LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS",
 				Kido.mono, 17, Kido.DIM, 0.045f);
@@ -439,19 +425,8 @@ final class MetroView extends FrameLayout {
 		Line line = focused();
 		Station station = getSelectedStation();
 		if (station == null || line == null) {
-			routeMeta.setText("METRO DATA UNAVAILABLE");
-			stationName.setText("");
-			coordinates.setText("");
-			details.setText("");
 			return;
 		}
-		routeMeta.setText(String.format(Locale.ROOT, "%s  //  STATION %02d OF %02d",
-				line.name.toUpperCase(Locale.ROOT), station.number, line.stations.size()));
-		stationName.setText(station.name);
-		coordinates.setText(String.format(Locale.ROOT,
-				"LAT %.5f   LON %.5f   X %+.2f KM   Y %+.2f KM   //   SCALE %.0f PX/KM",
-				station.latitude, station.longitude, station.xKm, station.yKm, zoom));
-		details.setText("");
 		controls.setText(detailsExpanded
 				? "OK / BACK  CLOSE STATION DATA"
 				: "LEFT / RIGHT  STATION     UP / DOWN  LINE     CH + / -  ZOOM     OK  DETAILS");
@@ -504,7 +479,7 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawGraph(Canvas canvas) {
-			plot.set(112, 452, 1808, 836);
+			plot.set(112, 452, 1808, 982);
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(PANEL);
 			canvas.drawRoundRect(plot, 12, 12, paint);
