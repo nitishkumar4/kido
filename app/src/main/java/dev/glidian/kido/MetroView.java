@@ -563,8 +563,8 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawCompass(Canvas canvas) {
-			float cx = plot.left + 48;
-			float cy = plot.top + 52;
+			float cx = plot.right - 60;
+			float cy = plot.top + 72;
 			float radius = 25;
 
 			paint.setStyle(Paint.Style.STROKE);
