@@ -595,20 +595,51 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawScale(Canvas canvas) {
-			float x = plot.right - 174;
-			float y = plot.bottom - 28;
-			float length = 100;
+			float length = zoom;
+			float x = plot.right - length - 36;
+			float y = plot.bottom - 34;
+			float left = x - 18;
+			float right = x + length + 18;
+			float top = y - 48;
+			float bottom = y + 17;
+
+			// Compact MAGI instrument housing; deliberately inset from the map border.
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(0xD9080B12);
+			canvas.drawRect(left, top, right, bottom, paint);
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(3);
-			paint.setColor(WHITE);
+			paint.setStrokeWidth(1.2f);
+			paint.setColor(0x9959616F);
+			canvas.drawLine(left, top, left + 18, top, paint);
+			canvas.drawLine(left, top, left, top + 12, paint);
+			canvas.drawLine(right - 18, bottom, right, bottom, paint);
+			canvas.drawLine(right, bottom - 12, right, bottom, paint);
+
+			// One kilometre is exactly one zoom-unit span on the map.
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeCap(Paint.Cap.SQUARE);
+			paint.setStrokeWidth(5);
+			paint.setColor(0x6659616F);
 			canvas.drawLine(x, y, x + length, y, paint);
-			canvas.drawLine(x, y - 7, x, y + 7, paint);
-			canvas.drawLine(x + length, y - 7, x + length, y + 7, paint);
+			paint.setStrokeWidth(2.5f);
+			paint.setColor(Kido.AMBER);
+			canvas.drawLine(x, y, x + length, y, paint);
+			paint.setStrokeWidth(2);
+			canvas.drawLine(x, y - 8, x, y + 8, paint);
+			canvas.drawLine(x + length, y - 8, x + length, y + 8, paint);
+			canvas.drawLine(x + length / 2f, y - 4, x + length / 2f, y + 4, paint);
+
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
-			paint.setTextSize(15);
+			paint.setTextAlign(Paint.Align.CENTER);
+			paint.setTextSize(17);
+			paint.setColor(Kido.AMBER);
+			canvas.drawText("1.00 KM", x + length / 2f, y - 17, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setTextSize(11);
 			paint.setColor(Kido.DIM);
-			canvas.drawText(String.format(Locale.ROOT, "%.2f KM", length / zoom), x, y - 12, paint);
+			canvas.drawText("RANGE / METRIC", left + 10, bottom - 7, paint);
+
 			paint.setTextSize(14);
 			canvas.drawText(String.format(Locale.ROOT, "ZOOM  %.0f PX/KM", zoom), plot.left + 18, y - 12, paint);
 		}
