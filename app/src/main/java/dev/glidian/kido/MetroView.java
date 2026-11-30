@@ -611,13 +611,17 @@ final class MetroView extends FrameLayout {
 					break;
 			}
 
-			float x = plot.left + 42;
-			float y = plot.top + 42;
+			float x = plot.left + 24;
+			float y = plot.top + 24;
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(104);
-			paint.setColor((line.color & 0x00FFFFFF) | 0xDD000000);
+			paint.setColor(line.color);
+			paint.setShadowLayer(24, 0, 0, (line.color & 0x00FFFFFF) | 0xCC000000);
+			canvas.drawText(kanji, x, y + 104, paint);
+			paint.clearShadowLayer();
+			paint.setColor(WHITE);
 			canvas.drawText(kanji, x, y + 104, paint);
 
 			paint.setTypeface(mono);
