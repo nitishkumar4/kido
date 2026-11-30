@@ -540,7 +540,6 @@ final class MetroView extends FrameLayout {
 						float y = cy - (float) (station.yKm - selected.yKm) * zoom;
 						if (x < plot.left - 20 || x > plot.right + 20 || y < plot.top - 20 || y > plot.bottom + 20) continue;
 						boolean active = activeLine && i == line.selectedIndex;
-						boolean neighborStation = activeLine && Math.abs(i - line.selectedIndex) == 1;
 						boolean interchange = !station.interchangeId.isEmpty();
 						paint.setStyle(Paint.Style.FILL);
 						paint.setColor(active ? WHITE : activeLine ? line.color
@@ -552,15 +551,14 @@ final class MetroView extends FrameLayout {
 							paint.setColor(line.color);
 							canvas.drawCircle(x, y, 19, paint);
 						}
-						if (active || neighborStation || (!activeLine && interchange)) {
+						if (active) {
 							paint.setStyle(Paint.Style.FILL);
-							paint.setColor(active ? WHITE : 0xFFB9AEBB);
-							paint.setTypeface(active ? Typeface.create("sans-serif", Typeface.BOLD) : mono);
-							paint.setTextSize(active ? 19 : 15);
-							String text = active ? station.name : String.format(Locale.ROOT, "%02d", station.number);
+							paint.setColor(WHITE);
+							paint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+							paint.setTextSize(19);
 							float labelX = x + 16;
-							if (labelX > plot.right - 330) labelX = x - (active ? 330 : 42);
-							canvas.drawText(text, labelX, y - 13, paint);
+							if (labelX > plot.right - 330) labelX = x - 330;
+							canvas.drawText(station.name, labelX, y - 13, paint);
 						}
 					}
 				}
