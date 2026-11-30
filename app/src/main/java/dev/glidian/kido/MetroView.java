@@ -521,12 +521,11 @@ final class MetroView extends FrameLayout {
 			Line line = focused();
 			if (station == null || line == null) return;
 
-			// Three compact callouts orbit the selected station without dimming the map.
+			// Two compact callouts orbit the selected station without dimming the map.
 			float anchorX = plot.centerX();
 			float anchorY = plot.centerY();
 			float topX = 700, topY = 474, topW = 520, topH = 142;
 			float leftX = 130, leftY = 650, sideW = 560, sideH = 164;
-			float rightX = 1230, rightY = 650;
 
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(2);
