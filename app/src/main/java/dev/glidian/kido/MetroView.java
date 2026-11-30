@@ -557,8 +557,41 @@ final class MetroView extends FrameLayout {
 				canvas.drawCircle(cx, cy, 30, paint);
 			}
 
+			drawCompass(canvas);
 			drawScale(canvas);
 			canvas.restore();
+		}
+
+		private void drawCompass(Canvas canvas) {
+			float cx = plot.left + 48;
+			float cy = plot.top + 52;
+			float radius = 25;
+
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(2);
+			paint.setColor(0x887F7783);
+			canvas.drawCircle(cx, cy, radius, paint);
+			canvas.drawLine(cx, cy - radius - 7, cx, cy + radius + 7, paint);
+			canvas.drawLine(cx - radius - 7, cy, cx + radius + 7, cy, paint);
+
+			android.graphics.Path needle = new android.graphics.Path();
+			needle.moveTo(cx, cy - radius + 5);
+			needle.lineTo(cx - 8, cy + 5);
+			needle.lineTo(cx, cy);
+			needle.lineTo(cx + 8, cy + 5);
+			needle.close();
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(Kido.AMBER);
+			canvas.drawPath(needle, paint);
+
+			paint.setColor(WHITE);
+			canvas.drawCircle(cx, cy, 3, paint);
+			paint.setTypeface(mono);
+			paint.setTextSize(15);
+			paint.setTextAlign(Paint.Align.CENTER);
+			paint.setColor(Kido.AMBER);
+			canvas.drawText("N", cx, cy - radius - 13, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
 		private void drawScale(Canvas canvas) {
