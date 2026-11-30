@@ -4,7 +4,10 @@
 		"id": "line_4",
 		"name": "Orange Line",
 		"color": "#FF8C24",
-		"direction": "Khadakwasla to Kharadi"
+		"direction": "Khadakwasla to Kharadi",
+		"hud_kanji": "橙色線",
+		"map_kanji": "橙",
+		"color_name": "ORANGE"
 	},
 	"projection": {
 		"type": "equirectangular",
