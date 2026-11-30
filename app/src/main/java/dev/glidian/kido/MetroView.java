@@ -687,6 +687,13 @@ final class MetroView extends FrameLayout {
 			while (paint.measureText(name) > maxWidth && name.length() > 4) {
 				name = name.substring(0, name.length() - 2) + "…";
 			}
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(2);
+			paint.setStrokeJoin(Paint.Join.ROUND);
+			paint.setColor(0xFF08070A);
+			canvas.drawText(name, cx, cy + 58, paint);
+
+			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(line.color);
 			canvas.drawText(name, cx, cy + 58, paint);
 			paint.setTextAlign(Paint.Align.LEFT);
