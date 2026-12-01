@@ -40,6 +40,10 @@ final class TraceView extends View {
     }
 
     void trace(long ms) {
+        trace(ms, null);
+    }
+
+    void trace(long ms, Runnable onEnd) {
         if (anim != null) anim.cancel();
         anim = ValueAnimator.ofFloat(0f, 1f);
         anim.setDuration(ms);
@@ -48,6 +52,14 @@ final class TraceView extends View {
             progress = (float) a.getAnimatedValue();
             invalidate();
         });
+        if (onEnd != null) {
+            anim.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    onEnd.run();
+                }
+            });
+        }
         anim.start();
     }
 

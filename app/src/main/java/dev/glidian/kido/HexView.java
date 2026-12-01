@@ -13,7 +13,7 @@ import java.util.Locale;
  * the main panels only; the honeycomb keeps the names.
  */
 final class HexView extends View {
-    final Kido.Look look;
+    Kido.Look look;
     private final String code;
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -37,6 +37,11 @@ final class HexView extends View {
         namePaint.setTypeface(nameTypeface);
         namePaint.setTextAlign(Paint.Align.CENTER);
         dot.setColor(look.glow);
+    }
+
+    void setLook(Kido.Look look) {
+        this.look = look;
+        invalidate();
     }
 
     @Override
