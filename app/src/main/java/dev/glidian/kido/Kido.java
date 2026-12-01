@@ -370,9 +370,14 @@ final class Kido {
      * color is used. The result is brightened a little so it glows on the black screen.
      */
     static int logoColor(PackageManager pm, ResolveInfo ri, String pkg) {
+        long startedAt = android.os.SystemClock.elapsedRealtime();
         String key = pkg + ":" + new java.io.File(ri.activityInfo.applicationInfo.sourceDir).lastModified();
         Integer cached = COLOR_CACHE.get(key);
-        if (cached != null) return cached;
+        if (cached != null) {
+            android.util.Log.d("KidoStartup", "logoColor cache hit [" + pkg + "] in "
+                    + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+            return cached;
+        }
         int out = 0;
         try {
             Drawable d = ri.activityInfo.loadBanner(pm);
@@ -414,6 +419,8 @@ final class Kido {
             out = 0;
         }
         COLOR_CACHE.put(key, out);
+        android.util.Log.d("KidoStartup", "logoColor extracted [" + pkg + "] in "
+                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
         return out;
     }
 
