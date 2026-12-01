@@ -487,7 +487,6 @@ public class KidoActivity extends Activity {
     private void startAppVisualPreparation(final int generation) {
         if (generation != appVisualGeneration || deferredApps.isEmpty()) return;
         final List<App> targets = new ArrayList<>(deferredApps);
-        final PackageManager pm = getPackageManager();
         appVisualThread = new Thread(() -> {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             for (App app : targets) {
