@@ -1562,16 +1562,27 @@ public class KidoActivity extends Activity {
         }
         if (zoneFrames[z] == null) return;
         long introSetupStartedAt = SystemClock.elapsedRealtime();
-        zoneFrames[z].trace(620);
+        zoneFrames[z].trace(620, traceMainIntro ? () -> traceStartup("main frame trace animation ended") : null);
         View a = zoneAccents[z];
         a.setScaleX(0f);
-        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
+        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap)
+                .withEndAction(() -> {
+                    if (traceMainIntro) traceStartup("main accent animation ended");
+                }).start();
         TextView tag = zoneTags[z];
         if (tag == null) return;
         String format = zoneTagFormat[z];
         ValueAnimator count = ValueAnimator.ofInt(0, zoneTagCount[z]);
         count.setDuration(520);
         count.addUpdateListener(v -> tag.setText(String.format(Locale.ROOT, format, (int) v.getAnimatedValue())));
+        if (traceMainIntro) {
+            count.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    traceStartup("main counter animation ended");
+                }
+            });
+        }
         count.start();
         if (traceMainIntro) {
             traceStartupDuration("main intro animation setup", introSetupStartedAt);
