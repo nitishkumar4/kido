@@ -97,7 +97,7 @@ final class HexView extends View {
             dot.setColor(0xFF120800);
             dot.clearShadowLayer();
         } else {
-            dot.setColor(Kido.LIME);
+            dot.setColor(look.glow);
             dot.setShadowLayer(Kido.px(10), 0, 0, look.glow);
         }
         float dw = Kido.px(46), dh = Kido.px(7);
