@@ -122,24 +122,24 @@ final class Kido {
      * an app's own logo has none to offer. The kanji are ones the Mincho subset in res/font carries.
      */
     enum Cat {
-        FILM("映画", R.string.cat_film, 0xFFD8B4FE),
-        SERIES("番組", R.string.cat_series, 0xFFB8C7F0),
-        FAMILY("家族", R.string.cat_family, 0xFFF2C6D2),
-        VIDEO("動画", R.string.cat_video, 0xFFA7D8DE),
-        ANIME("アニメ", R.string.cat_anime, 0xFFF2C6A8),
-        MUSIC("音楽", R.string.cat_music, 0xFFB8DFC8),
-        GAMES("遊戯", R.string.cat_games, 0xFFC7B8E8),
-        STORE("店", R.string.cat_store, 0xFFB8E0D2),
-        PLAYER("再生", R.string.cat_player, 0xFFF0D3A7),
-        NEWS("情報", R.string.cat_news, 0xFFB8D4E8),
-        PHOTOS("写真", R.string.cat_photos, 0xFFF2DCA8),
-        CASTING("映写", R.string.cat_casting, 0xFFA9DDD8),
-        LIVE("生放送", R.string.cat_live, 0xFFF3C1B4),
-        TOOLS("操作", R.string.cat_tools, 0xFFC5D0D8),
-        BROWSER("網", R.string.cat_browser, 0xFFB9D4F2),
-        SPORTS("放送", R.string.cat_sports, 0xFFC5E0B4),
-        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFE8D6B8),
-        APP("アプリ", R.string.cat_app, 0xFFC7D7E8);
+        FILM("映画", R.string.cat_film, 0xFFB026FF),
+        SERIES("番組", R.string.cat_series, 0xFFFF2D95),
+        FAMILY("家族", R.string.cat_family, 0xFFFF5E7E),
+        VIDEO("動画", R.string.cat_video, 0xFF00E5FF),
+        ANIME("アニメ", R.string.cat_anime, 0xFFFF6D00),
+        MUSIC("音楽", R.string.cat_music, 0xFF39FF14),
+        GAMES("遊戯", R.string.cat_games, 0xFFFF00E5),
+        STORE("店", R.string.cat_store, 0xFFFFD600),
+        PLAYER("再生", R.string.cat_player, 0xFF00A8FF),
+        NEWS("情報", R.string.cat_news, 0xFFEFFF00),
+        PHOTOS("写真", R.string.cat_photos, 0xFFFFB000),
+        CASTING("映写", R.string.cat_casting, 0xFF00FFC8),
+        LIVE("生放送", R.string.cat_live, 0xFFFF1744),
+        TOOLS("操作", R.string.cat_tools, 0xFF00D9FF),
+        BROWSER("網", R.string.cat_browser, 0xFF2979FF),
+        SPORTS("放送", R.string.cat_sports, 0xFFAEEA00),
+        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFFF9100),
+        APP("アプリ", R.string.cat_app, 0xFF7C4DFF);
 
         final String kanji;
         final int label, color;
@@ -313,7 +313,7 @@ final class Kido {
         return result;
     }
 
-    /** Resolve Apps-view metadata without inspecting app artwork; its indicator uses the category pastel. */
+    /** Resolve Apps-view metadata without inspecting app artwork; its indicator uses the fixed category neon. */
     static Look lookForApp(Context c, ResolveInfo ri, String pkg, String label) {
         long startedAt = android.os.SystemClock.elapsedRealtime();
         Known known = LOOKS.get(pkg);
