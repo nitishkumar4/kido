@@ -206,8 +206,11 @@ final class Kido {
         look("com.mitv.dream", null, "mi_wallpaper", Cat.WALLPAPER, 0xFFFFC23D);
         look("com.cbs.ott", "Paramount+", "paramount_plus", Cat.FILM, 0xFF0064FF);
         look("com.cbs.ca", "Paramount+", "paramount_plus", Cat.FILM, 0xFF0064FF);
-        look("com.apple.atve.androidtv.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFE5E5EA);
-        look("com.apple.atve.sony.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFE5E5EA);
+        look("com.apple.atve.androidtv.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFFFFFFF);
+        look("com.apple.atve.sony.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFFFFFFF);
+        look("in.startv.hotstar", "JioHotstar", "jio_hotstar", Cat.FILM, 0xFFE6007E);
+        look("org.localsend.localsend_app", "LocalSend", "localsend", Cat.TOOLS, 0xFF22C55E);
+        look("io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube_cobalt", Cat.VIDEO, 0xFFE53935);
         look("com.plexapp.android", "Plex", "plex", Cat.PLAYER, 0xFFE5A00D);
         look("com.tubitv", "Tubi", "tubi", Cat.FILM, 0xFF7408FF);
         look("tv.pluto.android", "Pluto TV", "pluto_tv", Cat.LIVE, 0xFFFFF200);
