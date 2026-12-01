@@ -199,7 +199,7 @@ final class Kido {
         look("com.crunchyroll.crunchyroid", "Crunchyroll", "crunchyroll", Cat.ANIME, 0xFFF47521);
         look("com.spotify.tv.android", "Spotify", "spotify", Cat.MUSIC, 0xFF1DB954);
         look("com.valvesoftware.steamlink", "Steam Link", "steam_link", Cat.GAMES, 0xFF66C0F4);
-        look("com.android.vending", "Play Store", "play_store", Cat.STORE, 0xFF01A971);
+        look("com.android.vending", "Play Store", "play_store", Cat.STORE, 0xFFFFFFFF);
         look("com.mediatek.wwtv.mediaplayer", "Media Player", "media_player", Cat.PLAYER, 0xFFFFB21E);
         look("com.google.android.youtube.tvmusic", "YouTube Music", "youtube_music", Cat.MUSIC, 0xFFFF0033);
         look("com.google.android.youtube.tvkids", "YouTube Kids", "youtube_kids", Cat.FAMILY, 0xFFFF2A3D);
@@ -211,6 +211,10 @@ final class Kido {
         look("in.startv.hotstar", "JioHotstar", "jio_hotstar", Cat.FILM, 0xFFBF0099);
         look("org.localsend.localsend_app", "LocalSend", "localsend", Cat.TOOLS, 0xFF00A3A3);
         look("io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube_cobalt", Cat.VIDEO, 0xFFFF2A3D);
+        look("com.cxinventor.file.explorer", "CX File Explorer", "cx_file_explorer", Cat.TOOLS, 0xFF66C0F4);
+        look("com.android.tv.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
+        look("com.android.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
+        look("com.sony.dtv.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
         look("com.plexapp.android", "Plex", "plex", Cat.PLAYER, 0xFFE5A00D);
         look("com.tubitv", "Tubi", "tubi", Cat.FILM, 0xFF7408FF);
         look("tv.pluto.android", "Pluto TV", "pluto_tv", Cat.LIVE, 0xFFFFF200);
