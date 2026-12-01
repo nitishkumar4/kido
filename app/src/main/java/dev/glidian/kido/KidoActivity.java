@@ -779,6 +779,9 @@ public class KidoActivity extends Activity {
         if (appsZone != null || deferredApps.isEmpty()) return;
         long startedAt = SystemClock.elapsedRealtime();
         appsZone = zone(1);
+        // Preserve the original board stacking order: MAIN, APPS, SYSTEM, then the event rooms.
+        board.removeView(appsZone);
+        board.addView(appsZone, 1);
         buildNetwork(appsZone, deferredApps);
         // Refresh explicit DPAD links now that the honeycomb exists.
         linkEdges();
