@@ -91,6 +91,7 @@ public class KidoActivity extends Activity {
     private static final long IDLE_MS = 45_000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private long startupStartedAt;
     private final PathInterpolator snap = new PathInterpolator(0.77f, 0f, 0.18f, 1f);
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
@@ -217,17 +218,34 @@ public class KidoActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        startupStartedAt = SystemClock.elapsedRealtime();
+        traceStartup("onCreate");
         Kido.scale = getResources().getDisplayMetrics().widthPixels / 1920f;
+        traceStartup("display metrics");
         Kido.loadFonts(this);
+        traceStartup("fonts loaded");
         root = new FrameLayout(this);
         root.setBackgroundColor(Kido.VOID);
         setContentView(root);
+        traceStartup("content view attached");
+        root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                root.getViewTreeObserver().removeOnPreDrawListener(this);
+                traceStartup("first pre-draw");
+                return true;
+            }
+        });
         prefs = getSharedPreferences("kido", MODE_PRIVATE);
         //Kido.applyTheme(prefs.getInt("theme", 0));
         Kido.loadTheme(this);
+        traceStartup("theme loaded");
         beeps = new Beeps(prefs.getBoolean("sound", true));
+        traceStartup("beeps initialized");
         nowPlaying = new NowPlaying(this, handler, this::showNowPlaying);
+        traceStartup("now playing initialized");
         build();
+        traceStartup("build returned");
         tvInputs = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tvInputs != null) tvInputs.registerCallback(inputWatch, handler);
         IntentFilter pf = new IntentFilter();
@@ -236,7 +254,9 @@ public class KidoActivity extends Activity {
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
+        traceStartup("system callbacks registered");
         maybeBoot();
+        traceStartup("onCreate complete");
     }
 
     @Override
@@ -251,7 +271,12 @@ public class KidoActivity extends Activity {
 
     // ---------------------------------------------------------------- building
 
+    private void traceStartup(String stage) {
+        android.util.Log.d("KidoStartup", stage + " at +" + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms");
+    }
+
     private void build() {
+        traceStartup("build start");
         if (musicActive) {
             rebuildPending = true;
             return;
@@ -290,6 +315,7 @@ public class KidoActivity extends Activity {
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
         List<App> apps = loadApps();
         channelCount = apps.size();
+        traceStartup("apps discovered: " + channelCount);
         appsByPkg.clear();
         for (App a : apps) appsByPkg.put(a.pkg, a);
         List<App> favs = new ArrayList<>(), rest = new ArrayList<>();
@@ -316,25 +342,38 @@ public class KidoActivity extends Activity {
         for (App a : rest) a.ch = String.format(Locale.ROOT, "%02d", n++);
 
         buildMain(zone(0), favs);
+        traceStartup("main view built");
         buildNetwork(zone(1), rest);
+        traceStartup("apps view built");
         buildSystem(zone(2));
+        traceStartup("system view built");
         buildMetroView();
+        traceStartup("metro view built");
         buildCalendar();
+        traceStartup("calendar view built");
         buildTimeline();
+        traceStartup("timeline view built");
         linkEdges();
+        traceStartup("navigation links built");
 
         buildHud();
+        traceStartup("HUD built");
         launch = new FrameLayout(this);
         launch.setBackgroundColor(0xFF050403);
         launch.setVisibility(View.GONE);
         root.addView(launch, match());
         buildAlert();
+        traceStartup("alert built");
         scan = new View(this);
         scan.setBackground(Backdrop.scanlines(getResources(), 0x30000000));
         root.addView(scan, match());
 
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
-        root.post(() -> intro(zone));
+        traceStartup("build complete; posting main intro");
+        root.post(() -> {
+            traceStartup("main intro callback");
+            intro(zone);
+        });
     }
 
     private Set<String> userHiddenApps() {
