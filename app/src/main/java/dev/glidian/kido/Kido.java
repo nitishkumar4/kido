@@ -122,24 +122,24 @@ final class Kido {
      * an app's own logo has none to offer. The kanji are ones the Mincho subset in res/font carries.
      */
     enum Cat {
-        FILM("映画", R.string.cat_film, 0xFFB026FF),
-        SERIES("番組", R.string.cat_series, 0xFFFF2D95),
-        FAMILY("家族", R.string.cat_family, 0xFFFF5E7E),
-        VIDEO("動画", R.string.cat_video, 0xFF00E5FF),
-        ANIME("アニメ", R.string.cat_anime, 0xFFFF6D00),
-        MUSIC("音楽", R.string.cat_music, 0xFF39FF14),
-        GAMES("遊戯", R.string.cat_games, 0xFFFF00E5),
-        STORE("店", R.string.cat_store, 0xFFFFD600),
-        PLAYER("再生", R.string.cat_player, 0xFF00A8FF),
-        NEWS("情報", R.string.cat_news, 0xFFEFFF00),
-        PHOTOS("写真", R.string.cat_photos, 0xFFFFB000),
-        CASTING("映写", R.string.cat_casting, 0xFF00FFC8),
-        LIVE("生放送", R.string.cat_live, 0xFFFF1744),
-        TOOLS("操作", R.string.cat_tools, 0xFF00D9FF),
-        BROWSER("網", R.string.cat_browser, 0xFF2979FF),
-        SPORTS("放送", R.string.cat_sports, 0xFFAEEA00),
-        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFFF9100),
-        APP("アプリ", R.string.cat_app, 0xFF7C4DFF);
+        FILM("映画", R.string.cat_film, 0xFFFFB21E),
+        SERIES("番組", R.string.cat_series, 0xFFFFB21E),
+        FAMILY("家族", R.string.cat_family, 0xFF3BD16F),
+        VIDEO("動画", R.string.cat_video, 0xFFE8231E),
+        ANIME("アニメ", R.string.cat_anime, 0xFFFF8A00),
+        MUSIC("音楽", R.string.cat_music, 0xFF3BD16F),
+        GAMES("遊戯", R.string.cat_games, 0xFF9BE04A),
+        STORE("店", R.string.cat_store, 0xFFFFB21E),
+        PLAYER("再生", R.string.cat_player, 0xFFFF8A00),
+        NEWS("情報", R.string.cat_news, 0xFFFF8A00),
+        PHOTOS("写真", R.string.cat_photos, 0xFF3BD16F),
+        CASTING("映写", R.string.cat_casting, 0xFF9BE04A),
+        LIVE("生放送", R.string.cat_live, 0xFFFF8A00),
+        TOOLS("操作", R.string.cat_tools, 0xFFE8231E),
+        BROWSER("網", R.string.cat_browser, 0xFFE8231E),
+        SPORTS("放送", R.string.cat_sports, 0xFF9BE04A),
+        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFFFB21E),
+        APP("アプリ", R.string.cat_app, 0xFFE8231E);
 
         final String kanji;
         final int label, color;
