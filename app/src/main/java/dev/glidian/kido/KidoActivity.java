@@ -439,7 +439,7 @@ public class KidoActivity extends Activity {
             if (i == null) continue;
             String label = String.valueOf(ri.loadLabel(pm));
             Kido.Look basic = new Kido.Look(label, Kido.Cat.APP.kanji,
-                    getString(Kido.Cat.APP.label), Kido.LIME, 0);
+                    getString(Kido.Cat.APP.label), Kido.Cat.APP.color, 0);
             out.add(new App(pkg, label, ri, basic, i));
         }
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
@@ -483,7 +483,7 @@ public class KidoActivity extends Activity {
         }
     }
 
-    /** App category and emblem metadata are prepared off the UI thread; Apps-view color stays theme-based. */
+    /** App category and emblem metadata are prepared off the UI thread; Apps-view indicators use category pastels. */
     private void startAppVisualPreparation(final int generation) {
         if (generation != appVisualGeneration || deferredApps.isEmpty()) return;
         final List<App> targets = new ArrayList<>(deferredApps);
