@@ -609,7 +609,7 @@ public class KidoActivity extends Activity {
         read.addView(readName);
         place(z, read, 122, 880, 1676, 74);
 
-        place(z, text("◀ METRO EXPLORER", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
+        place(z, text("設定 DOWN FOR SYSTEM ↓", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
         place(z, hint(), 560, 970, 800, -1);
         TextView right = text("アプリ " + str(R.string.zone_apps_tab) + " ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
