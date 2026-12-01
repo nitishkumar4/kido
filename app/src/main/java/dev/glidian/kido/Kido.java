@@ -313,15 +313,15 @@ final class Kido {
         return result;
     }
 
-    /** Resolve Apps-view metadata without inspecting app artwork; its indicator uses the fixed category neon. */
+    /** Resolve Apps-view metadata without inspecting app artwork; its indicator follows the active theme. */
     static Look lookForApp(Context c, ResolveInfo ri, String pkg, String label) {
         long startedAt = android.os.SystemClock.elapsedRealtime();
         Known known = LOOKS.get(pkg);
         Cat cat = known != null ? known.cat : categorize(pkg, label, ri.activityInfo.applicationInfo);
         String name = known != null && known.name != null ? known.name : label;
         int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
-        Look result = new Look(name, cat.kanji, c.getString(cat.label), cat.color, emblem);
-        android.util.Log.d("KidoStartup", "lookFor app [" + label + "], category color, total "
+        Look result = new Look(name, cat.kanji, c.getString(cat.label), LIME, emblem);
+        android.util.Log.d("KidoStartup", "lookFor app [" + label + "], theme color, total "
                 + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
         return result;
     }
