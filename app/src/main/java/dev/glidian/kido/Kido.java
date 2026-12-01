@@ -292,19 +292,15 @@ final class Kido {
             "org.droidtv.eum",
     };
 
-    /**
-     * The look for an installed app. Apps in the catalog get their name, category and brand color from it.
-     * Any other app keeps its own label; its category comes from words in its name and package (then from
-     * the category the app declares), and its color from the most distinctive color in its own banner.
-     */
-    static Look lookFor(Context c, PackageManager pm, ResolveInfo ri, String pkg, String label) {
+    /** Resolve a favourite's display metadata and brand color for the large Main-view bars. */
+    static Look lookForFavorite(Context c, PackageManager pm, ResolveInfo ri, String pkg, String label) {
         long startedAt = android.os.SystemClock.elapsedRealtime();
         Known known = LOOKS.get(pkg);
         int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
         if (known != null) {
             Look result = new Look(known.name != null ? known.name : label, known.cat.kanji,
                     c.getString(known.cat.label), known.glow, emblem);
-            android.util.Log.d("KidoStartup", "lookFor catalog [" + label + "], logoColor skipped, total "
+            android.util.Log.d("KidoStartup", "lookFor favorite catalog [" + label + "], logoColor skipped, total "
                     + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
             return result;
         }
@@ -312,7 +308,20 @@ final class Kido {
         int color = logoColor(pm, ri, pkg);
         if (color == 0) color = cat.color != 0 ? cat.color : AMBER;
         Look result = new Look(label, cat.kanji, c.getString(cat.label), color, emblem);
-        android.util.Log.d("KidoStartup", "lookFor uncatalogued [" + label + "], total "
+        android.util.Log.d("KidoStartup", "lookFor favorite uncatalogued [" + label + "], total "
+                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+        return result;
+    }
+
+    /** Resolve Apps-view metadata without inspecting app artwork; its indicator follows the active theme. */
+    static Look lookForApp(Context c, ResolveInfo ri, String pkg, String label) {
+        long startedAt = android.os.SystemClock.elapsedRealtime();
+        Known known = LOOKS.get(pkg);
+        Cat cat = known != null ? known.cat : categorize(pkg, label, ri.activityInfo.applicationInfo);
+        String name = known != null && known.name != null ? known.name : label;
+        int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
+        Look result = new Look(name, cat.kanji, c.getString(cat.label), LIME, emblem);
+        android.util.Log.d("KidoStartup", "lookFor app [" + label + "], theme color, total "
                 + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
         return result;
     }
