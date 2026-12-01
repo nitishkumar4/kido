@@ -1,0 +1,237 @@
+{
+	"city": "Pune",
+	"line": {
+		"id": "line_1",
+		"name": "Purple Line",
+		"color": "#9B5DE5",
+		"direction": "Bhakti Shakti to Katraj",
+		"hud_kanji": "紫色線",
+		"map_kanji": "紫",
+		"color_name": "PURPLE"
+	},
+	"projection": {
+		"type": "equirectangular",
+		"unit": "km",
+		"origin_station": "District Court Pune",
+		"origin_latitude": 18.52833,
+		"origin_longitude": 73.85609,
+		"earth_km_per_degree": 111.32,
+		"x_formula": "(longitude - origin_longitude) * 111.32 * cos(origin_latitude * PI / 180)",
+		"y_formula": "(latitude - origin_latitude) * 111.32",
+		"x_direction": "east_positive",
+		"y_direction": "north_positive"
+	},
+	"stations": [
+		{
+			"station_number": 1,
+			"name": "Bhakti Shakti",
+			"latitude": 18.6518,
+			"longitude": 73.7618,
+			"x_km": -9.952,
+			"y_km": 13.745,
+			"type": "Elevated northern terminal station (under construction) of Pune Metro Line 1 (Purple Line) at Bhakti Shakti Chowk in Nigdi."
+		},
+		{
+			"station_number": 2,
+			"name": "Nigdi",
+			"latitude": 18.6475,
+			"longitude": 73.7705,
+			"x_km": -9.034,
+			"y_km": 13.266,
+			"type": "Elevated station (under construction) on Pune Metro Line 1 serving Nigdi Pradhikaran and Tilak Chowk along Old Mumbai-Pune Highway."
+		},
+		{
+			"station_number": 3,
+			"name": "Akurdi",
+			"latitude": 18.6425,
+			"longitude": 73.7815,
+			"x_km": -7.873,
+			"y_km": 12.709,
+			"type": "Elevated station (under construction) on Pune Metro Line 1 near Khandoba Mal Chowk in Akurdi."
+		},
+		{
+			"station_number": 4,
+			"name": "Chinchwad",
+			"latitude": 18.6345,
+			"longitude": 73.7945,
+			"x_km": -6.501,
+			"y_km": 11.819,
+			"type": "Elevated station (under construction) on Pune Metro Line 1 near Chinchwad Railway Station on Old Mumbai-Pune Highway."
+		},
+		{
+			"station_number": 5,
+			"name": "PCMC Bhavan",
+			"latitude": 18.6285,
+			"longitude": 73.8031,
+			"x_km": -5.593,
+			"y_km": 11.151,
+			"type": "Operational elevated station on Pune Metro Line 1 opposite Pimpri-Chinchwad Municipal Corporation (PCMC) headquarters."
+		},
+		{
+			"station_number": 6,
+			"name": "Sant Tukaram Nagar",
+			"latitude": 18.6203,
+			"longitude": 73.8124,
+			"x_km": -4.611,
+			"y_km": 10.238,
+			"type": "Operational elevated station on Pune Metro Line 1 near Vallabhnagar ST Bus Stand and YCM Hospital."
+		},
+		{
+			"station_number": 7,
+			"name": "Nashik Phata (Bhosari)",
+			"latitude": 18.6096,
+			"longitude": 73.8214,
+			"x_km": -3.662,
+			"y_km": 9.047,
+			"type": "Operational elevated station on Pune Metro Line 1 at the busy Nashik Phata junction connecting Pune-Nashik Highway."
+		},
+		{
+			"station_number": 8,
+			"name": "Kasarwadi",
+			"latitude": 18.6001,
+			"longitude": 73.8239,
+			"x_km": -3.398,
+			"y_km": 7.989,
+			"type": "Operational elevated station on Pune Metro Line 1 adjacent to Kasarwadi Suburban Railway Station."
+		},
+		{
+			"station_number": 9,
+			"name": "Phugewadi",
+			"latitude": 18.5898,
+			"longitude": 73.8286,
+			"x_km": -2.902,
+			"y_km": 6.843,
+			"type": "Operational elevated station on Pune Metro Line 1 serving Phugewadi and Dapodi border neighborhoods."
+		},
+		{
+			"station_number": 10,
+			"name": "Dapodi",
+			"latitude": 18.5791,
+			"longitude": 73.8331,
+			"x_km": -2.427,
+			"y_km": 5.652,
+			"type": "Operational elevated station on Pune Metro Line 1 near Dapodi Railway Station and Harris Bridge."
+		},
+		{
+			"station_number": 11,
+			"name": "Bopodi",
+			"latitude": 18.5679,
+			"longitude": 73.8369,
+			"x_km": -2.026,
+			"y_km": 4.405,
+			"type": "Operational elevated station on Pune Metro Line 1 serving Bopodi and Aundh-Khadki approach roads."
+		},
+		{
+			"station_number": 12,
+			"name": "Khadki",
+			"latitude": 18.5582,
+			"longitude": 73.8412,
+			"x_km": -1.572,
+			"y_km": 3.325,
+			"type": "Elevated station on Pune Metro Line 1 located right beside Khadki Railway Station and Khadki Cantonment."
+		},
+		{
+			"station_number": 13,
+			"name": "Range Hills",
+			"latitude": 18.5455,
+			"longitude": 73.8458,
+			"x_km": -1.086,
+			"y_km": 1.911,
+			"type": "Elevated station (under construction) on Pune Metro Line 1 adjacent to the Pune Metro Range Hills Maintenance Depot."
+		},
+		{
+			"station_number": 14,
+			"name": "Shivaji Nagar",
+			"latitude": 18.53228,
+			"longitude": 73.84997,
+			"x_km": -0.646,
+			"y_km": 0.44,
+			"interchange_id": "shivaji_nagar",
+			"type": "Operational underground station on Pune Metro Line 1 serving Shivajinagar Railway Station and the ST Bus Stand."
+		},
+		{
+			"station_number": 15,
+			"name": "District Court Pune (Civil Court)",
+			"latitude": 18.52833,
+			"longitude": 73.85609,
+			"x_km": 0,
+			"y_km": 0,
+			"interchange_id": "district_court",
+			"source_latitude": 18.52689,
+			"source_longitude": 73.85802,
+			"type": "Major operational underground interchange hub on Pune Metro Line 1 connecting the Purple Line, Aqua Line, and Pink Line."
+		},
+		{
+			"station_number": 16,
+			"name": "Kasba Peth",
+			"latitude": 18.5186,
+			"longitude": 73.8584,
+			"x_km": 0.244,
+			"y_km": -1.083,
+			"type": "Operational underground station on Pune Metro Line 1 serving historic Kasba Peth, Shaniwar Wada, and Lal Mahal."
+		},
+		{
+			"station_number": 17,
+			"name": "Mahatma Phule Mandai",
+			"latitude": 18.5112,
+			"longitude": 73.8569,
+			"x_km": 0.085,
+			"y_km": -1.907,
+			"type": "Operational underground station on Pune Metro Line 1 in the heart of Pune's traditional market district near Tulshibaug and Dagdusheth Ganpati."
+		},
+		{
+			"station_number": 18,
+			"name": "Swargate",
+			"latitude": 18.5018,
+			"longitude": 73.8589,
+			"x_km": 0.297,
+			"y_km": -2.953,
+			"type": "Operational underground multimodal hub and current southern terminus of Pune Metro Line 1 beneath Jedhe Chowk."
+		},
+		{
+			"station_number": 19,
+			"name": "Market Yard",
+			"latitude": 18.4885,
+			"longitude": 73.8645,
+			"x_km": 0.888,
+			"y_km": -4.434,
+			"type": "Underground station (under construction) on Pune Metro Line 1 southern extension serving Gultekdi Market Yard along Pune-Satara Road."
+		},
+		{
+			"station_number": 20,
+			"name": "Bibwewadi",
+			"latitude": 18.4775,
+			"longitude": 73.8615,
+			"x_km": 0.571,
+			"y_km": -5.658,
+			"type": "Underground station (under construction) on Pune Metro Line 1 along Pune-Satara Road serving Bibwewadi and Mukund Nagar."
+		},
+		{
+			"station_number": 21,
+			"name": "Padmavati",
+			"latitude": 18.4675,
+			"longitude": 73.8585,
+			"x_km": 0.254,
+			"y_km": -6.772,
+			"type": "Underground station (under construction) on Pune Metro Line 1 serving Padmavati, Sahakar Nagar, and Dhankawadi."
+		},
+		{
+			"station_number": 22,
+			"name": "Balaji Nagar",
+			"latitude": 18.4585,
+			"longitude": 73.8575,
+			"x_km": 0.149,
+			"y_km": -7.773,
+			"type": "Underground station (under construction) on Pune Metro Line 1 serving Balaji Nagar and Bharati Vidyapeeth area along Pune-Satara Road."
+		},
+		{
+			"station_number": 23,
+			"name": "Katraj",
+			"latitude": 18.4485,
+			"longitude": 73.858,
+			"x_km": 0.202,
+			"y_km": -8.887,
+			"type": "Underground southern terminal station (under construction) of Pune Metro Line 1 near Katraj Chowk and Katraj Bus Depot."
+		}
+	]
+}

@@ -99,7 +99,7 @@ final class TimelineView extends FrameLayout {
 		title.addView(gap(18));
 		title.addView(label("EVENT SEQUENCE", Kido.condBold, 30, Kido.INK, 0.14f));
 		title.addView(gap(14));
-		title.addView(label("SEC-06", Kido.mono, 22, Kido.DIM, 0f));
+		title.addView(label("SEC-07", Kido.mono, 22, Kido.DIM, 0f));
 		place(this, title, 120, 360, -1, 58);
 
 		LocalDate today = LocalDate.now();

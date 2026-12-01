@@ -1,0 +1,234 @@
+{
+	"city": "Pune",
+	"line": {
+		"id": "line_4",
+		"name": "Orange Line",
+		"color": "#FF8C24",
+		"direction": "Khadakwasla to Kharadi",
+		"hud_kanji": "橙色線",
+		"map_kanji": "橙",
+		"color_name": "ORANGE"
+	},
+	"projection": {
+		"type": "equirectangular",
+		"unit": "km",
+		"origin_station": "District Court Pune",
+		"origin_latitude": 18.52833,
+		"origin_longitude": 73.85609,
+		"earth_km_per_degree": 111.32,
+		"x_formula": "(longitude - origin_longitude) * 111.32 * cos(origin_latitude * PI / 180)",
+		"y_formula": "(latitude - origin_latitude) * 111.32",
+		"x_direction": "east_positive",
+		"y_direction": "north_positive"
+	},
+	"stations": [
+		{
+			"station_number": 1,
+			"name": "Khadakwasla",
+			"latitude": 18.4385,
+			"longitude": 73.7665,
+			"x_km": -9.456,
+			"y_km": -10,
+			"type": "Western terminal station (approved/upcoming) of Pune Metro Line 4 (Orange Line) near Khadakwasla."
+		},
+		{
+			"station_number": 2,
+			"name": "Dalvewadi",
+			"latitude": 18.4455,
+			"longitude": 73.7825,
+			"x_km": -7.767,
+			"y_km": -9.221,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 along the Khadakwasla–Nanded corridor."
+		},
+		{
+			"station_number": 3,
+			"name": "Nanded City",
+			"latitude": 18.4585,
+			"longitude": 73.7975,
+			"x_km": -6.184,
+			"y_km": -7.773,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving Nanded City and Sinhagad Road."
+		},
+		{
+			"station_number": 4,
+			"name": "Dhayari Phata",
+			"latitude": 18.4675,
+			"longitude": 73.8055,
+			"x_km": -5.34,
+			"y_km": -6.772,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 at the Dhayari Phata junction on Sinhagad Road."
+		},
+		{
+			"station_number": 5,
+			"name": "Manik Baug",
+			"latitude": 18.4775,
+			"longitude": 73.8135,
+			"x_km": -4.495,
+			"y_km": -5.658,
+			"interchange_id": "manik_baug",
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 and junction/terminus link with spur Line 4A (Nal Stop–Warje–Manik Baug)."
+		},
+		{
+			"station_number": 6,
+			"name": "Hingane Chowk",
+			"latitude": 18.4855,
+			"longitude": 73.8205,
+			"x_km": -3.757,
+			"y_km": -4.768,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 along Sinhagad Road near Hingane Chowk."
+		},
+		{
+			"station_number": 7,
+			"name": "Rajaram Bridge",
+			"latitude": 18.4925,
+			"longitude": 73.8265,
+			"x_km": -3.123,
+			"y_km": -3.989,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Rajaram Bridge on Sinhagad Road."
+		},
+		{
+			"station_number": 8,
+			"name": "Deshpande Udyan",
+			"latitude": 18.4975,
+			"longitude": 73.8335,
+			"x_km": -2.384,
+			"y_km": -3.432,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Deshpande Udyan."
+		},
+		{
+			"station_number": 9,
+			"name": "Dandekar Pul",
+			"latitude": 18.5005,
+			"longitude": 73.8435,
+			"x_km": -1.329,
+			"y_km": -3.098,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Dandekar Pul."
+		},
+		{
+			"station_number": 10,
+			"name": "Swargate North",
+			"latitude": 18.5045,
+			"longitude": 73.8545,
+			"x_km": -0.168,
+			"y_km": -2.653,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Swargate, linking toward the existing Purple Line Swargate hub."
+		},
+		{
+			"station_number": 11,
+			"name": "Seven Loves Chowk",
+			"latitude": 18.5055,
+			"longitude": 73.8655,
+			"x_km": 0.993,
+			"y_km": -2.541,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 at Seven Loves Chowk."
+		},
+		{
+			"station_number": 12,
+			"name": "PCB (Pune Cantonment Board)",
+			"latitude": 18.5085,
+			"longitude": 73.8755,
+			"x_km": 2.049,
+			"y_km": -2.207,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving the Pune Cantonment Board area."
+		},
+		{
+			"station_number": 13,
+			"name": "Race Course",
+			"latitude": 18.5065,
+			"longitude": 73.8885,
+			"x_km": 3.421,
+			"y_km": -2.43,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Pune Race Course."
+		},
+		{
+			"station_number": 14,
+			"name": "Fatima Nagar",
+			"latitude": 18.5045,
+			"longitude": 73.8995,
+			"x_km": 4.582,
+			"y_km": -2.653,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 at the Fatima Nagar junction in Wanowrie."
+		},
+		{
+			"station_number": 15,
+			"name": "Ramtekdi",
+			"latitude": 18.5025,
+			"longitude": 73.9115,
+			"x_km": 5.849,
+			"y_km": -2.875,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving the Ramtekdi area between Wanowrie and Hadapsar."
+		},
+		{
+			"station_number": 16,
+			"name": "Hadapsar",
+			"latitude": 18.5085,
+			"longitude": 73.9265,
+			"x_km": 7.432,
+			"y_km": -2.207,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 in Hadapsar, linking toward planned eastern extensions (such as Loni Kalbhor and Saswad Road)."
+		},
+		{
+			"station_number": 17,
+			"name": "Magarpatta South",
+			"latitude": 18.5115,
+			"longitude": 73.9295,
+			"x_km": 7.748,
+			"y_km": -1.874,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving the southern side of Magarpatta City."
+		},
+		{
+			"station_number": 18,
+			"name": "Magarpatta Main",
+			"latitude": 18.5155,
+			"longitude": 73.9305,
+			"x_km": 7.854,
+			"y_km": -1.428,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 serving central Magarpatta City."
+		},
+		{
+			"station_number": 19,
+			"name": "Magarpatta North",
+			"latitude": 18.5195,
+			"longitude": 73.9315,
+			"x_km": 7.96,
+			"y_km": -0.983,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 on the northern side of Magarpatta City."
+		},
+		{
+			"station_number": 20,
+			"name": "Hadapsar Railway Station",
+			"latitude": 18.5265,
+			"longitude": 73.9345,
+			"x_km": 8.276,
+			"y_km": -0.204,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 near Hadapsar Railway Station."
+		},
+		{
+			"station_number": 21,
+			"name": "Sainath Nagar",
+			"latitude": 18.5365,
+			"longitude": 73.9385,
+			"x_km": 8.698,
+			"y_km": 0.909,
+			"type": "Station (approved/upcoming) on Pune Metro Line 4 along the Sainath Nagar stretch between Hadapsar and Kharadi."
+		},
+		{
+			"station_number": 22,
+			"name": "Kharadi Chowk",
+			"latitude": 18.5505,
+			"longitude": 73.9425,
+			"x_km": 9.121,
+			"y_km": 2.468,
+			"type": "Eastern terminal station (approved/upcoming) of Pune Metro Line 4 in Kharadi."
+		},
+		{
+			"station_number": 23,
+			"name": "Kharadi Bypass",
+			"latitude": 18.5752,
+			"longitude": 73.9365,
+			"x_km": 8.487,
+			"y_km": 5.218,
+			"type": "Shared interchange station with Aqua Line at Kharadi Bypass."
+		}
+	]
+}
