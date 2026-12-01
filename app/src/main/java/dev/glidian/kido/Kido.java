@@ -122,24 +122,24 @@ final class Kido {
      * an app's own logo has none to offer. The kanji are ones the Mincho subset in res/font carries.
      */
     enum Cat {
-        FILM("映画", R.string.cat_film, 0xFFE50914),
-        SERIES("番組", R.string.cat_series, 0xFF2D55FF),
-        FAMILY("家族", R.string.cat_family, 0xFF3B5BFF),
-        VIDEO("動画", R.string.cat_video, 0xFFFF2A3D),
-        ANIME("アニメ", R.string.cat_anime, 0xFFF47521),
-        MUSIC("音楽", R.string.cat_music, 0xFF1DB954),
-        GAMES("遊戯", R.string.cat_games, 0xFF66C0F4),
-        STORE("店", R.string.cat_store, 0xFF01A971),
-        PLAYER("再生", R.string.cat_player, 0xFFFFB21E),
-        NEWS("情報", R.string.cat_news, 0xFF4FA3FF),
-        PHOTOS("写真", R.string.cat_photos, 0xFFFFC23D),
-        CASTING("映写", R.string.cat_casting, 0xFF3BD1C8),
-        LIVE("生放送", R.string.cat_live, 0xFFFF5A36),
-        TOOLS("操作", R.string.cat_tools, 0xFF9AA7B0),
-        BROWSER("網", R.string.cat_browser, 0xFF4FA3FF),
-        SPORTS("放送", R.string.cat_sports, 0xFF3BD16F),
-        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFFFC23D),
-        APP("アプリ", R.string.cat_app, 0);
+        FILM("映画", R.string.cat_film, 0xFFD8B4FE),
+        SERIES("番組", R.string.cat_series, 0xFFB8C7F0),
+        FAMILY("家族", R.string.cat_family, 0xFFF2C6D2),
+        VIDEO("動画", R.string.cat_video, 0xFFA7D8DE),
+        ANIME("アニメ", R.string.cat_anime, 0xFFF2C6A8),
+        MUSIC("音楽", R.string.cat_music, 0xFFB8DFC8),
+        GAMES("遊戯", R.string.cat_games, 0xFFC7B8E8),
+        STORE("店", R.string.cat_store, 0xFFB8E0D2),
+        PLAYER("再生", R.string.cat_player, 0xFFF0D3A7),
+        NEWS("情報", R.string.cat_news, 0xFFB8D4E8),
+        PHOTOS("写真", R.string.cat_photos, 0xFFF2DCA8),
+        CASTING("映写", R.string.cat_casting, 0xFFA9DDD8),
+        LIVE("生放送", R.string.cat_live, 0xFFF3C1B4),
+        TOOLS("操作", R.string.cat_tools, 0xFFC5D0D8),
+        BROWSER("網", R.string.cat_browser, 0xFFB9D4F2),
+        SPORTS("放送", R.string.cat_sports, 0xFFC5E0B4),
+        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFE8D6B8),
+        APP("アプリ", R.string.cat_app, 0xFFC7D7E8);
 
         final String kanji;
         final int label, color;
@@ -313,15 +313,15 @@ final class Kido {
         return result;
     }
 
-    /** Resolve Apps-view metadata without inspecting app artwork; its indicator follows the active theme. */
+    /** Resolve Apps-view metadata without inspecting app artwork; its indicator uses the category pastel. */
     static Look lookForApp(Context c, ResolveInfo ri, String pkg, String label) {
         long startedAt = android.os.SystemClock.elapsedRealtime();
         Known known = LOOKS.get(pkg);
         Cat cat = known != null ? known.cat : categorize(pkg, label, ri.activityInfo.applicationInfo);
         String name = known != null && known.name != null ? known.name : label;
         int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
-        Look result = new Look(name, cat.kanji, c.getString(cat.label), LIME, emblem);
-        android.util.Log.d("KidoStartup", "lookFor app [" + label + "], theme color, total "
+        Look result = new Look(name, cat.kanji, c.getString(cat.label), cat.color, emblem);
+        android.util.Log.d("KidoStartup", "lookFor app [" + label + "], category color, total "
                 + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
         return result;
     }
