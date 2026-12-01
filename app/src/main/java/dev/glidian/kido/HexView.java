@@ -36,7 +36,7 @@ final class HexView extends View {
         codePaint.setTextAlign(Paint.Align.CENTER);
         namePaint.setTypeface(nameTypeface);
         namePaint.setTextAlign(Paint.Align.CENTER);
-        dot.setColor(Kido.LIME);
+        dot.setColor(look.glow);
     }
 
     void setLook(Kido.Look look) {
