@@ -228,7 +228,6 @@ public class KidoActivity extends Activity {
         beeps = new Beeps(prefs.getBoolean("sound", true));
         nowPlaying = new NowPlaying(this, handler, this::showNowPlaying);
         build();
-        startMusicLibraryScan();
         tvInputs = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tvInputs != null) tvInputs.registerCallback(inputWatch, handler);
         IntentFilter pf = new IntentFilter();
