@@ -362,7 +362,7 @@ final class Kido {
         return Cat.APP;
     }
 
-    private static final Map<String, Integer> COLOR_CACHE = new HashMap<>();
+    private static final Map<String, Integer> COLOR_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The color that stands out in an app's banner (or icon): colorful pixels are grouped by hue, weighted by
