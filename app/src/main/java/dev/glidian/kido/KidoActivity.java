@@ -92,6 +92,9 @@ public class KidoActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long startupStartedAt;
+    private boolean startupMainIntroPending = true;
+    private boolean startupWifiLogged;
+    private boolean startupUpdatedLogged;
     private final PathInterpolator snap = new PathInterpolator(0.77f, 0f, 0.18f, 1f);
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
@@ -284,6 +287,11 @@ public class KidoActivity extends Activity {
         android.util.Log.d("KidoStartup", stage + " at +" + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms");
     }
 
+    private void traceStartupDuration(String stage, long startedAt) {
+        android.util.Log.d("KidoStartup", stage + " took " + (SystemClock.elapsedRealtime() - startedAt) + "ms (at +"
+                + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms)");
+    }
+
     private void build() {
         traceStartup("build start");
         if (musicActive) {
@@ -340,7 +348,13 @@ public class KidoActivity extends Activity {
 				prefs.getLong("last_opened:" + a.pkg, 0L)));
 		}         
         PackageManager appPm = getPackageManager();
-        for (App a : favs) a.look = Kido.lookFor(this, appPm, a.resolveInfo, a.pkg, a.label);
+        long favoritesStartedAt = SystemClock.elapsedRealtime();
+        for (App a : favs) {
+            long favoriteStartedAt = SystemClock.elapsedRealtime();
+            a.look = Kido.lookFor(this, appPm, a.resolveInfo, a.pkg, a.label);
+            traceStartupDuration("favorite lookFor [" + a.label + "]", favoriteStartedAt);
+        }
+        traceStartupDuration("all favorite lookups (" + favs.size() + ")", favoritesStartedAt);
         for (App a : apps) if (!favs.contains(a)) rest.add(a);
         // The honeycomb keeps the order set with MOVER; apps it has never seen go last, alphabetically.
         List<String> order = savedOrder();
@@ -356,7 +370,12 @@ public class KidoActivity extends Activity {
         for (App a : favs) a.ch = String.format(Locale.ROOT, "%02d", n++);
         for (App a : rest) a.ch = String.format(Locale.ROOT, "%02d", n++);
 
-        buildMain(zone(0), favs);
+        long mainZoneStartedAt = SystemClock.elapsedRealtime();
+        FrameLayout mainZone = zone(0);
+        traceStartupDuration("main zone shell", mainZoneStartedAt);
+        long mainBuildStartedAt = SystemClock.elapsedRealtime();
+        buildMain(mainZone, favs);
+        traceStartupDuration("main content/cards/readout", mainBuildStartedAt);
         traceStartup("main view built");
         buildNetwork(zone(1), rest);
         traceStartup("apps view built");
@@ -550,16 +569,21 @@ public class KidoActivity extends Activity {
     }
 
     private void buildMain(FrameLayout z, List<App> favs) {
+        long startedAt = SystemClock.elapsedRealtime();
         TextView tag = counter(0, str(R.string.favorites_count), favs.size());
+        traceStartupDuration("main counter", startedAt);
         tag.setGravity(Gravity.END);
         place(z, tag, 1100, 376, 700, -1);
 
+        long cardsStartedAt = SystemClock.elapsedRealtime();
         for (int i = 0; i < favs.size(); i++) {
             View card = card(favs.get(i));
             place(z, card, 122 + i * 340, 452, 316, 372);
             favViews.add(card);
         }
+        traceStartupDuration("main favourite cards (" + favs.size() + ")", cardsStartedAt);
 
+        long readoutStartedAt = SystemClock.elapsedRealtime();
         LinearLayout read = row();
         read.setBackground(box(Kido.PANEL, Kido.LINE, 2));
         read.setPadding(Kido.px(28), 0, Kido.px(28), 0);
@@ -590,9 +614,11 @@ public class KidoActivity extends Activity {
         TextView right = text("アプリ " + str(R.string.zone_apps_tab) + " ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
         place(z, right, 1300, 966, 500, -1);
+        traceStartupDuration("main readout and navigation hints", readoutStartedAt);
     }
 
     private View card(App app) {
+        long cardStartedAt = SystemClock.elapsedRealtime();
         FrameLayout c = new FrameLayout(this);
         c.setFocusable(true);
         c.setClickable(true);
@@ -665,6 +691,7 @@ public class KidoActivity extends Activity {
             v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
             if (has) focused(v);
         });
+        traceStartupDuration("main card [" + app.label + "]", cardStartedAt);
         return c;
     }
 
@@ -1512,6 +1539,11 @@ public class KidoActivity extends Activity {
 
     /** Draws a section in: the frame traces itself, the accent bar extends and the header count runs up. */
     private void intro(int z) {
+        boolean traceMainIntro = z == 0 && startupMainIntroPending;
+        if (traceMainIntro) {
+            startupMainIntroPending = false;
+            traceStartup("main intro animation started");
+        }
         if (z == 6) {
             if (metroView != null) metroView.intro();
             return;
@@ -1529,6 +1561,7 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
+        long introSetupStartedAt = SystemClock.elapsedRealtime();
         zoneFrames[z].trace(620);
         View a = zoneAccents[z];
         a.setScaleX(0f);
@@ -1540,6 +1573,10 @@ public class KidoActivity extends Activity {
         count.setDuration(520);
         count.addUpdateListener(v -> tag.setText(String.format(Locale.ROOT, format, (int) v.getAnimatedValue())));
         count.start();
+        if (traceMainIntro) {
+            traceStartupDuration("main intro animation setup", introSetupStartedAt);
+            traceStartup("main intro animations running (trace 620ms, accent 560ms, counter 520ms)");
+        }
     }
 
     /** A section header count, e.g. CHANNELS // 07 ONLINE, which runs up from zero when the section draws in. */
@@ -2948,6 +2985,7 @@ public class KidoActivity extends Activity {
 
     /** Real Wi-Fi strength for the signal bars and link readouts. A wired connection shows full bars. */
     private void updateWifi() {
+        long startedAt = startupWifiLogged ? 0 : SystemClock.elapsedRealtime();
         ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
@@ -2974,10 +3012,15 @@ public class KidoActivity extends Activity {
         readPills.setLevel(wifiLevel);
         detailPills.setLevel(wifiLevel);
         detailRate.setText(wifiRate);
+        if (!startupWifiLogged) {
+            startupWifiLogged = true;
+            traceStartupDuration("first Wi-Fi status check", startedAt);
+        }
     }
 
     /** When an app was last updated, e.g. 12 OCT, with the year added if it isn't this year. */
     private String updatedOn(String pkg) {
+        long startedAt = startupUpdatedLogged ? 0 : SystemClock.elapsedRealtime();
         try {
             long t = getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime;
             boolean thisYear = new SimpleDateFormat("yyyy", Locale.US).format(new Date(t))
@@ -2985,6 +3028,11 @@ public class KidoActivity extends Activity {
             return dateText(thisYear ? "dd MMM" : "dd MMM yy", t);
         } catch (PackageManager.NameNotFoundException e) {
             return "--";
+        } finally {
+            if (!startupUpdatedLogged) {
+                startupUpdatedLogged = true;
+                traceStartupDuration("first app last-updated lookup [" + pkg + "]", startedAt);
+            }
         }
     }
 
