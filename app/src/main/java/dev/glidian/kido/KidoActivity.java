@@ -351,7 +351,7 @@ public class KidoActivity extends Activity {
         long favoritesStartedAt = SystemClock.elapsedRealtime();
         for (App a : favs) {
             long favoriteStartedAt = SystemClock.elapsedRealtime();
-            a.look = Kido.lookFor(this, appPm, a.resolveInfo, a.pkg, a.label);
+            a.look = Kido.lookForFavorite(this, appPm, a.resolveInfo, a.pkg, a.label);
             traceStartupDuration("favorite lookFor [" + a.label + "]", favoriteStartedAt);
         }
         traceStartupDuration("all favorite lookups (" + favs.size() + ")", favoritesStartedAt);
@@ -439,7 +439,7 @@ public class KidoActivity extends Activity {
             if (i == null) continue;
             String label = String.valueOf(ri.loadLabel(pm));
             Kido.Look basic = new Kido.Look(label, Kido.Cat.APP.kanji,
-                    getString(Kido.Cat.APP.label), Kido.AMBER, 0);
+                    getString(Kido.Cat.APP.label), Kido.LIME, 0);
             out.add(new App(pkg, label, ri, basic, i));
         }
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
@@ -483,7 +483,7 @@ public class KidoActivity extends Activity {
         }
     }
 
-    /** Expensive logo extraction and emblem lookup happen off the UI thread, one app at a time. */
+    /** App category and emblem metadata are prepared off the UI thread; Apps-view color stays theme-based. */
     private void startAppVisualPreparation(final int generation) {
         if (generation != appVisualGeneration || deferredApps.isEmpty()) return;
         final List<App> targets = new ArrayList<>(deferredApps);
@@ -492,7 +492,7 @@ public class KidoActivity extends Activity {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             for (App app : targets) {
                 if (Thread.currentThread().isInterrupted() || generation != appVisualGeneration) return;
-                Kido.Look prepared = Kido.lookFor(this, pm, app.resolveInfo, app.pkg, app.label);
+                Kido.Look prepared = Kido.lookForApp(this, app.resolveInfo, app.pkg, app.label);
                 if (Thread.currentThread().isInterrupted() || generation != appVisualGeneration) return;
                 app.look = prepared;
                 handler.post(() -> {
