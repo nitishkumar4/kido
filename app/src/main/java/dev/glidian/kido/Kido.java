@@ -291,16 +291,23 @@ final class Kido {
      * the category the app declares), and its color from the most distinctive color in its own banner.
      */
     static Look lookFor(Context c, PackageManager pm, ResolveInfo ri, String pkg, String label) {
+        long startedAt = android.os.SystemClock.elapsedRealtime();
         Known known = LOOKS.get(pkg);
         int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
         if (known != null) {
-            return new Look(known.name != null ? known.name : label, known.cat.kanji,
+            Look result = new Look(known.name != null ? known.name : label, known.cat.kanji,
                     c.getString(known.cat.label), known.glow, emblem);
+            android.util.Log.d("KidoStartup", "lookFor catalog [" + label + "], logoColor skipped, total "
+                    + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+            return result;
         }
         Cat cat = categorize(pkg, label, ri.activityInfo.applicationInfo);
         int color = logoColor(pm, ri, pkg);
         if (color == 0) color = cat.color != 0 ? cat.color : AMBER;
-        return new Look(label, cat.kanji, c.getString(cat.label), color, emblem);
+        Look result = new Look(label, cat.kanji, c.getString(cat.label), color, emblem);
+        android.util.Log.d("KidoStartup", "lookFor uncatalogued [" + label + "], total "
+                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+        return result;
     }
 
     /**
