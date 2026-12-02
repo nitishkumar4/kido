@@ -3,6 +3,7 @@ package dev.glidian.kido;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.ActivityManager;
 import android.Manifest;
 import android.content.ActivityNotFoundException;
@@ -36,6 +37,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.InputType;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
@@ -43,10 +45,14 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -216,6 +222,11 @@ public class KidoActivity extends Activity {
         volatile Kido.Look look;
         final Intent launch;
         String ch;
+        String customName;
+
+        String displayName() {
+            return customName == null || customName.trim().isEmpty() ? label : customName;
+        }
 
         App(String pkg, String label, ResolveInfo resolveInfo, Kido.Look look, Intent launch) {
             this.pkg = pkg;
@@ -440,7 +451,9 @@ public class KidoActivity extends Activity {
             String label = String.valueOf(ri.loadLabel(pm));
             Kido.Look basic = new Kido.Look(label, Kido.Cat.APP.kanji,
                     getString(Kido.Cat.APP.label), Kido.Cat.APP.color, 0);
-            out.add(new App(pkg, label, ri, basic, i));
+            App app = new App(pkg, label, ri, basic, i);
+            app.customName = prefs.getString("app_name:" + pkg, null);
+            out.add(app);
         }
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
         return out;
@@ -514,7 +527,7 @@ public class KidoActivity extends Activity {
             if (hex.look == app.look) continue;
             hex.setLook(app.look);
             if (i < linkRows.size()) {
-                linkRows.get(i).setText("  CH." + app.ch + " " + app.look.name.toUpperCase(Locale.ROOT));
+                linkRows.get(i).setText("  CH." + app.ch + " " + app.displayName().toUpperCase(Locale.ROOT));
             }
         }
         appVisualsDirty = false;
@@ -524,7 +537,7 @@ public class KidoActivity extends Activity {
             if (item.zone == 1 && item.app != null) {
                 App app = item.app;
                 setStatus(app.look.kanji, app.look.category,
-                        app.look.name.toUpperCase(Locale.ROOT) + " // CH." + app.ch,
+                        app.displayName().toUpperCase(Locale.ROOT) + " // CH." + app.ch,
                         str(R.string.ready), app.look.glow);
                 scrollLinkList(app);
                 detailHead.setText(str(R.string.link_ok, app.ch));
@@ -705,6 +718,7 @@ public class KidoActivity extends Activity {
             for (int c = 0; c < perRow && i < rest.size(); c++, i++) {
                 App app = rest.get(i);
                 HexView hex = new HexView(this, app.look, "CH." + app.ch);
+                hex.setDisplayName(app.displayName());
                 hex.setTag(new Item(1, app, rowIndex));
                 hex.setOnClickListener(v -> launch(app));
                 hex.setOnLongClickListener(v -> {
@@ -738,7 +752,7 @@ public class KidoActivity extends Activity {
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         for (App app : netApps) {
-            TextView r = text("  CH." + app.ch + " " + app.look.name.toUpperCase(Locale.ROOT), Kido.mono, 22, Kido.DIM, 0);
+            TextView r = text("  CH." + app.ch + " " + app.displayName().toUpperCase(Locale.ROOT), Kido.mono, 22, Kido.DIM, 0);
             r.setSingleLine(true);
             r.setEllipsize(TextUtils.TruncateAt.END);
             r.setTag(app);
@@ -1362,11 +1376,13 @@ public class KidoActivity extends Activity {
 
     private void showStatus(View v) {
         Item item = (Item) v.getTag();
-        if (item.app != null) log(str(R.string.log_focus, "CH." + item.app.ch + " " + item.app.look.name.toUpperCase(Locale.ROOT)));
+        if (item.app != null) log(str(R.string.log_focus, "CH." + item.app.ch + " "
+                + (item.zone == 1 ? item.app.displayName() : item.app.look.name).toUpperCase(Locale.ROOT)));
         else if (item.status != null) log(str(R.string.log_focus, item.status[2]));
         if (item.app != null) {
             App a = item.app;
-            setStatus(a.look.kanji, a.look.category, a.look.name.toUpperCase(Locale.ROOT) + " // CH." + a.ch, str(R.string.ready), a.look.glow);
+            String shownName = item.zone == 1 ? a.displayName() : a.look.name;
+            setStatus(a.look.kanji, a.look.category, shownName.toUpperCase(Locale.ROOT) + " // CH." + a.ch, str(R.string.ready), a.look.glow);
             if (item.zone == 0) {
                 readCh.setText(a.ch);
                 readUpdated.setText(updatedOn(a.pkg));
@@ -1376,7 +1392,8 @@ public class KidoActivity extends Activity {
                 for (TextView r : linkRows) {
                     boolean on = r.getTag() == a;
                     r.setTextColor(on ? Kido.INK : Kido.DIM);
-                    r.setText((on ? "▶ " : "  ") + "CH." + ((App) r.getTag()).ch + " " + ((App) r.getTag()).look.name.toUpperCase(Locale.ROOT));
+                    App linked = (App) r.getTag();
+                    r.setText((on ? "▶ " : "  ") + "CH." + linked.ch + " " + linked.displayName().toUpperCase(Locale.ROOT));
                 }
                 detailHead.setText(str(R.string.link_ok, a.ch));
             }
@@ -2430,6 +2447,7 @@ public class KidoActivity extends Activity {
             rows.add(new String[]{"再生", str(nowPlaying.playing() ? R.string.menu_pause : R.string.menu_play), "playpause"});
         }
         rows.add(new String[]{"隠蔽", str(R.string.menu_hide), "hide"});
+        rows.add(new String[]{"名", str(R.string.menu_rename), "rename"});
         if (pinned ? pins.size() > 1 : hexViews.size() > 1) rows.add(new String[]{"移動", str(R.string.menu_move), "move"});
         if (pinned) {
             rows.add(new String[]{"解除", str(R.string.menu_unpin), "unpin"});
@@ -2440,9 +2458,9 @@ public class KidoActivity extends Activity {
             rows.add(new String[]{"固定", str(R.string.menu_pin_replaces, last.look.name.toUpperCase(Locale.ROOT)), "pin"});
         }
         rows.add(new String[]{"情報", str(R.string.menu_info), "info"});
-        showMenu(origin, "CH." + app.ch + " // " + app.look.name.toUpperCase(Locale.ROOT), rows,
+        showMenu(origin, "CH." + app.ch + " // " + app.displayName().toUpperCase(Locale.ROOT), rows,
                 action -> menuAction(action, app, at));
-        log(str(R.string.log_options, app.ch, app.look.name.toUpperCase(Locale.ROOT)));
+        log(str(R.string.log_options, app.ch, app.displayName().toUpperCase(Locale.ROOT)));
     }
 
     /** Hold OK on Settings: sound on or off, and the color theme. */
@@ -2615,6 +2633,10 @@ public class KidoActivity extends Activity {
     private void menuAction(String action, App app, int at) {
         List<String> pins = shownPins();
         switch (action) {
+            case "rename":
+                closeMenu();
+                renameApp(app);
+                return;
             case "move":
                 closeMenu();
                 startMove(app);
@@ -2658,6 +2680,79 @@ public class KidoActivity extends Activity {
         log(str(action.equals("unpin") ? R.string.log_unpinned : action.equals("pin") ? R.string.log_pinned : R.string.log_moved,
                 app.look.name.toUpperCase(Locale.ROOT)));
         rebuild(app.pkg);
+    }
+
+    /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */
+    private void renameApp(App app) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextSize(24);
+        input.setTextColor(Kido.CREAM);
+        input.setHintTextColor(Kido.DIM);
+        input.setHint(str(R.string.rename_hint));
+        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));
+        input.setSelectAllOnFocus(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setText(app.displayName());
+        input.setSelection(input.length());
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.rename_app)
+                .setView(input)
+                .setPositiveButton(R.string.save, (d, which) -> {
+                    String name = input.getText().toString().trim();
+                    app.customName = name.isEmpty() ? null : name;
+                    SharedPreferences.Editor edit = prefs.edit();
+                    String key = "app_name:" + app.pkg;
+                    if (app.customName == null) edit.remove(key);
+                    else edit.putString(key, app.customName);
+                    edit.apply();
+
+                    for (HexView hex : hexViews) {
+                        Item item = (Item) hex.getTag();
+                        if (item.app != null && item.app.pkg.equals(app.pkg)) {
+                            hex.setDisplayName(app.displayName());
+                        }
+                    }
+                    for (TextView line : linkRows) {
+                        App linked = (App) line.getTag();
+                        if (linked != null) {
+                            boolean focused = getCurrentFocus() != null && getCurrentFocus().getTag() instanceof Item
+                                    && ((Item) getCurrentFocus().getTag()).app == linked;
+                            line.setText((focused ? "▶ " : "  ") + "CH." + linked.ch + " "
+                                    + linked.displayName().toUpperCase(Locale.ROOT));
+                        }
+                    }
+                    View current = getCurrentFocus();
+                    if (current != null && current.getTag() instanceof Item) {
+                        Item item = (Item) current.getTag();
+                        if (item.zone == 1 && item.app == app) showStatus(current);
+                    }
+                    log("RENAMED // " + app.displayName().toUpperCase(Locale.ROOT));
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_UP;
+            if (actionId == EditorInfo.IME_ACTION_DONE || enter) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                return true;
+            }
+            return false;
+        });
+        dialog.setOnShowListener(d -> {
+            input.requestFocus();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
+            input.post(() -> {
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
+            });
+        });
+        dialog.show();
     }
 
     /** Rebuilds the whole screen (after pins or installed apps change) and puts focus back on an app if it can. */
