@@ -834,32 +834,30 @@ public class KidoActivity extends Activity {
             }
             traceStartupDuration("system HDMI input filtering (" + inputs.size() + ")", stageStartedAt);
             stageStartedAt = SystemClock.elapsedRealtime();
-            Collections.sort(inputs, (a, b) -> String.valueOf(a.loadLabel(this)).compareToIgnoreCase(String.valueOf(b.loadLabel(this))));
+            Collections.sort(inputs, (a, b) -> {
+                android.hardware.hdmi.HdmiDeviceInfo aHdmi = a.getHdmiDeviceInfo();
+                android.hardware.hdmi.HdmiDeviceInfo bHdmi = b.getHdmiDeviceInfo();
+                int aPort = aHdmi != null ? aHdmi.getPortId() : Integer.MAX_VALUE;
+                int bPort = bHdmi != null ? bHdmi.getPortId() : Integer.MAX_VALUE;
+                int byPort = Integer.compare(aPort, bPort);
+                return byPort != 0 ? byPort : a.getId().compareTo(b.getId());
+            });
             traceStartupDuration("system HDMI input sorting (" + inputs.size() + ")", stageStartedAt);
             int port = 1;
             for (TvInputInfo info : inputs) {
                 long inputStartedAt = SystemClock.elapsedRealtime();
-                String label = String.valueOf(info.loadLabel(this)).toUpperCase(Locale.ROOT);
-                if (!label.contains("HDMI")) label = "HDMI " + label;
+                String label = "HDMI " + port;
                 stageStartedAt = SystemClock.elapsedRealtime();
                 String cec = cecDeviceOn(tim, info.getId());
                 long cecLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
-                stageStartedAt = SystemClock.elapsedRealtime();
                 boolean linked = tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED
                         || cec != null;
-                long linkedLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
-                String num = label.replaceAll("[^0-9]", "");
                 inputPortLabel.put(info.getId(), label);
                 inputPortNo.put(info.getId(), port);
                 cecSeen.put(info.getId(), cec);
-                stageStartedAt = SystemClock.elapsedRealtime();
-                String dev = cec != null ? cec : nameOf(info, false);
-                long deviceLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
-                entries.add(new String[]{dev != null ? dev : label, num.isEmpty() ? String.valueOf(port) : num,
-                        dev != null ? label : str(R.string.port_n, port), str(linked ? R.string.linked : R.string.empty),
-                        info.getId()});
+                entries.add(new String[]{label, String.valueOf(port), str(R.string.port_n, port),
+                        str(linked ? R.string.linked : R.string.empty), info.getId()});
                 android.util.Log.d("KidoStartup", "system HDMI [" + label + "] CEC lookup " + cecLookupMs
-                        + "ms, linked lookup " + linkedLookupMs + "ms, device label lookup " + deviceLookupMs
                         + "ms, total " + (SystemClock.elapsedRealtime() - inputStartedAt) + "ms");
                 port++;
             }
@@ -3332,8 +3330,7 @@ public class KidoActivity extends Activity {
         for (Map.Entry<String, TextView> e : inputNameViews.entrySet()) {
             String id = e.getKey();
             String port = inputPortLabel.get(id);
-            String dev = deviceOn(tim, id);
-            String shown = dev != null ? dev : port;
+            String shown = port;
             if (!shown.contentEquals(e.getValue().getText())) {
                 e.getValue().setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(30));
                 e.getValue().setText(shown);
@@ -3358,37 +3355,6 @@ public class KidoActivity extends Activity {
         if (alertInput != null && alert != null && alert.getVisibility() == View.VISIBLE) {
             alertDetail.setText(str(R.string.signal_locked, inputLabels.get(alertInput)));
         }
-    }
-
-    /**
-     * The name of what is plugged into an HDMI port: the name an HDMI-CEC device announces (for example
-     * "PlayStation 5"), or failing that the name given to the port in the TV's input settings. Null when
-     * neither is known, so the box keeps showing the port.
-     */
-    private String deviceOn(TvInputManager tim, String portId) {
-        if (tim == null || portId == null) return null;
-        long startedAt = SystemClock.elapsedRealtime();
-        long stageStartedAt = startedAt;
-        String cec = cecDeviceOn(tim, portId);
-        long cecLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
-        if (cec != null) {
-            if (SystemClock.elapsedRealtime() - startupStartedAt < 10000) {
-                android.util.Log.d("KidoStartup", "system deviceOn [" + portId + "] CEC lookup took " + cecLookupMs + "ms (matched)");
-            }
-            return cec;
-        }
-        stageStartedAt = SystemClock.elapsedRealtime();
-        TvInputInfo self = tim.getTvInputInfo(portId);
-        long inputInfoLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
-        stageStartedAt = SystemClock.elapsedRealtime();
-        String name = self != null ? nameOf(self, false) : null;
-        long nameLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
-        if (SystemClock.elapsedRealtime() - startupStartedAt < 10000) {
-            android.util.Log.d("KidoStartup", "system deviceOn [" + portId + "] CEC lookup " + cecLookupMs
-                    + "ms, getTvInputInfo " + inputInfoLookupMs + "ms, self label " + nameLookupMs
-                    + "ms, total " + (SystemClock.elapsedRealtime() - startedAt) + "ms");
-        }
-        return name;
     }
 
     /** The name an HDMI-CEC device on this port announces, or null when the TV lists none under it. */
