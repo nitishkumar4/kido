@@ -2447,7 +2447,7 @@ public class KidoActivity extends Activity {
             rows.add(new String[]{"再生", str(nowPlaying.playing() ? R.string.menu_pause : R.string.menu_play), "playpause"});
         }
         rows.add(new String[]{"隠蔽", str(R.string.menu_hide), "hide"});
-        rows.add(new String[]{"名", str(R.string.menu_rename), "rename"});
+        rows.add(new String[]{"改名", str(R.string.menu_rename), "rename"});
         if (pinned ? pins.size() > 1 : hexViews.size() > 1) rows.add(new String[]{"移動", str(R.string.menu_move), "move"});
         if (pinned) {
             rows.add(new String[]{"解除", str(R.string.menu_unpin), "unpin"});
