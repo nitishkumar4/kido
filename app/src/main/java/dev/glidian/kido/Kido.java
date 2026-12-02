@@ -122,24 +122,24 @@ final class Kido {
      * an app's own logo has none to offer. The kanji are ones the Mincho subset in res/font carries.
      */
     enum Cat {
-        FILM("映画", R.string.cat_film, 0xFFE50914),
-        SERIES("番組", R.string.cat_series, 0xFF2D55FF),
-        FAMILY("家族", R.string.cat_family, 0xFF3B5BFF),
-        VIDEO("動画", R.string.cat_video, 0xFFFF2A3D),
-        ANIME("アニメ", R.string.cat_anime, 0xFFF47521),
-        MUSIC("音楽", R.string.cat_music, 0xFF1DB954),
-        GAMES("遊戯", R.string.cat_games, 0xFF66C0F4),
-        STORE("店", R.string.cat_store, 0xFF01A971),
-        PLAYER("再生", R.string.cat_player, 0xFFFFB21E),
-        NEWS("情報", R.string.cat_news, 0xFF4FA3FF),
-        PHOTOS("写真", R.string.cat_photos, 0xFFFFC23D),
-        CASTING("映写", R.string.cat_casting, 0xFF3BD1C8),
-        LIVE("生放送", R.string.cat_live, 0xFFFF5A36),
-        TOOLS("操作", R.string.cat_tools, 0xFF9AA7B0),
-        BROWSER("網", R.string.cat_browser, 0xFF4FA3FF),
-        SPORTS("放送", R.string.cat_sports, 0xFF3BD16F),
-        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFFFC23D),
-        APP("アプリ", R.string.cat_app, 0);
+        FILM("映画", R.string.cat_film, 0xFFFFB21E),
+        SERIES("番組", R.string.cat_series, 0xFFFFB21E),
+        FAMILY("家族", R.string.cat_family, 0xFF3BD16F),
+        VIDEO("動画", R.string.cat_video, 0xFFE8231E),
+        ANIME("アニメ", R.string.cat_anime, 0xFFFF8A00),
+        MUSIC("音楽", R.string.cat_music, 0xFF3BD16F),
+        GAMES("遊戯", R.string.cat_games, 0xFF9BE04A),
+        STORE("店", R.string.cat_store, 0xFFFFB21E),
+        PLAYER("再生", R.string.cat_player, 0xFFFF8A00),
+        NEWS("情報", R.string.cat_news, 0xFFFF8A00),
+        PHOTOS("写真", R.string.cat_photos, 0xFF3BD16F),
+        CASTING("映写", R.string.cat_casting, 0xFF9BE04A),
+        LIVE("生放送", R.string.cat_live, 0xFFFF8A00),
+        TOOLS("操作", R.string.cat_tools, 0xFFE8231E),
+        BROWSER("網", R.string.cat_browser, 0xFFE8231E),
+        SPORTS("放送", R.string.cat_sports, 0xFF9BE04A),
+        WALLPAPER("写真", R.string.cat_wallpaper, 0xFFFFB21E),
+        APP("アプリ", R.string.cat_app, 0xFFE8231E);
 
         final String kanji;
         final int label, color;
@@ -199,15 +199,22 @@ final class Kido {
         look("com.crunchyroll.crunchyroid", "Crunchyroll", "crunchyroll", Cat.ANIME, 0xFFF47521);
         look("com.spotify.tv.android", "Spotify", "spotify", Cat.MUSIC, 0xFF1DB954);
         look("com.valvesoftware.steamlink", "Steam Link", "steam_link", Cat.GAMES, 0xFF66C0F4);
-        look("com.android.vending", "Play Store", "play_store", Cat.STORE, 0xFF01A971);
+        look("com.android.vending", "Play Store", "play_store", Cat.STORE, 0xFFFFFFFF);
         look("com.mediatek.wwtv.mediaplayer", "Media Player", "media_player", Cat.PLAYER, 0xFFFFB21E);
         look("com.google.android.youtube.tvmusic", "YouTube Music", "youtube_music", Cat.MUSIC, 0xFFFF0033);
         look("com.google.android.youtube.tvkids", "YouTube Kids", "youtube_kids", Cat.FAMILY, 0xFFFF2A3D);
         look("com.mitv.dream", null, "mi_wallpaper", Cat.WALLPAPER, 0xFFFFC23D);
         look("com.cbs.ott", "Paramount+", "paramount_plus", Cat.FILM, 0xFF0064FF);
         look("com.cbs.ca", "Paramount+", "paramount_plus", Cat.FILM, 0xFF0064FF);
-        look("com.apple.atve.androidtv.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFE5E5EA);
-        look("com.apple.atve.sony.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFE5E5EA);
+        look("com.apple.atve.androidtv.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFFFFFFF);
+        look("com.apple.atve.sony.appletv", "Apple TV", "apple_tv", Cat.FILM, 0xFFFFFFFF);
+        look("in.startv.hotstar", "JioHotstar", "jio_hotstar", Cat.FILM, 0xFFBF0099);
+        look("org.localsend.localsend_app", "LocalSend", "localsend", Cat.TOOLS, 0xFF00A3A3);
+        look("io.gh.reisxd.tizentube.cobalt", "TizenTube", "tizentube_cobalt", Cat.VIDEO, 0xFFFF2A3D);
+        look("com.cxinventor.file.explorer", "CX File Explorer", "cx_file_explorer", Cat.TOOLS, 0xFF66C0F4);
+        look("com.android.tv.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
+        look("com.android.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
+        look("com.sony.dtv.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
         look("com.plexapp.android", "Plex", "plex", Cat.PLAYER, 0xFFE5A00D);
         look("com.tubitv", "Tubi", "tubi", Cat.FILM, 0xFF7408FF);
         look("tv.pluto.android", "Pluto TV", "pluto_tv", Cat.LIVE, 0xFFFFF200);
@@ -285,22 +292,38 @@ final class Kido {
             "org.droidtv.eum",
     };
 
-    /**
-     * The look for an installed app. Apps in the catalog get their name, category and brand color from it.
-     * Any other app keeps its own label; its category comes from words in its name and package (then from
-     * the category the app declares), and its color from the most distinctive color in its own banner.
-     */
-    static Look lookFor(Context c, PackageManager pm, ResolveInfo ri, String pkg, String label) {
+    /** Resolve a favourite's display metadata and brand color for the large Main-view bars. */
+    static Look lookForFavorite(Context c, PackageManager pm, ResolveInfo ri, String pkg, String label) {
+        long startedAt = android.os.SystemClock.elapsedRealtime();
         Known known = LOOKS.get(pkg);
         int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
         if (known != null) {
-            return new Look(known.name != null ? known.name : label, known.cat.kanji,
+            Look result = new Look(known.name != null ? known.name : label, known.cat.kanji,
                     c.getString(known.cat.label), known.glow, emblem);
+            android.util.Log.d("KidoStartup", "lookFor favorite catalog [" + label + "], logoColor skipped, total "
+                    + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+            return result;
         }
         Cat cat = categorize(pkg, label, ri.activityInfo.applicationInfo);
         int color = logoColor(pm, ri, pkg);
         if (color == 0) color = cat.color != 0 ? cat.color : AMBER;
-        return new Look(label, cat.kanji, c.getString(cat.label), color, emblem);
+        Look result = new Look(label, cat.kanji, c.getString(cat.label), color, emblem);
+        android.util.Log.d("KidoStartup", "lookFor favorite uncatalogued [" + label + "], total "
+                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+        return result;
+    }
+
+    /** Resolve Apps-view metadata without inspecting app artwork; its indicator follows the active theme. */
+    static Look lookForApp(Context c, ResolveInfo ri, String pkg, String label) {
+        long startedAt = android.os.SystemClock.elapsedRealtime();
+        Known known = LOOKS.get(pkg);
+        Cat cat = known != null ? known.cat : categorize(pkg, label, ri.activityInfo.applicationInfo);
+        String name = known != null && known.name != null ? known.name : label;
+        int emblem = emblemFor(c, known != null ? known.slug : null, pkg);
+        Look result = new Look(name, cat.kanji, c.getString(cat.label), LIME, emblem);
+        android.util.Log.d("KidoStartup", "lookFor app [" + label + "], theme color, total "
+                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+        return result;
     }
 
     /**
@@ -362,7 +385,7 @@ final class Kido {
         return Cat.APP;
     }
 
-    private static final Map<String, Integer> COLOR_CACHE = new HashMap<>();
+    private static final Map<String, Integer> COLOR_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The color that stands out in an app's banner (or icon): colorful pixels are grouped by hue, weighted by
@@ -370,9 +393,14 @@ final class Kido {
      * color is used. The result is brightened a little so it glows on the black screen.
      */
     static int logoColor(PackageManager pm, ResolveInfo ri, String pkg) {
+        long startedAt = android.os.SystemClock.elapsedRealtime();
         String key = pkg + ":" + new java.io.File(ri.activityInfo.applicationInfo.sourceDir).lastModified();
         Integer cached = COLOR_CACHE.get(key);
-        if (cached != null) return cached;
+        if (cached != null) {
+            android.util.Log.d("KidoStartup", "logoColor cache hit [" + pkg + "] in "
+                    + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
+            return cached;
+        }
         int out = 0;
         try {
             Drawable d = ri.activityInfo.loadBanner(pm);
@@ -414,6 +442,8 @@ final class Kido {
             out = 0;
         }
         COLOR_CACHE.put(key, out);
+        android.util.Log.d("KidoStartup", "logoColor extracted [" + pkg + "] in "
+                + (android.os.SystemClock.elapsedRealtime() - startedAt) + "ms");
         return out;
     }
 

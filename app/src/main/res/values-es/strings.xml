@@ -83,6 +83,11 @@
     <string name="menu_pin_replaces">FIJAR // REEMPLAZA A %s</string>
     <string name="menu_info">INFORMACIÓN DE LA APP</string>
     <string name="menu_hide">OCULTAR</string>
+    <string name="menu_rename">RENOMBRAR</string>
+    <string name="rename_app">RENOMBRAR APLICACIÓN</string>
+    <string name="rename_hint">NOMBRE DE LA APP</string>
+    <string name="save">GUARDAR</string>
+    <string name="cancel">CANCELAR</string>
     <string name="menu_sound_on">SONIDO ACTIVADO // DESACTIVAR</string>
     <string name="menu_sound_off">SONIDO DESACTIVADO // ACTIVAR</string>
     <string name="menu_auto_on">TEMA AUTOMÁTICO: ON // TURN OFF</string>

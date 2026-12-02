@@ -3,6 +3,7 @@ package dev.glidian.kido;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.ActivityManager;
 import android.Manifest;
 import android.content.ActivityNotFoundException;
@@ -36,6 +37,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.InputType;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
@@ -43,10 +45,14 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -91,6 +97,10 @@ public class KidoActivity extends Activity {
     private static final long IDLE_MS = 45_000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private long startupStartedAt;
+    private boolean startupMainIntroPending = true;
+    private boolean startupWifiLogged;
+    private boolean startupUpdatedLogged;
     private final PathInterpolator snap = new PathInterpolator(0.77f, 0f, 0.18f, 1f);
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
@@ -175,6 +185,10 @@ public class KidoActivity extends Activity {
     private PillsView npMeter;
     private String npLast;
     private final Map<String, App> appsByPkg = new HashMap<>();
+    private final List<App> deferredApps = new ArrayList<>();
+    private volatile int appVisualGeneration;
+    private Thread appVisualThread;
+    private boolean appVisualsDirty;
     private final Map<String, TextView> inputMeta = new HashMap<>();
     private final Map<String, String> inputLabels = new HashMap<>();
     // HDMI ports by input id: the port's own label ("HDMI 1"), its number, and the views that show the device on it.
@@ -203,12 +217,21 @@ public class KidoActivity extends Activity {
 
     static final class App {
         final String pkg;
-        final Kido.Look look;
+        final String label;
+        final ResolveInfo resolveInfo;
+        volatile Kido.Look look;
         final Intent launch;
         String ch;
+        String customName;
 
-        App(String pkg, Kido.Look look, Intent launch) {
+        String displayName() {
+            return customName == null || customName.trim().isEmpty() ? label : customName;
+        }
+
+        App(String pkg, String label, ResolveInfo resolveInfo, Kido.Look look, Intent launch) {
             this.pkg = pkg;
+            this.label = label;
+            this.resolveInfo = resolveInfo;
             this.look = look;
             this.launch = launch;
         }
@@ -217,18 +240,34 @@ public class KidoActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        startupStartedAt = SystemClock.elapsedRealtime();
+        traceStartup("onCreate");
         Kido.scale = getResources().getDisplayMetrics().widthPixels / 1920f;
+        traceStartup("display metrics");
         Kido.loadFonts(this);
+        traceStartup("fonts loaded");
         root = new FrameLayout(this);
         root.setBackgroundColor(Kido.VOID);
         setContentView(root);
+        traceStartup("content view attached");
+        root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                root.getViewTreeObserver().removeOnPreDrawListener(this);
+                traceStartup("first pre-draw");
+                return true;
+            }
+        });
         prefs = getSharedPreferences("kido", MODE_PRIVATE);
         //Kido.applyTheme(prefs.getInt("theme", 0));
         Kido.loadTheme(this);
+        traceStartup("theme loaded");
         beeps = new Beeps(prefs.getBoolean("sound", true));
+        traceStartup("beeps initialized");
         nowPlaying = new NowPlaying(this, handler, this::showNowPlaying);
+        traceStartup("now playing initialized");
         build();
-        startMusicLibraryScan();
+        traceStartup("build returned");
         tvInputs = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tvInputs != null) tvInputs.registerCallback(inputWatch, handler);
         IntentFilter pf = new IntentFilter();
@@ -237,11 +276,14 @@ public class KidoActivity extends Activity {
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
+        traceStartup("system callbacks registered");
         maybeBoot();
+        traceStartup("onCreate complete");
     }
 
     @Override
     protected void onDestroy() {
+        cancelAppVisualPreparation();
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
         unregisterReceiver(packageWatch);
@@ -252,11 +294,24 @@ public class KidoActivity extends Activity {
 
     // ---------------------------------------------------------------- building
 
+    private void traceStartup(String stage) {
+        android.util.Log.d("KidoStartup", stage + " at +" + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms");
+    }
+
+    private void traceStartupDuration(String stage, long startedAt) {
+        android.util.Log.d("KidoStartup", stage + " took " + (SystemClock.elapsedRealtime() - startedAt) + "ms (at +"
+                + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms)");
+    }
+
     private void build() {
+        traceStartup("build start");
         if (musicActive) {
             rebuildPending = true;
             return;
         }
+        cancelAppVisualPreparation();
+        deferredApps.clear();
+        appVisualsDirty = false;
         root.removeAllViews();
         musicView = null;
         calendarView = null;
@@ -291,6 +346,7 @@ public class KidoActivity extends Activity {
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
         List<App> apps = loadApps();
         channelCount = apps.size();
+        traceStartup("apps discovered: " + channelCount);
         appsByPkg.clear();
         for (App a : apps) appsByPkg.put(a.pkg, a);
         List<App> favs = new ArrayList<>(), rest = new ArrayList<>();
@@ -302,6 +358,14 @@ public class KidoActivity extends Activity {
 				prefs.getLong("last_opened:" + b.pkg, 0L),
 				prefs.getLong("last_opened:" + a.pkg, 0L)));
 		}         
+        PackageManager appPm = getPackageManager();
+        long favoritesStartedAt = SystemClock.elapsedRealtime();
+        for (App a : favs) {
+            long favoriteStartedAt = SystemClock.elapsedRealtime();
+            a.look = Kido.lookForFavorite(this, appPm, a.resolveInfo, a.pkg, a.label);
+            traceStartupDuration("favorite lookFor [" + a.label + "]", favoriteStartedAt);
+        }
+        traceStartupDuration("all favorite lookups (" + favs.size() + ")", favoritesStartedAt);
         for (App a : apps) if (!favs.contains(a)) rest.add(a);
         // The honeycomb keeps the order set with MOVER; apps it has never seen go last, alphabetically.
         List<String> order = savedOrder();
@@ -312,30 +376,50 @@ public class KidoActivity extends Activity {
             if (ib < 0) return -1;
             return ia - ib;
         });
+        deferredApps.addAll(rest);
         int n = 1;
         for (App a : favs) a.ch = String.format(Locale.ROOT, "%02d", n++);
         for (App a : rest) a.ch = String.format(Locale.ROOT, "%02d", n++);
 
-        buildMain(zone(0), favs);
+        long mainZoneStartedAt = SystemClock.elapsedRealtime();
+        FrameLayout mainZone = zone(0);
+        traceStartupDuration("main zone shell", mainZoneStartedAt);
+        long mainBuildStartedAt = SystemClock.elapsedRealtime();
+        buildMain(mainZone, favs);
+        traceStartupDuration("main content/cards/readout", mainBuildStartedAt);
+        traceStartup("main view built");
         buildNetwork(zone(1), rest);
+        traceStartup("apps view built");
         buildSystem(zone(2));
+        traceStartup("system view built");
         buildMetroView();
+        traceStartup("metro view built");
         buildCalendar();
+        traceStartup("calendar view built");
         buildTimeline();
+        traceStartup("timeline view built");
         linkEdges();
+        traceStartup("navigation links built");
 
         buildHud();
+        traceStartup("HUD built");
         launch = new FrameLayout(this);
         launch.setBackgroundColor(0xFF050403);
         launch.setVisibility(View.GONE);
         root.addView(launch, match());
         buildAlert();
+        traceStartup("alert built");
         scan = new View(this);
         scan.setBackground(Backdrop.scanlines(getResources(), 0x30000000));
         root.addView(scan, match());
 
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
-        root.post(() -> intro(zone));
+        traceStartup("build complete; posting main intro");
+        root.post(() -> {
+            traceStartup("main intro callback");
+            intro(zone);
+        });
+        scheduleAppVisualPreparation();
     }
 
     private Set<String> userHiddenApps() {
@@ -359,16 +443,124 @@ public class KidoActivity extends Activity {
         List<App> out = new ArrayList<>();
         List<String> hidden = Arrays.asList(Kido.HIDDEN);
         Set<String> userHidden = userHiddenApps();
-        for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
+
+        long queryStartedAt = SystemClock.elapsedRealtime();
+        List<ResolveInfo> launchable = pm.queryIntentActivities(probe, 0);
+        traceStartupDuration("app discovery query (" + launchable.size() + " results)", queryStartedAt);
+
+        long launchIntentsStartedAt = SystemClock.elapsedRealtime();
+        int launchIntentCount = 0;
+        long appMetadataStartedAt = 0L;
+        for (ResolveInfo ri : launchable) {
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(getPackageName()) || hidden.contains(pkg) || userHidden.contains(pkg)) continue;
             Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
             if (i == null) continue;
+            launchIntentCount++;
+
+            if (appMetadataStartedAt == 0L) appMetadataStartedAt = SystemClock.elapsedRealtime();
             String label = String.valueOf(ri.loadLabel(pm));
-            out.add(new App(pkg, Kido.lookFor(this, pm, ri, pkg, label), i));
+            Kido.Look basic = new Kido.Look(label, Kido.Cat.APP.kanji,
+                    getString(Kido.Cat.APP.label), Kido.Cat.APP.color, 0);
+            App app = new App(pkg, label, ri, basic, i);
+            app.customName = prefs.getString("app_name:" + pkg, null);
+            out.add(app);
         }
-        Collections.sort(out, (a, b) -> a.look.name.compareToIgnoreCase(b.look.name));
+        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);
+        if (appMetadataStartedAt != 0L) {
+            traceStartupDuration("app labels, metadata and saved names (" + out.size() + ")", appMetadataStartedAt);
+        }
+
+        long sortStartedAt = SystemClock.elapsedRealtime();
+        Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
+        traceStartupDuration("app list sort (" + out.size() + ")", sortStartedAt);
         return out;
+    }
+
+    /**
+     * Wait until the rebuilt main board reaches pre-draw, then give it four actual display frames
+     * before starting non-essential app artwork preparation.
+     */
+    private void scheduleAppVisualPreparation() {
+        if (deferredApps.isEmpty()) return;
+        final int generation = appVisualGeneration;
+        root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                android.view.ViewTreeObserver observer = root.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+                if (generation != appVisualGeneration || isFinishing() || isDestroyed()) return true;
+                final android.view.Choreographer choreographer = android.view.Choreographer.getInstance();
+                choreographer.postFrameCallback(new android.view.Choreographer.FrameCallback() {
+                    private int frames;
+
+                    @Override
+                    public void doFrame(long frameTimeNanos) {
+                        if (generation != appVisualGeneration || isFinishing() || isDestroyed()) return;
+                        if (++frames >= 5) startAppVisualPreparation(generation);
+                        else choreographer.postFrameCallback(this);
+                    }
+                });
+                return true;
+            }
+        });
+    }
+
+    private void cancelAppVisualPreparation() {
+        appVisualGeneration++;
+        if (appVisualThread != null) {
+            appVisualThread.interrupt();
+            appVisualThread = null;
+        }
+    }
+
+    /** App category and emblem metadata are prepared off the UI thread; Apps-view indicators use category pastels. */
+    private void startAppVisualPreparation(final int generation) {
+        if (generation != appVisualGeneration || deferredApps.isEmpty()) return;
+        final List<App> targets = new ArrayList<>(deferredApps);
+        appVisualThread = new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            for (App app : targets) {
+                if (Thread.currentThread().isInterrupted() || generation != appVisualGeneration) return;
+                Kido.Look prepared = Kido.lookForApp(this, app.resolveInfo, app.pkg, app.label);
+                if (Thread.currentThread().isInterrupted() || generation != appVisualGeneration) return;
+                app.look = prepared;
+                handler.post(() -> {
+                    if (generation != appVisualGeneration) return;
+                    appVisualsDirty = true;
+                    if (zone == 1) applyPreparedAppLooks();
+                });
+                Thread.yield();
+            }
+        }, "Kido-AppVisuals");
+        appVisualThread.start();
+    }
+
+    /** Apply completed metadata only while the Apps sector is active, keeping main navigation untouched. */
+    private void applyPreparedAppLooks() {
+        if (!appVisualsDirty) return;
+        for (int i = 0; i < netApps.size() && i < hexViews.size(); i++) {
+            App app = netApps.get(i);
+            HexView hex = hexViews.get(i);
+            if (hex.look == app.look) continue;
+            hex.setLook(app.look);
+            if (i < linkRows.size()) {
+                linkRows.get(i).setText("  CH." + app.ch + " " + app.displayName().toUpperCase(Locale.ROOT));
+            }
+        }
+        appVisualsDirty = false;
+        View current = getCurrentFocus();
+        if (current != null && current.getTag() instanceof Item) {
+            Item item = (Item) current.getTag();
+            if (item.zone == 1 && item.app != null) {
+                App app = item.app;
+                setStatus(app.look.kanji, app.look.category,
+                        app.displayName().toUpperCase(Locale.ROOT) + " // CH." + app.ch,
+                        str(R.string.ready), app.look.glow);
+                scrollLinkList(app);
+                detailHead.setText(str(R.string.link_ok, app.ch));
+            }
+        }
     }
 
     private FrameLayout zone(int index) {
@@ -407,16 +599,21 @@ public class KidoActivity extends Activity {
     }
 
     private void buildMain(FrameLayout z, List<App> favs) {
+        long startedAt = SystemClock.elapsedRealtime();
         TextView tag = counter(0, str(R.string.favorites_count), favs.size());
+        traceStartupDuration("main counter", startedAt);
         tag.setGravity(Gravity.END);
         place(z, tag, 1100, 376, 700, -1);
 
+        long cardsStartedAt = SystemClock.elapsedRealtime();
         for (int i = 0; i < favs.size(); i++) {
             View card = card(favs.get(i));
             place(z, card, 122 + i * 340, 452, 316, 372);
             favViews.add(card);
         }
+        traceStartupDuration("main favourite cards (" + favs.size() + ")", cardsStartedAt);
 
+        long readoutStartedAt = SystemClock.elapsedRealtime();
         LinearLayout read = row();
         read.setBackground(box(Kido.PANEL, Kido.LINE, 2));
         read.setPadding(Kido.px(28), 0, Kido.px(28), 0);
@@ -442,14 +639,16 @@ public class KidoActivity extends Activity {
         read.addView(readName);
         place(z, read, 122, 880, 1676, 74);
 
-        place(z, text("◀ METRO EXPLORER", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
+        place(z, text("▼ 設定 SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
         place(z, hint(), 560, 970, 800, -1);
-        TextView right = text("アプリ " + str(R.string.zone_apps_tab) + " ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
+        TextView right = text("▶ " + "アプリ " + str(R.string.zone_apps_tab), Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
         place(z, right, 1300, 966, 500, -1);
+        traceStartupDuration("main readout and navigation hints", readoutStartedAt);
     }
 
     private View card(App app) {
+        long cardStartedAt = SystemClock.elapsedRealtime();
         FrameLayout c = new FrameLayout(this);
         c.setFocusable(true);
         c.setClickable(true);
@@ -472,7 +671,7 @@ public class KidoActivity extends Activity {
         float room = Kido.px(316 - 24 - 24 - 12 - 8) - code.getPaint().measureText(code.getText().toString())
                 - kanji.getPaint().measureText(app.look.kanji);
         fitLine(en, (int) room);
-        TextView name = text(app.look.name.toUpperCase(Locale.ROOT), Kido.mincho, 50, Kido.CREAM, 0);
+        TextView name = text(app.displayName().toUpperCase(Locale.ROOT), Kido.mincho, 50, Kido.CREAM, 0);
         final ImageView emblem = app.look.emblem != 0 ? new ImageView(this) : null;
         if (emblem != null) {
             // A themed emblem fills the middle of the card in the theme's color, with the name on one line under it.
@@ -522,6 +721,7 @@ public class KidoActivity extends Activity {
             v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
             if (has) focused(v);
         });
+        traceStartupDuration("main card [" + app.label + "]", cardStartedAt);
         return c;
     }
 
@@ -536,6 +736,7 @@ public class KidoActivity extends Activity {
             for (int c = 0; c < perRow && i < rest.size(); c++, i++) {
                 App app = rest.get(i);
                 HexView hex = new HexView(this, app.look, "CH." + app.ch);
+                hex.setDisplayName(app.displayName());
                 hex.setTag(new Item(1, app, rowIndex));
                 hex.setOnClickListener(v -> launch(app));
                 hex.setOnLongClickListener(v -> {
@@ -569,7 +770,7 @@ public class KidoActivity extends Activity {
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         for (App app : netApps) {
-            TextView r = text("  CH." + app.ch + " " + app.look.name.toUpperCase(Locale.ROOT), Kido.mono, 22, Kido.DIM, 0);
+            TextView r = text("  CH." + app.ch + " " + app.displayName().toUpperCase(Locale.ROOT), Kido.mono, 22, Kido.DIM, 0);
             r.setSingleLine(true);
             r.setEllipsize(TextUtils.TruncateAt.END);
             r.setTag(app);
@@ -1098,7 +1299,7 @@ public class KidoActivity extends Activity {
         String pkg = nowPlaying.packageName();
         App app = appsByPkg.get(pkg);
         int color = app != null ? app.look.glow : Kido.Cat.MUSIC.color;
-        String appName = app != null ? app.look.name : appLabel(pkg);
+        String appName = app != null ? app.displayName() : appLabel(pkg);
         String title = nowPlaying.title().toUpperCase(Locale.ROOT);
         String artist = nowPlaying.artist();
         setLine(npTitle, title);
@@ -1160,6 +1361,7 @@ public class KidoActivity extends Activity {
     private void focused(View v) {
         lastFocused = v;
         Item item = (Item) v.getTag();
+        if (item.zone == 1 && appVisualsDirty) applyPreparedAppLooks();
         hiveMoved = item.zone == 1 && item.app != null && scrollHive(item.row, true);
         if (item.zone != 3) glowBehind(v);
         if (item.zone == 2) requestMusicPreparation();
@@ -1192,21 +1394,24 @@ public class KidoActivity extends Activity {
 
     private void showStatus(View v) {
         Item item = (Item) v.getTag();
-        if (item.app != null) log(str(R.string.log_focus, "CH." + item.app.ch + " " + item.app.look.name.toUpperCase(Locale.ROOT)));
+        if (item.app != null) log(str(R.string.log_focus, "CH." + item.app.ch + " "
+                + item.app.displayName().toUpperCase(Locale.ROOT)));
         else if (item.status != null) log(str(R.string.log_focus, item.status[2]));
         if (item.app != null) {
             App a = item.app;
-            setStatus(a.look.kanji, a.look.category, a.look.name.toUpperCase(Locale.ROOT) + " // CH." + a.ch, str(R.string.ready), a.look.glow);
+            String shownName = a.displayName();
+            setStatus(a.look.kanji, a.look.category, shownName.toUpperCase(Locale.ROOT) + " // CH." + a.ch, str(R.string.ready), a.look.glow);
             if (item.zone == 0) {
                 readCh.setText(a.ch);
                 readUpdated.setText(updatedOn(a.pkg));
-                readName.setText(str(R.string.launch_name, a.look.name.toUpperCase(Locale.ROOT)));
+                readName.setText(str(R.string.launch_name, a.displayName().toUpperCase(Locale.ROOT)));
             } else {
                 scrollLinkList(a);
                 for (TextView r : linkRows) {
                     boolean on = r.getTag() == a;
                     r.setTextColor(on ? Kido.INK : Kido.DIM);
-                    r.setText((on ? "▶ " : "  ") + "CH." + ((App) r.getTag()).ch + " " + ((App) r.getTag()).look.name.toUpperCase(Locale.ROOT));
+                    App linked = (App) r.getTag();
+                    r.setText((on ? "▶ " : "  ") + "CH." + linked.ch + " " + linked.displayName().toUpperCase(Locale.ROOT));
                 }
                 detailHead.setText(str(R.string.link_ok, a.ch));
             }
@@ -1368,6 +1573,11 @@ public class KidoActivity extends Activity {
 
     /** Draws a section in: the frame traces itself, the accent bar extends and the header count runs up. */
     private void intro(int z) {
+        boolean traceMainIntro = z == 0 && startupMainIntroPending;
+        if (traceMainIntro) {
+            startupMainIntroPending = false;
+            traceStartup("main intro animation started");
+        }
         if (z == 6) {
             if (metroView != null) metroView.intro();
             return;
@@ -1385,17 +1595,33 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        zoneFrames[z].trace(620);
+        long introSetupStartedAt = SystemClock.elapsedRealtime();
+        zoneFrames[z].trace(620, traceMainIntro ? () -> traceStartup("main frame trace animation ended") : null);
         View a = zoneAccents[z];
         a.setScaleX(0f);
-        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
+        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap)
+                .withEndAction(() -> {
+                    if (traceMainIntro) traceStartup("main accent animation ended");
+                }).start();
         TextView tag = zoneTags[z];
         if (tag == null) return;
         String format = zoneTagFormat[z];
         ValueAnimator count = ValueAnimator.ofInt(0, zoneTagCount[z]);
         count.setDuration(520);
         count.addUpdateListener(v -> tag.setText(String.format(Locale.ROOT, format, (int) v.getAnimatedValue())));
+        if (traceMainIntro) {
+            count.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    traceStartup("main counter animation ended");
+                }
+            });
+        }
         count.start();
+        if (traceMainIntro) {
+            traceStartupDuration("main intro animation setup", introSetupStartedAt);
+            traceStartup("main intro animations running (trace 620ms, accent 560ms, counter 520ms)");
+        }
     }
 
     /** A section header count, e.g. CHANNELS // 07 ONLINE, which runs up from zero when the section draws in. */
@@ -1526,7 +1752,7 @@ public class KidoActivity extends Activity {
         side.addView(text(str(R.string.launch_sequence, app.look.category), Kido.condBold, 30, glowColor, 0.16f));
         top.addView(side);
         left.addView(top);
-        TextView name = text(app.look.name.toUpperCase(Locale.ROOT), Kido.mincho, 130, 0xFFFFFFFF, 0);
+        TextView name = text(app.displayName().toUpperCase(Locale.ROOT), Kido.mincho, 130, 0xFFFFFFFF, 0);
         name.setTextScaleX(0.82f);
         name.setSingleLine(true);
         fitWords(name, Kido.px(960));
@@ -1567,7 +1793,7 @@ public class KidoActivity extends Activity {
         launch.setAlpha(0f);
         launch.animate().alpha(1f).setDuration(150).start();
         beeps.launch();
-        log(str(R.string.log_launch, app.ch, app.look.name.toUpperCase(Locale.ROOT)));
+        log(str(R.string.log_launch, app.ch, app.displayName().toUpperCase(Locale.ROOT)));
 
         for (int i = 0; i < phases.length; i++) {
             final int k = i;
@@ -2239,6 +2465,7 @@ public class KidoActivity extends Activity {
             rows.add(new String[]{"再生", str(nowPlaying.playing() ? R.string.menu_pause : R.string.menu_play), "playpause"});
         }
         rows.add(new String[]{"隠蔽", str(R.string.menu_hide), "hide"});
+        rows.add(new String[]{"改名", str(R.string.menu_rename), "rename"});
         if (pinned ? pins.size() > 1 : hexViews.size() > 1) rows.add(new String[]{"移動", str(R.string.menu_move), "move"});
         if (pinned) {
             rows.add(new String[]{"解除", str(R.string.menu_unpin), "unpin"});
@@ -2249,9 +2476,9 @@ public class KidoActivity extends Activity {
             rows.add(new String[]{"固定", str(R.string.menu_pin_replaces, last.look.name.toUpperCase(Locale.ROOT)), "pin"});
         }
         rows.add(new String[]{"情報", str(R.string.menu_info), "info"});
-        showMenu(origin, "CH." + app.ch + " // " + app.look.name.toUpperCase(Locale.ROOT), rows,
+        showMenu(origin, "CH." + app.ch + " // " + app.displayName().toUpperCase(Locale.ROOT), rows,
                 action -> menuAction(action, app, at));
-        log(str(R.string.log_options, app.ch, app.look.name.toUpperCase(Locale.ROOT)));
+        log(str(R.string.log_options, app.ch, app.displayName().toUpperCase(Locale.ROOT)));
     }
 
     /** Hold OK on Settings: sound on or off, and the color theme. */
@@ -2424,6 +2651,10 @@ public class KidoActivity extends Activity {
     private void menuAction(String action, App app, int at) {
         List<String> pins = shownPins();
         switch (action) {
+            case "rename":
+                closeMenu();
+                renameApp(app);
+                return;
             case "move":
                 closeMenu();
                 startMove(app);
@@ -2467,6 +2698,79 @@ public class KidoActivity extends Activity {
         log(str(action.equals("unpin") ? R.string.log_unpinned : action.equals("pin") ? R.string.log_pinned : R.string.log_moved,
                 app.look.name.toUpperCase(Locale.ROOT)));
         rebuild(app.pkg);
+    }
+
+    /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */
+    private void renameApp(App app) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextSize(24);
+        input.setTextColor(Kido.CREAM);
+        input.setHintTextColor(Kido.DIM);
+        input.setHint(str(R.string.rename_hint));
+        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));
+        input.setSelectAllOnFocus(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setText(app.displayName());
+        input.setSelection(input.length());
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.rename_app)
+                .setView(input)
+                .setPositiveButton(R.string.save, (d, which) -> {
+                    String name = input.getText().toString().trim();
+                    app.customName = name.isEmpty() ? null : name;
+                    SharedPreferences.Editor edit = prefs.edit();
+                    String key = "app_name:" + app.pkg;
+                    if (app.customName == null) edit.remove(key);
+                    else edit.putString(key, app.customName);
+                    edit.apply();
+
+                    for (HexView hex : hexViews) {
+                        Item item = (Item) hex.getTag();
+                        if (item.app != null && item.app.pkg.equals(app.pkg)) {
+                            hex.setDisplayName(app.displayName());
+                        }
+                    }
+                    for (TextView line : linkRows) {
+                        App linked = (App) line.getTag();
+                        if (linked != null) {
+                            boolean focused = getCurrentFocus() != null && getCurrentFocus().getTag() instanceof Item
+                                    && ((Item) getCurrentFocus().getTag()).app == linked;
+                            line.setText((focused ? "▶ " : "  ") + "CH." + linked.ch + " "
+                                    + linked.displayName().toUpperCase(Locale.ROOT));
+                        }
+                    }
+                    View current = getCurrentFocus();
+                    if (current != null && current.getTag() instanceof Item) {
+                        Item item = (Item) current.getTag();
+                        if (item.zone == 1 && item.app == app) showStatus(current);
+                    }
+                    log("RENAMED // " + app.displayName().toUpperCase(Locale.ROOT));
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_UP;
+            if (actionId == EditorInfo.IME_ACTION_DONE || enter) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                return true;
+            }
+            return false;
+        });
+        dialog.setOnShowListener(d -> {
+            input.requestFocus();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
+            input.post(() -> {
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
+            });
+        });
+        dialog.show();
     }
 
     /** Rebuilds the whole screen (after pins or installed apps change) and puts focus back on an app if it can. */
@@ -2804,6 +3108,7 @@ public class KidoActivity extends Activity {
 
     /** Real Wi-Fi strength for the signal bars and link readouts. A wired connection shows full bars. */
     private void updateWifi() {
+        long startedAt = startupWifiLogged ? 0 : SystemClock.elapsedRealtime();
         ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
@@ -2830,10 +3135,15 @@ public class KidoActivity extends Activity {
         readPills.setLevel(wifiLevel);
         detailPills.setLevel(wifiLevel);
         detailRate.setText(wifiRate);
+        if (!startupWifiLogged) {
+            startupWifiLogged = true;
+            traceStartupDuration("first Wi-Fi status check", startedAt);
+        }
     }
 
     /** When an app was last updated, e.g. 12 OCT, with the year added if it isn't this year. */
     private String updatedOn(String pkg) {
+        long startedAt = startupUpdatedLogged ? 0 : SystemClock.elapsedRealtime();
         try {
             long t = getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime;
             boolean thisYear = new SimpleDateFormat("yyyy", Locale.US).format(new Date(t))
@@ -2841,6 +3151,11 @@ public class KidoActivity extends Activity {
             return dateText(thisYear ? "dd MMM" : "dd MMM yy", t);
         } catch (PackageManager.NameNotFoundException e) {
             return "--";
+        } finally {
+            if (!startupUpdatedLogged) {
+                startupUpdatedLogged = true;
+                traceStartupDuration("first app last-updated lookup [" + pkg + "]", startedAt);
+            }
         }
     }
 

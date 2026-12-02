@@ -13,8 +13,9 @@ import java.util.Locale;
  * the main panels only; the honeycomb keeps the names.
  */
 final class HexView extends View {
-    final Kido.Look look;
+    Kido.Look look;
     private final String code;
+    private String displayName;
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint codePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -30,6 +31,7 @@ final class HexView extends View {
         super(c);
         this.look = look;
         this.code = code;
+        this.displayName = look.name;
         setFocusable(true);
         setClickable(true);
         codePaint.setTypeface(Kido.mono);
@@ -37,6 +39,16 @@ final class HexView extends View {
         namePaint.setTypeface(nameTypeface);
         namePaint.setTextAlign(Paint.Align.CENTER);
         dot.setColor(look.glow);
+    }
+
+    void setDisplayName(String name) {
+        displayName = name;
+        invalidate();
+    }
+
+    void setLook(Kido.Look look) {
+        this.look = look;
+        invalidate();
     }
 
     @Override
@@ -79,7 +91,7 @@ final class HexView extends View {
         c.drawText(code, w / 2, h * 0.36f, codePaint);
 
         // Fit the name: one line, shrinking long names rather than wrapping.
-        String name = look.name.toUpperCase(Locale.ROOT);
+        String name = displayName.toUpperCase(Locale.ROOT);
         float size = Kido.px(34);
         namePaint.setTextSize(size);
         float max = w * 0.78f;

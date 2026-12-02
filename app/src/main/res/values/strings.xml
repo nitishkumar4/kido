@@ -96,6 +96,11 @@
     <string name="menu_pin_replaces">PIN // REPLACES %s</string>
     <string name="menu_info">APP INFO</string>
     <string name="menu_hide">HIDE</string>
+    <string name="menu_rename">RENAME</string>
+    <string name="rename_app">RENAME APP</string>
+    <string name="rename_hint">APP NAME</string>
+    <string name="save">SAVE</string>
+    <string name="cancel">CANCEL</string>
     <string name="menu_auto_on">AUTO THEME: ON // TURN OFF</string>
     <string name="menu_auto_off">AUTO THEME: OFF // TURN ON</string>
     <string name="menu_sound_on">SOUND: ON // TURN OFF</string>
