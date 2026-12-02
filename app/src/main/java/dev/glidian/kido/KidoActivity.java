@@ -1377,11 +1377,11 @@ public class KidoActivity extends Activity {
     private void showStatus(View v) {
         Item item = (Item) v.getTag();
         if (item.app != null) log(str(R.string.log_focus, "CH." + item.app.ch + " "
-                + (item.zone == 1 ? item.app.displayName() : item.app.look.name).toUpperCase(Locale.ROOT)));
+                + item.app.displayName().toUpperCase(Locale.ROOT)));
         else if (item.status != null) log(str(R.string.log_focus, item.status[2]));
         if (item.app != null) {
             App a = item.app;
-            String shownName = item.zone == 1 ? a.displayName() : a.look.name;
+            String shownName = a.displayName();
             setStatus(a.look.kanji, a.look.category, shownName.toUpperCase(Locale.ROOT) + " // CH." + a.ch, str(R.string.ready), a.look.glow);
             if (item.zone == 0) {
                 readCh.setText(a.ch);
