@@ -807,50 +807,84 @@ public class KidoActivity extends Activity {
     }
 
     private void buildSystem(FrameLayout z) {
+        final long systemStartedAt = SystemClock.elapsedRealtime();
+        android.util.Log.d("KidoStartup", "system profiling started");
         List<String[]> entries = new ArrayList<>();      // {label, number, meta-left, meta-right, inputId}
+        long stageStartedAt = SystemClock.elapsedRealtime();
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+        traceStartupDuration("system TV input manager lookup", stageStartedAt);
         if (tim != null) {
+            stageStartedAt = SystemClock.elapsedRealtime();
             List<TvInputInfo> inputs = new ArrayList<>();
             List<String> hdmiIds = new ArrayList<>();
-            for (TvInputInfo info : tim.getTvInputList()) {
+            List<TvInputInfo> firstInputList = tim.getTvInputList();
+            traceStartupDuration("system TV input list query #1 (" + firstInputList.size() + ")", stageStartedAt);
+            stageStartedAt = SystemClock.elapsedRealtime();
+            for (TvInputInfo info : firstInputList) {
                 if (info.isPassthroughInput() && info.getType() == TvInputInfo.TYPE_HDMI) hdmiIds.add(info.getId());
             }
+            traceStartupDuration("system HDMI port ID collection (" + hdmiIds.size() + ")", stageStartedAt);
             // An HDMI-CEC device (a console, a player) is its own input whose parent is the HDMI port it is
             // plugged into. Only the ports become boxes; the devices name them.
-            for (TvInputInfo info : tim.getTvInputList()) {
+            stageStartedAt = SystemClock.elapsedRealtime();
+            List<TvInputInfo> secondInputList = tim.getTvInputList();
+            traceStartupDuration("system TV input list query #2 (" + secondInputList.size() + ")", stageStartedAt);
+            stageStartedAt = SystemClock.elapsedRealtime();
+            for (TvInputInfo info : secondInputList) {
                 if (!info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_HDMI) continue;
                 String parent = info.getParentId();
                 if (parent == null || !hdmiIds.contains(parent)) inputs.add(info);
             }
+            traceStartupDuration("system HDMI input filtering (" + inputs.size() + ")", stageStartedAt);
+            stageStartedAt = SystemClock.elapsedRealtime();
             Collections.sort(inputs, (a, b) -> String.valueOf(a.loadLabel(this)).compareToIgnoreCase(String.valueOf(b.loadLabel(this))));
+            traceStartupDuration("system HDMI input sorting (" + inputs.size() + ")", stageStartedAt);
             int port = 1;
             for (TvInputInfo info : inputs) {
+                long inputStartedAt = SystemClock.elapsedRealtime();
                 String label = String.valueOf(info.loadLabel(this)).toUpperCase(Locale.ROOT);
                 if (!label.contains("HDMI")) label = "HDMI " + label;
+                stageStartedAt = SystemClock.elapsedRealtime();
                 boolean linked = tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED
                         || cecDeviceOn(tim, info.getId()) != null;
+                long linkedLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
                 String num = label.replaceAll("[^0-9]", "");
                 inputPortLabel.put(info.getId(), label);
                 inputPortNo.put(info.getId(), port);
+                stageStartedAt = SystemClock.elapsedRealtime();
                 cecSeen.put(info.getId(), cecDeviceOn(tim, info.getId()));
+                long cecSeenLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
+                stageStartedAt = SystemClock.elapsedRealtime();
                 String dev = deviceOn(tim, info.getId());
+                long deviceLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
                 entries.add(new String[]{dev != null ? dev : label, num.isEmpty() ? String.valueOf(port) : num,
                         dev != null ? label : str(R.string.port_n, port), str(linked ? R.string.linked : R.string.empty),
                         info.getId()});
+                android.util.Log.d("KidoStartup", "system HDMI [" + label + "] linked lookup " + linkedLookupMs
+                        + "ms, CEC cache lookup " + cecSeenLookupMs + "ms, device lookup " + deviceLookupMs
+                        + "ms, total " + (SystemClock.elapsedRealtime() - inputStartedAt) + "ms");
                 port++;
             }
+            traceStartup("system HDMI entries prepared: " + inputs.size());
+        } else {
+            android.util.Log.d("KidoStartup", "system TV input manager unavailable");
         }
         inputCount = entries.size();
         entries.add(new String[]{"WI-FI", "", str(R.string.wifi_home), str(R.string.wifi_network), null});
         entries.add(new String[]{str(R.string.settings), "", str(R.string.settings_system), str(R.string.settings_config), null});
+        traceStartup("system entries prepared: " + entries.size() + " cards, " + inputCount + " HDMI");
 
+        stageStartedAt = SystemClock.elapsedRealtime();
         TextView tag = counter(2, str(R.string.inputs_count), inputCount);
         tag.setGravity(Gravity.END);
         place(z, tag, 1100, 376, 700, -1);
+        traceStartupDuration("system input counter", stageStartedAt);
 
         int n = entries.size();
         float w = Math.min(316, (1676 - 24f * (n - 1)) / n);
+        stageStartedAt = SystemClock.elapsedRealtime();
         for (int i = 0; i < n; i++) {
+            long cardStartedAt = SystemClock.elapsedRealtime();
             String[] e = entries.get(i);
             boolean isInput = i < inputCount;
             String jp = isInput ? "入力" : i == inputCount ? "無線" : "設定";
@@ -917,8 +951,12 @@ public class KidoActivity extends Activity {
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
             sysViews.add(box);
+            android.util.Log.d("KidoStartup", "system card [" + e[0] + "] construction took "
+                    + (SystemClock.elapsedRealtime() - cardStartedAt) + "ms");
         }
+        traceStartupDuration("system cards construction (" + n + ")", stageStartedAt);
 
+        stageStartedAt = SystemClock.elapsedRealtime();
         LinearLayout strip = row();
         strip.setGravity(Gravity.CENTER_VERTICAL);
         strip.setBackground(box(Kido.PANEL, Kido.LINE, 2));
@@ -930,6 +968,8 @@ public class KidoActivity extends Activity {
         TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
         audioHint.setGravity(Gravity.END);
         place(z, audioHint, 122, 966, 1676, 34);
+        traceStartupDuration("system footer and navigation hints", stageStartedAt);
+        traceStartupDuration("system view total", systemStartedAt);
     }
 
     private void updateMetroStatus() {
