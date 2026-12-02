@@ -466,6 +466,7 @@ public class KidoActivity extends Activity {
         List<App> out = new ArrayList<>();
         List<String> hidden = Arrays.asList(Kido.HIDDEN);
         Set<String> userHidden = userHiddenApps();
+        Set<String> seenPackages = new HashSet<>();
 
         long queryStartedAt = SystemClock.elapsedRealtime();
         List<ResolveInfo> launchable = pm.queryIntentActivities(probe, 0);
@@ -476,9 +477,11 @@ public class KidoActivity extends Activity {
         long appMetadataStartedAt = 0L;
         for (ResolveInfo ri : launchable) {
             String pkg = ri.activityInfo.packageName;
-            if (pkg.equals(getPackageName()) || hidden.contains(pkg) || userHidden.contains(pkg)) continue;
+            if (pkg.equals(getPackageName()) || hidden.contains(pkg) || userHidden.contains(pkg)
+                    || seenPackages.contains(pkg)) continue;
             Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
             if (i == null) continue;
+            seenPackages.add(pkg);
             launchIntentCount++;
 
             if (appMetadataStartedAt == 0L) appMetadataStartedAt = SystemClock.elapsedRealtime();
