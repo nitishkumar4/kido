@@ -443,11 +443,22 @@ public class KidoActivity extends Activity {
         List<App> out = new ArrayList<>();
         List<String> hidden = Arrays.asList(Kido.HIDDEN);
         Set<String> userHidden = userHiddenApps();
-        for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
+
+        long queryStartedAt = SystemClock.elapsedRealtime();
+        List<ResolveInfo> launchable = pm.queryIntentActivities(probe, 0);
+        traceStartupDuration("app discovery query (" + launchable.size() + " results)", queryStartedAt);
+
+        long launchIntentsStartedAt = SystemClock.elapsedRealtime();
+        int launchIntentCount = 0;
+        long appMetadataStartedAt = 0L;
+        for (ResolveInfo ri : launchable) {
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(getPackageName()) || hidden.contains(pkg) || userHidden.contains(pkg)) continue;
             Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
             if (i == null) continue;
+            launchIntentCount++;
+
+            if (appMetadataStartedAt == 0L) appMetadataStartedAt = SystemClock.elapsedRealtime();
             String label = String.valueOf(ri.loadLabel(pm));
             Kido.Look basic = new Kido.Look(label, Kido.Cat.APP.kanji,
                     getString(Kido.Cat.APP.label), Kido.Cat.APP.color, 0);
@@ -455,7 +466,14 @@ public class KidoActivity extends Activity {
             app.customName = prefs.getString("app_name:" + pkg, null);
             out.add(app);
         }
+        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);
+        if (appMetadataStartedAt != 0L) {
+            traceStartupDuration("app labels, metadata and saved names (" + out.size() + ")", appMetadataStartedAt);
+        }
+
+        long sortStartedAt = SystemClock.elapsedRealtime();
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
+        traceStartupDuration("app list sort (" + out.size() + ")", sortStartedAt);
         return out;
     }
 
