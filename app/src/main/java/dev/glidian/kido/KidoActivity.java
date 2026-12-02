@@ -1046,6 +1046,7 @@ public class KidoActivity extends Activity {
                 moveTo(6);
             }
         });
+        linkEdges();
     }
 
     private void buildCalendar() {
@@ -1069,6 +1070,7 @@ public class KidoActivity extends Activity {
                 moveTo(4);
             }
         });
+        linkEdges();
     }
 
     private void buildTimeline() {
@@ -1089,6 +1091,7 @@ public class KidoActivity extends Activity {
                 moveTo(5);
             }
         });
+        linkEdges();
     }
 
     /** Explicit moves at section edges, so the remote always lands where the arrows on screen point. */
