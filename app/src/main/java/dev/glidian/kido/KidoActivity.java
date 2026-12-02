@@ -827,10 +827,7 @@ public class KidoActivity extends Activity {
             // An HDMI-CEC device (a console, a player) is its own input whose parent is the HDMI port it is
             // plugged into. Only the ports become boxes; the devices name them.
             stageStartedAt = SystemClock.elapsedRealtime();
-            List<TvInputInfo> secondInputList = tim.getTvInputList();
-            traceStartupDuration("system TV input list query #2 (" + secondInputList.size() + ")", stageStartedAt);
-            stageStartedAt = SystemClock.elapsedRealtime();
-            for (TvInputInfo info : secondInputList) {
+            for (TvInputInfo info : firstInputList) {
                 if (!info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_HDMI) continue;
                 String parent = info.getParentId();
                 if (parent == null || !hdmiIds.contains(parent)) inputs.add(info);
