@@ -1041,8 +1041,19 @@ public class KidoActivity extends Activity {
         systemPreloadRequested = true;
         if (musicReady) {
             scheduleMetroViewPreparation();
+            return;
+        }
+        if (musicPreparing || musicLoading) return;
+
+        musicPreparationRequested = true;
+        String permission = Build.VERSION.SDK_INT >= 33
+                ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            scheduleMetroViewPreparation();
+        } else if (musicTracks != null) {
+            createMusicView();
         } else {
-            requestMusicPreparation();
+            startMusicLibraryScan();
         }
     }
 
@@ -1050,7 +1061,7 @@ public class KidoActivity extends Activity {
         if (!systemPreloadRequested || metroPreparationRequested) return;
         metroPreparationRequested = true;
         root.postOnAnimation(() -> {
-            if (isFinishing() || isDestroyed() || board == null) return;
+            if (!systemPreloadRequested || !metroPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
             if (metroView == null) buildMetroView();
             traceStartupDuration("metro view preloaded", startedAt);
@@ -1062,7 +1073,7 @@ public class KidoActivity extends Activity {
         if (!systemPreloadRequested || calendarPreparationRequested) return;
         calendarPreparationRequested = true;
         root.postOnAnimation(() -> {
-            if (isFinishing() || isDestroyed() || board == null) return;
+            if (!systemPreloadRequested || !calendarPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
             if (calendarView == null) buildCalendar();
             traceStartupDuration("calendar view preloaded", startedAt);
@@ -1073,7 +1084,7 @@ public class KidoActivity extends Activity {
         if (timelinePreparationRequested) return;
         timelinePreparationRequested = true;
         root.postOnAnimation(() -> {
-            if (isFinishing() || isDestroyed() || board == null) return;
+            if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
             if (timelineView == null) buildTimeline();
             traceStartupDuration("timeline view preloaded", startedAt);
