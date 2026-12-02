@@ -105,7 +105,9 @@ public class KidoActivity extends Activity {
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
-    private FrameLayout root, board, launch, menu, hud;
+    private FrameLayout root, board, launch, menu, hud, systemZone;
+    private boolean deferInitialSystemBuild = true;
+    private boolean systemBuildPending;
     private MusicView musicView;
     private CalendarView calendarView;
     private TimelineView timelineView;
@@ -255,6 +257,7 @@ public class KidoActivity extends Activity {
             public boolean onPreDraw() {
                 root.getViewTreeObserver().removeOnPreDrawListener(this);
                 traceStartup("first pre-draw");
+                scheduleDeferredSystemBuild();
                 return true;
             }
         });
@@ -293,6 +296,18 @@ public class KidoActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- building
+
+    /** Builds System after the first frame has had three display frames to render. */
+    private void scheduleDeferredSystemBuild() {
+        if (!systemBuildPending) return;
+        root.postOnAnimation(() -> root.postOnAnimation(() -> root.postOnAnimation(() -> {
+            if (!systemBuildPending || systemZone == null || isFinishing() || isDestroyed()) return;
+            systemBuildPending = false;
+            buildSystem(systemZone);
+            linkEdges();
+            traceStartup("system view built (deferred)");
+        })));
+    }
 
     private void traceStartup(String stage) {
         android.util.Log.d("KidoStartup", stage + " at +" + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms");
@@ -390,8 +405,16 @@ public class KidoActivity extends Activity {
         traceStartup("main view built");
         buildNetwork(zone(1), rest);
         traceStartup("apps view built");
-        buildSystem(zone(2));
-        traceStartup("system view built");
+        boolean deferSystem = deferInitialSystemBuild;
+        deferInitialSystemBuild = false;
+        systemBuildPending = deferSystem;
+        systemZone = zone(2);
+        if (!deferSystem) {
+            buildSystem(systemZone);
+            traceStartup("system view built");
+        } else {
+            traceStartup("system view build deferred");
+        }
         buildMetroView();
         traceStartup("metro view built");
         buildCalendar();
