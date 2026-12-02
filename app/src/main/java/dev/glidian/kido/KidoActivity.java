@@ -3369,21 +3369,50 @@ public class KidoActivity extends Activity {
      */
     private String deviceOn(TvInputManager tim, String portId) {
         if (tim == null || portId == null) return null;
+        long startedAt = SystemClock.elapsedRealtime();
+        long stageStartedAt = startedAt;
         String cec = cecDeviceOn(tim, portId);
-        if (cec != null) return cec;
+        long cecLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
+        if (cec != null) {
+            if (SystemClock.elapsedRealtime() - startupStartedAt < 10000) {
+                android.util.Log.d("KidoStartup", "system deviceOn [" + portId + "] CEC lookup took " + cecLookupMs + "ms (matched)");
+            }
+            return cec;
+        }
+        stageStartedAt = SystemClock.elapsedRealtime();
         TvInputInfo self = tim.getTvInputInfo(portId);
-        return self != null ? nameOf(self, false) : null;
+        long inputInfoLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
+        stageStartedAt = SystemClock.elapsedRealtime();
+        String name = self != null ? nameOf(self, false) : null;
+        long nameLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
+        if (SystemClock.elapsedRealtime() - startupStartedAt < 10000) {
+            android.util.Log.d("KidoStartup", "system deviceOn [" + portId + "] CEC lookup " + cecLookupMs
+                    + "ms, getTvInputInfo " + inputInfoLookupMs + "ms, self label " + nameLookupMs
+                    + "ms, total " + (SystemClock.elapsedRealtime() - startedAt) + "ms");
+        }
+        return name;
     }
 
     /** The name an HDMI-CEC device on this port announces, or null when the TV lists none under it. */
     private String cecDeviceOn(TvInputManager tim, String portId) {
         if (tim == null || portId == null) return null;
-        for (TvInputInfo info : tim.getTvInputList()) {
+        long startedAt = SystemClock.elapsedRealtime();
+        List<TvInputInfo> infos = tim.getTvInputList();
+        long queryMs = SystemClock.elapsedRealtime() - startedAt;
+        startedAt = SystemClock.elapsedRealtime();
+        String result = null;
+        for (TvInputInfo info : infos) {
             if (!portId.equals(info.getParentId())) continue;
-            String name = nameOf(info, true);
-            if (name != null) return name;
+            result = nameOf(info, true);
+            if (result != null) break;
         }
-        return null;
+        long scanMs = SystemClock.elapsedRealtime() - startedAt;
+        if (SystemClock.elapsedRealtime() - startupStartedAt < 10000) {
+            android.util.Log.d("KidoStartup", "system CEC scan [" + portId + "] input list " + queryMs
+                    + "ms, scan/label " + scanMs + "ms, inputs " + infos.size()
+                    + ", result " + (result != null ? result : "none"));
+        }
+        return result;
     }
 
     private String nameOf(TvInputInfo info, boolean orLabel) {
