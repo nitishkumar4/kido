@@ -112,6 +112,7 @@ public class KidoActivity extends Activity {
     private CalendarView calendarView;
     private TimelineView timelineView;
     private MetroView metroView;
+    private View calendarAnchor, timelineAnchor, metroAnchor;
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
@@ -332,6 +333,9 @@ public class KidoActivity extends Activity {
         calendarView = null;
         timelineView = null;
         metroView = null;
+        calendarAnchor = null;
+        timelineAnchor = null;
+        metroAnchor = null;
         musicActive = false;
         musicPreparationRequested = false;
         musicPreparing = false;
@@ -415,12 +419,8 @@ public class KidoActivity extends Activity {
         } else {
             traceStartup("system view build deferred");
         }
-        buildMetroView();
-        traceStartup("metro view built");
-        buildCalendar();
-        traceStartup("calendar view built");
-        buildTimeline();
-        traceStartup("timeline view built");
+        createLazyZoneAnchors();
+        traceStartup("metro, calendar and timeline views deferred");
         linkEdges();
         traceStartup("navigation links built");
 
@@ -991,8 +991,49 @@ public class KidoActivity extends Activity {
                 station != null ? String.format(Locale.ROOT, "%02d / %02d", station.number, metroView.getSelectedCount()) : "OFFLINE", color);
     }
 
+    /** Adds invisible focus targets so directional navigation works before these rooms are built. */
+    private void createLazyZoneAnchors() {
+        metroAnchor = lazyZoneAnchor(METRO_X, METRO_Y, this::ensureMetroView);
+        calendarAnchor = lazyZoneAnchor(CALENDAR_X, CALENDAR_Y, this::ensureCalendarView);
+        timelineAnchor = lazyZoneAnchor(TIMELINE_X, TIMELINE_Y, this::ensureTimelineView);
+    }
+
+    private View lazyZoneAnchor(int x, int y, Runnable buildOnFocus) {
+        View anchor = new View(this);
+        anchor.setId(View.generateViewId());
+        anchor.setFocusable(true);
+        anchor.setFocusableInTouchMode(true);
+        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
+        room.leftMargin = Kido.px(x);
+        room.topMargin = Kido.px(y);
+        board.addView(anchor, room);
+        anchor.setOnFocusChangeListener((view, hasFocus) -> {
+            if (hasFocus) buildOnFocus.run();
+        });
+        return anchor;
+    }
+
+    private void ensureMetroView() {
+        if (metroView == null) buildMetroView();
+        metroView.requestFocus();
+    }
+
+    private void ensureCalendarView() {
+        if (calendarView == null) buildCalendar();
+        calendarView.requestFocus();
+    }
+
+    private void ensureTimelineView() {
+        if (timelineView == null) buildTimeline();
+        timelineView.requestFocus();
+    }
+
     private void buildMetroView() {
+        int anchorId = metroAnchor != null ? metroAnchor.getId() : View.generateViewId();
+        if (metroAnchor != null) board.removeView(metroAnchor);
+        metroAnchor = null;
         metroView = new MetroView(this);
+        metroView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(METRO_X);
         room.topMargin = Kido.px(METRO_Y);
@@ -1008,7 +1049,11 @@ public class KidoActivity extends Activity {
     }
 
     private void buildCalendar() {
+        int anchorId = calendarAnchor != null ? calendarAnchor.getId() : View.generateViewId();
+        if (calendarAnchor != null) board.removeView(calendarAnchor);
+        calendarAnchor = null;
         calendarView = new CalendarView(this);
+        calendarView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(CALENDAR_X);
         room.topMargin = Kido.px(CALENDAR_Y);
@@ -1027,7 +1072,11 @@ public class KidoActivity extends Activity {
     }
 
     private void buildTimeline() {
+        int anchorId = timelineAnchor != null ? timelineAnchor.getId() : View.generateViewId();
+        if (timelineAnchor != null) board.removeView(timelineAnchor);
+        timelineAnchor = null;
         timelineView = new TimelineView(this);
+        timelineView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(TIMELINE_X);
         room.topMargin = Kido.px(TIMELINE_Y);
@@ -1047,9 +1096,9 @@ public class KidoActivity extends Activity {
         for (View v : favViews) v.setId(View.generateViewId());
         for (View v : hexViews) v.setId(View.generateViewId());
         for (View v : sysViews) v.setId(View.generateViewId());
-        calendarView.setId(View.generateViewId());
-        timelineView.setId(View.generateViewId());
-        metroView.setId(View.generateViewId());
+        int calendarId = calendarView != null ? calendarView.getId() : calendarAnchor.getId();
+        int timelineId = timelineView != null ? timelineView.getId() : timelineAnchor.getId();
+        int metroId = metroView != null ? metroView.getId() : metroAnchor.getId();
         for (int i = 0; i < favViews.size(); i++) {
             View f = favViews.get(i);
             f.setNextFocusUpId(f.getId());
@@ -1092,13 +1141,16 @@ public class KidoActivity extends Activity {
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
-            first.setNextFocusLeftId(metroView.getId());
+            first.setNextFocusLeftId(metroId);
             View last = sysViews.get(sysViews.size() - 1);
-            last.setNextFocusRightId(calendarView.getId());
-            calendarView.setNextFocusLeftId(last.getId());
-            calendarView.setNextFocusRightId(timelineView.getId());
-            timelineView.setNextFocusLeftId(calendarView.getId());
-            metroView.setNextFocusRightId(first.getId());
+            last.setNextFocusRightId(calendarId);
+            View calendarTarget = calendarView != null ? calendarView : calendarAnchor;
+            View timelineTarget = timelineView != null ? timelineView : timelineAnchor;
+            View metroTarget = metroView != null ? metroView : metroAnchor;
+            calendarTarget.setNextFocusLeftId(last.getId());
+            calendarTarget.setNextFocusRightId(timelineId);
+            timelineTarget.setNextFocusLeftId(calendarId);
+            metroTarget.setNextFocusRightId(first.getId());
         }
     }
 
@@ -2007,7 +2059,10 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up && calendarView != null) calendarView.requestFocus();
+                if (up) {
+                    View target = calendarView != null ? calendarView : calendarAnchor;
+                    if (target != null) target.requestFocus();
+                }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
@@ -2024,7 +2079,10 @@ public class KidoActivity extends Activity {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (up) {
-                    if (rightPressOrigin == calendarView && timelineView != null) timelineView.requestFocus();
+                    if (rightPressOrigin == calendarView) {
+                        View target = timelineView != null ? timelineView : timelineAnchor;
+                        if (target != null) target.requestFocus();
+                    }
                     rightPressOrigin = null;
                 }
                 return true;
@@ -2145,7 +2203,8 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zone == 5 && calendarView != null) {
-            calendarView.requestFocus();
+            View target = calendarView != null ? calendarView : calendarAnchor;
+            if (target != null) target.requestFocus();
             return;
         }
         if (zone == 4 && !sysViews.isEmpty()) {
