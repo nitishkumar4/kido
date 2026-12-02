@@ -833,16 +833,7 @@ public class KidoActivity extends Activity {
                 if (parent == null || !hdmiIds.contains(parent)) inputs.add(info);
             }
             traceStartupDuration("system HDMI input filtering (" + inputs.size() + ")", stageStartedAt);
-            stageStartedAt = SystemClock.elapsedRealtime();
-            Collections.sort(inputs, (a, b) -> {
-                android.hardware.hdmi.HdmiDeviceInfo aHdmi = a.getHdmiDeviceInfo();
-                android.hardware.hdmi.HdmiDeviceInfo bHdmi = b.getHdmiDeviceInfo();
-                int aPort = aHdmi != null ? aHdmi.getPortId() : Integer.MAX_VALUE;
-                int bPort = bHdmi != null ? bHdmi.getPortId() : Integer.MAX_VALUE;
-                int byPort = Integer.compare(aPort, bPort);
-                return byPort != 0 ? byPort : a.getId().compareTo(b.getId());
-            });
-            traceStartupDuration("system HDMI input sorting (" + inputs.size() + ")", stageStartedAt);
+            // Keep the TV input service's port order; labels are assigned sequentially below.
             int port = 1;
             for (TvInputInfo info : inputs) {
                 long inputStartedAt = SystemClock.elapsedRealtime();
@@ -3323,7 +3314,7 @@ public class KidoActivity extends Activity {
         handler.postDelayed(refreshDevicesRun, 400);
     }
 
-    /** Relabels every HDMI box with the device now on that port, or the port's own name when there is none. */
+    /** Refreshes HDMI connection status while keeping each port's fixed label. */
     private void refreshDevices() {
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim == null) return;
@@ -3336,7 +3327,7 @@ public class KidoActivity extends Activity {
                 e.getValue().setText(shown);
                 fitLine(e.getValue(), inputNameWidth > 0 ? inputNameWidth : Kido.px(146));
             }
-            String left = dev != null ? port : str(R.string.port_n, inputPortNo.get(id));
+            String left = str(R.string.port_n, inputPortNo.get(id));
             TextView ml = inputPortViews.get(id);
             if (ml != null) ml.setText(left);
             String cec = cecDeviceOn(tim, id);
