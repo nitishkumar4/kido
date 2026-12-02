@@ -4,18 +4,17 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.drawable.Drawable;
 import android.view.View;
 
 import java.util.Locale;
 
 /**
- * A pointy-top hexagon tile for the honeycomb: channel code, app emblem (or name fallback) and a theme-colored dot.
+ * A pointy-top hexagon tile for the honeycomb: channel code, app name and a brand-colored dot. Emblems show on
+ * the main panels only; the honeycomb keeps the names.
  */
 final class HexView extends View {
     Kido.Look look;
     private final String code;
-    private Drawable emblem;
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint codePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -38,17 +37,10 @@ final class HexView extends View {
         namePaint.setTypeface(nameTypeface);
         namePaint.setTextAlign(Paint.Align.CENTER);
         dot.setColor(look.glow);
-        loadEmblem(c);
-    }
-
-    private void loadEmblem(Context c) {
-        emblem = look.emblem != 0 ? c.getDrawable(look.emblem) : null;
-        if (emblem != null) emblem = emblem.mutate();
     }
 
     void setLook(Kido.Look look) {
         this.look = look;
-        loadEmblem(getContext());
         invalidate();
     }
 
@@ -91,30 +83,15 @@ final class HexView extends View {
         codePaint.setTextSize(Kido.px(22));
         c.drawText(code, w / 2, h * 0.36f, codePaint);
 
-        if (emblem != null) {
-            int tint = f ? Kido.DARK_TEXT : Kido.AMBER;
-            emblem.setTint(tint);
-            float max = Kido.px(76);
-            int iw = Math.max(1, emblem.getIntrinsicWidth());
-            int ih = Math.max(1, emblem.getIntrinsicHeight());
-            float scale = Math.min(max / iw, max / ih);
-            int dw = Math.round(iw * scale);
-            int dh = Math.round(ih * scale);
-            int left = Math.round((w - dw) / 2);
-            int top = Math.round(h * 0.52f - dh / 2f);
-            emblem.setBounds(left, top, left + dw, top + dh);
-            emblem.draw(c);
-        } else {
-            // Keep a readable text fallback for apps without a bundled emblem.
-            String name = look.name.toUpperCase(Locale.ROOT);
-            float size = Kido.px(34);
-            namePaint.setTextSize(size);
-            float max = w * 0.78f;
-            float width = namePaint.measureText(name);
-            if (width > max) namePaint.setTextSize(size * max / width);
-            namePaint.setColor(f ? Kido.DARK_TEXT : Kido.CREAM);
-            c.drawText(name, w / 2, h * 0.57f, namePaint);
-        }
+        // Fit the name: one line, shrinking long names rather than wrapping.
+        String name = look.name.toUpperCase(Locale.ROOT);
+        float size = Kido.px(34);
+        namePaint.setTextSize(size);
+        float max = w * 0.78f;
+        float width = namePaint.measureText(name);
+        if (width > max) namePaint.setTextSize(size * max / width);
+        namePaint.setColor(f ? Kido.DARK_TEXT : Kido.CREAM);
+        c.drawText(name, w / 2, h * 0.57f, namePaint);
 
         if (f) {
             dot.setColor(0xFF120800);
