@@ -116,6 +116,7 @@ public class KidoActivity extends Activity {
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
+    private boolean systemPreloadRequested, metroPreparationRequested, calendarPreparationRequested, timelinePreparationRequested;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -340,6 +341,10 @@ public class KidoActivity extends Activity {
         musicPreparationRequested = false;
         musicPreparing = false;
         musicReady = false;
+        systemPreloadRequested = false;
+        metroPreparationRequested = false;
+        calendarPreparationRequested = false;
+        timelinePreparationRequested = false;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -1031,6 +1036,50 @@ public class KidoActivity extends Activity {
         timelineView.requestFocus();
     }
 
+    /** Prepares System's neighboring rooms sequentially, yielding a frame between each build. */
+    private void requestSystemViewPreparation() {
+        systemPreloadRequested = true;
+        if (musicReady) {
+            scheduleMetroViewPreparation();
+        } else {
+            requestMusicPreparation();
+        }
+    }
+
+    private void scheduleMetroViewPreparation() {
+        if (!systemPreloadRequested || metroPreparationRequested) return;
+        metroPreparationRequested = true;
+        root.postOnAnimation(() -> {
+            if (isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            if (metroView == null) buildMetroView();
+            traceStartupDuration("metro view preloaded", startedAt);
+            scheduleCalendarViewPreparation();
+        });
+    }
+
+    private void scheduleCalendarViewPreparation() {
+        if (!systemPreloadRequested || calendarPreparationRequested) return;
+        calendarPreparationRequested = true;
+        root.postOnAnimation(() -> {
+            if (isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            if (calendarView == null) buildCalendar();
+            traceStartupDuration("calendar view preloaded", startedAt);
+        });
+    }
+
+    private void scheduleTimelineViewPreparation() {
+        if (timelinePreparationRequested) return;
+        timelinePreparationRequested = true;
+        root.postOnAnimation(() -> {
+            if (isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            if (timelineView == null) buildTimeline();
+            traceStartupDuration("timeline view preloaded", startedAt);
+        });
+    }
+
     private void buildMetroView() {
         int anchorId = metroAnchor != null ? metroAnchor.getId() : View.generateViewId();
         if (metroAnchor != null) board.removeView(metroAnchor);
@@ -1068,6 +1117,7 @@ public class KidoActivity extends Activity {
             if (!hasFocus) return;
             calendarView.resetMonth();
             updateCalendarPlate(calendarView.getDisplayedMonth());
+            scheduleTimelineViewPreparation();
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 4) {
                 if (byKey) beeps.section();
@@ -1475,7 +1525,7 @@ public class KidoActivity extends Activity {
         if (item.zone == 1 && appVisualsDirty) applyPreparedAppLooks();
         hiveMoved = item.zone == 1 && item.app != null && scrollHive(item.row, true);
         if (item.zone != 3) glowBehind(v);
-        if (item.zone == 2) requestMusicPreparation();
+        if (item.zone == 2) requestSystemViewPreparation();
         boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
         boolean newZone = item.zone != zone;
         if (newZone) {
@@ -2299,7 +2349,10 @@ public class KidoActivity extends Activity {
         musicPreparationRequested = true;
         String permission = Build.VERSION.SDK_INT >= 33
                 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) return;
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            scheduleMetroViewPreparation();
+            return;
+        }
         if (musicTracks != null) createMusicView();
         else startMusicLibraryScan();
     }
@@ -2357,6 +2410,7 @@ public class KidoActivity extends Activity {
         musicReady = true;
         musicView.setVisibility(View.VISIBLE);
         if (musicOpenPending) activateMusicRoom();
+        if (systemPreloadRequested) scheduleMetroViewPreparation();
     }
 
     private void activateMusicRoom() {
