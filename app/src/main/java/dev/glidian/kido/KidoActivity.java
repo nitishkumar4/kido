@@ -653,7 +653,7 @@ public class KidoActivity extends Activity {
         float room = Kido.px(316 - 24 - 24 - 12 - 8) - code.getPaint().measureText(code.getText().toString())
                 - kanji.getPaint().measureText(app.look.kanji);
         fitLine(en, (int) room);
-        TextView name = text(app.look.name.toUpperCase(Locale.ROOT), Kido.mincho, 50, Kido.CREAM, 0);
+        TextView name = text(app.displayName().toUpperCase(Locale.ROOT), Kido.mincho, 50, Kido.CREAM, 0);
         final ImageView emblem = app.look.emblem != 0 ? new ImageView(this) : null;
         if (emblem != null) {
             // A themed emblem fills the middle of the card in the theme's color, with the name on one line under it.
@@ -1281,7 +1281,7 @@ public class KidoActivity extends Activity {
         String pkg = nowPlaying.packageName();
         App app = appsByPkg.get(pkg);
         int color = app != null ? app.look.glow : Kido.Cat.MUSIC.color;
-        String appName = app != null ? app.look.name : appLabel(pkg);
+        String appName = app != null ? app.displayName() : appLabel(pkg);
         String title = nowPlaying.title().toUpperCase(Locale.ROOT);
         String artist = nowPlaying.artist();
         setLine(npTitle, title);
@@ -1386,7 +1386,7 @@ public class KidoActivity extends Activity {
             if (item.zone == 0) {
                 readCh.setText(a.ch);
                 readUpdated.setText(updatedOn(a.pkg));
-                readName.setText(str(R.string.launch_name, a.look.name.toUpperCase(Locale.ROOT)));
+                readName.setText(str(R.string.launch_name, a.displayName().toUpperCase(Locale.ROOT)));
             } else {
                 scrollLinkList(a);
                 for (TextView r : linkRows) {
@@ -1734,7 +1734,7 @@ public class KidoActivity extends Activity {
         side.addView(text(str(R.string.launch_sequence, app.look.category), Kido.condBold, 30, glowColor, 0.16f));
         top.addView(side);
         left.addView(top);
-        TextView name = text(app.look.name.toUpperCase(Locale.ROOT), Kido.mincho, 130, 0xFFFFFFFF, 0);
+        TextView name = text(app.displayName().toUpperCase(Locale.ROOT), Kido.mincho, 130, 0xFFFFFFFF, 0);
         name.setTextScaleX(0.82f);
         name.setSingleLine(true);
         fitWords(name, Kido.px(960));
@@ -1775,7 +1775,7 @@ public class KidoActivity extends Activity {
         launch.setAlpha(0f);
         launch.animate().alpha(1f).setDuration(150).start();
         beeps.launch();
-        log(str(R.string.log_launch, app.ch, app.look.name.toUpperCase(Locale.ROOT)));
+        log(str(R.string.log_launch, app.ch, app.displayName().toUpperCase(Locale.ROOT)));
 
         for (int i = 0; i < phases.length; i++) {
             final int k = i;
