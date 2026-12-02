@@ -1047,6 +1047,7 @@ public class KidoActivity extends Activity {
             }
         });
         linkEdges();
+        traceStartup("metro view built on first visit");
     }
 
     private void buildCalendar() {
@@ -1071,6 +1072,7 @@ public class KidoActivity extends Activity {
             }
         });
         linkEdges();
+        traceStartup("calendar view built on first visit");
     }
 
     private void buildTimeline() {
@@ -1092,6 +1094,7 @@ public class KidoActivity extends Activity {
             }
         });
         linkEdges();
+        traceStartup("timeline view built on first visit");
     }
 
     /** Explicit moves at section edges, so the remote always lands where the arrows on screen point. */
