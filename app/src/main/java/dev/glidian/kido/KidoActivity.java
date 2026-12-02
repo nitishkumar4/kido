@@ -99,7 +99,7 @@ public class KidoActivity extends Activity {
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
-    private FrameLayout root, board, launch, menu, hud, appsZone;
+    private FrameLayout root, board, launch, menu, hud;
     private MusicView musicView;
     private CalendarView calendarView;
     private TimelineView timelineView;
@@ -302,7 +302,6 @@ public class KidoActivity extends Activity {
         deferredApps.clear();
         appVisualsDirty = false;
         root.removeAllViews();
-        appsZone = null;
         musicView = null;
         calendarView = null;
         timelineView = null;
@@ -378,7 +377,8 @@ public class KidoActivity extends Activity {
         buildMain(mainZone, favs);
         traceStartupDuration("main content/cards/readout", mainBuildStartedAt);
         traceStartup("main view built");
-        // The Apps sector is built on demand when the user approaches it from the Main favourites.
+        buildNetwork(zone(1), rest);
+        traceStartup("apps view built");
         buildSystem(zone(2));
         traceStartup("system view built");
         buildMetroView();
@@ -772,20 +772,6 @@ public class KidoActivity extends Activity {
         place(z, text("◀ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
         // Centered under the honeycomb rather than the screen, so it stays clear of the "more channels" note.
         place(z, hint(), 365, 970, 800, -1);
-    }
-
-    /** Builds the Apps sector once, just before the user is likely to navigate into it. */
-    private void ensureAppsViewBuilt() {
-        if (appsZone != null || deferredApps.isEmpty()) return;
-        long startedAt = SystemClock.elapsedRealtime();
-        appsZone = zone(1);
-        // Preserve the original board stacking order: MAIN, APPS, SYSTEM, then the event rooms.
-        board.removeView(appsZone);
-        board.addView(appsZone, 1);
-        buildNetwork(appsZone, deferredApps);
-        // Refresh explicit DPAD links now that the honeycomb exists.
-        linkEdges();
-        traceStartupDuration("Apps view lazy build", startedAt);
     }
 
     private void buildSystem(FrameLayout z) {
@@ -1348,10 +1334,6 @@ public class KidoActivity extends Activity {
         if (item.zone != 3) glowBehind(v);
         if (item.zone == 2) requestMusicPreparation();
         boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
-        if (byKey && item.zone == 0 && !favViews.isEmpty()
-                && favViews.indexOf(v) == Math.min(2, favViews.size() - 1)) {
-            ensureAppsViewBuilt();
-        }
         boolean newZone = item.zone != zone;
         if (newZone) {
             if (byKey) beeps.section();
@@ -1882,13 +1864,6 @@ public class KidoActivity extends Activity {
             return super.dispatchKeyEvent(event);
         }
         View current = getCurrentFocus();
-        // Fallback for very small favourites lists, or an unusually quick jump to the Apps boundary.
-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
-                && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT
-                && !favViews.isEmpty() && current == favViews.get(favViews.size() - 1)
-                && appsZone == null) {
-            ensureAppsViewBuilt();
-        }
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && current != null
                 && sysViews.contains(current)) {
             if (down && event.getRepeatCount() == 0) openMusicView();
@@ -2693,14 +2668,6 @@ public class KidoActivity extends Activity {
             return;
         }
         build();
-        if (focusPkg != null) {
-            for (App app : deferredApps) {
-                if (app.pkg.equals(focusPkg)) {
-                    ensureAppsViewBuilt();
-                    break;
-                }
-            }
-        }
         if (focusPkg == null) return;
         View target = null;
         for (View v : favViews) if (((Item) v.getTag()).app.pkg.equals(focusPkg)) target = v;
@@ -2728,7 +2695,6 @@ public class KidoActivity extends Activity {
             return;
         }
     	build();
-        if (targetZone == 1) ensureAppsViewBuilt();
 
     	View target = null;
     	List<? extends View> views = targetZone == 0 ? favViews
