@@ -5,21 +5,17 @@ import android.media.AudioFormat;
 import android.media.AudioTrack;
 
 /**
- * Short console beeps, synthesized once at startup so there are no sound files to ship. Each sound is
- * a list of {start Hz, end Hz, milliseconds} parts; a start of 0 is a gap.
+ * Short console beeps, synthesized only when sound is enabled so disabled sound has no startup cost.
+ * Each sound is a list of {start Hz, end Hz, milliseconds} parts; a start of 0 is a gap.
  */
 final class Beeps {
     private static final int RATE = 22050;
 
-    private final AudioTrack tick, section, launch, alert;
+    private AudioTrack tick, section, launch, alert;
     private boolean on;
 
     Beeps(boolean on) {
-        this.on = on;
-        tick = track(0.07f, new float[][]{{2400, 2400, 16}});
-        section = track(0.09f, new float[][]{{1320, 1320, 45}, {0, 0, 25}, {1760, 1760, 60}});
-        launch = track(0.09f, new float[][]{{880, 1760, 110}});
-        alert = track(0.10f, new float[][]{{660, 660, 140}, {0, 0, 120}, {660, 660, 140}});
+        if (on) setOn(true);
     }
 
     boolean isOn() {
@@ -27,7 +23,13 @@ final class Beeps {
     }
 
     void setOn(boolean on) {
+        if (this.on == on) return;
         this.on = on;
+        if (on) {
+            initialize();
+        } else {
+            releaseTracks();
+        }
     }
 
     void tick() { play(tick); }
@@ -36,7 +38,33 @@ final class Beeps {
     void alert() { play(alert); }
 
     void release() {
-        for (AudioTrack t : new AudioTrack[]{tick, section, launch, alert}) if (t != null) t.release();
+        on = false;
+        releaseTracks();
+    }
+
+    private void initialize() {
+        if (tick != null) return;
+        tick = track(0.07f, new float[][]{{2400, 2400, 16}});
+        section = track(0.09f, new float[][]{{1320, 1320, 45}, {0, 0, 25}, {1760, 1760, 60}});
+        launch = track(0.09f, new float[][]{{880, 1760, 110}});
+        alert = track(0.10f, new float[][]{{660, 660, 140}, {0, 0, 120}, {660, 660, 140}});
+    }
+
+    private void releaseTracks() {
+        release(tick);
+        release(section);
+        release(launch);
+        release(alert);
+        tick = section = launch = alert = null;
+    }
+
+    private static void release(AudioTrack track) {
+        if (track == null) return;
+        try {
+            track.stop();
+        } catch (IllegalStateException ignored) {
+        }
+        track.release();
     }
 
     private void play(AudioTrack t) {
