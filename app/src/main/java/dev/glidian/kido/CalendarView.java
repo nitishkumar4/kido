@@ -244,7 +244,11 @@ final class CalendarView extends FrameLayout {
 	}
 
 	void intro() {
-		frame.trace(620);
+		intro(null);
+	}
+
+	void intro(Runnable onComplete) {
+		frame.trace(620, onComplete);
 		accent.setScaleX(0f);
 		accent.animate().scaleX(1f).setDuration(560)
 				.setInterpolator(new android.view.animation.PathInterpolator(0.77f, 0f, 0.18f, 1f))
