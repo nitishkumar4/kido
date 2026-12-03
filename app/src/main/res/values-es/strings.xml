@@ -119,15 +119,6 @@
     <string name="signal_locked">%s // SEÑAL DETECTADA</string>
     <string name="alert_keys">OK  CAMBIAR AHORA      ATRÁS  DESCARTAR</string>
 
-    <string name="system_check">VERIFICACIÓN DEL SISTEMA</string>
-    <string name="subsystem">SUBSISTEMA %02d</string>
-    <string name="approved">承認 APROBADO</string>
-    <string name="check_display">PANTALLA // %1$dx%2$d</string>
-    <string name="check_inputs">BUS DE ENTRADA // %d PUERTOS</string>
-    <string name="check_channels">CANALES // %d CARGADOS</string>
-    <string name="check_memory">MEMORIA LIBRE // %d MB</string>
-    <string name="all_nominal">TODOS LOS SISTEMAS NORMALES</string>
-    <string name="build_credit">VERSIÓN // GLIDIAN.DEV</string>
 
     <string name="log_focus">FOCO %s</string>
     <string name="log_sector">SECTOR %1$02d %2$s</string>
@@ -145,7 +136,6 @@
     <string name="log_input_on">BOTÓN INPUT SÍ</string>
     <string name="log_input_off">BOTÓN INPUT NO</string>
     <string name="log_alert">ALERTA // ENTRADA DETECTADA %s</string>
-    <string name="log_boot">ARRANQUE COMPLETO // TODOS LOS SISTEMAS NORMALES</string>
 
     <string name="dream_title">EN ESPERA // KIDŌ v%s</string>
     <string name="dream_data">ACTIVO %1$02d:%2$02d:%3$02d   //   MEM LIBRE %4$d MB   //   SIN ACTIVIDAD</string>

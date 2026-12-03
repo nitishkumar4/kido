@@ -135,17 +135,6 @@
     <string name="signal_locked">%s // SIGNAL LOCKED</string>
     <string name="alert_keys">OK  SWITCH NOW      BACK  DISMISS</string>
 
-    <!-- Boot check -->
-    <string name="system_check">SYSTEM CHECK</string>
-    <string name="subsystem">SUBSYSTEM %02d</string>
-    <string name="approved">承認 APPROVED</string>
-    <string name="check_display">DISPLAY // %1$dx%2$d</string>
-    <string name="check_inputs">INPUT BUS // %d PORTS</string>
-    <string name="check_channels">CHANNELS // %d LOADED</string>
-    <string name="check_memory">FREE MEMORY // %d MB</string>
-    <string name="all_nominal">ALL SYSTEMS NOMINAL</string>
-    <string name="build_credit">BUILD // GLIDIAN.DEV</string>
-
     <!-- The footer log -->
     <string name="log_focus">FOCUS %s</string>
     <string name="log_sector">SECTOR %1$02d %2$s</string>
@@ -163,7 +152,6 @@
     <string name="log_input_on">INPUT BUTTON ON</string>
     <string name="log_input_off">INPUT BUTTON OFF</string>
     <string name="log_alert">ALERT // INPUT DETECTED %s</string>
-    <string name="log_boot">BOOT CHECK COMPLETE // ALL SYSTEMS NOMINAL</string>
 
     <!-- Screensaver -->
     <string name="dream_title">STANDBY // KIDŌ v%s</string>

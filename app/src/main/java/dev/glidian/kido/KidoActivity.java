@@ -105,14 +105,19 @@ public class KidoActivity extends Activity {
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
-    private FrameLayout root, board, launch, menu, hud;
+    private FrameLayout root, board, launch, menu, hud, systemZone;
+    private boolean deferInitialSystemBuild = true;
+    private boolean systemBuildPending;
     private MusicView musicView;
     private CalendarView calendarView;
     private TimelineView timelineView;
     private MetroView metroView;
+    private View calendarAnchor, timelineAnchor, metroAnchor;
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
+    private boolean systemPreloadRequested, metroPreparationRequested, calendarPreparationRequested, timelinePreparationRequested;
+    private boolean systemPreparationScheduled;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -168,7 +173,7 @@ public class KidoActivity extends Activity {
     private final List<View> sysViews = new ArrayList<>();
     private final List<App> netApps = new ArrayList<>();
 
-    private FrameLayout alert, boot;
+    private FrameLayout alert;
     private View scan;
     private TextView alertDetail, ticker, dataLabels, dataValues;
     // NOW PLAYING: an opt-in panel that takes the data block's place while something plays.
@@ -255,6 +260,7 @@ public class KidoActivity extends Activity {
             public boolean onPreDraw() {
                 root.getViewTreeObserver().removeOnPreDrawListener(this);
                 traceStartup("first pre-draw");
+                scheduleDeferredSystemBuild();
                 return true;
             }
         });
@@ -277,7 +283,6 @@ public class KidoActivity extends Activity {
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
         traceStartup("system callbacks registered");
-        maybeBoot();
         traceStartup("onCreate complete");
     }
 
@@ -293,6 +298,18 @@ public class KidoActivity extends Activity {
     }
 
     // ---------------------------------------------------------------- building
+
+    /** Builds System after the first frame has had three display frames to render. */
+    private void scheduleDeferredSystemBuild() {
+        if (!systemBuildPending) return;
+        root.postOnAnimation(() -> root.postOnAnimation(() -> root.postOnAnimation(() -> {
+            if (!systemBuildPending || systemZone == null || isFinishing() || isDestroyed()) return;
+            systemBuildPending = false;
+            buildSystem(systemZone);
+            linkEdges();
+            traceStartup("system view built (deferred)");
+        })));
+    }
 
     private void traceStartup(String stage) {
         android.util.Log.d("KidoStartup", stage + " at +" + (SystemClock.elapsedRealtime() - startupStartedAt) + "ms");
@@ -317,10 +334,18 @@ public class KidoActivity extends Activity {
         calendarView = null;
         timelineView = null;
         metroView = null;
+        calendarAnchor = null;
+        timelineAnchor = null;
+        metroAnchor = null;
         musicActive = false;
         musicPreparationRequested = false;
         musicPreparing = false;
         musicReady = false;
+        systemPreloadRequested = false;
+        metroPreparationRequested = false;
+        calendarPreparationRequested = false;
+        timelinePreparationRequested = false;
+        systemPreparationScheduled = false;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -390,14 +415,18 @@ public class KidoActivity extends Activity {
         traceStartup("main view built");
         buildNetwork(zone(1), rest);
         traceStartup("apps view built");
-        buildSystem(zone(2));
-        traceStartup("system view built");
-        buildMetroView();
-        traceStartup("metro view built");
-        buildCalendar();
-        traceStartup("calendar view built");
-        buildTimeline();
-        traceStartup("timeline view built");
+        boolean deferSystem = deferInitialSystemBuild;
+        deferInitialSystemBuild = false;
+        systemBuildPending = deferSystem;
+        systemZone = zone(2);
+        if (!deferSystem) {
+            buildSystem(systemZone);
+            traceStartup("system view built");
+        } else {
+            traceStartup("system view build deferred");
+        }
+        createLazyZoneAnchors();
+        traceStartup("metro, calendar and timeline views deferred");
         linkEdges();
         traceStartup("navigation links built");
 
@@ -443,6 +472,7 @@ public class KidoActivity extends Activity {
         List<App> out = new ArrayList<>();
         List<String> hidden = Arrays.asList(Kido.HIDDEN);
         Set<String> userHidden = userHiddenApps();
+        Set<String> seenPackages = new HashSet<>();
 
         long queryStartedAt = SystemClock.elapsedRealtime();
         List<ResolveInfo> launchable = pm.queryIntentActivities(probe, 0);
@@ -453,9 +483,11 @@ public class KidoActivity extends Activity {
         long appMetadataStartedAt = 0L;
         for (ResolveInfo ri : launchable) {
             String pkg = ri.activityInfo.packageName;
-            if (pkg.equals(getPackageName()) || hidden.contains(pkg) || userHidden.contains(pkg)) continue;
+            if (pkg.equals(getPackageName()) || hidden.contains(pkg) || userHidden.contains(pkg)
+                    || seenPackages.contains(pkg)) continue;
             Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
             if (i == null) continue;
+            seenPackages.add(pkg);
             launchIntentCount++;
 
             if (appMetadataStartedAt == 0L) appMetadataStartedAt = SystemClock.elapsedRealtime();
@@ -807,50 +839,71 @@ public class KidoActivity extends Activity {
     }
 
     private void buildSystem(FrameLayout z) {
+        final long systemStartedAt = SystemClock.elapsedRealtime();
+        android.util.Log.d("KidoStartup", "system profiling started");
         List<String[]> entries = new ArrayList<>();      // {label, number, meta-left, meta-right, inputId}
+        long stageStartedAt = SystemClock.elapsedRealtime();
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+        traceStartupDuration("system TV input manager lookup", stageStartedAt);
         if (tim != null) {
+            stageStartedAt = SystemClock.elapsedRealtime();
             List<TvInputInfo> inputs = new ArrayList<>();
             List<String> hdmiIds = new ArrayList<>();
-            for (TvInputInfo info : tim.getTvInputList()) {
+            List<TvInputInfo> firstInputList = tim.getTvInputList();
+            traceStartupDuration("system TV input list query #1 (" + firstInputList.size() + ")", stageStartedAt);
+            stageStartedAt = SystemClock.elapsedRealtime();
+            for (TvInputInfo info : firstInputList) {
                 if (info.isPassthroughInput() && info.getType() == TvInputInfo.TYPE_HDMI) hdmiIds.add(info.getId());
             }
+            traceStartupDuration("system HDMI port ID collection (" + hdmiIds.size() + ")", stageStartedAt);
             // An HDMI-CEC device (a console, a player) is its own input whose parent is the HDMI port it is
             // plugged into. Only the ports become boxes; the devices name them.
-            for (TvInputInfo info : tim.getTvInputList()) {
+            stageStartedAt = SystemClock.elapsedRealtime();
+            for (TvInputInfo info : firstInputList) {
                 if (!info.isPassthroughInput() || info.getType() != TvInputInfo.TYPE_HDMI) continue;
                 String parent = info.getParentId();
                 if (parent == null || !hdmiIds.contains(parent)) inputs.add(info);
             }
-            Collections.sort(inputs, (a, b) -> String.valueOf(a.loadLabel(this)).compareToIgnoreCase(String.valueOf(b.loadLabel(this))));
+            traceStartupDuration("system HDMI input filtering (" + inputs.size() + ")", stageStartedAt);
+            // Keep the TV input service's port order; labels are assigned sequentially below.
             int port = 1;
             for (TvInputInfo info : inputs) {
-                String label = String.valueOf(info.loadLabel(this)).toUpperCase(Locale.ROOT);
-                if (!label.contains("HDMI")) label = "HDMI " + label;
+                long inputStartedAt = SystemClock.elapsedRealtime();
+                String label = "HDMI " + port;
+                stageStartedAt = SystemClock.elapsedRealtime();
+                String cec = cecDeviceOn(tim, info.getId());
+                long cecLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
                 boolean linked = tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED
-                        || cecDeviceOn(tim, info.getId()) != null;
-                String num = label.replaceAll("[^0-9]", "");
+                        || cec != null;
                 inputPortLabel.put(info.getId(), label);
                 inputPortNo.put(info.getId(), port);
-                cecSeen.put(info.getId(), cecDeviceOn(tim, info.getId()));
-                String dev = deviceOn(tim, info.getId());
-                entries.add(new String[]{dev != null ? dev : label, num.isEmpty() ? String.valueOf(port) : num,
-                        dev != null ? label : str(R.string.port_n, port), str(linked ? R.string.linked : R.string.empty),
-                        info.getId()});
+                cecSeen.put(info.getId(), cec);
+                entries.add(new String[]{label, String.valueOf(port), str(R.string.port_n, port),
+                        str(linked ? R.string.linked : R.string.empty), info.getId()});
+                android.util.Log.d("KidoStartup", "system HDMI [" + label + "] CEC lookup " + cecLookupMs
+                        + "ms, total " + (SystemClock.elapsedRealtime() - inputStartedAt) + "ms");
                 port++;
             }
+            traceStartup("system HDMI entries prepared: " + inputs.size());
+        } else {
+            android.util.Log.d("KidoStartup", "system TV input manager unavailable");
         }
         inputCount = entries.size();
         entries.add(new String[]{"WI-FI", "", str(R.string.wifi_home), str(R.string.wifi_network), null});
         entries.add(new String[]{str(R.string.settings), "", str(R.string.settings_system), str(R.string.settings_config), null});
+        traceStartup("system entries prepared: " + entries.size() + " cards, " + inputCount + " HDMI");
 
+        stageStartedAt = SystemClock.elapsedRealtime();
         TextView tag = counter(2, str(R.string.inputs_count), inputCount);
         tag.setGravity(Gravity.END);
         place(z, tag, 1100, 376, 700, -1);
+        traceStartupDuration("system input counter", stageStartedAt);
 
         int n = entries.size();
         float w = Math.min(316, (1676 - 24f * (n - 1)) / n);
+        stageStartedAt = SystemClock.elapsedRealtime();
         for (int i = 0; i < n; i++) {
+            long cardStartedAt = SystemClock.elapsedRealtime();
             String[] e = entries.get(i);
             boolean isInput = i < inputCount;
             String jp = isInput ? "入力" : i == inputCount ? "無線" : "設定";
@@ -917,8 +970,12 @@ public class KidoActivity extends Activity {
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
             sysViews.add(box);
+            android.util.Log.d("KidoStartup", "system card [" + e[0] + "] construction took "
+                    + (SystemClock.elapsedRealtime() - cardStartedAt) + "ms");
         }
+        traceStartupDuration("system cards construction (" + n + ")", stageStartedAt);
 
+        stageStartedAt = SystemClock.elapsedRealtime();
         LinearLayout strip = row();
         strip.setGravity(Gravity.CENTER_VERTICAL);
         strip.setBackground(box(Kido.PANEL, Kido.LINE, 2));
@@ -930,6 +987,8 @@ public class KidoActivity extends Activity {
         TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
         audioHint.setGravity(Gravity.END);
         place(z, audioHint, 122, 966, 1676, 34);
+        traceStartupDuration("system footer and navigation hints", stageStartedAt);
+        traceStartupDuration("system view total", systemStartedAt);
     }
 
     private void updateMetroStatus() {
@@ -941,8 +1000,142 @@ public class KidoActivity extends Activity {
                 station != null ? String.format(Locale.ROOT, "%02d / %02d", station.number, metroView.getSelectedCount()) : "OFFLINE", color);
     }
 
+    /** Adds invisible focus targets so directional navigation works before these rooms are built. */
+    private void createLazyZoneAnchors() {
+        metroAnchor = lazyZoneAnchor(METRO_X, METRO_Y, this::ensureMetroView);
+        calendarAnchor = lazyZoneAnchor(CALENDAR_X, CALENDAR_Y, this::ensureCalendarView);
+        timelineAnchor = lazyZoneAnchor(TIMELINE_X, TIMELINE_Y, this::ensureTimelineView);
+    }
+
+    private View lazyZoneAnchor(int x, int y, Runnable buildOnFocus) {
+        View anchor = new View(this);
+        anchor.setId(View.generateViewId());
+        anchor.setFocusable(true);
+        anchor.setFocusableInTouchMode(true);
+        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
+        room.leftMargin = Kido.px(x);
+        room.topMargin = Kido.px(y);
+        board.addView(anchor, room);
+        anchor.setOnFocusChangeListener((view, hasFocus) -> {
+            if (hasFocus) buildOnFocus.run();
+        });
+        return anchor;
+    }
+
+    private void ensureMetroView() {
+        if (metroView == null) buildMetroView();
+        metroView.requestFocus();
+    }
+
+    private void ensureCalendarView() {
+        if (calendarView == null) buildCalendar();
+        calendarView.requestFocus();
+    }
+
+    private void ensureTimelineView() {
+        if (timelineView == null) buildTimeline();
+        timelineView.requestFocus();
+    }
+
+    /** Record System entry; defer all neighboring-room preparation until its intro has finished. */
+    private void requestSystemViewPreparation() {
+        systemPreloadRequested = true;
+    }
+
+    /** Give the completed System intro four display frames before starting the sequential preload. */
+    private void scheduleSystemViewPreparation() {
+        if (!systemPreloadRequested || systemPreparationScheduled) return;
+        systemPreparationScheduled = true;
+        postSystemPreparationFrame(4);
+    }
+
+    private void postSystemPreparationFrame(int framesRemaining) {
+        root.postOnAnimation(() -> {
+            if (!systemPreloadRequested || isFinishing() || isDestroyed() || board == null) {
+                systemPreparationScheduled = false;
+                return;
+            }
+            if (zone != 2) {
+                systemPreparationScheduled = false;
+                return;
+            }
+            if (framesRemaining > 1) {
+                postSystemPreparationFrame(framesRemaining - 1);
+                return;
+            }
+            beginSystemViewPreparation();
+        });
+    }
+
+    /** Music first, then Metro and Calendar, with a display-frame yield between each stage. */
+    private void beginSystemViewPreparation() {
+        if (!systemPreloadRequested) return;
+        if (musicReady) {
+            scheduleMetroViewPreparation();
+            return;
+        }
+        if (musicPreparing || musicLoading) return;
+
+        musicPreparationRequested = true;
+        String permission = Build.VERSION.SDK_INT >= 33
+                ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            scheduleMetroViewPreparation();
+        } else if (musicTracks != null) {
+            createMusicView();
+        } else {
+            startMusicLibraryScan();
+        }
+    }
+
+    private void scheduleMetroViewPreparation() {
+        if (!systemPreloadRequested || metroPreparationRequested) return;
+        metroPreparationRequested = true;
+        root.postOnAnimation(() -> {
+            if (!systemPreloadRequested || !metroPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            if (metroView == null) buildMetroView();
+            traceStartupDuration("metro view preloaded", startedAt);
+            scheduleCalendarViewPreparation();
+        });
+    }
+
+    private void scheduleCalendarViewPreparation() {
+        if (!systemPreloadRequested || calendarPreparationRequested) return;
+        calendarPreparationRequested = true;
+        root.postOnAnimation(() -> {
+            if (!systemPreloadRequested || !calendarPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            if (calendarView == null) buildCalendar();
+            traceStartupDuration("calendar view preloaded", startedAt);
+        });
+    }
+
+    private void scheduleTimelineViewPreparation() {
+        if (timelinePreparationRequested) return;
+        timelinePreparationRequested = true;
+        postTimelinePreparationFrame(3);
+    }
+
+    private void postTimelinePreparationFrame(int framesRemaining) {
+        root.postOnAnimation(() -> {
+            if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            if (framesRemaining > 1) {
+                postTimelinePreparationFrame(framesRemaining - 1);
+                return;
+            }
+            long startedAt = SystemClock.elapsedRealtime();
+            if (timelineView == null) buildTimeline();
+            traceStartupDuration("timeline view preloaded", startedAt);
+        });
+    }
+
     private void buildMetroView() {
+        int anchorId = metroAnchor != null ? metroAnchor.getId() : View.generateViewId();
+        if (metroAnchor != null) board.removeView(metroAnchor);
+        metroAnchor = null;
         metroView = new MetroView(this);
+        metroView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(METRO_X);
         room.topMargin = Kido.px(METRO_Y);
@@ -955,10 +1148,16 @@ public class KidoActivity extends Activity {
                 moveTo(6);
             }
         });
+        linkEdges();
+        traceStartup("metro view built on first visit");
     }
 
     private void buildCalendar() {
+        int anchorId = calendarAnchor != null ? calendarAnchor.getId() : View.generateViewId();
+        if (calendarAnchor != null) board.removeView(calendarAnchor);
+        calendarAnchor = null;
         calendarView = new CalendarView(this);
+        calendarView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(CALENDAR_X);
         room.topMargin = Kido.px(CALENDAR_Y);
@@ -974,10 +1173,16 @@ public class KidoActivity extends Activity {
                 moveTo(4);
             }
         });
+        linkEdges();
+        traceStartup("calendar view built on first visit");
     }
 
     private void buildTimeline() {
+        int anchorId = timelineAnchor != null ? timelineAnchor.getId() : View.generateViewId();
+        if (timelineAnchor != null) board.removeView(timelineAnchor);
+        timelineAnchor = null;
         timelineView = new TimelineView(this);
+        timelineView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(TIMELINE_X);
         room.topMargin = Kido.px(TIMELINE_Y);
@@ -990,6 +1195,8 @@ public class KidoActivity extends Activity {
                 moveTo(5);
             }
         });
+        linkEdges();
+        traceStartup("timeline view built on first visit");
     }
 
     /** Explicit moves at section edges, so the remote always lands where the arrows on screen point. */
@@ -997,9 +1204,9 @@ public class KidoActivity extends Activity {
         for (View v : favViews) v.setId(View.generateViewId());
         for (View v : hexViews) v.setId(View.generateViewId());
         for (View v : sysViews) v.setId(View.generateViewId());
-        calendarView.setId(View.generateViewId());
-        timelineView.setId(View.generateViewId());
-        metroView.setId(View.generateViewId());
+        int calendarId = calendarView != null ? calendarView.getId() : calendarAnchor.getId();
+        int timelineId = timelineView != null ? timelineView.getId() : timelineAnchor.getId();
+        int metroId = metroView != null ? metroView.getId() : metroAnchor.getId();
         for (int i = 0; i < favViews.size(); i++) {
             View f = favViews.get(i);
             f.setNextFocusUpId(f.getId());
@@ -1042,13 +1249,16 @@ public class KidoActivity extends Activity {
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
-            first.setNextFocusLeftId(metroView.getId());
+            first.setNextFocusLeftId(metroId);
             View last = sysViews.get(sysViews.size() - 1);
-            last.setNextFocusRightId(calendarView.getId());
-            calendarView.setNextFocusLeftId(last.getId());
-            calendarView.setNextFocusRightId(timelineView.getId());
-            timelineView.setNextFocusLeftId(calendarView.getId());
-            metroView.setNextFocusRightId(first.getId());
+            last.setNextFocusRightId(calendarId);
+            View calendarTarget = calendarView != null ? calendarView : calendarAnchor;
+            View timelineTarget = timelineView != null ? timelineView : timelineAnchor;
+            View metroTarget = metroView != null ? metroView : metroAnchor;
+            calendarTarget.setNextFocusLeftId(last.getId());
+            calendarTarget.setNextFocusRightId(timelineId);
+            timelineTarget.setNextFocusLeftId(calendarId);
+            metroTarget.setNextFocusRightId(first.getId());
         }
     }
 
@@ -1364,7 +1574,7 @@ public class KidoActivity extends Activity {
         if (item.zone == 1 && appVisualsDirty) applyPreparedAppLooks();
         hiveMoved = item.zone == 1 && item.app != null && scrollHive(item.row, true);
         if (item.zone != 3) glowBehind(v);
-        if (item.zone == 2) requestMusicPreparation();
+        if (item.zone == 2) requestSystemViewPreparation();
         boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
         boolean newZone = item.zone != zone;
         if (newZone) {
@@ -1587,7 +1797,7 @@ public class KidoActivity extends Activity {
             return;
         }
         if (z == 4) {
-            if (calendarView != null) calendarView.intro();
+            if (calendarView != null) calendarView.intro(this::scheduleTimelineViewPreparation);
             return;
         }
         if (z == 3) {
@@ -1596,7 +1806,10 @@ public class KidoActivity extends Activity {
         }
         if (zoneFrames[z] == null) return;
         long introSetupStartedAt = SystemClock.elapsedRealtime();
-        zoneFrames[z].trace(620, traceMainIntro ? () -> traceStartup("main frame trace animation ended") : null);
+        zoneFrames[z].trace(620, () -> {
+            if (traceMainIntro) traceStartup("main frame trace animation ended");
+            if (z == 2) scheduleSystemViewPreparation();
+        });
         View a = zoneAccents[z];
         a.setScaleX(0f);
         a.animate().scaleX(1f).setDuration(560).setInterpolator(snap)
@@ -1867,10 +2080,6 @@ public class KidoActivity extends Activity {
                 rightPressOrigin = getCurrentFocus();
             }
         }
-        if (boot != null) {
-            if (up) endBoot();
-            return true;
-        }
         if (musicActive) {
             int key = event.getKeyCode();
             View current = getCurrentFocus();
@@ -1957,7 +2166,10 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up && calendarView != null) calendarView.requestFocus();
+                if (up) {
+                    View target = calendarView != null ? calendarView : calendarAnchor;
+                    if (target != null) target.requestFocus();
+                }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
@@ -1974,7 +2186,10 @@ public class KidoActivity extends Activity {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (up) {
-                    if (rightPressOrigin == calendarView && timelineView != null) timelineView.requestFocus();
+                    if (rightPressOrigin == calendarView) {
+                        View target = timelineView != null ? timelineView : timelineAnchor;
+                        if (target != null) target.requestFocus();
+                    }
                     rightPressOrigin = null;
                 }
                 return true;
@@ -2095,7 +2310,8 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zone == 5 && calendarView != null) {
-            calendarView.requestFocus();
+            View target = calendarView != null ? calendarView : calendarAnchor;
+            if (target != null) target.requestFocus();
             return;
         }
         if (zone == 4 && !sysViews.isEmpty()) {
@@ -2181,7 +2397,10 @@ public class KidoActivity extends Activity {
         musicPreparationRequested = true;
         String permission = Build.VERSION.SDK_INT >= 33
                 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) return;
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            scheduleMetroViewPreparation();
+            return;
+        }
         if (musicTracks != null) createMusicView();
         else startMusicLibraryScan();
     }
@@ -2239,6 +2458,7 @@ public class KidoActivity extends Activity {
         musicReady = true;
         musicView.setVisibility(View.VISIBLE);
         if (musicOpenPending) activateMusicRoom();
+        if (systemPreloadRequested) scheduleMetroViewPreparation();
     }
 
     private void activateMusicRoom() {
@@ -3287,21 +3507,20 @@ public class KidoActivity extends Activity {
         handler.postDelayed(refreshDevicesRun, 400);
     }
 
-    /** Relabels every HDMI box with the device now on that port, or the port's own name when there is none. */
+    /** Refreshes HDMI connection status while keeping each port's fixed label. */
     private void refreshDevices() {
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim == null) return;
         for (Map.Entry<String, TextView> e : inputNameViews.entrySet()) {
             String id = e.getKey();
             String port = inputPortLabel.get(id);
-            String dev = deviceOn(tim, id);
-            String shown = dev != null ? dev : port;
+            String shown = port;
             if (!shown.contentEquals(e.getValue().getText())) {
                 e.getValue().setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(30));
                 e.getValue().setText(shown);
                 fitLine(e.getValue(), inputNameWidth > 0 ? inputNameWidth : Kido.px(146));
             }
-            String left = dev != null ? port : str(R.string.port_n, inputPortNo.get(id));
+            String left = str(R.string.port_n, inputPortNo.get(id));
             TextView ml = inputPortViews.get(id);
             if (ml != null) ml.setText(left);
             String cec = cecDeviceOn(tim, id);
@@ -3322,28 +3541,26 @@ public class KidoActivity extends Activity {
         }
     }
 
-    /**
-     * The name of what is plugged into an HDMI port: the name an HDMI-CEC device announces (for example
-     * "PlayStation 5"), or failing that the name given to the port in the TV's input settings. Null when
-     * neither is known, so the box keeps showing the port.
-     */
-    private String deviceOn(TvInputManager tim, String portId) {
-        if (tim == null || portId == null) return null;
-        String cec = cecDeviceOn(tim, portId);
-        if (cec != null) return cec;
-        TvInputInfo self = tim.getTvInputInfo(portId);
-        return self != null ? nameOf(self, false) : null;
-    }
-
     /** The name an HDMI-CEC device on this port announces, or null when the TV lists none under it. */
     private String cecDeviceOn(TvInputManager tim, String portId) {
         if (tim == null || portId == null) return null;
-        for (TvInputInfo info : tim.getTvInputList()) {
+        long startedAt = SystemClock.elapsedRealtime();
+        List<TvInputInfo> infos = tim.getTvInputList();
+        long queryMs = SystemClock.elapsedRealtime() - startedAt;
+        startedAt = SystemClock.elapsedRealtime();
+        String result = null;
+        for (TvInputInfo info : infos) {
             if (!portId.equals(info.getParentId())) continue;
-            String name = nameOf(info, true);
-            if (name != null) return name;
+            result = nameOf(info, true);
+            if (result != null) break;
         }
-        return null;
+        long scanMs = SystemClock.elapsedRealtime() - startedAt;
+        if (SystemClock.elapsedRealtime() - startupStartedAt < 10000) {
+            android.util.Log.d("KidoStartup", "system CEC scan [" + portId + "] input list " + queryMs
+                    + "ms, scan/label " + scanMs + "ms, inputs " + infos.size()
+                    + ", result " + (result != null ? result : "none"));
+        }
+        return result;
     }
 
     private String nameOf(TvInputInfo info, boolean orLabel) {
@@ -3406,108 +3623,6 @@ public class KidoActivity extends Activity {
             alertPulse.cancel();
         }).start();
     };
-
-    // ---------------------------------------------------------------- boot check
-
-    /** Runs the system check once per TV boot, the first time KIDŌ comes up. */
-    private void maybeBoot() {
-        int count = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, -1);
-        if (count == -1 || count == prefs.getInt("boot", -2)) return;
-        prefs.edit().putInt("boot", count).apply();
-        showBoot();
-    }
-
-    /** A short system check: lines come up one by one, a bar fills, then it fades to the home screen. Any key skips it. */
-    private void showBoot() {
-        FrameLayout b = new FrameLayout(this);
-        b.setBackgroundColor(Kido.VOID);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout head = row();
-        head.setGravity(Gravity.BOTTOM);
-        TextView k = text("起動確認", Kido.mincho, 120, 0xFFFFFFFF, 0);
-        k.setTextScaleX(0.8f);
-        k.setShadowLayer(Kido.px(24), 0, 0, Kido.withAlpha(Kido.ORANGE, 0.6f));
-        head.addView(k);
-        head.addView(gap(30));
-        LinearLayout hs = new LinearLayout(this);
-        hs.setOrientation(LinearLayout.VERTICAL);
-        hs.setPadding(0, 0, 0, Kido.px(18));
-        hs.addView(text(str(R.string.system_check), Kido.condBold, 44, Kido.AMBER, 0.16f));
-        hs.addView(text("KIDŌ v" + versionName(), Kido.mono, 24, Kido.DIM, 0.06f));
-        head.addView(hs);
-        col.addView(head);
-        col.addView(glowRule(Kido.AMBER));
-
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        String approved = str(R.string.approved);
-        String[][] checks = {
-                {str(R.string.subsystem, 1), approved},
-                {str(R.string.subsystem, 2), approved},
-                {str(R.string.subsystem, 3), approved},
-                {str(R.string.check_display, dm.widthPixels, dm.heightPixels), "OK"},
-                {str(R.string.check_inputs, inputCount), "OK"},
-                {str(R.string.check_channels, channelCount), "OK"},
-                {str(R.string.check_memory, freeMb()), "OK"}};
-        List<View> steps = new ArrayList<>();
-        for (String[] c : checks) {
-            LinearLayout r = row();
-            r.addView(text(c[0], Kido.mono, 30, Kido.INK, 0.04f), new LinearLayout.LayoutParams(Kido.px(820), -2));
-            r.addView(text(c[1], Kido.mono, 30, Kido.GREEN, 0.04f));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = Kido.px(14);
-            r.setAlpha(0f);
-            col.addView(r, lp);
-            steps.add(r);
-        }
-        TextView done = text("全系統 正常   " + str(R.string.all_nominal), Kido.condBold, 44, Kido.GREEN, 0.12f);
-        done.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-        done.setAlpha(0f);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2);
-        dlp.topMargin = Kido.px(30);
-        col.addView(done, dlp);
-        steps.add(done);
-        FrameLayout track = new FrameLayout(this);
-        track.setBackground(box(0, Kido.LINE, 2));
-        View fill = new View(this);
-        fill.setBackgroundColor(Kido.GREEN);
-        fill.setPivotX(0);
-        fill.setScaleX(0f);
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(-1, -1);
-        flp.setMargins(Kido.px(5), Kido.px(5), Kido.px(5), Kido.px(5));
-        track.addView(fill, flp);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, Kido.px(28));
-        tlp.topMargin = Kido.px(24);
-        col.addView(track, tlp);
-        TextView build = text(str(R.string.build_credit), Kido.mono, 20, Kido.DIM, 0.12f);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
-        blp.topMargin = Kido.px(22);
-        col.addView(build, blp);
-        b.addView(col, new FrameLayout.LayoutParams(Kido.px(1300), -2, Gravity.CENTER));
-        root.addView(b, root.indexOfChild(scan), match());
-        unclip(k);
-        boot = b;
-
-        for (int i = 0; i < steps.size(); i++) {
-            View s = steps.get(i);
-            b.postDelayed(() -> s.animate().alpha(1f).setDuration(120).start(), 300L + i * 170L);
-        }
-        long filled = 300L + steps.size() * 170L;
-        b.postDelayed(() -> fill.animate().scaleX(1f).setDuration(450).setInterpolator(snap).start(), filled);
-        b.postDelayed(() -> {
-            if (boot == b) beeps.boot();
-        }, filled + 450);
-        b.postDelayed(this::endBoot, filled + 1000);
-    }
-
-    private void endBoot() {
-        if (boot == null) return;
-        FrameLayout b = boot;
-        boot = null;
-        b.animate().alpha(0f).setDuration(400).withEndAction(() -> root.removeView(b)).start();
-        intro(zone);
-        log(str(R.string.log_boot));
-    }
 
     // ---------------------------------------------------------------- small helpers
 
