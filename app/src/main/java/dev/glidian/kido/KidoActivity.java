@@ -117,6 +117,7 @@ public class KidoActivity extends Activity {
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
     private boolean systemPreloadRequested, metroPreparationRequested, calendarPreparationRequested, timelinePreparationRequested;
+    private boolean systemPreparationScheduled;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -344,6 +345,7 @@ public class KidoActivity extends Activity {
         metroPreparationRequested = false;
         calendarPreparationRequested = false;
         timelinePreparationRequested = false;
+        systemPreparationScheduled = false;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -1035,9 +1037,39 @@ public class KidoActivity extends Activity {
         timelineView.requestFocus();
     }
 
-    /** Prepares System's neighboring rooms sequentially, yielding a frame between each build. */
+    /** Record System entry; defer all neighboring-room preparation until its intro has finished. */
     private void requestSystemViewPreparation() {
         systemPreloadRequested = true;
+    }
+
+    /** Give the completed System intro four display frames before starting the sequential preload. */
+    private void scheduleSystemViewPreparation() {
+        if (!systemPreloadRequested || systemPreparationScheduled) return;
+        systemPreparationScheduled = true;
+        postSystemPreparationFrame(4);
+    }
+
+    private void postSystemPreparationFrame(int framesRemaining) {
+        root.postOnAnimation(() -> {
+            if (!systemPreloadRequested || isFinishing() || isDestroyed() || board == null) {
+                systemPreparationScheduled = false;
+                return;
+            }
+            if (zone != 2) {
+                systemPreparationScheduled = false;
+                return;
+            }
+            if (framesRemaining > 1) {
+                postSystemPreparationFrame(framesRemaining - 1);
+                return;
+            }
+            beginSystemViewPreparation();
+        });
+    }
+
+    /** Music first, then Metro and Calendar, with a display-frame yield between each stage. */
+    private void beginSystemViewPreparation() {
+        if (!systemPreloadRequested) return;
         if (musicReady) {
             scheduleMetroViewPreparation();
             return;
@@ -1774,7 +1806,10 @@ public class KidoActivity extends Activity {
         }
         if (zoneFrames[z] == null) return;
         long introSetupStartedAt = SystemClock.elapsedRealtime();
-        zoneFrames[z].trace(620, traceMainIntro ? () -> traceStartup("main frame trace animation ended") : null);
+        zoneFrames[z].trace(620, () -> {
+            if (traceMainIntro) traceStartup("main frame trace animation ended");
+            if (z == 2) scheduleSystemViewPreparation();
+        });
         View a = zoneAccents[z];
         a.setScaleX(0f);
         a.animate().scaleX(1f).setDuration(560).setInterpolator(snap)
