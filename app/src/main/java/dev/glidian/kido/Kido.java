@@ -215,8 +215,8 @@ final class Kido {
         look("com.android.tv.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
         look("com.android.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
         look("com.sony.dtv.settings", "Settings", "settings", Cat.TOOLS, 0xFF9AA7B0);
-        look("com.sony.dtv.ecodashboard", "Eco Dashboard", "eco_dashboard", Cat.TOOLS, 0xFF70C65A);
-        look("com.sony.dtv.smarthelp", "Help", "help", Cat.TOOLS, 0xFF168FE5);
+        look("com.sony.dtv.ecodashboard", "Eco Dashboard", "eco_dashboard", Cat.TOOLS, 0xFF2A5B3E);
+        look("com.sony.dtv.smarthelp", "Help", "help", Cat.TOOLS, 0xFFF2F4F3);
         look("com.plexapp.android", "Plex", "plex", Cat.PLAYER, 0xFFE5A00D);
         look("com.tubitv", "Tubi", "tubi", Cat.FILM, 0xFF7408FF);
         look("tv.pluto.android", "Pluto TV", "pluto_tv", Cat.LIVE, 0xFFFFF200);
