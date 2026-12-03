@@ -172,7 +172,7 @@ public class KidoActivity extends Activity {
     private final List<View> sysViews = new ArrayList<>();
     private final List<App> netApps = new ArrayList<>();
 
-    private FrameLayout alert, boot;
+    private FrameLayout alert;
     private View scan;
     private TextView alertDetail, ticker, dataLabels, dataValues;
     // NOW PLAYING: an opt-in panel that takes the data block's place while something plays.
@@ -282,7 +282,6 @@ public class KidoActivity extends Activity {
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
         traceStartup("system callbacks registered");
-        // maybeBoot(); // Temporarily disabled while evaluating startup without the custom boot splash.
         traceStartup("onCreate complete");
     }
 
@@ -2046,10 +2045,6 @@ public class KidoActivity extends Activity {
                 rightPressOrigin = getCurrentFocus();
             }
         }
-        if (boot != null) {
-            if (up) endBoot();
-            return true;
-        }
         if (musicActive) {
             int key = event.getKeyCode();
             View current = getCurrentFocus();
@@ -3593,108 +3588,6 @@ public class KidoActivity extends Activity {
             alertPulse.cancel();
         }).start();
     };
-
-    // ---------------------------------------------------------------- boot check
-
-    /** Runs the system check once per TV boot, the first time KIDŌ comes up. */
-    private void maybeBoot() {
-        int count = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, -1);
-        if (count == -1 || count == prefs.getInt("boot", -2)) return;
-        prefs.edit().putInt("boot", count).apply();
-        showBoot();
-    }
-
-    /** A short system check: lines come up one by one, a bar fills, then it fades to the home screen. Any key skips it. */
-    private void showBoot() {
-        FrameLayout b = new FrameLayout(this);
-        b.setBackgroundColor(Kido.VOID);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout head = row();
-        head.setGravity(Gravity.BOTTOM);
-        TextView k = text("起動確認", Kido.mincho, 120, 0xFFFFFFFF, 0);
-        k.setTextScaleX(0.8f);
-        k.setShadowLayer(Kido.px(24), 0, 0, Kido.withAlpha(Kido.ORANGE, 0.6f));
-        head.addView(k);
-        head.addView(gap(30));
-        LinearLayout hs = new LinearLayout(this);
-        hs.setOrientation(LinearLayout.VERTICAL);
-        hs.setPadding(0, 0, 0, Kido.px(18));
-        hs.addView(text(str(R.string.system_check), Kido.condBold, 44, Kido.AMBER, 0.16f));
-        hs.addView(text("KIDŌ v" + versionName(), Kido.mono, 24, Kido.DIM, 0.06f));
-        head.addView(hs);
-        col.addView(head);
-        col.addView(glowRule(Kido.AMBER));
-
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        String approved = str(R.string.approved);
-        String[][] checks = {
-                {str(R.string.subsystem, 1), approved},
-                {str(R.string.subsystem, 2), approved},
-                {str(R.string.subsystem, 3), approved},
-                {str(R.string.check_display, dm.widthPixels, dm.heightPixels), "OK"},
-                {str(R.string.check_inputs, inputCount), "OK"},
-                {str(R.string.check_channels, channelCount), "OK"},
-                {str(R.string.check_memory, freeMb()), "OK"}};
-        List<View> steps = new ArrayList<>();
-        for (String[] c : checks) {
-            LinearLayout r = row();
-            r.addView(text(c[0], Kido.mono, 30, Kido.INK, 0.04f), new LinearLayout.LayoutParams(Kido.px(820), -2));
-            r.addView(text(c[1], Kido.mono, 30, Kido.GREEN, 0.04f));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = Kido.px(14);
-            r.setAlpha(0f);
-            col.addView(r, lp);
-            steps.add(r);
-        }
-        TextView done = text("全系統 正常   " + str(R.string.all_nominal), Kido.condBold, 44, Kido.GREEN, 0.12f);
-        done.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-        done.setAlpha(0f);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2);
-        dlp.topMargin = Kido.px(30);
-        col.addView(done, dlp);
-        steps.add(done);
-        FrameLayout track = new FrameLayout(this);
-        track.setBackground(box(0, Kido.LINE, 2));
-        View fill = new View(this);
-        fill.setBackgroundColor(Kido.GREEN);
-        fill.setPivotX(0);
-        fill.setScaleX(0f);
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(-1, -1);
-        flp.setMargins(Kido.px(5), Kido.px(5), Kido.px(5), Kido.px(5));
-        track.addView(fill, flp);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, Kido.px(28));
-        tlp.topMargin = Kido.px(24);
-        col.addView(track, tlp);
-        TextView build = text(str(R.string.build_credit), Kido.mono, 20, Kido.DIM, 0.12f);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
-        blp.topMargin = Kido.px(22);
-        col.addView(build, blp);
-        b.addView(col, new FrameLayout.LayoutParams(Kido.px(1300), -2, Gravity.CENTER));
-        root.addView(b, root.indexOfChild(scan), match());
-        unclip(k);
-        boot = b;
-
-        for (int i = 0; i < steps.size(); i++) {
-            View s = steps.get(i);
-            b.postDelayed(() -> s.animate().alpha(1f).setDuration(120).start(), 300L + i * 170L);
-        }
-        long filled = 300L + steps.size() * 170L;
-        b.postDelayed(() -> fill.animate().scaleX(1f).setDuration(450).setInterpolator(snap).start(), filled);
-        b.postDelayed(() -> {
-            if (boot == b) beeps.boot();
-        }, filled + 450);
-        b.postDelayed(this::endBoot, filled + 1000);
-    }
-
-    private void endBoot() {
-        if (boot == null) return;
-        FrameLayout b = boot;
-        boot = null;
-        b.animate().alpha(0f).setDuration(400).withEndAction(() -> root.removeView(b)).start();
-        intro(zone);
-        log(str(R.string.log_boot));
-    }
 
     // ---------------------------------------------------------------- small helpers
 
