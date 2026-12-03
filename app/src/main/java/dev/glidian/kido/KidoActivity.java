@@ -1083,8 +1083,16 @@ public class KidoActivity extends Activity {
     private void scheduleTimelineViewPreparation() {
         if (timelinePreparationRequested) return;
         timelinePreparationRequested = true;
+        postTimelinePreparationFrame(3);
+    }
+
+    private void postTimelinePreparationFrame(int framesRemaining) {
         root.postOnAnimation(() -> {
             if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            if (framesRemaining > 1) {
+                postTimelinePreparationFrame(framesRemaining - 1);
+                return;
+            }
             long startedAt = SystemClock.elapsedRealtime();
             if (timelineView == null) buildTimeline();
             traceStartupDuration("timeline view preloaded", startedAt);
@@ -1128,7 +1136,6 @@ public class KidoActivity extends Activity {
             if (!hasFocus) return;
             calendarView.resetMonth();
             updateCalendarPlate(calendarView.getDisplayedMonth());
-            scheduleTimelineViewPreparation();
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 4) {
                 if (byKey) beeps.section();
@@ -1759,7 +1766,7 @@ public class KidoActivity extends Activity {
             return;
         }
         if (z == 4) {
-            if (calendarView != null) calendarView.intro();
+            if (calendarView != null) calendarView.intro(this::scheduleTimelineViewPreparation);
             return;
         }
         if (z == 3) {
