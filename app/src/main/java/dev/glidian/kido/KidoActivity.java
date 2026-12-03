@@ -164,6 +164,7 @@ public class KidoActivity extends Activity {
     private boolean resumed;
     private ValueAnimator alertPulse;
     private final List<String> logLines = new ArrayList<>();
+    private long startupTraceAt;
 
     private int zone = 0;
     private int plateColor = Kido.RED;
@@ -186,16 +187,32 @@ public class KidoActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        startupTraceAt = SystemClock.elapsedRealtime();
+        startupTrace("onCreate");
         Kido.scale = getResources().getDisplayMetrics().widthPixels / 1920f;
+        startupTrace("display metrics");
         Kido.loadFonts(this);
+        startupTrace("fonts loaded");
         root = new FrameLayout(this);
         root.setBackgroundColor(Kido.VOID);
         setContentView(root);
+        startupTrace("content view attached");
         prefs = getSharedPreferences("kido", MODE_PRIVATE);
         Kido.applyTheme(prefs.getInt("theme", 0));
+        startupTrace("theme loaded");
         beeps = new Beeps(prefs.getBoolean("sound", true));
+        startupTrace("beeps initialized");
         nowPlaying = new NowPlaying(this, handler, this::showNowPlaying);
+        startupTrace("Now Playing initialized");
+        root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
+                startupTrace("first pre-draw");
+                return true;
+            }
+        });
         build();
+        startupTrace("build complete");
         tvInputs = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tvInputs != null) tvInputs.registerCallback(inputWatch, handler);
         IntentFilter pf = new IntentFilter();
@@ -204,7 +221,13 @@ public class KidoActivity extends Activity {
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
+        startupTrace("receivers registered");
         maybeBoot();
+        startupTrace("onCreate complete");
+    }
+
+    private void startupTrace(String label) {
+        android.util.Log.d("KidoStartup", label + " at +" + (SystemClock.elapsedRealtime() - startupTraceAt) + "ms");
     }
 
     @Override
@@ -218,6 +241,8 @@ public class KidoActivity extends Activity {
     // ---------------------------------------------------------------- building
 
     private void build() {
+        long buildAt = SystemClock.elapsedRealtime();
+        startupTrace("build start");
         root.removeAllViews();
         favViews.clear();
         hexViews.clear();
@@ -239,6 +264,7 @@ public class KidoActivity extends Activity {
         board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(3900), Kido.px(2300)));
         List<App> apps = loadApps();
+        startupTrace("apps discovered (" + apps.size() + ") +" + (SystemClock.elapsedRealtime() - buildAt) + "ms");
         channelCount = apps.size();
         appsByPkg.clear();
         for (App a : apps) appsByPkg.put(a.pkg, a);
@@ -260,31 +286,51 @@ public class KidoActivity extends Activity {
         for (App a : favs) a.ch = String.format(Locale.ROOT, "%02d", n++);
         for (App a : rest) a.ch = String.format(Locale.ROOT, "%02d", n++);
 
+        long sectionAt = SystemClock.elapsedRealtime();
         buildMain(zone(0), favs);
+        startupTrace("main view built +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
+        sectionAt = SystemClock.elapsedRealtime();
         buildNetwork(zone(1), rest);
+        startupTrace("apps view built +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
+        sectionAt = SystemClock.elapsedRealtime();
         buildSystem(zone(2));
+        startupTrace("system view built +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
+        sectionAt = SystemClock.elapsedRealtime();
         linkEdges();
+        startupTrace("navigation links built +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
 
+        sectionAt = SystemClock.elapsedRealtime();
         buildHud();
+        startupTrace("HUD built +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
         launch = new FrameLayout(this);
         launch.setBackgroundColor(0xFF050403);
         launch.setVisibility(View.GONE);
         root.addView(launch, match());
+        sectionAt = SystemClock.elapsedRealtime();
         buildAlert();
+        startupTrace("alert built +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
         scan = new View(this);
         scan.setBackground(Backdrop.scanlines(getResources(), 0x30000000));
         root.addView(scan, match());
 
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
-        root.post(() -> intro(zone));
+        startupTrace("view tree assembled");
+        root.post(() -> {
+            startupTrace("main intro started");
+            intro(zone);
+        });
     }
 
     private List<App> loadApps() {
+        long loadAt = SystemClock.elapsedRealtime();
         PackageManager pm = getPackageManager();
         Intent probe = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        List<ResolveInfo> resolved = pm.queryIntentActivities(probe, 0);
+        startupTrace("app discovery query " + resolved.size() + " results: " + (SystemClock.elapsedRealtime() - loadAt) + "ms");
+        long lookupAt = SystemClock.elapsedRealtime();
         List<App> out = new ArrayList<>();
         List<String> hidden = Arrays.asList(Kido.HIDDEN);
-        for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
+        for (ResolveInfo ri : resolved) {
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(getPackageName()) || hidden.contains(pkg)) continue;
             Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
@@ -292,7 +338,10 @@ public class KidoActivity extends Activity {
             String label = String.valueOf(ri.loadLabel(pm));
             out.add(new App(pkg, Kido.lookFor(this, pm, ri, pkg, label), i));
         }
+        startupTrace("app launch/metadata lookups " + out.size() + ": " + (SystemClock.elapsedRealtime() - lookupAt) + "ms");
+        long sortAt = SystemClock.elapsedRealtime();
         Collections.sort(out, (a, b) -> a.look.name.compareToIgnoreCase(b.look.name));
+        startupTrace("app sort: " + (SystemClock.elapsedRealtime() - sortAt) + "ms");
         return out;
     }
 
@@ -331,6 +380,7 @@ public class KidoActivity extends Activity {
     }
 
     private void buildMain(FrameLayout z, List<App> favs) {
+        long sectionAt = SystemClock.elapsedRealtime();
         TextView tag = counter(0, str(R.string.favorites_count), favs.size());
         tag.setGravity(Gravity.END);
         place(z, tag, 1100, 376, 700, -1);
@@ -371,6 +421,7 @@ public class KidoActivity extends Activity {
         TextView right = text("アプリ " + str(R.string.zone_apps_tab) + " ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
         place(z, right, 1300, 966, 500, -1);
+        startupTrace("main content/cards/readout +" + (SystemClock.elapsedRealtime() - sectionAt) + "ms");
     }
 
     private View card(App app) {
@@ -1160,6 +1211,7 @@ public class KidoActivity extends Activity {
     /** Draws a section in: the frame traces itself, the accent bar extends and the header count runs up. */
     private void intro(int z) {
         if (zoneFrames[z] == null) return;
+        startupTrace("intro animation setup zone " + z);
         zoneFrames[z].trace(620);
         View a = zoneAccents[z];
         a.setScaleX(0f);
@@ -1170,6 +1222,11 @@ public class KidoActivity extends Activity {
         ValueAnimator count = ValueAnimator.ofInt(0, zoneTagCount[z]);
         count.setDuration(520);
         count.addUpdateListener(v -> tag.setText(String.format(Locale.ROOT, format, (int) v.getAnimatedValue())));
+        count.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                startupTrace("intro animation ended zone " + z);
+            }
+        });
         count.start();
     }
 
