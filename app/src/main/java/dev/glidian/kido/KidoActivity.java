@@ -1332,6 +1332,7 @@ public class KidoActivity extends Activity {
         plateHalo = new GlowView(this, Kido.px(60), false);
         plateHalo.setColor(Kido.withAlpha(plateColor, 0.85f));
         place(hud, plateHalo, 1120, -10, 760, 316);
+        unclip(plateHalo);
         place(hud, plate, 1180, 50, 640, 196);
 
         FrameLayout sub = new FrameLayout(this);
