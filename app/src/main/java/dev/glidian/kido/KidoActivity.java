@@ -282,7 +282,7 @@ public class KidoActivity extends Activity {
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
         traceStartup("system callbacks registered");
-        maybeBoot();
+        // maybeBoot(); // Temporarily disabled while evaluating startup without the custom boot splash.
         traceStartup("onCreate complete");
     }
 
