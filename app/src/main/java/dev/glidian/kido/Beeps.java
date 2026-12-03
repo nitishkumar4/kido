@@ -11,7 +11,7 @@ import android.media.AudioTrack;
 final class Beeps {
     private static final int RATE = 22050;
 
-    private final AudioTrack tick, section, launch, alert, boot;
+    private final AudioTrack tick, section, launch, alert;
     private boolean on;
 
     Beeps(boolean on) {
@@ -20,7 +20,6 @@ final class Beeps {
         section = track(0.09f, new float[][]{{1320, 1320, 45}, {0, 0, 25}, {1760, 1760, 60}});
         launch = track(0.09f, new float[][]{{880, 1760, 110}});
         alert = track(0.10f, new float[][]{{660, 660, 140}, {0, 0, 120}, {660, 660, 140}});
-        boot = track(0.08f, new float[][]{{1046, 1046, 60}, {1318, 1318, 60}, {1568, 1568, 140}});
     }
 
     boolean isOn() {
@@ -35,10 +34,9 @@ final class Beeps {
     void section() { play(section); }
     void launch() { play(launch); }
     void alert() { play(alert); }
-    void boot() { play(boot); }
 
     void release() {
-        for (AudioTrack t : new AudioTrack[]{tick, section, launch, alert, boot}) if (t != null) t.release();
+        for (AudioTrack t : new AudioTrack[]{tick, section, launch, alert}) if (t != null) t.release();
     }
 
     private void play(AudioTrack t) {
