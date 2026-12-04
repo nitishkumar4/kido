@@ -1329,9 +1329,9 @@ public class KidoActivity extends Activity {
                 Kido.px(20), Kido.px(38), Kido.px(1), android.util.TypedValue.COMPLEX_UNIT_PX);
         place(plate, plateEn, 30, 136, 470, -1);
         place(plate, new Stripes(this, 0x8C000000), 490, 0, 150, 196);
-        plateHalo = new GlowView(this, Kido.px(60), false);
+        plateHalo = new GlowView(this, Kido.px(60), false, false, Kido.px(180));
         plateHalo.setColor(Kido.withAlpha(plateColor, 0.85f));
-        place(hud, plateHalo, 1120, -10, 760, 316);
+        place(hud, plateHalo, 1000, -130, 1000, 556);
         unclip(plateHalo);
         place(hud, plate, 1180, 50, 640, 196);
 
