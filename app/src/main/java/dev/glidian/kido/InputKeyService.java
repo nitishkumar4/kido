@@ -34,6 +34,7 @@ public class InputKeyService extends AccessibilityService {
         }
 
         if (!isInputKey(code)) return false;
+        if (!getSharedPreferences("kido", MODE_PRIVATE).getBoolean("inputkey", false)) return false;
         if (e.getAction() == KeyEvent.ACTION_UP && e.getRepeatCount() == 0 && !e.isCanceled()) {
             if (!InputPanelActivity.closeIfOpen()) {
                 Intent i = new Intent(this, InputPanelActivity.class)
