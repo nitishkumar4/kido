@@ -94,8 +94,8 @@
     <string name="menu_auto_off">TEMA AUTOMÁTICO: OFF // TURN ON</string>
     <string name="menu_input_on">BOTÓN INPUT: SÍ // APAGAR</string>
     <string name="menu_input_off">BOTÓN INPUT: NO // ENCENDER</string>
-    <string name="menu_home_intercept_on">INTERCEPTAR BOTÓN INICIO: SÍ // APAGAR</string>
-    <string name="menu_home_intercept_off">INTERCEPTAR BOTÓN INICIO: NO // ENCENDER</string>
+    <string name="menu_home_intercept_on">KIDŌ PARA INICIO: SÍ // DESACTIVAR</string>
+    <string name="menu_home_intercept_off">KIDŌ PARA INICIO: NO // ACTIVAR</string>
     <string name="menu_theme">TEMA // %s</string>
     <string-array name="theme_names">
         <item>ESTÁNDAR</item>
@@ -113,8 +113,8 @@
 
     <string name="sound_on_toast">SONIDO ACTIVADO. MANTÉN OK EN AJUSTES PARA SILENCIAR.</string>
     <string name="sound_off_toast">SONIDO DESACTIVADO. MANTÉN OK EN AJUSTES PARA VOLVER A ACTIVARLO.</string>
-    <string name="input_on_toast">BOTÓN INPUT ENCENDIDO. EL VOLUMEN SUBE UN PASO POR PULSACIÓN.</string>
-    <string name="input_off_toast">BOTÓN INPUT APAGADO. EL VOLUMEN VUELVE A SUBIR SEGUIDO.</string>
+    <string name="input_on_toast">BOTÓN INPUT ACTIVADO. INPUT ABRE KIDŌ.</string>
+    <string name="input_off_toast">BOTÓN INPUT DESACTIVADO.</string>
     <string name="input_no_permission">FALTA EL PERMISO: pm grant dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="home_intercept_on_toast">INTERCEPCIÓN DEL BOTÓN INICIO ACTIVADA. INICIO ABRE KIDŌ.</string>
     <string name="home_intercept_off_toast">INTERCEPCIÓN DEL BOTÓN INICIO DESACTIVADA. SE RESTAURA LA ACCIÓN DEL SISTEMA.</string>
