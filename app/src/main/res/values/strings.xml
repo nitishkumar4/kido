@@ -107,9 +107,9 @@
     <string name="menu_sound_off">SOUND: OFF // TURN ON</string>
     <string name="menu_input_on">INPUT BUTTON: ON // TURN OFF</string>
     <string name="menu_input_off">INPUT BUTTON: OFF // TURN ON</string>
-    <string name="menu_home_intercept_on">INTERCEPT HOME BUTTON: ON // TURN OFF</string>
-    <string name="menu_home_intercept_off">INTERCEPT HOME BUTTON: OFF // TURN ON</string>
-    <string name="menu_home_intercept_needs_service">INTERCEPT HOME BUTTON: ON // ENABLE SERVICE</string>
+    <string name="menu_home_intercept_on">KIDŌ FOR HOME: ON // TURN OFF</string>
+    <string name="menu_home_intercept_off">KIDŌ FOR HOME: OFF // TURN ON</string>
+    <string name="menu_home_intercept_needs_service">KIDŌ FOR HOME: ON // ENABLE SERVICE</string>
     <string name="menu_theme">THEME // %s</string>
     <string-array name="theme_names">
         <item>STANDARD</item>
@@ -129,8 +129,8 @@
     <!-- Toasts in the system strip -->
     <string name="sound_on_toast">SOUND ON. HOLD OK ON SETTINGS TO MUTE.</string>
     <string name="sound_off_toast">SOUND OFF. HOLD OK ON SETTINGS TO TURN IT BACK ON.</string>
-    <string name="input_on_toast">INPUT BUTTON ON. VOLUME NOW STEPS ONCE PER PRESS.</string>
-    <string name="input_off_toast">INPUT BUTTON OFF. HOLDING VOLUME REPEATS AGAIN.</string>
+    <string name="input_on_toast">INPUT BUTTON ON. REMOTE INPUT OPENS KIDŌ.</string>
+    <string name="input_off_toast">INPUT BUTTON OFF.</string>
     <string name="input_enable_service">ENABLE KIDŌ REMOTE KEYS IN ACCESSIBILITY SETTINGS.</string>
     <string name="input_open_accessibility_settings_failed">COULD NOT OPEN ACCESSIBILITY SETTINGS. ENABLE KIDŌ REMOTE KEYS MANUALLY.</string>
     <string name="home_intercept_enable_service">ENABLE KIDŌ REMOTE KEYS IN ACCESSIBILITY SETTINGS TO INTERCEPT HOME.</string>
