@@ -2,8 +2,8 @@
 <!-- Spanish translation by Frankdu98. Each label was checked against the bundled fonts so it fits its slot. -->
 <resources>
     <string name="dream_name">KIDŌ En espera</string>
-    <string name="input_service_name">KIDŌ botón Input</string>
-    <string name="input_service_description">Abre el panel de entradas de KIDŌ con el botón Input del control. Solo atiende ese botón.</string>
+    <string name="input_service_name">KIDŌ botones del control</string>
+    <string name="input_service_description">Gestiona los botones Input e Inicio del control cuando se activan en los ajustes de KIDŌ. No lee el contenido de la pantalla.</string>
 
     <string name="date_locale">es</string>
 
@@ -94,6 +94,8 @@
     <string name="menu_auto_off">TEMA AUTOMÁTICO: OFF // TURN ON</string>
     <string name="menu_input_on">BOTÓN INPUT: SÍ // APAGAR</string>
     <string name="menu_input_off">BOTÓN INPUT: NO // ENCENDER</string>
+    <string name="menu_home_intercept_on">KIDŌ PARA INICIO: SÍ // DESACTIVAR</string>
+    <string name="menu_home_intercept_off">KIDŌ PARA INICIO: NO // ACTIVAR</string>
     <string name="menu_theme">TEMA // %s</string>
     <string-array name="theme_names">
         <item>ESTÁNDAR</item>
@@ -111,9 +113,10 @@
 
     <string name="sound_on_toast">SONIDO ACTIVADO. MANTÉN OK EN AJUSTES PARA SILENCIAR.</string>
     <string name="sound_off_toast">SONIDO DESACTIVADO. MANTÉN OK EN AJUSTES PARA VOLVER A ACTIVARLO.</string>
-    <string name="input_on_toast">BOTÓN INPUT ENCENDIDO. EL VOLUMEN SUBE UN PASO POR PULSACIÓN.</string>
-    <string name="input_off_toast">BOTÓN INPUT APAGADO. EL VOLUMEN VUELVE A SUBIR SEGUIDO.</string>
-    <string name="input_no_permission">FALTA EL PERMISO: pm grant dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="input_on_toast">BOTÓN INPUT ACTIVADO. INPUT ABRE KIDŌ.</string>
+    <string name="input_off_toast">BOTÓN INPUT DESACTIVADO.</string>
+    <string name="home_intercept_on_toast">INTERCEPCIÓN DEL BOTÓN INICIO ACTIVADA. INICIO ABRE KIDŌ.</string>
+    <string name="home_intercept_off_toast">INTERCEPCIÓN DEL BOTÓN INICIO DESACTIVADA. SE RESTAURA LA ACCIÓN DEL SISTEMA.</string>
 
     <string name="input_detected">ENTRADA DETECTADA</string>
     <string name="signal_locked">%s // SEÑAL DETECTADA</string>
@@ -135,6 +138,8 @@
     <string name="log_sound_off">SONIDO DESACTIVADO</string>
     <string name="log_input_on">BOTÓN INPUT SÍ</string>
     <string name="log_input_off">BOTÓN INPUT NO</string>
+    <string name="log_home_intercept_on">INTERCEPCIÓN INICIO ACTIVADA</string>
+    <string name="log_home_intercept_off">INTERCEPCIÓN INICIO DESACTIVADA</string>
     <string name="log_alert">ALERTA // ENTRADA DETECTADA %s</string>
 
     <string name="dream_title">EN ESPERA // KIDŌ v%s</string>

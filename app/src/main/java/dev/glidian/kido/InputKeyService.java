@@ -6,10 +6,8 @@ import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
 /**
- * Lets the remote's Input button open KIDŌ's inputs panel from anywhere, as the stock launcher did.
- * It only looks at that one button: every other key goes on untouched, and it reads no screen content.
- * It is off until the user turns it on. Trade-off: while any key filter is bound, Android stops repeating
- * a held volume key, so KIDŌ's settings menu can switch this helper off again (INPUT BUTTON).
+ * Opt-in remote key handling for the Input and Home buttons. Other keys pass through untouched.
+ * It reads no screen content. While this key filter is bound, Android may stop repeating held volume keys.
  */
 public class InputKeyService extends AccessibilityService {
     /** The keys an Input or Source button sends: TV_INPUT on the Mi TV P1 remote, MEDIA_RECORD on some Xiaomi firmware. */
@@ -22,8 +20,21 @@ public class InputKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent e) {
-        int c = e.getKeyCode();
-        if (!isInputKey(c)) return false;
+        if (e == null) return false;
+        int code = e.getKeyCode();
+
+        if (code == KeyEvent.KEYCODE_HOME) {
+            if (!getSharedPreferences("kido", MODE_PRIVATE).getBoolean("intercept_home", false)) return false;
+            if (e.getAction() == KeyEvent.ACTION_UP && e.getRepeatCount() == 0 && !e.isCanceled()) {
+                Intent i = new Intent(this, KidoActivity.class).addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(i);
+            }
+            return true;
+        }
+
+        if (!isInputKey(code)) return false;
+        if (!getSharedPreferences("kido", MODE_PRIVATE).getBoolean("inputkey", false)) return false;
         if (e.getAction() == KeyEvent.ACTION_UP && e.getRepeatCount() == 0 && !e.isCanceled()) {
             if (!InputPanelActivity.closeIfOpen()) {
                 Intent i = new Intent(this, InputPanelActivity.class)
