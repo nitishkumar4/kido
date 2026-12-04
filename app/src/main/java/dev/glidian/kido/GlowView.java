@@ -8,7 +8,7 @@ import android.graphics.RectF;
 import android.view.View;
 
 /**
- * A soft colored glow: a shape with a blurred halo, inset by the blur radius so the halo fits inside
+ * A soft colored glow: a shape with a blurred halo, inset far enough for the blur to fit inside
  * the view. It renders into its own hardware layer, so the blur is computed once and moving or fading
  * the view afterwards costs no more than any other view. Used behind focused tiles and the status block.
  */
@@ -17,18 +17,24 @@ final class GlowView extends View {
     private final RectF r = new RectF();
     private final Path hex = new Path();
     private final float radius;
+    private final float inset;
     private final boolean oval;
     private final boolean hexagon;
     private int color;
     private boolean on = true;
 
     GlowView(Context c, float radius, boolean oval) {
-        this(c, radius, oval, false);
+        this(c, radius, oval, false, radius);
     }
 
     GlowView(Context c, float radius, boolean oval, boolean hexagon) {
+        this(c, radius, oval, hexagon, radius);
+    }
+
+    GlowView(Context c, float radius, boolean oval, boolean hexagon, float inset) {
         super(c);
         this.radius = radius;
+        this.inset = inset;
         this.oval = oval;
         this.hexagon = hexagon;
         setLayerType(LAYER_TYPE_HARDWARE, null);
@@ -51,7 +57,7 @@ final class GlowView extends View {
         paint.setColor(color);
         if (on) paint.setShadowLayer(radius, 0, 0, color);
         else paint.clearShadowLayer();
-        r.set(radius, radius, getWidth() - radius, getHeight() - radius);
+        r.set(inset, inset, getWidth() - inset, getHeight() - inset);
         if (hexagon) {
             float w = r.width(), h = r.height();
             hex.reset();
