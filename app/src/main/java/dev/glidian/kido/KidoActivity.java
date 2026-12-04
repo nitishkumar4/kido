@@ -2697,6 +2697,7 @@ public class KidoActivity extends Activity {
         List<String[]> rows = new ArrayList<>();
         rows.add(new String[]{"音響", str(beeps.isOn() ? R.string.menu_sound_on : R.string.menu_sound_off), "sound"});
         rows.add(new String[]{"入力", str(inputKeyOn() ? R.string.menu_input_on : R.string.menu_input_off), "inputkey"});
+        rows.add(new String[]{"ホーム", str(homeInterceptOn() ? R.string.menu_home_intercept_on : R.string.menu_home_intercept_off), "homeintercept"});
         rows.add(new String[]{"音楽", str(prefs.getBoolean("nowplaying", false) ? R.string.menu_np_on : R.string.menu_np_off), "nowplaying"});
         rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
 
@@ -2730,6 +2731,11 @@ public class KidoActivity extends Activity {
             if (action.equals("inputkey")) {
                 closeMenu();
                 toggleInputKey();
+                return;
+            }
+            if (action.equals("homeintercept")) {
+                closeMenu();
+                toggleHomeIntercept();
                 return;
             }
             if (action.equals("nowplaying")) {
@@ -3383,32 +3389,65 @@ public class KidoActivity extends Activity {
         return new ComponentName(this, InputKeyService.class).equals(ComponentName.unflattenFromString(entry));
     }
 
-    private boolean inputKeyOn() {
+    private boolean inputServiceEnabled() {
         String list = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
         if (list != null) for (String s : list.split(":")) if (isInputService(s)) return true;
         return false;
     }
 
-    /**
-     * Switches the Input button helper on or off. With it on, Input opens the inputs panel from any app, but
-     * Android stops repeating a held volume key (it steps once per press); with it off, volume is continuous.
-     * Needs WRITE_SECURE_SETTINGS, granted once over ADB.
-     */
+    private boolean inputKeyOn() {
+        // Preserve the previous release's setting for users who already enabled the Input helper.
+        if (!prefs.contains("inputkey")) {
+            boolean legacyEnabled = !prefs.contains("intercept_home") && inputServiceEnabled();
+            prefs.edit().putBoolean("inputkey", legacyEnabled).apply();
+            return legacyEnabled;
+        }
+        return prefs.getBoolean("inputkey", false);
+    }
+
+    private boolean homeInterceptOn() {
+        return prefs.getBoolean("intercept_home", false);
+    }
+
+    /** Keep the shared key-filter service enabled while either of its two features is enabled. */
+    private void syncInputService() {
+        boolean enabled = inputKeyOn() || homeInterceptOn();
+        android.content.ContentResolver cr = getContentResolver();
+        String list = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        List<String> items = new ArrayList<>();
+        if (list != null) for (String s : list.split(":")) if (!s.isEmpty() && !isInputService(s)) items.add(s);
+        if (enabled) items.add(new ComponentName(this, InputKeyService.class).flattenToString());
+        Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, TextUtils.join(":", items));
+        Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, items.isEmpty() ? 0 : 1);
+    }
+
+    /** The Input button helper and Home interception share one lightweight key-filter service. */
     private void toggleInputKey() {
-        boolean on = !inputKeyOn();
+        boolean previous = inputKeyOn();
+        boolean on = !previous;
+        prefs.edit().putBoolean("inputkey", on).apply();
         try {
-            android.content.ContentResolver cr = getContentResolver();
-            String list = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            List<String> items = new ArrayList<>();
-            // Other services the user has on are kept exactly as they are.
-            if (list != null) for (String s : list.split(":")) if (!s.isEmpty() && !isInputService(s)) items.add(s);
-            if (on) items.add(new ComponentName(this, InputKeyService.class).flattenToString());
-            Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, TextUtils.join(":", items));
-            Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, items.isEmpty() ? 0 : 1);
+            syncInputService();
             flashToast("入力", str(on ? R.string.input_on_toast : R.string.input_off_toast));
             log(str(on ? R.string.log_input_on : R.string.log_input_off));
         } catch (SecurityException e) {
+            prefs.edit().putBoolean("inputkey", previous).apply();
             flashToast("入力", str(R.string.input_no_permission));
+        }
+    }
+
+    /** Intercepts the remote's Home key and brings KIDŌ forward instead of the system launcher. */
+    private void toggleHomeIntercept() {
+        boolean previous = homeInterceptOn();
+        boolean on = !previous;
+        prefs.edit().putBoolean("intercept_home", on).apply();
+        try {
+            syncInputService();
+            flashToast("ホーム", str(on ? R.string.home_intercept_on_toast : R.string.home_intercept_off_toast));
+            log(str(on ? R.string.log_home_intercept_on : R.string.log_home_intercept_off));
+        } catch (SecurityException e) {
+            prefs.edit().putBoolean("intercept_home", previous).apply();
+            flashToast("ホーム", str(R.string.input_no_permission));
         }
     }
 

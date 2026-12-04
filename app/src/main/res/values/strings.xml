@@ -3,8 +3,8 @@
 <resources>
     <string name="app_name" translatable="false">KIDŌ</string>
     <string name="dream_name">KIDŌ Standby</string>
-    <string name="input_service_name">KIDŌ Input button</string>
-    <string name="input_service_description">Opens KIDŌ\'s inputs panel with the remote\'s Input button. It only listens for that button.</string>
+    <string name="input_service_name">KIDŌ Remote Keys</string>
+    <string name="input_service_description">Handles the remote\'s Input and Home buttons when enabled in KIDŌ settings. It does not read screen content.</string>
 
     <!-- The language dates are written in, so they match the rest of the screen. -->
     <string name="date_locale">en</string>
@@ -107,6 +107,8 @@
     <string name="menu_sound_off">SOUND: OFF // TURN ON</string>
     <string name="menu_input_on">INPUT BUTTON: ON // TURN OFF</string>
     <string name="menu_input_off">INPUT BUTTON: OFF // TURN ON</string>
+    <string name="menu_home_intercept_on">INTERCEPT HOME BUTTON: ON // TURN OFF</string>
+    <string name="menu_home_intercept_off">INTERCEPT HOME BUTTON: OFF // TURN ON</string>
     <string name="menu_theme">THEME // %s</string>
     <string-array name="theme_names">
         <item>STANDARD</item>
@@ -129,6 +131,8 @@
     <string name="input_on_toast">INPUT BUTTON ON. VOLUME NOW STEPS ONCE PER PRESS.</string>
     <string name="input_off_toast">INPUT BUTTON OFF. HOLDING VOLUME REPEATS AGAIN.</string>
     <string name="input_no_permission">NEEDS PERMISSION: pm grant dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="home_intercept_on_toast">HOME BUTTON INTERCEPTION ON. HOME OPENS KIDŌ INSTEAD OF THE SYSTEM LAUNCHER.</string>
+    <string name="home_intercept_off_toast">HOME BUTTON INTERCEPTION OFF. THE SYSTEM HOME ACTION IS RESTORED.</string>
 
     <!-- Input alert -->
     <string name="input_detected">INPUT DETECTED</string>
@@ -151,6 +155,8 @@
     <string name="log_sound_off">SOUND OFF</string>
     <string name="log_input_on">INPUT BUTTON ON</string>
     <string name="log_input_off">INPUT BUTTON OFF</string>
+    <string name="log_home_intercept_on">HOME INTERCEPTION ON</string>
+    <string name="log_home_intercept_off">HOME INTERCEPTION OFF</string>
     <string name="log_alert">ALERT // INPUT DETECTED %s</string>
 
     <!-- Screensaver -->
