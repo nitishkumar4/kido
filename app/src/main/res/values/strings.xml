@@ -109,6 +109,7 @@
     <string name="menu_input_off">INPUT BUTTON: OFF // TURN ON</string>
     <string name="menu_home_intercept_on">INTERCEPT HOME BUTTON: ON // TURN OFF</string>
     <string name="menu_home_intercept_off">INTERCEPT HOME BUTTON: OFF // TURN ON</string>
+    <string name="menu_home_intercept_needs_service">INTERCEPT HOME BUTTON: ON // ENABLE SERVICE</string>
     <string name="menu_theme">THEME // %s</string>
     <string-array name="theme_names">
         <item>STANDARD</item>
@@ -130,7 +131,9 @@
     <string name="sound_off_toast">SOUND OFF. HOLD OK ON SETTINGS TO TURN IT BACK ON.</string>
     <string name="input_on_toast">INPUT BUTTON ON. VOLUME NOW STEPS ONCE PER PRESS.</string>
     <string name="input_off_toast">INPUT BUTTON OFF. HOLDING VOLUME REPEATS AGAIN.</string>
-    <string name="input_no_permission">NEEDS PERMISSION: pm grant dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="input_enable_service">ENABLE KIDŌ REMOTE KEYS IN ACCESSIBILITY SETTINGS.</string>
+    <string name="input_open_accessibility_settings_failed">COULD NOT OPEN ACCESSIBILITY SETTINGS. ENABLE KIDŌ REMOTE KEYS MANUALLY.</string>
+    <string name="home_intercept_enable_service">ENABLE KIDŌ REMOTE KEYS IN ACCESSIBILITY SETTINGS TO INTERCEPT HOME.</string>
     <string name="home_intercept_on_toast">HOME BUTTON INTERCEPTION ON. HOME OPENS KIDŌ INSTEAD OF THE SYSTEM LAUNCHER.</string>
     <string name="home_intercept_off_toast">HOME BUTTON INTERCEPTION OFF. THE SYSTEM HOME ACTION IS RESTORED.</string>
 
