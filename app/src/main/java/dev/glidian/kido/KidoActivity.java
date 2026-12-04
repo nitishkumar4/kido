@@ -126,13 +126,12 @@ public class KidoActivity extends Activity {
     private View musicStatusReturn;
     private MusicPlayer musicPlayer;
     private static final int REQUEST_MUSIC_PERMISSION = 7101;
-    private View glow;
     private FrameLayout plate;
     private TextView plateKanji, plateEn, subLeft, subRight, footerZone, toast;
     private View footerMark;
     private int[] musicHudVisibility;
     private String previousFooterZone;
-    private GradientDrawable plateBg, subBg, glowBg;
+    private GradientDrawable plateBg, subBg;
     private final TextView[] tabText = new TextView[7];
     private final GlowView[] zoneGlow = new GlowView[3];
     private GlowView plateHalo;
@@ -1270,14 +1269,6 @@ public class KidoActivity extends Activity {
                 new int[]{Kido.VOID, Kido.VOID, Kido.VOID, 0x00040404}));
         place(hud, mask, 0, 0, 1920, 340);
 
-        glow = new View(this);
-        glowBg = new GradientDrawable();
-        glowBg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        glowBg.setGradientRadius(Kido.px(560));
-        glowBg.setColors(new int[]{Kido.withAlpha(plateColor, 0.34f), 0x00000000});
-        glow.setBackground(glowBg);
-        place(hud, glow, 880, -320, 1300, 1000);
-
         LinearLayout lab = row();
         lab.setGravity(Gravity.BOTTOM);
         TextView jp = text("現在時刻", Kido.mincho, 30, 0xFF120800, 0);
@@ -1926,7 +1917,6 @@ public class KidoActivity extends Activity {
             plateBg.setColor(c);
             plateHalo.setColor(Kido.withAlpha(c, 0.85f));
             subBg.setStroke(Kido.px(2), c);
-            glowBg.setColors(new int[]{Kido.withAlpha(c, 0.34f), 0x00000000});
         });
         anim.start();
         plateColor = color;
