@@ -115,7 +115,6 @@
     <string name="sound_off_toast">SONIDO DESACTIVADO. MANTÉN OK EN AJUSTES PARA VOLVER A ACTIVARLO.</string>
     <string name="input_on_toast">BOTÓN INPUT ACTIVADO. INPUT ABRE KIDŌ.</string>
     <string name="input_off_toast">BOTÓN INPUT DESACTIVADO.</string>
-    <string name="input_no_permission">FALTA EL PERMISO: pm grant dev.glidian.kido android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="home_intercept_on_toast">INTERCEPCIÓN DEL BOTÓN INICIO ACTIVADA. INICIO ABRE KIDŌ.</string>
     <string name="home_intercept_off_toast">INTERCEPCIÓN DEL BOTÓN INICIO DESACTIVADA. SE RESTAURA LA ACCIÓN DEL SISTEMA.</string>
 
