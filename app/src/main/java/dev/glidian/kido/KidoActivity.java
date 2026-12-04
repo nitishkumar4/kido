@@ -2697,7 +2697,9 @@ public class KidoActivity extends Activity {
         List<String[]> rows = new ArrayList<>();
         rows.add(new String[]{"音響", str(beeps.isOn() ? R.string.menu_sound_on : R.string.menu_sound_off), "sound"});
         rows.add(new String[]{"入力", str(inputKeyOn() ? R.string.menu_input_on : R.string.menu_input_off), "inputkey"});
-        rows.add(new String[]{"ホーム", str(homeInterceptOn() ? R.string.menu_home_intercept_on : R.string.menu_home_intercept_off), "homeintercept"});
+        rows.add(new String[]{"ホーム", str(homeInterceptOn()
+                ? (inputServiceEnabled() ? R.string.menu_home_intercept_on : R.string.menu_home_intercept_needs_service)
+                : R.string.menu_home_intercept_off), "homeintercept"});
         rows.add(new String[]{"音楽", str(prefs.getBoolean("nowplaying", false) ? R.string.menu_np_on : R.string.menu_np_off), "nowplaying"});
         rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
 
@@ -3409,45 +3411,38 @@ public class KidoActivity extends Activity {
         return prefs.getBoolean("intercept_home", false);
     }
 
-    /** Keep the shared key-filter service enabled while either of its two features is enabled. */
-    private void syncInputService() {
-        boolean enabled = inputKeyOn() || homeInterceptOn();
-        android.content.ContentResolver cr = getContentResolver();
-        String list = Settings.Secure.getString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        List<String> items = new ArrayList<>();
-        if (list != null) for (String s : list.split(":")) if (!s.isEmpty() && !isInputService(s)) items.add(s);
-        if (enabled) items.add(new ComponentName(this, InputKeyService.class).flattenToString());
-        Settings.Secure.putString(cr, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, TextUtils.join(":", items));
-        Settings.Secure.putInt(cr, Settings.Secure.ACCESSIBILITY_ENABLED, items.isEmpty() ? 0 : 1);
+    /** Android requires the user to enable accessibility services in system settings. */
+    private void openInputServiceSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException e) {
+            flashToast("入力", str(R.string.input_open_accessibility_settings_failed));
+        }
     }
 
     /** The Input button helper and Home interception share one lightweight key-filter service. */
     private void toggleInputKey() {
-        boolean previous = inputKeyOn();
-        boolean on = !previous;
+        boolean on = !inputKeyOn();
         prefs.edit().putBoolean("inputkey", on).apply();
-        try {
-            syncInputService();
+        log(str(on ? R.string.log_input_on : R.string.log_input_off));
+        if (on && !inputServiceEnabled()) {
+            flashToast("入力", str(R.string.input_enable_service));
+            openInputServiceSettings();
+        } else {
             flashToast("入力", str(on ? R.string.input_on_toast : R.string.input_off_toast));
-            log(str(on ? R.string.log_input_on : R.string.log_input_off));
-        } catch (SecurityException e) {
-            prefs.edit().putBoolean("inputkey", previous).apply();
-            flashToast("入力", str(R.string.input_no_permission));
         }
     }
 
     /** Intercepts the remote's Home key and brings KIDŌ forward instead of the system launcher. */
     private void toggleHomeIntercept() {
-        boolean previous = homeInterceptOn();
-        boolean on = !previous;
+        boolean on = !homeInterceptOn();
         prefs.edit().putBoolean("intercept_home", on).apply();
-        try {
-            syncInputService();
+        log(str(on ? R.string.log_home_intercept_on : R.string.log_home_intercept_off));
+        if (on && !inputServiceEnabled()) {
+            flashToast("ホーム", str(R.string.home_intercept_enable_service));
+            openInputServiceSettings();
+        } else {
             flashToast("ホーム", str(on ? R.string.home_intercept_on_toast : R.string.home_intercept_off_toast));
-            log(str(on ? R.string.log_home_intercept_on : R.string.log_home_intercept_off));
-        } catch (SecurityException e) {
-            prefs.edit().putBoolean("intercept_home", previous).apply();
-            flashToast("ホーム", str(R.string.input_no_permission));
         }
     }
 
