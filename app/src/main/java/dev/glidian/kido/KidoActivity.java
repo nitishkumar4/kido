@@ -2697,7 +2697,7 @@ public class KidoActivity extends Activity {
         List<String[]> rows = new ArrayList<>();
         rows.add(new String[]{"音響", str(beeps.isOn() ? R.string.menu_sound_on : R.string.menu_sound_off), "sound"});
         rows.add(new String[]{"入力", str(inputKeyOn() ? R.string.menu_input_on : R.string.menu_input_off), "inputkey"});
-        rows.add(new String[]{"ホーム", str(homeInterceptOn()
+        rows.add(new String[]{"帰還", str(homeInterceptOn()
                 ? (inputServiceEnabled() ? R.string.menu_home_intercept_on : R.string.menu_home_intercept_needs_service)
                 : R.string.menu_home_intercept_off), "homeintercept"});
         rows.add(new String[]{"音楽", str(prefs.getBoolean("nowplaying", false) ? R.string.menu_np_on : R.string.menu_np_off), "nowplaying"});
