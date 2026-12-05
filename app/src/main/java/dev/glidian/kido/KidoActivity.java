@@ -1685,7 +1685,6 @@ public class KidoActivity extends Activity {
         target.setSpan(new ForegroundColorSpan(color), start, target.length(),
                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
-    }
 
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
     private void glowBehind(View v) {
