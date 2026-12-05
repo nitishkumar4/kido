@@ -566,7 +566,7 @@ final class MetroView extends FrameLayout {
 				paint.setColor(0x66FFFFFF);
 				canvas.drawCircle(cx, cy, 30, paint);
 				Line activeLine = focused();
-				if (!detailsExpanded && activeLine != null) {
+				if (!detailsExpanded && !routeFocusMode && activeLine != null) {
 					drawSelectedStationLabel(canvas, selected, activeLine, cx, cy);
 				}
 			}
@@ -728,27 +728,52 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawRouteStationNames(Canvas canvas, Line line, float cx, float cy) {
-			if (line == null) return;
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(3);
+			if (line == null || line.stations.isEmpty()) return;
+			Station origin = getSelectedStation();
+			if (origin == null) return;
+
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(15);
-			paint.setTextAlign(Paint.Align.CENTER);
-			paint.setColor(0xFF08070A);
+			paint.setTextSize(14);
+			paint.setTextAlign(Paint.Align.LEFT);
+			paint.setStrokeJoin(Paint.Join.ROUND);
+
 			for (int i = 0; i < line.stations.size(); i++) {
 				Station station = line.stations.get(i);
-				float x = cx + (float) (station.xKm - getSelectedStation().xKm) * zoom;
-				float y = cy - (float) (station.yKm - getSelectedStation().yKm) * zoom;
-				if (x < plot.left + 12 || x > plot.right - 12
-						|| y < plot.top + 12 || y > plot.bottom - 12) continue;
+				float x = cx + (float) (station.xKm - origin.xKm) * zoom;
+				float y = cy - (float) (station.yKm - origin.yKm) * zoom;
+				if (x < plot.left + 18 || x > plot.right - 18
+						|| y < plot.top + 18 || y > plot.bottom - 18) continue;
+
+				Station before = line.stations.get(Math.max(0, i - 1));
+				Station after = line.stations.get(Math.min(line.stations.size() - 1, i + 1));
+				float dx = (float) (after.xKm - before.xKm);
+				float dy = (float) -(after.yKm - before.yKm);
+				float length = (float) Math.hypot(dx, dy);
+				if (length < 0.001f) continue;
+
+				// Place every label on the same side of its local route segment,
+				// then rotate it so it clears the line instead of sitting on top of it.
+				float nx = -dy / length;
+				float ny = dx / length;
+				float labelX = x + nx * 22f;
+				float labelY = y + ny * 22f;
+				if (labelX < plot.left + 8 || labelX > plot.right - 8
+						|| labelY < plot.top + 8 || labelY > plot.bottom - 8) {
+					labelX = x - nx * 22f;
+					labelY = y - ny * 22f;
+				}
+
 				String name = station.name.toUpperCase(Locale.ROOT);
-				float baseline = y + (i % 2 == 0 ? 25 : -12);
-				canvas.drawText(name, x, baseline, paint);
+				canvas.save();
+				canvas.rotate(-45f, labelX, labelY);
+				paint.setStyle(Paint.Style.STROKE);
+				paint.setStrokeWidth(3.5f);
+				paint.setColor(0xFF08070A);
+				canvas.drawText(name, labelX, labelY, paint);
 				paint.setStyle(Paint.Style.FILL);
 				paint.setColor(i == line.selectedIndex ? WHITE : Kido.CREAM);
-				canvas.drawText(name, x, baseline, paint);
-				paint.setStyle(Paint.Style.STROKE);
-				paint.setColor(0xFF08070A);
+				canvas.drawText(name, labelX, labelY, paint);
+				canvas.restore();
 			}
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
