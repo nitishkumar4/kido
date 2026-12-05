@@ -165,7 +165,7 @@ final class MetroView extends FrameLayout {
 		controls.setSingleLine(false);
 		controls.setGravity(Gravity.CENTER);
 		controls.setLineSpacing(Kido.px(3), 1f);
-		place(controls, 500, 1008, 1000, 54);
+		place(controls, 500, 974, 1000, 54);
 
 		neighbor = label("系統  SYSTEM  ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
 		neighbor.setGravity(Gravity.END);
