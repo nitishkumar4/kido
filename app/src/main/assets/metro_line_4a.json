@@ -2,7 +2,7 @@
 	"city": "Pune",
 	"line": {
 		"id": "line_4a",
-		"name": "Yellow Line",
+		"name": "Line 4A",
 		"color": "#FFD400",
 		"direction": "Nal Stop to Manik Baug",
 		"hud_kanji": "黄色線",
