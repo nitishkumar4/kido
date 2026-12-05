@@ -405,12 +405,12 @@ final class MetroView extends FrameLayout {
 		((GradientDrawable) latitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
 		((GradientDrawable) longitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
-		controls.setText((detailsExpanded
+		String controlHint = detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: routeFocusMode
 						? "ROUTE FOCUS // LONG OK TO EXIT   LEFT/RIGHT // STATION"
-						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS")
-				+ "\nLONG OK // ROUTE FOCUS");
+						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // INFO";
+		controls.setText(routeFocusMode ? controlHint : controlHint + "\nLONG OK // ROUTE FOCUS");
 	}
 
 	private TextView createCoordinateTag(Context context) {
@@ -664,13 +664,20 @@ final class MetroView extends FrameLayout {
 			int glowColor = Kido.withAlpha(Kido.GREEN, alpha);
 			int textColor = Kido.withAlpha(Kido.LIME, Math.min(1f, 0.35f + alpha * 0.65f));
 
-			float leftTop = plot.top + 12;
+			float leftWidth = leftColumnEnd - leftColumnStart;
+			float rightWidth = rightColumnEnd - rightColumnStart;
+			float leftHeight = detailSectionHeight(next, 2, leftWidth)
+					+ detailSectionHeight(previous, 2, leftWidth);
+			float rightHeight = detailSectionHeight(station.name, 2, rightWidth)
+					+ detailSectionHeight(station.type, 3, rightWidth);
+
+			float leftTop = plot.centerY() - leftHeight / 2f;
 			leftTop = drawDetailSection(canvas, "NEXT STATION", next,
 					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
 			drawDetailSection(canvas, "PREVIOUS STATION", previous,
 					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
 
-			float rightTop = plot.top + 12;
+			float rightTop = plot.centerY() - rightHeight / 2f;
 			rightTop = drawDetailSection(canvas, "STATION NAME", station.name,
 					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true);
 			drawDetailSection(canvas, "STATION TYPE", station.type,
@@ -678,6 +685,26 @@ final class MetroView extends FrameLayout {
 
 			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
+		}
+
+		private float detailSectionHeight(String value, int maxLines, float available) {
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(25);
+			String remaining = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+			if (remaining.isEmpty()) remaining = "UNAVAILABLE";
+			int lines = 0;
+			while (!remaining.isEmpty() && lines < maxLines) {
+				int count = paint.breakText(remaining, true, available, null);
+				if (count <= 0) break;
+				int end = count;
+				if (count < remaining.length()) {
+					int space = remaining.lastIndexOf(' ', count);
+					if (space > 0) end = space;
+				}
+				remaining = remaining.substring(end).trim();
+				lines++;
+			}
+			return 54 + 29 * lines;
 		}
 
 		private float drawDetailSection(Canvas canvas, String heading, String value,
