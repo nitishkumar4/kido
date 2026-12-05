@@ -410,7 +410,7 @@ final class MetroView extends FrameLayout {
 				: routeFocusMode
 						? "ROUTE FOCUS // LONG OK TO EXIT   LEFT/RIGHT // STATION"
 						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS")
-				+ "\\nLONG OK // ROUTE FOCUS");
+				+ "\nLONG OK // ROUTE FOCUS");
 	}
 
 	private TextView createCoordinateTag(Context context) {
