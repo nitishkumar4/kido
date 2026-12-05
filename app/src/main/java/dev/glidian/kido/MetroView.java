@@ -283,7 +283,10 @@ final class MetroView extends FrameLayout {
 
 	String getLineName() {
 		Line line = focused();
-		return line != null ? line.name.toUpperCase(Locale.ROOT) : "METRO";
+		if (line == null) return "METRO";
+		return line.colorName.isEmpty()
+				? line.name.toUpperCase(Locale.ROOT)
+				: line.colorName.toUpperCase(Locale.ROOT) + " LINE";
 	}
 
 	int getLineColor() {
