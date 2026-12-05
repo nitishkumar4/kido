@@ -1671,7 +1671,7 @@ public class KidoActivity extends Activity {
             appendSystemPart(message, "CONFIGURATION", Kido.CREAM);
             appendSystemPart(message, "   MODULE ", Kido.DIM);
             appendSystemPart(message, "SETTINGS", Kido.GREEN);
-            appendSystemPart(message, "  //  STATUS ", Kido.DIM);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
             appendSystemPart(message, "READY", Kido.CREAM);
         }
         toast.setText(message);
