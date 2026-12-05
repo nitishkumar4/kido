@@ -201,6 +201,7 @@ public class KidoActivity extends Activity {
     // HDMI ports by input id: the port's own label ("HDMI 1"), its number, and the views that show the device on it.
     private final Map<String, String> inputPortLabel = new HashMap<>();
     private final Map<String, Integer> inputPortNo = new HashMap<>();
+    private final Map<String, String> inputArcType = new HashMap<>();
     private final Map<String, TextView> inputNameViews = new HashMap<>();
     private final Map<String, TextView> inputPortViews = new HashMap<>();
     private final Map<String, String[]> inputStatus = new HashMap<>();
@@ -362,6 +363,7 @@ public class KidoActivity extends Activity {
         inputLabels.clear();
         inputPortLabel.clear();
         inputPortNo.clear();
+        inputArcType.clear();
         inputNameViews.clear();
         inputPortViews.clear();
         inputStatus.clear();
@@ -872,6 +874,9 @@ public class KidoActivity extends Activity {
             for (TvInputInfo info : inputs) {
                 long inputStartedAt = SystemClock.elapsedRealtime();
                 String label = "HDMI " + port;
+                String tvPortLabel = nameOf(info, true);
+                String arcType = tvPortLabel != null && tvPortLabel.contains("EARC") ? "eARC"
+                        : tvPortLabel != null && tvPortLabel.contains("ARC") ? "ARC" : null;
                 stageStartedAt = SystemClock.elapsedRealtime();
                 String cec = cecDeviceOn(tim, info.getId());
                 long cecLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
@@ -879,6 +884,7 @@ public class KidoActivity extends Activity {
                         || cec != null;
                 inputPortLabel.put(info.getId(), label);
                 inputPortNo.put(info.getId(), port);
+                if (arcType != null) inputArcType.put(info.getId(), arcType);
                 cecSeen.put(info.getId(), cec);
                 entries.add(new String[]{label, String.valueOf(port), str(R.string.port_n, port),
                         str(linked ? R.string.linked : R.string.empty), info.getId()});
@@ -1650,6 +1656,11 @@ public class KidoActivity extends Activity {
             appendSystemPart(message, linked ? "ACTIVE" : "EMPTY", linked ? Kido.GREEN : Kido.AMBER);
             appendSystemPart(message, "   TYPE ", Kido.DIM);
             appendSystemPart(message, String.format(Locale.ROOT, "HDMI %02d", port), Kido.CREAM);
+            String arcType = inputArcType.get(status[4]);
+            if (arcType != null) {
+                appendSystemPart(message, "   AUDIO RETURN ", Kido.DIM);
+                appendSystemPart(message, arcType, Kido.GREEN);
+            }
             appendSystemPart(message, "   STATUS ", Kido.DIM);
             appendSystemPart(message, device != null && !device.trim().isEmpty()
                     ? "DEVICE LINKED" : linked ? "SIGNAL DETECTED" : "NO DEVICE DETECTED",
