@@ -734,15 +734,14 @@ final class MetroView extends FrameLayout {
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(14);
-			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setStrokeJoin(Paint.Join.ROUND);
 
 			for (int i = 0; i < line.stations.size(); i++) {
 				Station station = line.stations.get(i);
 				float x = cx + (float) (station.xKm - origin.xKm) * zoom;
 				float y = cy - (float) (station.yKm - origin.yKm) * zoom;
-				if (x < plot.left + 18 || x > plot.right - 18
-						|| y < plot.top + 18 || y > plot.bottom - 18) continue;
+				if (x < plot.left + 24 || x > plot.right - 24
+						|| y < plot.top + 24 || y > plot.bottom - 24) continue;
 
 				Station before = line.stations.get(Math.max(0, i - 1));
 				Station after = line.stations.get(Math.min(line.stations.size() - 1, i + 1));
@@ -751,29 +750,32 @@ final class MetroView extends FrameLayout {
 				float length = (float) Math.hypot(dx, dy);
 				if (length < 0.001f) continue;
 
-				// Place every label on the same side of its local route segment,
-				// then rotate it so it clears the line instead of sitting on top of it.
-				float nx = -dy / length;
-				float ny = dx / length;
-				float labelX = x + nx * 22f;
-				float labelY = y + ny * 22f;
-				if (labelX < plot.left + 8 || labelX > plot.right - 8
-						|| labelY < plot.top + 8 || labelY > plot.bottom - 8) {
-					labelX = x - nx * 22f;
-					labelY = y - ny * 22f;
-				}
+				// Keep text horizontal, alternate sides of each station, and lift it
+				// slightly perpendicular to the route so the path stays unobstructed.
+				float normalY = dx / length;
+				float labelY = y + (normalY >= 0 ? 1f : -1f) * 18f;
+				boolean rightSide = (i % 2) == 0;
+				float labelX = x + (rightSide ? 13f : -13f);
+				if (labelY < plot.top + 14 || labelY > plot.bottom - 8) labelY = y;
+				if (rightSide && labelX > plot.right - 12) rightSide = false;
+				else if (!rightSide && labelX < plot.left + 12) rightSide = true;
+				labelX = x + (rightSide ? 13f : -13f);
 
 				String name = station.name.toUpperCase(Locale.ROOT);
-				canvas.save();
-				canvas.rotate(-45f, labelX, labelY);
+				paint.setTextAlign(rightSide ? Paint.Align.LEFT : Paint.Align.RIGHT);
+				float available = rightSide ? plot.right - labelX - 8 : labelX - plot.left - 8;
+				if (available < 24) continue;
+				while (paint.measureText(name) > available && name.length() > 4) {
+					name = name.substring(0, name.length() - 2) + "…";
+				}
+
 				paint.setStyle(Paint.Style.STROKE);
-				paint.setStrokeWidth(3.5f);
+				paint.setStrokeWidth(3f);
 				paint.setColor(0xFF08070A);
 				canvas.drawText(name, labelX, labelY, paint);
 				paint.setStyle(Paint.Style.FILL);
 				paint.setColor(i == line.selectedIndex ? WHITE : Kido.CREAM);
 				canvas.drawText(name, labelX, labelY, paint);
-				canvas.restore();
 			}
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
