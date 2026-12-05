@@ -385,7 +385,7 @@ final class MetroView extends FrameLayout {
 	private void hideDetails() {
 		detailsOverlay.animate().cancel();
 		detailsOverlay.setVisibility(View.GONE);
-		mapCanvas.fadeOutStationType();
+		mapCanvas.stopStationTypeReveal();
 	}
 
 	private void hideDetailsImmediately() {
@@ -578,12 +578,7 @@ final class MetroView extends FrameLayout {
 			drawLineIdentity(canvas);
 			drawCompass(canvas);
 			drawScale(canvas);
-			if (detailsExpanded || detailsAnimatingOut) {
-				canvas.save();
-				canvas.translate(typeGlitchX, 0f);
-				drawStationCallouts(canvas);
-				canvas.restore();
-			}
+			if (detailsExpanded) drawStationCallouts(canvas);
 			canvas.restore();
 		}
 
@@ -628,63 +623,28 @@ final class MetroView extends FrameLayout {
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
-		private float typeGlow = 1f;
-		private float typeGlitchX;
 		private ValueAnimator typeAnimator;
-		private boolean detailsAnimatingOut;
+		private int typeRevealCount;
 
 		void revealStationType() {
 			if (typeAnimator != null) typeAnimator.cancel();
-			detailsAnimatingOut = false;
-			typeGlow = 0f;
-			typeGlitchX = 0f;
-			typeAnimator = ValueAnimator.ofFloat(0f, 1f);
-			typeAnimator.setDuration(320);
-			typeAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
-			typeAnimator.addUpdateListener(animation -> {
-				float progress = (float) animation.getAnimatedValue();
-				if (progress < 0.12f) {
-					typeGlow = 0.12f;
-					typeGlitchX = -5f;
-				} else if (progress < 0.24f) {
-					typeGlow = 1f;
-					typeGlitchX = 3f;
-				} else if (progress < 0.36f) {
-					typeGlow = 0.28f;
-					typeGlitchX = -3f;
-				} else if (progress < 0.50f) {
-					typeGlow = 0.92f;
-					typeGlitchX = 2f;
-				} else if (progress < 0.62f) {
-					typeGlow = 0.42f;
-					typeGlitchX = -1f;
-				} else {
-					typeGlow = 1f;
-					typeGlitchX = 0f;
-				}
-				invalidate();
-			});
-			typeAnimator.start();
-		}
+			Line line = focused();
+			Station station = getSelectedStation();
+			if (line == null || station == null) return;
 
-		void fadeOutStationType() {
-			if (typeAnimator != null) typeAnimator.cancel();
-			detailsAnimatingOut = true;
-			typeAnimator = ValueAnimator.ofFloat(typeGlow, 0f);
-			typeAnimator.setDuration(100);
+			int total = stationDetailCharacterCount();
+			typeRevealCount = 0;
+			typeAnimator = ValueAnimator.ofInt(0, total);
+			typeAnimator.setDuration(Math.max(250, total * 14L));
 			typeAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
 			typeAnimator.addUpdateListener(animation -> {
-				typeGlow = (float) animation.getAnimatedValue();
-				typeGlitchX = typeGlow > 0.5f ? 3f : 0f;
+				typeRevealCount = (int) animation.getAnimatedValue();
 				invalidate();
 			});
 			typeAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
 				@Override
 				public void onAnimationEnd(android.animation.Animator animation) {
 					if (typeAnimator == animation) typeAnimator = null;
-					detailsAnimatingOut = false;
-					typeGlitchX = 0f;
-					invalidate();
 				}
 			});
 			typeAnimator.start();
@@ -695,9 +655,28 @@ final class MetroView extends FrameLayout {
 				typeAnimator.cancel();
 				typeAnimator = null;
 			}
-			detailsAnimatingOut = false;
-			typeGlow = 1f;
+			typeRevealCount = 0;
 			invalidate();
+		}
+
+		private String detailValue(String value) {
+			String result = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+			return result.isEmpty() ? "UNAVAILABLE" : result;
+		}
+
+		private int stationDetailCharacterCount() {
+			Line line = focused();
+			Station station = getSelectedStation();
+			if (line == null || station == null) return 0;
+			int index = line.selectedIndex;
+			String next = index < line.stations.size() - 1
+					? line.stations.get(index + 1).name : "TERMINAL STATION";
+			String previous = index > 0
+					? line.stations.get(index - 1).name : "TERMINAL STATION";
+			return "NEXT STATION".length() + detailValue(next).length()
+					+ "PREVIOUS STATION".length() + detailValue(previous).length()
+					+ "STATION NAME".length() + detailValue(station.name).length()
+					+ "STATION TYPE".length() + detailValue(station.type).length();
 		}
 
 		private void drawStationCallouts(Canvas canvas) {
@@ -715,9 +694,9 @@ final class MetroView extends FrameLayout {
 			float leftColumnEnd = 760;
 			float rightColumnStart = 1240;
 			float rightColumnEnd = plot.right - 72;
-			float alpha = Math.max(0.02f, Math.min(1f, typeGlow));
-			int glowColor = Kido.withAlpha(Kido.GREEN, alpha);
-			int textColor = Kido.withAlpha(Kido.LIME, alpha);
+			int glowColor = Kido.GREEN;
+			int textColor = Kido.LIME;
+			int[] revealBudget = {typeRevealCount};
 
 			float leftWidth = leftColumnEnd - leftColumnStart;
 			float rightWidth = rightColumnEnd - rightColumnStart;
@@ -728,15 +707,15 @@ final class MetroView extends FrameLayout {
 
 			float leftTop = plot.centerY() - leftHeight / 2f + 30;
 			leftTop = drawDetailSection(canvas, "NEXT STATION", next,
-					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
+					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false, revealBudget);
 			drawDetailSection(canvas, "PREVIOUS STATION", previous,
 					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
 
 			float rightTop = plot.centerY() - rightHeight / 2f + 30;
 			rightTop = drawDetailSection(canvas, "STATION NAME", station.name,
-					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true);
+					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true, revealBudget);
 			drawDetailSection(canvas, "STATION TYPE", station.type,
-					rightColumnStart, rightColumnEnd, rightTop, 3, glowColor, textColor, true);
+					rightColumnStart, rightColumnEnd, rightTop, 3, glowColor, textColor, true, revealBudget);
 
 			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
@@ -764,23 +743,29 @@ final class MetroView extends FrameLayout {
 
 		private float drawDetailSection(Canvas canvas, String heading, String value,
 				float left, float right, float top, int maxLines, int glowColor, int textColor,
-				boolean alignRight) {
+				boolean alignRight, int[] revealBudget) {
 			float textX = alignRight ? right : left;
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
 			paint.setTextAlign(alignRight ? Paint.Align.RIGHT : Paint.Align.LEFT);
 			paint.setTextSize(15);
 			paint.setColor(glowColor);
-			paint.setShadowLayer(5 + typeGlow * 18, 0, 0, glowColor);
-			canvas.drawText(heading, textX, top + 14, paint);
+			paint.setShadowLayer(5, 0, 0, glowColor);
+			int headingLength = Math.min(heading.length(), revealBudget[0]);
+			revealBudget[0] -= headingLength;
+			if (headingLength > 0) {
+				canvas.drawText(heading.substring(0, headingLength), textX, top + 14, paint);
+			}
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(30);
 			paint.setColor(textColor);
-			paint.setShadowLayer(8 + typeGlow * 24, 0, 0, glowColor);
+			paint.setShadowLayer(8, 0, 0, glowColor);
 
-			String remaining = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
-			if (remaining.isEmpty()) remaining = "UNAVAILABLE";
+			String fullValue = detailValue(value);
+			int visibleLength = Math.min(fullValue.length(), revealBudget[0]);
+			revealBudget[0] -= visibleLength;
+			String remaining = fullValue.substring(0, visibleLength);
 			ArrayList<String> wrapped = new ArrayList<>();
 			float available = right - left;
 			while (!remaining.isEmpty() && wrapped.size() < maxLines) {
