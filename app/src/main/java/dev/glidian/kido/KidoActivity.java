@@ -869,12 +869,16 @@ public class KidoActivity extends Activity {
                 if (parent == null || !hdmiIds.contains(parent)) inputs.add(info);
             }
             traceStartupDuration("system HDMI input filtering (" + inputs.size() + ")", stageStartedAt);
-            // Keep the TV input service's port order; labels are assigned sequentially below.
+            // Use the physical port number embedded in the TV-provided label, not list order.
+            Collections.sort(inputs, (a, b) -> Integer.compare(
+                    hdmiPortNumber(nameOf(a, true), Integer.MAX_VALUE),
+                    hdmiPortNumber(nameOf(b, true), Integer.MAX_VALUE)));
             int port = 1;
             for (TvInputInfo info : inputs) {
                 long inputStartedAt = SystemClock.elapsedRealtime();
-                String label = "HDMI " + port;
                 String tvPortLabel = nameOf(info, true);
+                int physicalPort = hdmiPortNumber(tvPortLabel, port);
+                String label = "HDMI " + physicalPort;
                 String arcType = tvPortLabel != null && tvPortLabel.contains("EARC") ? "eARC"
                         : tvPortLabel != null && tvPortLabel.contains("ARC") ? "ARC" : null;
                 stageStartedAt = SystemClock.elapsedRealtime();
@@ -883,7 +887,7 @@ public class KidoActivity extends Activity {
                 boolean linked = tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED
                         || cec != null;
                 inputPortLabel.put(info.getId(), label);
-                inputPortNo.put(info.getId(), port);
+                inputPortNo.put(info.getId(), physicalPort);
                 if (arcType != null) inputArcType.put(info.getId(), arcType);
                 cecSeen.put(info.getId(), cec);
                 entries.add(new String[]{label, String.valueOf(port), str(R.string.port_n, port),
@@ -1656,15 +1660,15 @@ public class KidoActivity extends Activity {
             appendSystemPart(message, linked ? "ACTIVE" : "EMPTY", linked ? Kido.GREEN : Kido.AMBER);
             appendSystemPart(message, "   TYPE ", Kido.DIM);
             appendSystemPart(message, String.format(Locale.ROOT, "HDMI %02d", port), Kido.CREAM);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
+            appendSystemPart(message, device != null && !device.trim().isEmpty()
+                    ? "DEVICE LINKED" : linked ? "SIGNAL DETECTED" : "NO DEVICE DETECTED",
+                    linked ? Kido.GREEN : Kido.AMBER);
             String arcType = inputArcType.get(status[4]);
             if (arcType != null) {
                 appendSystemPart(message, "   AUDIO RETURN ", Kido.DIM);
                 appendSystemPart(message, arcType, Kido.GREEN);
             }
-            appendSystemPart(message, "   STATUS ", Kido.DIM);
-            appendSystemPart(message, device != null && !device.trim().isEmpty()
-                    ? "DEVICE LINKED" : linked ? "SIGNAL DETECTED" : "NO DEVICE DETECTED",
-                    linked ? Kido.GREEN : Kido.AMBER);
             if (device != null && !device.trim().isEmpty()) {
                 appendSystemPart(message, "   DEVICE ", Kido.DIM);
                 appendSystemPart(message, device.trim().toUpperCase(Locale.ROOT), Kido.CREAM);
@@ -3679,6 +3683,24 @@ public class KidoActivity extends Activity {
                     + ", result " + (result != null ? result : "none"));
         }
         return result;
+    }
+
+    /** Extracts the physical HDMI port number from the TV's existing input label. */
+    private int hdmiPortNumber(String label, int fallback) {
+        if (label == null) return fallback;
+        String upper = label.toUpperCase(Locale.ROOT);
+        int hdmi = upper.indexOf("HDMI");
+        if (hdmi < 0) return fallback;
+        int i = hdmi + 4;
+        while (i < upper.length() && !Character.isDigit(upper.charAt(i))) i++;
+        if (i == upper.length()) return fallback;
+        int end = i;
+        while (end < upper.length() && Character.isDigit(upper.charAt(end))) end++;
+        try {
+            return Integer.parseInt(upper.substring(i, end));
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private String nameOf(TvInputInfo info, boolean orLabel) {
