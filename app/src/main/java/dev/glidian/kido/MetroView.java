@@ -162,10 +162,10 @@ final class MetroView extends FrameLayout {
 
 		controls = label("LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS",
 				Kido.mono, 18, Kido.DIM, 0.02f);
-		controls.setSingleLine(true);
-		controls.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(controls, 500, 966, 1000, 34);
+		controls.setSingleLine(false);
 		controls.setGravity(Gravity.CENTER);
+		controls.setLineSpacing(Kido.px(3), 1f);
+		place(controls, 500, 918, 1000, 54);
 
 		neighbor = label("系統  SYSTEM  ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
 		neighbor.setGravity(Gravity.END);
