@@ -707,7 +707,7 @@ final class MetroView extends FrameLayout {
 			leftTop = drawDetailSection(canvas, "NEXT STATION", next,
 					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false, revealBudget);
 			drawDetailSection(canvas, "PREVIOUS STATION", previous,
-					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
+					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false, revealBudget);
 
 			float rightTop = plot.centerY() - rightHeight / 2f + 30;
 			rightTop = drawDetailSection(canvas, "STATION NAME", station.name,
