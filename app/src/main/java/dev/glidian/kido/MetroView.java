@@ -385,7 +385,7 @@ final class MetroView extends FrameLayout {
 	private void hideDetails() {
 		detailsOverlay.animate().cancel();
 		detailsOverlay.setVisibility(View.GONE);
-		mapCanvas.stopStationTypeReveal();
+		mapCanvas.fadeOutStationType();
 	}
 
 	private void hideDetailsImmediately() {
@@ -578,7 +578,7 @@ final class MetroView extends FrameLayout {
 			drawLineIdentity(canvas);
 			drawCompass(canvas);
 			drawScale(canvas);
-			if (detailsExpanded) drawStationCallouts(canvas);
+			if (detailsExpanded || detailsAnimatingOut) drawStationCallouts(canvas);
 			canvas.restore();
 		}
 
@@ -625,16 +625,39 @@ final class MetroView extends FrameLayout {
 
 		private float typeGlow = 1f;
 		private ValueAnimator typeAnimator;
+		private boolean detailsAnimatingOut;
 
 		void revealStationType() {
 			if (typeAnimator != null) typeAnimator.cancel();
+			detailsAnimatingOut = false;
 			typeGlow = 0f;
-			typeAnimator = ValueAnimator.ofFloat(0.02f, 0.08f, 0.01f, 0.42f,
-					0.12f, 0.78f, 0.48f, 1f);
-			typeAnimator.setDuration(920);
+			typeAnimator = ValueAnimator.ofFloat(0f, 1f);
+			typeAnimator.setDuration(140);
+			typeAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
 			typeAnimator.addUpdateListener(animation -> {
 				typeGlow = (float) animation.getAnimatedValue();
 				invalidate();
+			});
+			typeAnimator.start();
+		}
+
+		void fadeOutStationType() {
+			if (typeAnimator != null) typeAnimator.cancel();
+			detailsAnimatingOut = true;
+			typeAnimator = ValueAnimator.ofFloat(typeGlow, 0f);
+			typeAnimator.setDuration(90);
+			typeAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+			typeAnimator.addUpdateListener(animation -> {
+				typeGlow = (float) animation.getAnimatedValue();
+				invalidate();
+			});
+			typeAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+				@Override
+				public void onAnimationEnd(android.animation.Animator animation) {
+					if (typeAnimator == animation) typeAnimator = null;
+					detailsAnimatingOut = false;
+					invalidate();
+				}
 			});
 			typeAnimator.start();
 		}
@@ -644,6 +667,7 @@ final class MetroView extends FrameLayout {
 				typeAnimator.cancel();
 				typeAnimator = null;
 			}
+			detailsAnimatingOut = false;
 			typeGlow = 1f;
 			invalidate();
 		}
@@ -665,7 +689,7 @@ final class MetroView extends FrameLayout {
 			float rightColumnEnd = plot.right - 72;
 			float alpha = Math.max(0.02f, Math.min(1f, typeGlow));
 			int glowColor = Kido.withAlpha(Kido.GREEN, alpha);
-			int textColor = Kido.withAlpha(Kido.LIME, Math.min(1f, 0.35f + alpha * 0.65f));
+			int textColor = Kido.withAlpha(Kido.LIME, alpha);
 
 			float leftWidth = leftColumnEnd - leftColumnStart;
 			float rightWidth = rightColumnEnd - rightColumnStart;
