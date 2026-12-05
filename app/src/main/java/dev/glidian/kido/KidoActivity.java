@@ -367,7 +367,7 @@ public class KidoActivity extends Activity {
         menu = null;
 
         board = new FrameLayout(this);
-        board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
+        board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.09f)));
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
         List<App> apps = loadApps();
         channelCount = apps.size();
