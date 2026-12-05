@@ -890,7 +890,7 @@ public class KidoActivity extends Activity {
                 inputPortNo.put(info.getId(), physicalPort);
                 if (arcType != null) inputArcType.put(info.getId(), arcType);
                 cecSeen.put(info.getId(), cec);
-                entries.add(new String[]{label, String.valueOf(port), str(R.string.port_n, port),
+                entries.add(new String[]{label, String.valueOf(physicalPort), str(R.string.port_n, physicalPort),
                         str(linked ? R.string.linked : R.string.empty), info.getId()});
                 android.util.Log.d("KidoStartup", "system HDMI [" + label + "] CEC lookup " + cecLookupMs
                         + "ms, total " + (SystemClock.elapsedRealtime() - inputStartedAt) + "ms");
