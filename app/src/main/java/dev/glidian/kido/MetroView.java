@@ -405,11 +405,12 @@ final class MetroView extends FrameLayout {
 		((GradientDrawable) latitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
 		((GradientDrawable) longitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
-		controls.setText(detailsExpanded
+		controls.setText((detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: routeFocusMode
 						? "ROUTE FOCUS // LONG OK TO EXIT   LEFT/RIGHT // STATION"
-						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS");
+						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS")
+				+ "\\nLONG OK // ROUTE FOCUS");
 	}
 
 	private TextView createCoordinateTag(Context context) {
