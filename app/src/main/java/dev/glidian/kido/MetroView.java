@@ -98,6 +98,7 @@ final class MetroView extends FrameLayout {
 	private int focusedLine;
 	private float zoom = 112f;
 	private boolean detailsExpanded;
+	private boolean routeFocusMode;
 
 	MetroView(Context context) {
 		super(context);
@@ -242,6 +243,21 @@ final class MetroView extends FrameLayout {
 	void zoomOut() {
 		zoom = Math.max(48f, zoom / 1.22f);
 		mapCanvas.invalidate();
+	}
+
+	boolean toggleRouteFocusMode() {
+		routeFocusMode = !routeFocusMode;
+		if (routeFocusMode && detailsExpanded) {
+			detailsExpanded = false;
+			hideDetailsImmediately();
+		}
+		updateReadout();
+		mapCanvas.invalidate();
+		return routeFocusMode;
+	}
+
+	boolean isRouteFocusMode() {
+		return routeFocusMode;
 	}
 
 	boolean isDetailsExpanded() {
@@ -391,7 +407,9 @@ final class MetroView extends FrameLayout {
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		controls.setText(detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
-				: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS");
+				: routeFocusMode
+						? "ROUTE FOCUS // LONG OK TO EXIT   LEFT/RIGHT // STATION"
+						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS");
 	}
 
 	private TextView createCoordinateTag(Context context) {
@@ -487,6 +505,12 @@ final class MetroView extends FrameLayout {
 				canvas.drawLine(plot.left, y, plot.right, y, paint);
 			}
 
+			if (routeFocusMode) {
+				paint.setStyle(Paint.Style.FILL);
+				paint.setColor(0xA0000000);
+				canvas.drawRect(plot, paint);
+			}
+
 			Station selected = getSelectedStation();
 			if (selected != null) {
 				float cx = plot.centerX();
@@ -498,7 +522,9 @@ final class MetroView extends FrameLayout {
 					paint.setStyle(Paint.Style.STROKE);
 					paint.setStrokeWidth(active ? 7 : 4);
 					paint.setStrokeCap(Paint.Cap.ROUND);
-					paint.setColor(active ? line.color : (line.color & 0x00FFFFFF) | 0x99000000);
+					paint.setColor(active ? line.color : routeFocusMode
+							? (line.color & 0x00FFFFFF) | 0x33000000
+							: (line.color & 0x00FFFFFF) | 0x99000000);
 					for (int i = 0; i < line.stations.size() - 1; i++) {
 						Station a = line.stations.get(i), b = line.stations.get(i + 1);
 						float x1 = cx + (float) (a.xKm - selected.xKm) * zoom;
@@ -521,6 +547,7 @@ final class MetroView extends FrameLayout {
 						boolean interchange = !station.interchangeId.isEmpty();
 						paint.setStyle(Paint.Style.FILL);
 						paint.setColor(active ? WHITE : activeLine ? line.color
+								: routeFocusMode ? interchange ? 0x44D8C7E8 : 0x337D7480
 								: interchange ? 0xFFD8C7E8 : 0x887D7480);
 						canvas.drawCircle(x, y, active ? 11 : interchange ? 7 : activeLine ? 6 : 4, paint);
 						if (active) {
@@ -531,6 +558,7 @@ final class MetroView extends FrameLayout {
 						}
 					}
 				}
+				if (routeFocusMode) drawRouteStationNames(canvas, focused(), cx, cy);
 				drawMapLabels(canvas, selected, cx, cy);
 
 				paint.setStyle(Paint.Style.STROKE);
@@ -560,7 +588,7 @@ final class MetroView extends FrameLayout {
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(15);
 			paint.setTextAlign(Paint.Align.CENTER);
-			paint.setColor(Kido.withAlpha(Kido.CREAM, 0.42f));
+			paint.setColor(Kido.withAlpha(Kido.CREAM, routeFocusMode ? 0.16f : 0.42f));
 			paint.setShadowLayer(3, 0, 1, 0xDD000000);
 
 			for (MapLabel label : mapLabels) {
@@ -696,6 +724,32 @@ final class MetroView extends FrameLayout {
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(line.color);
 			canvas.drawText(name, cx, cy + 58, paint);
+			paint.setTextAlign(Paint.Align.LEFT);
+		}
+
+		private void drawRouteStationNames(Canvas canvas, Line line, float cx, float cy) {
+			if (line == null) return;
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(3);
+			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+			paint.setTextSize(15);
+			paint.setTextAlign(Paint.Align.CENTER);
+			paint.setColor(0xFF08070A);
+			for (int i = 0; i < line.stations.size(); i++) {
+				Station station = line.stations.get(i);
+				float x = cx + (float) (station.xKm - getSelectedStation().xKm) * zoom;
+				float y = cy - (float) (station.yKm - getSelectedStation().yKm) * zoom;
+				if (x < plot.left + 12 || x > plot.right - 12
+						|| y < plot.top + 12 || y > plot.bottom - 12) continue;
+				String name = station.name.toUpperCase(Locale.ROOT);
+				float baseline = y + (i % 2 == 0 ? 25 : -12);
+				canvas.drawText(name, x, baseline, paint);
+				paint.setStyle(Paint.Style.FILL);
+				paint.setColor(i == line.selectedIndex ? WHITE : Kido.CREAM);
+				canvas.drawText(name, x, baseline, paint);
+				paint.setStyle(Paint.Style.STROKE);
+				paint.setColor(0xFF08070A);
+			}
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
 
