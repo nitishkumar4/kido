@@ -936,7 +936,7 @@ public class KidoActivity extends Activity {
 
             final String inputId = e[4];
             final int idx = i;
-            String[] status = {kanji, en, e[0] + " // " + e[2], e[3]};
+            String[] status = {kanji, en, e[0] + " // " + e[2], e[3], inputId};
             if (inputId != null) {
                 inputMeta.put(inputId, mr);
                 inputLabels.put(inputId, e[0]);
@@ -981,6 +981,8 @@ public class KidoActivity extends Activity {
         strip.setBackground(box(Kido.PANEL, Kido.LINE, 2));
         strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
         toast = text("待機中   " + str(R.string.system_hint), Kido.mono, 25, Kido.INK, 0);
+        toast.setSingleLine(true);
+        toast.setEllipsize(TextUtils.TruncateAt.END);
         strip.addView(toast);
         place(z, strip, 122, 830, 1676, 74);
         place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
@@ -1564,6 +1566,7 @@ public class KidoActivity extends Activity {
     private void focused(View v) {
         lastFocused = v;
         Item item = (Item) v.getTag();
+        if (item.zone == 2) updateSystemInfo(item);
         if (item.zone == 1 && appVisualsDirty) applyPreparedAppLooks();
         hiveMoved = item.zone == 1 && item.app != null && scrollHive(item.row, true);
         if (item.zone != 3) glowBehind(v);
@@ -1622,6 +1625,19 @@ public class KidoActivity extends Activity {
             int color = item.status[0].equals("入力") ? 0xFFB46CFF : item.status[0].equals("通信") ? Kido.GREEN : Kido.AMBER;
             setStatus(item.status[0], item.status[1], item.status[2], item.status[3], color);
         }
+    }
+
+    /** Keeps the System readout tied to the card that currently owns focus. */
+    private void updateSystemInfo(Item item) {
+        if (toast == null || item == null || item.zone != 2 || item.status == null) return;
+        String[] status = item.status;
+        String detail = status[2] + " // " + status[3];
+        if (status.length > 4 && status[4] != null) {
+            String device = cecSeen.get(status[4]);
+            if (device != null && !device.trim().isEmpty()) detail += " // " + device;
+            else if (status[3].equals(str(R.string.empty))) detail += " // NO DEVICE DETECTED";
+        }
+        toast.setText(status[0] + " // " + status[1] + "     " + detail);
     }
 
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
@@ -3574,6 +3590,10 @@ public class KidoActivity extends Activity {
                 st[3] = state;
             }
             inputLabels.put(id, shown);
+        }
+        if (lastFocused != null && lastFocused.getTag() instanceof Item) {
+            Item focusedItem = (Item) lastFocused.getTag();
+            if (focusedItem.zone == 2) updateSystemInfo(focusedItem);
         }
         if (alertInput != null && alert != null && alert.getVisibility() == View.VISIBLE) {
             alertDetail.setText(str(R.string.signal_locked, inputLabels.get(alertInput)));
