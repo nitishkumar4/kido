@@ -1637,16 +1637,54 @@ public class KidoActivity extends Activity {
     private void updateSystemInfo(Item item) {
         if (toast == null || item == null || item.zone != 2 || item.status == null) return;
         String[] status = item.status;
-        String detail = status[2] + " // " + status[3];
-        if (status.length > 4 && status[4] != null) {
+        SpannableStringBuilder message = new SpannableStringBuilder();
+        boolean isInput = status.length > 4 && status[4] != null;
+        if (isInput) {
+            int port = inputPortNo.containsKey(status[4]) ? inputPortNo.get(status[4]) : 0;
             String device = cecSeen.get(status[4]);
-            if (device != null && !device.trim().isEmpty()) detail += " // " + device;
-            else if (status[3].equals(str(R.string.empty))) detail += " // NO DEVICE DETECTED";
+            boolean linked = !status[3].equals(str(R.string.empty));
+            appendSystemPart(message, "PORT ", Kido.DIM);
+            appendSystemPart(message, String.format(Locale.ROOT, "%02d", port), Kido.CREAM);
+            appendSystemPart(message, "  //  SLOT ", Kido.DIM);
+            appendSystemPart(message, linked ? "ACTIVE" : "EMPTY", linked ? Kido.GREEN : Kido.AMBER);
+            appendSystemPart(message, "  //  TYPE ", Kido.DIM);
+            appendSystemPart(message, String.format(Locale.ROOT, "HDMI %02d", port), Kido.CREAM);
+            appendSystemPart(message, "  //  STATUS ", Kido.DIM);
+            appendSystemPart(message, device != null && !device.trim().isEmpty()
+                    ? "DEVICE LINKED" : linked ? "SIGNAL DETECTED" : "NO DEVICE DETECTED",
+                    linked ? Kido.GREEN : Kido.AMBER);
+            if (device != null && !device.trim().isEmpty()) {
+                appendSystemPart(message, "  //  DEVICE ", Kido.DIM);
+                appendSystemPart(message, device.trim().toUpperCase(Locale.ROOT), Kido.CREAM);
+            }
+        } else if (status[1].equals(str(R.string.wireless))) {
+            appendSystemPart(message, "SYSTEM ", Kido.DIM);
+            appendSystemPart(message, "WIRELESS", Kido.CREAM);
+            appendSystemPart(message, "  //  ACCESS ", Kido.DIM);
+            appendSystemPart(message, "LOCATION-FREE", Kido.GREEN);
+            appendSystemPart(message, "  //  STATUS ", Kido.DIM);
+            appendSystemPart(message, onWifi ? "RADIO ENABLED" : "DISCONNECTED",
+                    onWifi ? Kido.GREEN : Kido.AMBER);
+        } else {
+            appendSystemPart(message, "SYSTEM ", Kido.DIM);
+            appendSystemPart(message, "CONFIGURATION", Kido.CREAM);
+            appendSystemPart(message, "  //  MODULE ", Kido.DIM);
+            appendSystemPart(message, "SETTINGS", Kido.GREEN);
+            appendSystemPart(message, "  //  STATUS ", Kido.DIM);
+            appendSystemPart(message, "READY", Kido.CREAM);
         }
-        toast.setText(status[0] + " // " + status[1] + "     " + detail);
-        String action = status.length > 4 && status[4] != null ? "SWITCH INPUT"
+        toast.setText(message);
+        String action = isInput ? "SWITCH INPUT"
                 : status[1].equals(str(R.string.wireless)) ? "OPEN WI-FI" : "OPEN SETTINGS";
         systemOkDescription.setText(action);
+    }
+
+    private void appendSystemPart(SpannableStringBuilder target, String value, int color) {
+        int start = target.length();
+        target.append(value);
+        target.setSpan(new ForegroundColorSpan(color), start, target.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
     }
 
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
