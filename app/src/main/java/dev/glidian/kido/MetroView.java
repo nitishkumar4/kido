@@ -662,7 +662,7 @@ final class MetroView extends FrameLayout {
 			int glowColor = Kido.withAlpha(Kido.GREEN, alpha);
 			int textColor = Kido.withAlpha(Kido.LIME, Math.min(1f, 0.35f + alpha * 0.65f));
 
-			float top = plot.top + 24;
+			float top = plot.top + 12;
 			top = drawDetailSection(canvas, "STATION NAME", station.name,
 					left, right, top, 2, glowColor, textColor);
 			top = drawDetailSection(canvas, "STATION TYPE", station.type,
