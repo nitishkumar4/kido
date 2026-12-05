@@ -156,6 +156,7 @@ public class KidoActivity extends Activity {
     private final int[] zoneTagCount = new int[3];
 
     private TextView readCh, readName;
+    private TextView systemOkDescription;
     private PillsView readPills, detailPills;
     private TextView detailHead, detailRate;
     private final List<TextView> linkRows = new ArrayList<>();
@@ -983,7 +984,12 @@ public class KidoActivity extends Activity {
         toast = text("待機中   " + str(R.string.system_hint), Kido.mono, 25, Kido.INK, 0);
         toast.setSingleLine(true);
         toast.setEllipsize(TextUtils.TruncateAt.END);
-        strip.addView(toast);
+        strip.addView(toast, new LinearLayout.LayoutParams(0, -2, 1f));
+        strip.addView(text("OK ", Kido.mono, 25, Kido.DIM, 0));
+        systemOkDescription = text("", Kido.mono, 25, Kido.INK, 0);
+        systemOkDescription.setSingleLine(true);
+        systemOkDescription.setGravity(Gravity.END);
+        strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
         place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
         TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
@@ -1638,6 +1644,9 @@ public class KidoActivity extends Activity {
             else if (status[3].equals(str(R.string.empty))) detail += " // NO DEVICE DETECTED";
         }
         toast.setText(status[0] + " // " + status[1] + "     " + detail);
+        String action = status.length > 4 && status[4] != null ? "SWITCH INPUT"
+                : status[1].equals(str(R.string.wireless)) ? "OPEN WI-FI" : "OPEN SETTINGS";
+        systemOkDescription.setText(action);
     }
 
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
