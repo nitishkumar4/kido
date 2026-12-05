@@ -749,7 +749,8 @@ final class MetroView extends FrameLayout {
 			paint.setTextSize(15);
 			paint.setColor(glowColor);
 			paint.setShadowLayer(5, 0, 0, glowColor);
-			if (revealBudget[0] >= 0) {
+			boolean sectionActive = revealBudget[0] >= 0;
+			if (sectionActive) {
 				canvas.drawText(heading, textX, top + 14, paint);
 			}
 
@@ -759,8 +760,12 @@ final class MetroView extends FrameLayout {
 			paint.setShadowLayer(8, 0, 0, glowColor);
 
 			String fullValue = detailValue(value);
-			int visibleLength = Math.min(fullValue.length(), revealBudget[0]);
-			revealBudget[0] -= visibleLength;
+			int visibleLength = sectionActive
+					? Math.min(fullValue.length(), revealBudget[0]) : 0;
+			if (sectionActive) {
+				revealBudget[0] -= visibleLength;
+				if (visibleLength < fullValue.length()) revealBudget[0] = -1;
+			}
 			String remaining = fullValue.substring(0, visibleLength);
 			ArrayList<String> wrapped = new ArrayList<>();
 			float available = right - left;
