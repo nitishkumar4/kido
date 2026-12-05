@@ -673,10 +673,8 @@ final class MetroView extends FrameLayout {
 					? line.stations.get(index + 1).name : "TERMINAL STATION";
 			String previous = index > 0
 					? line.stations.get(index - 1).name : "TERMINAL STATION";
-			return "NEXT STATION".length() + detailValue(next).length()
-					+ "PREVIOUS STATION".length() + detailValue(previous).length()
-					+ "STATION NAME".length() + detailValue(station.name).length()
-					+ "STATION TYPE".length() + detailValue(station.type).length();
+			return detailValue(next).length() + detailValue(previous).length()
+					+ detailValue(station.name).length() + detailValue(station.type).length();
 		}
 
 		private void drawStationCallouts(Canvas canvas) {
@@ -696,7 +694,6 @@ final class MetroView extends FrameLayout {
 			float rightColumnEnd = plot.right - 72;
 			int glowColor = Kido.GREEN;
 			int textColor = Kido.LIME;
-			int[] revealBudget = {typeRevealCount};
 
 			float leftWidth = leftColumnEnd - leftColumnStart;
 			float rightWidth = rightColumnEnd - rightColumnStart;
@@ -707,15 +704,15 @@ final class MetroView extends FrameLayout {
 
 			float leftTop = plot.centerY() - leftHeight / 2f + 30;
 			leftTop = drawDetailSection(canvas, "NEXT STATION", next,
-					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false, revealBudget);
+					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
 			drawDetailSection(canvas, "PREVIOUS STATION", previous,
-					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false, revealBudget);
+					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
 
 			float rightTop = plot.centerY() - rightHeight / 2f + 30;
 			rightTop = drawDetailSection(canvas, "STATION NAME", station.name,
-					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true, revealBudget);
+					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true);
 			drawDetailSection(canvas, "STATION TYPE", station.type,
-					rightColumnStart, rightColumnEnd, rightTop, 3, glowColor, textColor, true, revealBudget);
+					rightColumnStart, rightColumnEnd, rightTop, 3, glowColor, textColor, true);
 
 			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
@@ -743,7 +740,7 @@ final class MetroView extends FrameLayout {
 
 		private float drawDetailSection(Canvas canvas, String heading, String value,
 				float left, float right, float top, int maxLines, int glowColor, int textColor,
-				boolean alignRight, int[] revealBudget) {
+				boolean alignRight) {
 			float textX = alignRight ? right : left;
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
@@ -751,11 +748,7 @@ final class MetroView extends FrameLayout {
 			paint.setTextSize(15);
 			paint.setColor(glowColor);
 			paint.setShadowLayer(5, 0, 0, glowColor);
-			int headingLength = Math.min(heading.length(), revealBudget[0]);
-			revealBudget[0] -= headingLength;
-			if (headingLength > 0) {
-				canvas.drawText(heading.substring(0, headingLength), textX, top + 14, paint);
-			}
+			canvas.drawText(heading, textX, top + 14, paint);
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(30);
@@ -763,8 +756,7 @@ final class MetroView extends FrameLayout {
 			paint.setShadowLayer(8, 0, 0, glowColor);
 
 			String fullValue = detailValue(value);
-			int visibleLength = Math.min(fullValue.length(), revealBudget[0]);
-			revealBudget[0] -= visibleLength;
+			int visibleLength = Math.min(fullValue.length(), typeRevealCount);
 			String remaining = fullValue.substring(0, visibleLength);
 			ArrayList<String> wrapped = new ArrayList<>();
 			float available = right - left;
