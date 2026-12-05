@@ -694,6 +694,7 @@ final class MetroView extends FrameLayout {
 			float rightColumnEnd = plot.right - 72;
 			int glowColor = Kido.GREEN;
 			int textColor = Kido.LIME;
+			int[] revealBudget = {typeRevealCount};
 
 			float leftWidth = leftColumnEnd - leftColumnStart;
 			float rightWidth = rightColumnEnd - rightColumnStart;
@@ -704,15 +705,15 @@ final class MetroView extends FrameLayout {
 
 			float leftTop = plot.centerY() - leftHeight / 2f + 30;
 			leftTop = drawDetailSection(canvas, "NEXT STATION", next,
-					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
+					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false, revealBudget);
 			drawDetailSection(canvas, "PREVIOUS STATION", previous,
 					leftColumnStart, leftColumnEnd, leftTop, 2, glowColor, textColor, false);
 
 			float rightTop = plot.centerY() - rightHeight / 2f + 30;
 			rightTop = drawDetailSection(canvas, "STATION NAME", station.name,
-					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true);
+					rightColumnStart, rightColumnEnd, rightTop, 2, glowColor, textColor, true, revealBudget);
 			drawDetailSection(canvas, "STATION TYPE", station.type,
-					rightColumnStart, rightColumnEnd, rightTop, 3, glowColor, textColor, true);
+					rightColumnStart, rightColumnEnd, rightTop, 3, glowColor, textColor, true, revealBudget);
 
 			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
@@ -740,7 +741,7 @@ final class MetroView extends FrameLayout {
 
 		private float drawDetailSection(Canvas canvas, String heading, String value,
 				float left, float right, float top, int maxLines, int glowColor, int textColor,
-				boolean alignRight) {
+				boolean alignRight, int[] revealBudget) {
 			float textX = alignRight ? right : left;
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
@@ -756,7 +757,8 @@ final class MetroView extends FrameLayout {
 			paint.setShadowLayer(8, 0, 0, glowColor);
 
 			String fullValue = detailValue(value);
-			int visibleLength = Math.min(fullValue.length(), typeRevealCount);
+			int visibleLength = Math.min(fullValue.length(), revealBudget[0]);
+			revealBudget[0] -= visibleLength;
 			String remaining = fullValue.substring(0, visibleLength);
 			ArrayList<String> wrapped = new ArrayList<>();
 			float available = right - left;
