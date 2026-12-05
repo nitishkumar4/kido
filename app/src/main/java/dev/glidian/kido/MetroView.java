@@ -646,37 +646,56 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawStationCallouts(Canvas canvas) {
+			Line line = focused();
 			Station station = getSelectedStation();
-			if (station == null) return;
+			if (station == null || line == null) return;
 
-			String type = station.type == null ? "" : station.type.trim().toUpperCase(Locale.ROOT);
-			if (type.isEmpty()) return;
+			int index = line.selectedIndex;
+			String next = index < line.stations.size() - 1
+					? line.stations.get(index + 1).name : "TERMINAL STATION";
+			String previous = index > 0
+					? line.stations.get(index - 1).name : "TERMINAL STATION";
 
-			// Bare phosphor typography: no dossier, panel, border, or connector.
-			float x = 1240;
+			float left = 1240;
 			float right = plot.right - 72;
-			float centerY = plot.centerY();
 			float alpha = Math.max(0.02f, Math.min(1f, typeGlow));
 			int glowColor = Kido.withAlpha(Kido.GREEN, alpha);
 			int textColor = Kido.withAlpha(Kido.LIME, Math.min(1f, 0.35f + alpha * 0.65f));
 
+			float top = plot.top + 24;
+			top = drawDetailSection(canvas, "STATION NAME", station.name,
+					left, right, top, 2, glowColor, textColor);
+			top = drawDetailSection(canvas, "STATION TYPE", station.type,
+					left, right, top, 3, glowColor, textColor);
+			top = drawDetailSection(canvas, "NEXT STATION", next,
+					left, right, top, 2, glowColor, textColor);
+			drawDetailSection(canvas, "PREVIOUS STATION", previous,
+					left, right, top, 2, glowColor, textColor);
+
+			paint.clearShadowLayer();
+			paint.setTextAlign(Paint.Align.LEFT);
+		}
+
+		private float drawDetailSection(Canvas canvas, String heading, String value,
+				float left, float right, float top, int maxLines, int glowColor, int textColor) {
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.RIGHT);
-			paint.setTextSize(15);
+			paint.setTextSize(13);
 			paint.setColor(glowColor);
-			paint.setShadowLayer(5 + alpha * 18, 0, 0, glowColor);
-			canvas.drawText("STATION TYPE", right, centerY - 24, paint);
+			paint.setShadowLayer(5 + typeGlow * 18, 0, 0, glowColor);
+			canvas.drawText(heading, right, top + 14, paint);
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(30);
+			paint.setTextSize(25);
 			paint.setColor(textColor);
-			paint.setShadowLayer(8 + alpha * 24, 0, 0, glowColor);
+			paint.setShadowLayer(8 + typeGlow * 24, 0, 0, glowColor);
 
-			float available = right - x;
+			String remaining = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+			if (remaining.isEmpty()) remaining = "UNAVAILABLE";
 			ArrayList<String> wrapped = new ArrayList<>();
-			String remaining = type;
-			while (!remaining.isEmpty() && wrapped.size() < 4) {
+			float available = right - left;
+			while (!remaining.isEmpty() && wrapped.size() < maxLines) {
 				int count = paint.breakText(remaining, true, available, null);
 				if (count <= 0) break;
 				int end = count;
@@ -695,13 +714,13 @@ final class MetroView extends FrameLayout {
 				}
 				wrapped.set(lastIndex, last + "…");
 			}
-			float baseline = centerY + 20;
+
+			float baseline = top + 45;
 			for (String row : wrapped) {
 				canvas.drawText(row, right, baseline, paint);
-				baseline += 38;
+				baseline += 29;
 			}
-			paint.clearShadowLayer();
-			paint.setTextAlign(Paint.Align.LEFT);
+			return baseline + 9;
 		}
 
 		private void drawSelectedStationLabel(Canvas canvas, Station station, Line line,
