@@ -2,7 +2,7 @@
 	"city": "Pune",
 	"line": {
 		"id": "line_1",
-		"name": "Purple Line",
+		"name": "Line 1",
 		"color": "#9B5DE5",
 		"direction": "Bhakti Shakti to Katraj",
 		"hud_kanji": "紫色線",

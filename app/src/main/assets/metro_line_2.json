@@ -2,7 +2,7 @@
 	"city": "Pune",
 	"line": {
 		"id": "line_2",
-		"name": "Aqua Line",
+		"name": "Line 2",
 		"color": "#00B8D9",
 		"direction": "Chandni Chowk to Vitthalwadi",
 		"hud_kanji": "水色線",

@@ -2,7 +2,7 @@
 	"city": "Pune",
 	"line": {
 		"id": "line_3",
-		"name": "Pink Line",
+		"name": "Line 3",
 		"color": "#E91E8F",
 		"direction": "Maan to District Court",
 		"hud_kanji": "桃色線",
