@@ -689,7 +689,7 @@ final class MetroView extends FrameLayout {
 
 		private float detailSectionHeight(String value, int maxLines, float available) {
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(25);
+			paint.setTextSize(30);
 			String remaining = value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
 			if (remaining.isEmpty()) remaining = "UNAVAILABLE";
 			int lines = 0;
@@ -704,7 +704,7 @@ final class MetroView extends FrameLayout {
 				remaining = remaining.substring(end).trim();
 				lines++;
 			}
-			return 54 + 29 * lines;
+			return 54 + 38 * lines;
 		}
 
 		private float drawDetailSection(Canvas canvas, String heading, String value,
@@ -714,13 +714,13 @@ final class MetroView extends FrameLayout {
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
 			paint.setTextAlign(alignRight ? Paint.Align.RIGHT : Paint.Align.LEFT);
-			paint.setTextSize(13);
+			paint.setTextSize(15);
 			paint.setColor(glowColor);
 			paint.setShadowLayer(5 + typeGlow * 18, 0, 0, glowColor);
 			canvas.drawText(heading, textX, top + 14, paint);
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
-			paint.setTextSize(25);
+			paint.setTextSize(30);
 			paint.setColor(textColor);
 			paint.setShadowLayer(8 + typeGlow * 24, 0, 0, glowColor);
 
@@ -751,7 +751,7 @@ final class MetroView extends FrameLayout {
 			float baseline = top + 45;
 			for (String row : wrapped) {
 				canvas.drawText(row, textX, baseline, paint);
-				baseline += 29;
+				baseline += 38;
 			}
 			return baseline + 9;
 		}
