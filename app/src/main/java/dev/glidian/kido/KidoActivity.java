@@ -100,6 +100,7 @@ public class KidoActivity extends Activity {
     private long startupStartedAt;
     private boolean startupMainIntroPending = true;
     private boolean startupWifiLogged;
+    private boolean wifiConnected;
     private boolean startupUpdatedLogged;
     private final PathInterpolator snap = new PathInterpolator(0.77f, 0f, 0.18f, 1f);
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
@@ -156,6 +157,7 @@ public class KidoActivity extends Activity {
     private final int[] zoneTagCount = new int[3];
 
     private TextView readCh, readName;
+    private TextView systemOkDescription;
     private PillsView readPills, detailPills;
     private TextView detailHead, detailRate;
     private final List<TextView> linkRows = new ArrayList<>();
@@ -199,6 +201,7 @@ public class KidoActivity extends Activity {
     // HDMI ports by input id: the port's own label ("HDMI 1"), its number, and the views that show the device on it.
     private final Map<String, String> inputPortLabel = new HashMap<>();
     private final Map<String, Integer> inputPortNo = new HashMap<>();
+    private final Map<String, String> inputArcType = new HashMap<>();
     private final Map<String, TextView> inputNameViews = new HashMap<>();
     private final Map<String, TextView> inputPortViews = new HashMap<>();
     private final Map<String, String[]> inputStatus = new HashMap<>();
@@ -360,6 +363,7 @@ public class KidoActivity extends Activity {
         inputLabels.clear();
         inputPortLabel.clear();
         inputPortNo.clear();
+        inputArcType.clear();
         inputNameViews.clear();
         inputPortViews.clear();
         inputStatus.clear();
@@ -865,20 +869,28 @@ public class KidoActivity extends Activity {
                 if (parent == null || !hdmiIds.contains(parent)) inputs.add(info);
             }
             traceStartupDuration("system HDMI input filtering (" + inputs.size() + ")", stageStartedAt);
-            // Keep the TV input service's port order; labels are assigned sequentially below.
+            // Use the physical port number embedded in the TV-provided label, not list order.
+            Collections.sort(inputs, (a, b) -> Integer.compare(
+                    hdmiPortNumber(nameOf(a, true), Integer.MAX_VALUE),
+                    hdmiPortNumber(nameOf(b, true), Integer.MAX_VALUE)));
             int port = 1;
             for (TvInputInfo info : inputs) {
                 long inputStartedAt = SystemClock.elapsedRealtime();
-                String label = "HDMI " + port;
+                String tvPortLabel = nameOf(info, true);
+                int physicalPort = hdmiPortNumber(tvPortLabel, port);
+                String label = "HDMI " + physicalPort;
+                String arcType = tvPortLabel != null && tvPortLabel.contains("EARC") ? "eARC"
+                        : tvPortLabel != null && tvPortLabel.contains("ARC") ? "ARC" : null;
                 stageStartedAt = SystemClock.elapsedRealtime();
                 String cec = cecDeviceOn(tim, info.getId());
                 long cecLookupMs = SystemClock.elapsedRealtime() - stageStartedAt;
                 boolean linked = tim.getInputState(info.getId()) == TvInputManager.INPUT_STATE_CONNECTED
                         || cec != null;
                 inputPortLabel.put(info.getId(), label);
-                inputPortNo.put(info.getId(), port);
+                inputPortNo.put(info.getId(), physicalPort);
+                if (arcType != null) inputArcType.put(info.getId(), arcType);
                 cecSeen.put(info.getId(), cec);
-                entries.add(new String[]{label, String.valueOf(port), str(R.string.port_n, port),
+                entries.add(new String[]{label, String.valueOf(physicalPort), str(R.string.port_n, physicalPort),
                         str(linked ? R.string.linked : R.string.empty), info.getId()});
                 android.util.Log.d("KidoStartup", "system HDMI [" + label + "] CEC lookup " + cecLookupMs
                         + "ms, total " + (SystemClock.elapsedRealtime() - inputStartedAt) + "ms");
@@ -983,7 +995,12 @@ public class KidoActivity extends Activity {
         toast = text("待機中   " + str(R.string.system_hint), Kido.mono, 25, Kido.INK, 0);
         toast.setSingleLine(true);
         toast.setEllipsize(TextUtils.TruncateAt.END);
-        strip.addView(toast);
+        strip.addView(toast, new LinearLayout.LayoutParams(0, -2, 1f));
+        strip.addView(text("OK ", Kido.mono, 25, Kido.DIM, 0));
+        systemOkDescription = text("", Kido.mono, 25, Kido.INK, 0);
+        systemOkDescription.setSingleLine(true);
+        systemOkDescription.setGravity(Gravity.END);
+        strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
         place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
         TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
@@ -1631,13 +1648,58 @@ public class KidoActivity extends Activity {
     private void updateSystemInfo(Item item) {
         if (toast == null || item == null || item.zone != 2 || item.status == null) return;
         String[] status = item.status;
-        String detail = status[2] + " // " + status[3];
-        if (status.length > 4 && status[4] != null) {
+        SpannableStringBuilder message = new SpannableStringBuilder();
+        boolean isInput = status.length > 4 && status[4] != null;
+        if (isInput) {
+            int port = inputPortNo.containsKey(status[4]) ? inputPortNo.get(status[4]) : 0;
             String device = cecSeen.get(status[4]);
-            if (device != null && !device.trim().isEmpty()) detail += " // " + device;
-            else if (status[3].equals(str(R.string.empty))) detail += " // NO DEVICE DETECTED";
+            boolean linked = !status[3].equals(str(R.string.empty));
+            appendSystemPart(message, "PORT ", Kido.DIM);
+            appendSystemPart(message, String.format(Locale.ROOT, "%02d", port), Kido.CREAM);
+            appendSystemPart(message, "   SLOT ", Kido.DIM);
+            appendSystemPart(message, linked ? "ACTIVE" : "EMPTY", linked ? Kido.GREEN : Kido.AMBER);
+            appendSystemPart(message, "   TYPE ", Kido.DIM);
+            appendSystemPart(message, String.format(Locale.ROOT, "HDMI %02d", port), Kido.CREAM);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
+            appendSystemPart(message, device != null && !device.trim().isEmpty()
+                    ? "DEVICE LINKED" : linked ? "SIGNAL DETECTED" : "NO DEVICE DETECTED",
+                    linked ? Kido.GREEN : Kido.AMBER);
+            String arcType = inputArcType.get(status[4]);
+            if (arcType != null) {
+                appendSystemPart(message, "   AUDIO RETURN ", Kido.DIM);
+                appendSystemPart(message, arcType, Kido.GREEN);
+            }
+            if (device != null && !device.trim().isEmpty()) {
+                appendSystemPart(message, "   DEVICE ", Kido.DIM);
+                appendSystemPart(message, device.trim().toUpperCase(Locale.ROOT), Kido.CREAM);
+            }
+        } else if (status[1].equals(str(R.string.wireless))) {
+            appendSystemPart(message, "SYSTEM ", Kido.DIM);
+            appendSystemPart(message, "WIRELESS", Kido.CREAM);
+            appendSystemPart(message, "   ACCESS ", Kido.DIM);
+            appendSystemPart(message, "LOCATION-FREE", Kido.GREEN);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
+            appendSystemPart(message, wifiConnected ? "RADIO ACTIVE" : "RADIO OFFLINE",
+                    wifiConnected ? Kido.GREEN : Kido.AMBER);
+        } else {
+            appendSystemPart(message, "SYSTEM ", Kido.DIM);
+            appendSystemPart(message, "CONFIGURATION", Kido.CREAM);
+            appendSystemPart(message, "   MODULE ", Kido.DIM);
+            appendSystemPart(message, "SETTINGS", Kido.GREEN);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
+            appendSystemPart(message, "READY", Kido.CREAM);
         }
-        toast.setText(status[0] + " // " + status[1] + "     " + detail);
+        toast.setText(message);
+        String action = isInput ? "SWITCH INPUT"
+                : status[1].equals(str(R.string.wireless)) ? "OPEN WI-FI" : "OPEN SETTINGS";
+        systemOkDescription.setText(action);
+    }
+
+    private void appendSystemPart(SpannableStringBuilder target, String value, int color) {
+        int start = target.length();
+        target.append(value);
+        target.setSpan(new ForegroundColorSpan(color), start, target.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
@@ -3363,6 +3425,7 @@ public class KidoActivity extends Activity {
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
         // Checked by transport: Android hides the Wi-Fi network id from apps without location access.
         boolean onWifi = caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        wifiConnected = onWifi;
         WifiInfo info = onWifi && wm != null ? wm.getConnectionInfo() : null;
         String quality;
         if (info != null && info.getRssi() > -127) {
@@ -3620,6 +3683,24 @@ public class KidoActivity extends Activity {
                     + ", result " + (result != null ? result : "none"));
         }
         return result;
+    }
+
+    /** Extracts the physical HDMI port number from the TV's existing input label. */
+    private int hdmiPortNumber(String label, int fallback) {
+        if (label == null) return fallback;
+        String upper = label.toUpperCase(Locale.ROOT);
+        int hdmi = upper.indexOf("HDMI");
+        if (hdmi < 0) return fallback;
+        int i = hdmi + 4;
+        while (i < upper.length() && !Character.isDigit(upper.charAt(i))) i++;
+        if (i == upper.length()) return fallback;
+        int end = i;
+        while (end < upper.length() && Character.isDigit(upper.charAt(end))) end++;
+        try {
+            return Integer.parseInt(upper.substring(i, end));
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private String nameOf(TvInputInfo info, boolean orLabel) {
