@@ -578,7 +578,12 @@ final class MetroView extends FrameLayout {
 			drawLineIdentity(canvas);
 			drawCompass(canvas);
 			drawScale(canvas);
-			if (detailsExpanded || detailsAnimatingOut) drawStationCallouts(canvas);
+			if (detailsExpanded || detailsAnimatingOut) {
+				canvas.save();
+				canvas.translate(typeGlitchX, 0f);
+				drawStationCallouts(canvas);
+				canvas.restore();
+			}
 			canvas.restore();
 		}
 
@@ -624,6 +629,7 @@ final class MetroView extends FrameLayout {
 		}
 
 		private float typeGlow = 1f;
+		private float typeGlitchX;
 		private ValueAnimator typeAnimator;
 		private boolean detailsAnimatingOut;
 
@@ -631,11 +637,31 @@ final class MetroView extends FrameLayout {
 			if (typeAnimator != null) typeAnimator.cancel();
 			detailsAnimatingOut = false;
 			typeGlow = 0f;
+			typeGlitchX = 0f;
 			typeAnimator = ValueAnimator.ofFloat(0f, 1f);
-			typeAnimator.setDuration(140);
-			typeAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+			typeAnimator.setDuration(320);
+			typeAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
 			typeAnimator.addUpdateListener(animation -> {
-				typeGlow = (float) animation.getAnimatedValue();
+				float progress = (float) animation.getAnimatedValue();
+				if (progress < 0.12f) {
+					typeGlow = 0.12f;
+					typeGlitchX = -5f;
+				} else if (progress < 0.24f) {
+					typeGlow = 1f;
+					typeGlitchX = 3f;
+				} else if (progress < 0.36f) {
+					typeGlow = 0.28f;
+					typeGlitchX = -3f;
+				} else if (progress < 0.50f) {
+					typeGlow = 0.92f;
+					typeGlitchX = 2f;
+				} else if (progress < 0.62f) {
+					typeGlow = 0.42f;
+					typeGlitchX = -1f;
+				} else {
+					typeGlow = 1f;
+					typeGlitchX = 0f;
+				}
 				invalidate();
 			});
 			typeAnimator.start();
@@ -645,10 +671,11 @@ final class MetroView extends FrameLayout {
 			if (typeAnimator != null) typeAnimator.cancel();
 			detailsAnimatingOut = true;
 			typeAnimator = ValueAnimator.ofFloat(typeGlow, 0f);
-			typeAnimator.setDuration(90);
-			typeAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+			typeAnimator.setDuration(100);
+			typeAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
 			typeAnimator.addUpdateListener(animation -> {
 				typeGlow = (float) animation.getAnimatedValue();
+				typeGlitchX = typeGlow > 0.5f ? 3f : 0f;
 				invalidate();
 			});
 			typeAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
@@ -656,6 +683,7 @@ final class MetroView extends FrameLayout {
 				public void onAnimationEnd(android.animation.Animator animation) {
 					if (typeAnimator == animation) typeAnimator = null;
 					detailsAnimatingOut = false;
+					typeGlitchX = 0f;
 					invalidate();
 				}
 			});
