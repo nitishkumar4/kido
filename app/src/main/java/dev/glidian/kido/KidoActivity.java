@@ -2140,7 +2140,7 @@ public class KidoActivity extends Activity {
                     metroView.toggleRouteFocusMode();
                     beeps.tick();
                 } else if (up) {
-                    if (!metroOkLongPressHandled) {
+                    if (!metroOkLongPressHandled && !metroView.isRouteFocusMode()) {
                         metroView.toggleDetails();
                         beeps.tick();
                     }
