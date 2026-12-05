@@ -142,6 +142,7 @@ public class KidoActivity extends Activity {
     private boolean appsChanged;
     private boolean mainOrderChanged;
     private boolean holding;
+    private boolean metroOkLongPressHandled;
     private long lastMoveAt, landedAt;
     private View pendingStatus;
     private static final long HOLD_STEP_MS = 125, MUSIC_HOLD_STEP_MS = 500, EDGE_PAUSE_MS = 550, SETTLE_MS = 180;
@@ -2132,12 +2133,25 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
-                if (down && event.getRepeatCount() == 0) { metroView.toggleDetails(); beeps.tick(); }
+                if (down && event.getRepeatCount() == 0) {
+                    metroOkLongPressHandled = false;
+                } else if (down && event.getRepeatCount() > 0 && !metroOkLongPressHandled) {
+                    metroOkLongPressHandled = true;
+                    metroView.toggleRouteFocusMode();
+                    beeps.tick();
+                } else if (up) {
+                    if (!metroOkLongPressHandled) {
+                        metroView.toggleDetails();
+                        beeps.tick();
+                    }
+                    metroOkLongPressHandled = false;
+                }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
                 if (up) {
                     if (metroView.isDetailsExpanded()) metroView.toggleDetails();
+                    else if (metroView.isRouteFocusMode()) metroView.toggleRouteFocusMode();
                     else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
                 }
                 return true;
