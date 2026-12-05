@@ -749,7 +749,9 @@ final class MetroView extends FrameLayout {
 			paint.setTextSize(15);
 			paint.setColor(glowColor);
 			paint.setShadowLayer(5, 0, 0, glowColor);
-			canvas.drawText(heading, textX, top + 14, paint);
+			if (revealBudget[0] >= 0) {
+				canvas.drawText(heading, textX, top + 14, paint);
+			}
 
 			paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
 			paint.setTextSize(30);
