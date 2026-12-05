@@ -100,6 +100,7 @@ public class KidoActivity extends Activity {
     private long startupStartedAt;
     private boolean startupMainIntroPending = true;
     private boolean startupWifiLogged;
+    private boolean wifiConnected;
     private boolean startupUpdatedLogged;
     private final PathInterpolator snap = new PathInterpolator(0.77f, 0f, 0.18f, 1f);
     // Starts fast and settles softly: the motion answers the remote at once, so the TV feels quick.
@@ -1645,30 +1646,30 @@ public class KidoActivity extends Activity {
             boolean linked = !status[3].equals(str(R.string.empty));
             appendSystemPart(message, "PORT ", Kido.DIM);
             appendSystemPart(message, String.format(Locale.ROOT, "%02d", port), Kido.CREAM);
-            appendSystemPart(message, "  //  SLOT ", Kido.DIM);
+            appendSystemPart(message, "   SLOT ", Kido.DIM);
             appendSystemPart(message, linked ? "ACTIVE" : "EMPTY", linked ? Kido.GREEN : Kido.AMBER);
-            appendSystemPart(message, "  //  TYPE ", Kido.DIM);
+            appendSystemPart(message, "   TYPE ", Kido.DIM);
             appendSystemPart(message, String.format(Locale.ROOT, "HDMI %02d", port), Kido.CREAM);
-            appendSystemPart(message, "  //  STATUS ", Kido.DIM);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
             appendSystemPart(message, device != null && !device.trim().isEmpty()
                     ? "DEVICE LINKED" : linked ? "SIGNAL DETECTED" : "NO DEVICE DETECTED",
                     linked ? Kido.GREEN : Kido.AMBER);
             if (device != null && !device.trim().isEmpty()) {
-                appendSystemPart(message, "  //  DEVICE ", Kido.DIM);
+                appendSystemPart(message, "   DEVICE ", Kido.DIM);
                 appendSystemPart(message, device.trim().toUpperCase(Locale.ROOT), Kido.CREAM);
             }
         } else if (status[1].equals(str(R.string.wireless))) {
             appendSystemPart(message, "SYSTEM ", Kido.DIM);
             appendSystemPart(message, "WIRELESS", Kido.CREAM);
-            appendSystemPart(message, "  //  ACCESS ", Kido.DIM);
+            appendSystemPart(message, "   ACCESS ", Kido.DIM);
             appendSystemPart(message, "LOCATION-FREE", Kido.GREEN);
-            appendSystemPart(message, "  //  STATUS ", Kido.DIM);
-            appendSystemPart(message, onWifi ? "RADIO ENABLED" : "DISCONNECTED",
-                    onWifi ? Kido.GREEN : Kido.AMBER);
+            appendSystemPart(message, "   STATUS ", Kido.DIM);
+            appendSystemPart(message, wifiConnected ? "RADIO ACTIVE" : "RADIO OFFLINE",
+                    wifiConnected ? Kido.GREEN : Kido.AMBER);
         } else {
             appendSystemPart(message, "SYSTEM ", Kido.DIM);
             appendSystemPart(message, "CONFIGURATION", Kido.CREAM);
-            appendSystemPart(message, "  //  MODULE ", Kido.DIM);
+            appendSystemPart(message, "   MODULE ", Kido.DIM);
             appendSystemPart(message, "SETTINGS", Kido.GREEN);
             appendSystemPart(message, "  //  STATUS ", Kido.DIM);
             appendSystemPart(message, "READY", Kido.CREAM);
@@ -3409,6 +3410,7 @@ public class KidoActivity extends Activity {
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
         // Checked by transport: Android hides the Wi-Fi network id from apps without location access.
         boolean onWifi = caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        wifiConnected = onWifi;
         WifiInfo info = onWifi && wm != null ? wm.getConnectionInfo() : null;
         String quality;
         if (info != null && info.getRssi() > -127) {
