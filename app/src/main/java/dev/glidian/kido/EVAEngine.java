@@ -22,28 +22,35 @@ import java.util.Set;
 final class EVAEngine {
     private static final String LAST_OPENED_PREFIX = "last_opened:";
     private static final int MAX_RECENT_APPS = 5;
+    private static final int PRIORITY_NORMAL = 0;
 
     private EVAEngine() {}
 
-    static final class Option {
-        final String packageName;
+    static final class EVAOption {
         final String label;
+        final String action;
+        final String packageName;
         final Intent launchIntent;
 
-        Option(String packageName, String label, Intent launchIntent) {
-            this.packageName = packageName;
+        EVAOption(String label, String action, String packageName, Intent launchIntent) {
             this.label = label;
+            this.action = action;
+            this.packageName = packageName;
             this.launchIntent = launchIntent;
         }
     }
 
-    static final class Response {
+    static final class EVAResponse {
         final String message;
-        final List<Option> options;
+        final List<EVAOption> options;
+        final int priority;
+        final String context;
 
-        Response(String message, List<Option> options) {
+        EVAResponse(String message, List<EVAOption> options, int priority, String context) {
             this.message = message;
             this.options = Collections.unmodifiableList(options);
+            this.priority = priority;
+            this.context = context;
         }
     }
 
@@ -58,7 +65,7 @@ final class EVAEngine {
     }
 
     /** Builds the current INPUT-panel response from KIDŌ's saved launch history. */
-    static Response forInputPanel(Context context) {
+    static EVAResponse forInputPanel(Context context) {
         SharedPreferences prefs = context.getSharedPreferences("kido", Context.MODE_PRIVATE);
         Map<String, ?> saved = prefs.getAll();
         List<Recent> recent = new ArrayList<>();
@@ -79,7 +86,7 @@ final class EVAEngine {
         hidden.addAll(prefs.getStringSet("hidden_apps", Collections.emptySet()));
 
         PackageManager pm = context.getPackageManager();
-        List<Option> options = new ArrayList<>(MAX_RECENT_APPS);
+        List<EVAOption> options = new ArrayList<>(MAX_RECENT_APPS);
 
         for (Recent item : recent) {
             if (options.size() >= MAX_RECENT_APPS) break;
@@ -94,7 +101,7 @@ final class EVAEngine {
                 String label = String.valueOf(appLabel);
                 String customName = prefs.getString("app_name:" + packageName, null);
                 if (customName != null && !customName.trim().isEmpty()) label = customName.trim();
-                options.add(new Option(packageName, label, launch));
+                options.add(new EVAOption(label, "launch:" + packageName, packageName, launch));
             } catch (PackageManager.NameNotFoundException ignored) {
                 // The app may have been uninstalled since its last launch.
             }
@@ -103,6 +110,6 @@ final class EVAEngine {
         String message = context.getString(options.isEmpty()
                 ? R.string.eva_message_empty
                 : R.string.eva_message_recent);
-        return new Response(message, options);
+        return new EVAResponse(message, options, PRIORITY_NORMAL, "recent_apps");
     }
 }
