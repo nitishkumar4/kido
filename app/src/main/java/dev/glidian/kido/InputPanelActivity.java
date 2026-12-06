@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -66,7 +67,19 @@ public class InputPanelActivity extends Activity {
         bg.setStroke(Kido.px(2), Kido.AMBER);
         panel.setBackground(bg);
         panel.setForeground(Backdrop.scanlines(getResources(), 0x30000000));
-        panel.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
+        panel.setPadding(0, 0, 0, 0);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setSmoothScrollingEnabled(true);
+        scroll.setClipToPadding(false);
+        scroll.setVerticalScrollBarEnabled(false);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setClipChildren(false);
+        content.setClipToPadding(false);
+        content.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
@@ -75,7 +88,7 @@ public class InputPanelActivity extends Activity {
         LinearLayout.LayoutParams kanjiLp = new LinearLayout.LayoutParams(-2, -2);
         kanjiLp.leftMargin = Kido.px(10);
         head.addView(kanji, kanjiLp);
-        panel.addView(head);
+        content.addView(head);
 
         List<View> recentRows = new ArrayList<>();
         List<View> inputRows = new ArrayList<>();
@@ -87,14 +100,14 @@ public class InputPanelActivity extends Activity {
         evaHeadLp.topMargin = Kido.px(18);
         evaHead.setAlpha(0f);
         evaHead.setVisibility(View.INVISIBLE);
-        panel.addView(evaHead, evaHeadLp);
+        content.addView(evaHead, evaHeadLp);
 
         TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.LIME, 0.025f);
         evaMessage.setMaxLines(2);
         evaMessage.setEllipsize(android.text.TextUtils.TruncateAt.END);
         evaMessage.setPadding(0, Kido.px(8), 0, Kido.px(8));
         evaMessage.setText("");
-        panel.addView(evaMessage);
+        content.addView(evaMessage);
 
         for (int i = 0; i < eva.options.size(); i++) {
             View r = evaRow(eva.options.get(i), i);
@@ -102,7 +115,7 @@ public class InputPanelActivity extends Activity {
             r.setVisibility(View.INVISIBLE);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
             lp.topMargin = Kido.px(6);
-            panel.addView(r, lp);
+            content.addView(r, lp);
             recentRows.add(r);
         }
 
@@ -111,21 +124,21 @@ public class InputPanelActivity extends Activity {
         inputsHeadLp.topMargin = Kido.px(22);
         inputsHead.setAlpha(0f);
         inputsHead.setVisibility(View.INVISIBLE);
-        panel.addView(inputsHead, inputsHeadLp);
+        content.addView(inputsHead, inputsHeadLp);
 
         TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.LIME, 0.025f);
         inputsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         inputsHint.setText("");
-        panel.addView(inputsHint);
+        content.addView(inputsHint);
 
         List<Entry> inputEntries = entries();
         if (inputEntries.isEmpty()) {
             TextView none = text(getString(R.string.panel_none), Kido.condBold, 26, Kido.DIM, 0.12f);
-            panel.addView(none);
+            content.addView(none);
         }
         for (Entry e : inputEntries) {
             View r = row(e, inputEntries.indexOf(e));
-            addHiddenRow(panel, inputRows, r);
+            addHiddenRow(content, inputRows, r);
         }
 
         TextView shortcutsHead = text(getString(R.string.eva_shortcuts_section),
@@ -134,13 +147,13 @@ public class InputPanelActivity extends Activity {
         shortcutsHeadLp.topMargin = Kido.px(22);
         shortcutsHead.setAlpha(0f);
         shortcutsHead.setVisibility(View.INVISIBLE);
-        panel.addView(shortcutsHead, shortcutsHeadLp);
+        content.addView(shortcutsHead, shortcutsHeadLp);
 
         TextView shortcutsHint = text(getString(R.string.eva_shortcuts_message),
                 Kido.mono, 18, Kido.LIME, 0.025f);
         shortcutsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         shortcutsHint.setText("");
-        panel.addView(shortcutsHint);
+        content.addView(shortcutsHint);
 
         LinearLayout shortcutButtons = new LinearLayout(this);
         shortcutButtons.setOrientation(LinearLayout.HORIZONTAL);
@@ -165,7 +178,7 @@ public class InputPanelActivity extends Activity {
         shortcutRows.add(homeShortcut);
         LinearLayout.LayoutParams shortcutButtonsLp = new LinearLayout.LayoutParams(-1, -2);
         shortcutButtonsLp.topMargin = Kido.px(6);
-        panel.addView(shortcutButtons, shortcutButtonsLp);
+        content.addView(shortcutButtons, shortcutButtonsLp);
 
         List<View> allRows = new ArrayList<>();
         allRows.addAll(recentRows);
@@ -196,6 +209,10 @@ public class InputPanelActivity extends Activity {
                                                                                 else if (!shortcutRows.isEmpty()) shortcutRows.get(0).requestFocus();
                                                                             });
                                                                         }))))))));
+
+        // Keep the panel itself as the fixed viewport; only its content scrolls.
+        scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
+        panel.addView(scroll, new LinearLayout.LayoutParams(-1, -1));
 
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Kido.px(W), -1, Gravity.END);
         root.addView(panel, plp);
