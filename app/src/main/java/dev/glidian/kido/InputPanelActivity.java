@@ -71,6 +71,10 @@ public class InputPanelActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
         head.addView(text(getString(R.string.eva_title), Kido.condBold, 38, Kido.INK, 0.16f));
+        TextView kanji = text("知能", Kido.mincho, 34, Kido.INK, 0.02f);
+        LinearLayout.LayoutParams kanjiLp = new LinearLayout.LayoutParams(-2, -2);
+        kanjiLp.leftMargin = Kido.px(10);
+        head.addView(kanji, kanjiLp);
         panel.addView(head);
 
         List<View> recentRows = new ArrayList<>();
