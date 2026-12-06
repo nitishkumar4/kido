@@ -190,7 +190,7 @@
 
     <!-- Inputs panel -->
     <string name="panel_title">INPUTS</string>
-    <string name="eva_title">EVA INTELLIGENCE // 知能</string>
+    <string name="eva_title">EVA INTELLIGENCE</string>
     <string name="panel_hint">SELECT A SOURCE // BACK CLOSES</string>
     <string name="panel_none">NO INPUTS</string>
     <string name="eva_section">EVA // RECENT APPS</string>
