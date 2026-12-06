@@ -65,29 +65,15 @@ public class InputPanelActivity extends Activity {
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
-        head.addView(text("入力", Kido.mincho, 64, Kido.AMBER, 0));
-        View gap = new View(this);
-        head.addView(gap, new LinearLayout.LayoutParams(Kido.px(18), 1));
-        head.addView(text(getString(R.string.panel_title), Kido.condBold, 38, Kido.INK, 0.16f));
+        head.addView(text(getString(R.string.eva_title), Kido.condBold, 38, Kido.INK, 0.16f));
         panel.addView(head);
-        TextView sub = text(getString(R.string.panel_hint), Kido.mono, 20, Kido.DIM, 0.06f);
-        sub.setPadding(0, Kido.px(8), 0, Kido.px(22));
-        panel.addView(sub);
 
         List<View> rows = new ArrayList<>();
-        for (Entry e : entries()) {
-            View r = row(e);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(96));
-            lp.topMargin = Kido.px(12);
-            panel.addView(r, lp);
-            rows.add(r);
-        }
-        if (rows.isEmpty()) panel.addView(text(getString(R.string.panel_none), Kido.condBold, 30, Kido.DIM, 0.12f));
-
         EVAEngine.EVAResponse eva = EVAEngine.buildRecentAppsResponse(this);
+
         TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
         LinearLayout.LayoutParams evaHeadLp = new LinearLayout.LayoutParams(-1, -2);
-        evaHeadLp.topMargin = Kido.px(20);
+        evaHeadLp.topMargin = Kido.px(18);
         panel.addView(evaHead, evaHeadLp);
 
         TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.DIM, 0.025f);
@@ -108,6 +94,28 @@ public class InputPanelActivity extends Activity {
             View r = evaRow(eva.options.get(i), i);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
             lp.topMargin = Kido.px(6);
+            panel.addView(r, lp);
+            rows.add(r);
+        }
+
+        TextView inputsHead = text(getString(R.string.eva_inputs_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
+        LinearLayout.LayoutParams inputsHeadLp = new LinearLayout.LayoutParams(-1, -2);
+        inputsHeadLp.topMargin = Kido.px(22);
+        panel.addView(inputsHead, inputsHeadLp);
+
+        TextView inputsHint = text(getString(R.string.panel_hint), Kido.mono, 18, Kido.DIM, 0.06f);
+        inputsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
+        panel.addView(inputsHint);
+
+        List<Entry> inputEntries = entries();
+        if (inputEntries.isEmpty()) {
+            TextView none = text(getString(R.string.panel_none), Kido.condBold, 26, Kido.DIM, 0.12f);
+            panel.addView(none);
+        }
+        for (Entry e : inputEntries) {
+            View r = row(e);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(96));
+            lp.topMargin = Kido.px(12);
             panel.addView(r, lp);
             rows.add(r);
         }
