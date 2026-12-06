@@ -145,12 +145,22 @@ public class InputPanelActivity extends Activity {
         shortcutButtons.setGravity(Gravity.CENTER_VERTICAL);
         shortcutButtons.setClipChildren(false);
         shortcutButtons.setClipToPadding(false);
-        shortcutButtons.addView(shortcutRow(getString(R.string.eva_shortcut_back),
-                "01", this::close), new LinearLayout.LayoutParams(0, Kido.px(62), 1f));
+        View backShortcut = shortcutRow(getString(R.string.eva_shortcut_back),
+                "01", this::close);
+        backShortcut.setAlpha(0f);
+        backShortcut.setVisibility(View.INVISIBLE);
+        shortcutButtons.addView(backShortcut,
+                new LinearLayout.LayoutParams(0, Kido.px(62), 1f));
+        rows.add(backShortcut);
+
+        View homeShortcut = shortcutRow(getString(R.string.eva_shortcut_home),
+                "02", this::goHome);
+        homeShortcut.setAlpha(0f);
+        homeShortcut.setVisibility(View.INVISIBLE);
         LinearLayout.LayoutParams homeLp = new LinearLayout.LayoutParams(0, Kido.px(62), 1f);
         homeLp.leftMargin = Kido.px(8);
-        shortcutButtons.addView(shortcutRow(getString(R.string.eva_shortcut_home),
-                "02", this::goHome), homeLp);
+        shortcutButtons.addView(homeShortcut, homeLp);
+        rows.add(homeShortcut);
         panel.addView(shortcutButtons);
 
         for (View r : rows) r.setId(View.generateViewId());
