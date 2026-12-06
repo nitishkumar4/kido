@@ -79,7 +79,7 @@ public class InputPanelActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setClipChildren(false);
         content.setClipToPadding(false);
-        content.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
+        content.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(15));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
