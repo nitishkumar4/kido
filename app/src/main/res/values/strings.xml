@@ -190,9 +190,11 @@
 
     <!-- Inputs panel -->
     <string name="panel_title">INPUTS</string>
+    <string name="eva_title">EVA INTELLIGENCE</string>
     <string name="panel_hint">SELECT A SOURCE // BACK CLOSES</string>
     <string name="panel_none">NO INPUTS</string>
     <string name="eva_section">EVA // RECENT APPS</string>
+    <string name="eva_inputs_section">EVA // AVAILABLE INPUTS</string>
     <string name="eva_message_recent">Pick up where you left off. Your recently opened apps are ready.</string>
     <string name="eva_message_empty">Open an app from Kido and it will appear here.</string>
     <string name="analog">ANALOG</string>
