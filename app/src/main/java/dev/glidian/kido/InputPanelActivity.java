@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -66,7 +67,19 @@ public class InputPanelActivity extends Activity {
         bg.setStroke(Kido.px(2), Kido.AMBER);
         panel.setBackground(bg);
         panel.setForeground(Backdrop.scanlines(getResources(), 0x30000000));
-        panel.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setSmoothScrollingEnabled(true);
+        scroll.setClipToPadding(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setClipChildren(false);
+        content.setClipToPadding(false);
+        content.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
+        scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, -1));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
@@ -125,7 +138,7 @@ public class InputPanelActivity extends Activity {
         }
         for (Entry e : inputEntries) {
             View r = row(e, inputEntries.indexOf(e));
-            addHiddenRow(panel, inputRows, r);
+            addHiddenRow(content, inputRows, r);
         }
 
         TextView shortcutsHead = text(getString(R.string.eva_shortcuts_section),
