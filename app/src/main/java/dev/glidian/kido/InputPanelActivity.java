@@ -156,7 +156,7 @@ public class InputPanelActivity extends Activity {
         content.addView(shortcutsHint);
 
         LinearLayout shortcutButtons = new LinearLayout(this);
-        shortcutButtons.setOrientation(LinearLayout.VERTICAL);
+        shortcutButtons.setOrientation(LinearLayout.HORIZONTAL);
         shortcutButtons.setGravity(Gravity.CENTER_VERTICAL);
         shortcutButtons.setClipChildren(false);
         shortcutButtons.setClipToPadding(false);
@@ -164,16 +164,16 @@ public class InputPanelActivity extends Activity {
                 "01", this::close);
         backShortcut.setAlpha(0f);
         backShortcut.setVisibility(View.INVISIBLE);
-        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(-1, Kido.px(62));
-        shortcutButtons.addView(backShortcut, backLp);
+        shortcutButtons.addView(backShortcut,
+                new LinearLayout.LayoutParams(0, Kido.px(62), 1f));
         shortcutRows.add(backShortcut);
 
         View homeShortcut = shortcutRow(getString(R.string.eva_shortcut_home),
                 "02", this::goHome);
         homeShortcut.setAlpha(0f);
         homeShortcut.setVisibility(View.INVISIBLE);
-        LinearLayout.LayoutParams homeLp = new LinearLayout.LayoutParams(-1, Kido.px(62));
-        homeLp.topMargin = Kido.px(8);
+        LinearLayout.LayoutParams homeLp = new LinearLayout.LayoutParams(0, Kido.px(62), 1f);
+        homeLp.leftMargin = Kido.px(8);
         shortcutButtons.addView(homeShortcut, homeLp);
         shortcutRows.add(homeShortcut);
         LinearLayout.LayoutParams shortcutButtonsLp = new LinearLayout.LayoutParams(-1, -2);
@@ -198,14 +198,14 @@ public class InputPanelActivity extends Activity {
             r.setNextFocusDownId(allRows.get(Math.min(allRows.size() - 1, i + 1)).getId());
         }
 
-        // Keep the heading and bottom breathing room visible at the ends of the list.
+        // The shortcuts are the final section, so reveal the bottom edge as soon as
+        // focus enters either shortcut rather than waiting for the second button.
         if (!allRows.isEmpty()) {
             View firstRow = allRows.get(0);
-            View lastRow = allRows.get(allRows.size() - 1);
             scroll.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
                 if (newFocus == firstRow) {
                     scroll.post(() -> scroll.smoothScrollTo(0, 0));
-                } else if (newFocus == lastRow) {
+                } else if (shortcutRows.contains(newFocus)) {
                     scroll.post(() -> scroll.smoothScrollTo(0,
                             Math.max(0, content.getHeight() - scroll.getHeight())));
                 }
