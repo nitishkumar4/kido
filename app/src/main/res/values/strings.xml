@@ -192,6 +192,9 @@
     <string name="panel_title">INPUTS</string>
     <string name="panel_hint">SELECT A SOURCE // BACK CLOSES</string>
     <string name="panel_none">NO INPUTS</string>
+    <string name="eva_section">EVA // RECENT APPS</string>
+    <string name="eva_message_recent">Pick up where you left off. Your recently opened apps are ready.</string>
+    <string name="eva_message_empty">Open an app from Kido and it will appear here.</string>
     <string name="analog">ANALOG</string>
     <string name="antenna_cable">ANTENNA // CABLE</string>
     <string name="cant_open_input">Can\'t open that input</string>
