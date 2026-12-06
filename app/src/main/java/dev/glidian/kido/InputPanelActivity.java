@@ -79,14 +79,7 @@ public class InputPanelActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setClipChildren(false);
         content.setClipToPadding(false);
-        content.setPadding(Kido.px(34), 0, Kido.px(34), 0);
-
-        LinearLayout recentPage = sectionPage();
-        LinearLayout inputsPage = sectionPage();
-        LinearLayout shortcutsPage = sectionPage();
-        content.addView(recentPage);
-        content.addView(inputsPage);
-        content.addView(shortcutsPage);
+        content.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
@@ -95,7 +88,7 @@ public class InputPanelActivity extends Activity {
         LinearLayout.LayoutParams kanjiLp = new LinearLayout.LayoutParams(-2, -2);
         kanjiLp.leftMargin = Kido.px(10);
         head.addView(kanji, kanjiLp);
-        recentPage.addView(head);
+        content.addView(head);
 
         List<View> recentRows = new ArrayList<>();
         List<View> inputRows = new ArrayList<>();
@@ -107,14 +100,14 @@ public class InputPanelActivity extends Activity {
         evaHeadLp.topMargin = Kido.px(18);
         evaHead.setAlpha(0f);
         evaHead.setVisibility(View.INVISIBLE);
-        recentPage.addView(evaHead, evaHeadLp);
+        content.addView(evaHead, evaHeadLp);
 
         TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.LIME, 0.025f);
         evaMessage.setMaxLines(2);
         evaMessage.setEllipsize(android.text.TextUtils.TruncateAt.END);
         evaMessage.setPadding(0, Kido.px(8), 0, Kido.px(8));
         evaMessage.setText("");
-        recentPage.addView(evaMessage);
+        content.addView(evaMessage);
 
         for (int i = 0; i < eva.options.size(); i++) {
             View r = evaRow(eva.options.get(i), i);
@@ -122,7 +115,7 @@ public class InputPanelActivity extends Activity {
             r.setVisibility(View.INVISIBLE);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
             lp.topMargin = Kido.px(6);
-            recentPage.addView(r, lp);
+            content.addView(r, lp);
             recentRows.add(r);
         }
 
@@ -131,21 +124,21 @@ public class InputPanelActivity extends Activity {
         inputsHeadLp.topMargin = Kido.px(22);
         inputsHead.setAlpha(0f);
         inputsHead.setVisibility(View.INVISIBLE);
-        inputsPage.addView(inputsHead, inputsHeadLp);
+        content.addView(inputsHead, inputsHeadLp);
 
         TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.LIME, 0.025f);
         inputsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         inputsHint.setText("");
-        inputsPage.addView(inputsHint);
+        content.addView(inputsHint);
 
         List<Entry> inputEntries = entries();
         if (inputEntries.isEmpty()) {
             TextView none = text(getString(R.string.panel_none), Kido.condBold, 26, Kido.DIM, 0.12f);
-            inputsPage.addView(none);
+            content.addView(none);
         }
         for (Entry e : inputEntries) {
             View r = row(e, inputEntries.indexOf(e));
-            addHiddenRow(inputsPage, inputRows, r);
+            addHiddenRow(content, inputRows, r);
         }
 
         TextView shortcutsHead = text(getString(R.string.eva_shortcuts_section),
@@ -154,13 +147,13 @@ public class InputPanelActivity extends Activity {
         shortcutsHeadLp.topMargin = Kido.px(22);
         shortcutsHead.setAlpha(0f);
         shortcutsHead.setVisibility(View.INVISIBLE);
-        shortcutsPage.addView(shortcutsHead, shortcutsHeadLp);
+        content.addView(shortcutsHead, shortcutsHeadLp);
 
         TextView shortcutsHint = text(getString(R.string.eva_shortcuts_message),
                 Kido.mono, 18, Kido.LIME, 0.025f);
         shortcutsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         shortcutsHint.setText("");
-        shortcutsPage.addView(shortcutsHint);
+        content.addView(shortcutsHint);
 
         LinearLayout shortcutButtons = new LinearLayout(this);
         shortcutButtons.setOrientation(LinearLayout.HORIZONTAL);
@@ -185,7 +178,7 @@ public class InputPanelActivity extends Activity {
         shortcutRows.add(homeShortcut);
         LinearLayout.LayoutParams shortcutButtonsLp = new LinearLayout.LayoutParams(-1, -2);
         shortcutButtonsLp.topMargin = Kido.px(6);
-        shortcutsPage.addView(shortcutButtons, shortcutButtonsLp);
+        content.addView(shortcutButtons, shortcutButtonsLp);
 
         List<View> allRows = new ArrayList<>();
         allRows.addAll(recentRows);
@@ -217,51 +210,15 @@ public class InputPanelActivity extends Activity {
                                                                             });
                                                                         }))))))));
 
-        // Each section occupies one viewport. Focus changes snap to that section's page.
+        // Keep the panel itself as the fixed viewport; only its content scrolls.
         scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, -1));
 
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Kido.px(W), -1, Gravity.END);
         root.addView(panel, plp);
         setContentView(root);
-        scroll.post(() -> {
-            int pageHeight = scroll.getHeight();
-            recentPage.setMinimumHeight(pageHeight);
-            inputsPage.setMinimumHeight(pageHeight);
-            shortcutsPage.setMinimumHeight(pageHeight);
-            recentPage.requestLayout();
-            inputsPage.requestLayout();
-            shortcutsPage.requestLayout();
-            scroll.scrollTo(0, recentPage.getTop());
-        });
-        root.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
-            if (newFocus == null) return;
-            View page = sectionForFocus(newFocus, recentPage, inputsPage, shortcutsPage);
-            if (page != null) scroll.smoothScrollTo(0, page.getTop());
-        });
         panel.setTranslationX(Kido.px(W));
         panel.animate().translationX(0).setDuration(260).setInterpolator(fluid).start();
-    }
-
-    private LinearLayout sectionPage() {
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setClipChildren(false);
-        page.setClipToPadding(false);
-        page.setPadding(0, Kido.px(40), 0, Kido.px(30));
-        return page;
-    }
-
-    private View sectionForFocus(View focused, View... pages) {
-        for (View page : pages) {
-            View current = focused;
-            while (current != null) {
-                if (current == page) return page;
-                android.view.ViewParent parent = current.getParent();
-                current = parent instanceof View ? (View) parent : null;
-            }
-        }
-        return null;
     }
 
     @Override
