@@ -65,6 +65,7 @@ public class InputPanelActivity extends Activity {
         bg.setColor(0xF2050403);
         bg.setStroke(Kido.px(2), Kido.AMBER);
         panel.setBackground(bg);
+        panel.setForeground(Backdrop.scanlines(getResources(), 0x30000000));
         panel.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
 
         LinearLayout head = new LinearLayout(this);
