@@ -180,6 +180,11 @@ public class InputPanelActivity extends Activity {
         shortcutButtonsLp.topMargin = Kido.px(6);
         content.addView(shortcutButtons, shortcutButtonsLp);
 
+        // Leave clear space below the final actions when the list reaches its end.
+        View bottomSpacer = new View(this);
+        bottomSpacer.setFocusable(false);
+        content.addView(bottomSpacer, new LinearLayout.LayoutParams(-1, Kido.px(42)));
+
         List<View> allRows = new ArrayList<>();
         allRows.addAll(recentRows);
         allRows.addAll(inputRows);
@@ -191,6 +196,16 @@ public class InputPanelActivity extends Activity {
             r.setNextFocusRightId(r.getId());
             r.setNextFocusUpId(allRows.get(Math.max(0, i - 1)).getId());
             r.setNextFocusDownId(allRows.get(Math.min(allRows.size() - 1, i + 1)).getId());
+        }
+
+        // Returning focus to the first action should restore the complete panel heading.
+        if (!allRows.isEmpty()) {
+            View firstRow = allRows.get(0);
+            scroll.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+                if (newFocus == firstRow) {
+                    scroll.post(() -> scroll.smoothScrollTo(0, 0));
+                }
+            });
         }
 
         // Reveal each section heading, message, and its actions in sequence.
