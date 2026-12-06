@@ -132,7 +132,7 @@ public class InputPanelActivity extends Activity {
         panel.addView(shortcutsHead, shortcutsHeadLp);
 
         TextView shortcutsHint = text(getString(R.string.eva_shortcuts_message),
-                Kido.mono, 14, Kido.LIME, 0.025f);
+                Kido.mono, 18, Kido.LIME, 0.025f);
         shortcutsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         shortcutsHint.setText("");
         panel.addView(shortcutsHint);
