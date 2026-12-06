@@ -163,7 +163,9 @@ public class InputPanelActivity extends Activity {
         homeLp.leftMargin = Kido.px(8);
         shortcutButtons.addView(homeShortcut, homeLp);
         shortcutRows.add(homeShortcut);
-        panel.addView(shortcutButtons);
+        LinearLayout.LayoutParams shortcutButtonsLp = new LinearLayout.LayoutParams(-1, -2);
+        shortcutButtonsLp.topMargin = Kido.px(6);
+        panel.addView(shortcutButtons, shortcutButtonsLp);
 
         List<View> allRows = new ArrayList<>();
         allRows.addAll(recentRows);
