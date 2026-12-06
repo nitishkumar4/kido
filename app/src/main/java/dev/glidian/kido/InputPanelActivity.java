@@ -72,7 +72,9 @@ public class InputPanelActivity extends Activity {
         head.addView(text(getString(R.string.eva_title), Kido.condBold, 38, Kido.INK, 0.16f));
         panel.addView(head);
 
-        List<View> rows = new ArrayList<>();
+        List<View> recentRows = new ArrayList<>();
+        List<View> inputRows = new ArrayList<>();
+        List<View> shortcutRows = new ArrayList<>();
         EVAEngine.EVAResponse eva = EVAEngine.buildRecentAppsResponse(this);
 
         TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
@@ -87,19 +89,6 @@ public class InputPanelActivity extends Activity {
         evaMessage.setText("");
         panel.addView(evaMessage);
 
-        android.animation.ValueAnimator reveal = android.animation.ValueAnimator.ofInt(0, eva.message.length());
-        reveal.setDuration(Math.max(250L, eva.message.length() * 14L));
-        reveal.setInterpolator(new android.view.animation.LinearInterpolator());
-        reveal.addUpdateListener(animation -> evaMessage.setText(
-                eva.message.substring(0, (int) animation.getAnimatedValue())));
-        reveal.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator animation) {
-                revealRowsInOrder(rows, 0);
-            }
-        });
-        reveal.start();
-
         for (int i = 0; i < eva.options.size(); i++) {
             View r = evaRow(eva.options.get(i), i);
             r.setAlpha(0f);
@@ -107,7 +96,7 @@ public class InputPanelActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
             lp.topMargin = Kido.px(6);
             panel.addView(r, lp);
-            rows.add(r);
+            recentRows.add(r);
         }
 
         TextView inputsHead = text(getString(R.string.eva_inputs_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
@@ -117,6 +106,7 @@ public class InputPanelActivity extends Activity {
 
         TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.DIM, 0.025f);
         inputsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
+        inputsHint.setText("");
         panel.addView(inputsHint);
 
         List<Entry> inputEntries = entries();
@@ -126,7 +116,7 @@ public class InputPanelActivity extends Activity {
         }
         for (Entry e : inputEntries) {
             View r = row(e, inputEntries.indexOf(e));
-            addHiddenRow(panel, rows, r);
+            addHiddenRow(panel, inputRows, r);
         }
 
         TextView shortcutsHead = text(getString(R.string.eva_shortcuts_section),
@@ -138,6 +128,7 @@ public class InputPanelActivity extends Activity {
         TextView shortcutsHint = text(getString(R.string.eva_shortcuts_message),
                 Kido.mono, 18, Kido.DIM, 0.025f);
         shortcutsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
+        shortcutsHint.setText("");
         panel.addView(shortcutsHint);
 
         LinearLayout shortcutButtons = new LinearLayout(this);
@@ -151,7 +142,7 @@ public class InputPanelActivity extends Activity {
         backShortcut.setVisibility(View.INVISIBLE);
         shortcutButtons.addView(backShortcut,
                 new LinearLayout.LayoutParams(0, Kido.px(62), 1f));
-        rows.add(backShortcut);
+        shortcutRows.add(backShortcut);
 
         View homeShortcut = shortcutRow(getString(R.string.eva_shortcut_home),
                 "02", this::goHome);
@@ -160,17 +151,36 @@ public class InputPanelActivity extends Activity {
         LinearLayout.LayoutParams homeLp = new LinearLayout.LayoutParams(0, Kido.px(62), 1f);
         homeLp.leftMargin = Kido.px(8);
         shortcutButtons.addView(homeShortcut, homeLp);
-        rows.add(homeShortcut);
+        shortcutRows.add(homeShortcut);
         panel.addView(shortcutButtons);
 
-        for (View r : rows) r.setId(View.generateViewId());
-        for (int i = 0; i < rows.size(); i++) {
-            View r = rows.get(i);
+        List<View> allRows = new ArrayList<>();
+        allRows.addAll(recentRows);
+        allRows.addAll(inputRows);
+        allRows.addAll(shortcutRows);
+        for (View r : allRows) r.setId(View.generateViewId());
+        for (int i = 0; i < allRows.size(); i++) {
+            View r = allRows.get(i);
             r.setNextFocusLeftId(r.getId());
             r.setNextFocusRightId(r.getId());
-            r.setNextFocusUpId(rows.get(Math.max(0, i - 1)).getId());
-            r.setNextFocusDownId(rows.get(Math.min(rows.size() - 1, i + 1)).getId());
+            r.setNextFocusUpId(allRows.get(Math.max(0, i - 1)).getId());
+            r.setNextFocusDownId(allRows.get(Math.min(allRows.size() - 1, i + 1)).getId());
         }
+
+        // Keep all three section headings visible; reveal each section's message and
+        // actions in order so the TV panel reads like one continuous EVA response.
+        typeMessage(evaMessage, eva.message, () ->
+                revealRowsInOrder(recentRows, 0, () ->
+                        typeMessage(inputsHint, getString(R.string.eva_inputs_message), () ->
+                                revealRowsInOrder(inputRows, 0, () ->
+                                        typeMessage(shortcutsHint,
+                                                getString(R.string.eva_shortcuts_message), () -> {
+                                                    revealRowsInOrder(shortcutRows, 0, () -> {
+                                                        if (!recentRows.isEmpty()) recentRows.get(0).requestFocus();
+                                                        else if (!inputRows.isEmpty()) inputRows.get(0).requestFocus();
+                                                        else if (!shortcutRows.isEmpty()) shortcutRows.get(0).requestFocus();
+                                                    });
+                                                })))));
 
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Kido.px(W), -1, Gravity.END);
         root.addView(panel, plp);
@@ -448,17 +458,34 @@ public class InputPanelActivity extends Activity {
         return r;
     }
 
-    /** Reveals actionable rows one at a time after EVA has finished typing its message. */
-    private void revealRowsInOrder(List<View> rows, int index) {
+    /** Types one EVA message, then starts the next stage of the sequence. */
+    private void typeMessage(TextView target, String message, Runnable onComplete) {
+        android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofInt(0, message.length());
+        animator.setDuration(Math.max(250L, message.length() * 14L));
+        animator.setInterpolator(new android.view.animation.LinearInterpolator());
+        animator.addUpdateListener(animation -> target.setText(
+                message.substring(0, (int) animation.getAnimatedValue())));
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (!isFinishing()) onComplete.run();
+            }
+        });
+        animator.start();
+    }
+
+    /** Reveals the current section's actionable rows one at a time. */
+    private void revealRowsInOrder(List<View> rows, int index, Runnable onComplete) {
         if (index >= rows.size() || isFinishing()) {
-            if (!rows.isEmpty() && !isFinishing()) rows.get(0).requestFocus();
+            if (!isFinishing()) onComplete.run();
             return;
         }
         View row = rows.get(index);
         row.setVisibility(View.VISIBLE);
         row.setTranslationY(Kido.px(8));
         row.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(fluid)
-                .withEndAction(() -> row.postDelayed(() -> revealRowsInOrder(rows, index + 1), 65))
+                .withEndAction(() -> row.postDelayed(
+                        () -> revealRowsInOrder(rows, index + 1, onComplete), 65))
                 .start();
     }
 
