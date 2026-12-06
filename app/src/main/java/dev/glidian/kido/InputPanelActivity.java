@@ -80,6 +80,8 @@ public class InputPanelActivity extends Activity {
         TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
         LinearLayout.LayoutParams evaHeadLp = new LinearLayout.LayoutParams(-1, -2);
         evaHeadLp.topMargin = Kido.px(18);
+        evaHead.setAlpha(0f);
+        evaHead.setVisibility(View.INVISIBLE);
         panel.addView(evaHead, evaHeadLp);
 
         TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.DIM, 0.025f);
@@ -102,6 +104,8 @@ public class InputPanelActivity extends Activity {
         TextView inputsHead = text(getString(R.string.eva_inputs_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
         LinearLayout.LayoutParams inputsHeadLp = new LinearLayout.LayoutParams(-1, -2);
         inputsHeadLp.topMargin = Kido.px(22);
+        inputsHead.setAlpha(0f);
+        inputsHead.setVisibility(View.INVISIBLE);
         panel.addView(inputsHead, inputsHeadLp);
 
         TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.DIM, 0.025f);
@@ -123,6 +127,8 @@ public class InputPanelActivity extends Activity {
                 Kido.condBold, 24, Kido.AMBER, 0.12f);
         LinearLayout.LayoutParams shortcutsHeadLp = new LinearLayout.LayoutParams(-1, -2);
         shortcutsHeadLp.topMargin = Kido.px(22);
+        shortcutsHead.setAlpha(0f);
+        shortcutsHead.setVisibility(View.INVISIBLE);
         panel.addView(shortcutsHead, shortcutsHeadLp);
 
         TextView shortcutsHint = text(getString(R.string.eva_shortcuts_message),
@@ -167,20 +173,22 @@ public class InputPanelActivity extends Activity {
             r.setNextFocusDownId(allRows.get(Math.min(allRows.size() - 1, i + 1)).getId());
         }
 
-        // Keep all three section headings visible; reveal each section's message and
-        // actions in order so the TV panel reads like one continuous EVA response.
-        typeMessage(evaMessage, eva.message, () ->
-                revealRowsInOrder(recentRows, 0, () ->
-                        typeMessage(inputsHint, getString(R.string.eva_inputs_message), () ->
-                                revealRowsInOrder(inputRows, 0, () ->
-                                        typeMessage(shortcutsHint,
-                                                getString(R.string.eva_shortcuts_message), () -> {
-                                                    revealRowsInOrder(shortcutRows, 0, () -> {
-                                                        if (!recentRows.isEmpty()) recentRows.get(0).requestFocus();
-                                                        else if (!inputRows.isEmpty()) inputRows.get(0).requestFocus();
-                                                        else if (!shortcutRows.isEmpty()) shortcutRows.get(0).requestFocus();
-                                                    });
-                                                })))));
+        // Reveal each section heading, message, and its actions in sequence.
+        revealView(evaHead, () ->
+                typeMessage(evaMessage, eva.message, () ->
+                        revealRowsInOrder(recentRows, 0, () ->
+                                revealView(inputsHead, () ->
+                                        typeMessage(inputsHint, getString(R.string.eva_inputs_message), () ->
+                                                revealRowsInOrder(inputRows, 0, () ->
+                                                        revealView(shortcutsHead, () ->
+                                                                typeMessage(shortcutsHint,
+                                                                        getString(R.string.eva_shortcuts_message), () -> {
+                                                                            revealRowsInOrder(shortcutRows, 0, () -> {
+                                                                                if (!recentRows.isEmpty()) recentRows.get(0).requestFocus();
+                                                                                else if (!inputRows.isEmpty()) inputRows.get(0).requestFocus();
+                                                                                else if (!shortcutRows.isEmpty()) shortcutRows.get(0).requestFocus();
+                                                                            });
+                                                                        })))))));
 
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Kido.px(W), -1, Gravity.END);
         root.addView(panel, plp);
@@ -456,6 +464,16 @@ public class InputPanelActivity extends Activity {
             overridePendingTransition(0, 0);
         });
         return r;
+    }
+
+    /** Reveals a section heading before its message and actions. */
+    private void revealView(View view, Runnable onComplete) {
+        view.setVisibility(View.VISIBLE);
+        view.setTranslationY(Kido.px(6));
+        view.animate().alpha(1f).translationY(0).setDuration(180).setInterpolator(fluid)
+                .withEndAction(() -> {
+                    if (!isFinishing()) onComplete.run();
+                }).start();
     }
 
     /** Types one EVA message, then starts the next stage of the sequence. */
