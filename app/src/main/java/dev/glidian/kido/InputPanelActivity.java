@@ -41,6 +41,8 @@ public class InputPanelActivity extends Activity {
     }
 
     private static final int W = 560;
+    private static final int CYBER_CYAN = 0xFF35E7FF;
+    private static final int CYBER_MAGENTA = 0xFFFF3BC8;
     private final PathInterpolator fluid = new PathInterpolator(0.2f, 0f, 0f, 1f);
     private LinearLayout panel;
 
@@ -62,9 +64,9 @@ public class InputPanelActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setClipChildren(false);
         panel.setClipToPadding(false);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xF2050403);
-        bg.setStroke(Kido.px(2), Kido.AMBER);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xF20A1018, 0xF205080D, 0xF209070F});
+        bg.setStroke(Kido.px(2), CYBER_CYAN);
         panel.setBackground(bg);
         panel.setForeground(Backdrop.scanlines(getResources(), 0x30000000));
         panel.setPadding(0, 0, 0, 0);
@@ -81,23 +83,44 @@ public class InputPanelActivity extends Activity {
         content.setClipToPadding(false);
         content.setPadding(Kido.px(34), Kido.px(40), Kido.px(34), Kido.px(30));
 
+        LinearLayout status = new LinearLayout(this);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        TextView statusLeft = text("MAGI // INPUT TERMINAL", Kido.mono, 13, CYBER_CYAN, 0.08f);
+        status.addView(statusLeft, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView statusRight = text("● ONLINE", Kido.mono, 13, Kido.LIME, 0.04f);
+        status.addView(statusRight);
+        content.addView(status);
+
+        View topRule = new View(this);
+        topRule.setBackgroundColor(Kido.withAlpha(CYBER_CYAN, 0.65f));
+        LinearLayout.LayoutParams topRuleLp = new LinearLayout.LayoutParams(-1, Kido.px(2));
+        topRuleLp.topMargin = Kido.px(10);
+        topRuleLp.bottomMargin = Kido.px(14);
+        content.addView(topRule, topRuleLp);
+
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
-        head.addView(text(getString(R.string.eva_title), Kido.condBold, 38, Kido.INK, 0.16f));
-        TextView kanji = text("知能", Kido.mincho, 34, Kido.INK, 0.02f);
+        head.addView(text(getString(R.string.eva_title), Kido.condBold, 40, Kido.INK, 0.18f));
+        TextView kanji = text("知能", Kido.mincho, 34, CYBER_MAGENTA, 0.02f);
         LinearLayout.LayoutParams kanjiLp = new LinearLayout.LayoutParams(-2, -2);
-        kanjiLp.leftMargin = Kido.px(10);
+        kanjiLp.leftMargin = Kido.px(12);
         head.addView(kanji, kanjiLp);
         content.addView(head);
+
+        TextView subhead = text("TACTICAL INTERFACE  /  SOURCE CONTROL", Kido.mono, 12,
+                Kido.withAlpha(Kido.CREAM, 0.68f), 0.06f);
+        LinearLayout.LayoutParams subheadLp = new LinearLayout.LayoutParams(-1, -2);
+        subheadLp.topMargin = Kido.px(4);
+        content.addView(subhead, subheadLp);
 
         List<View> recentRows = new ArrayList<>();
         List<View> inputRows = new ArrayList<>();
         List<View> shortcutRows = new ArrayList<>();
         EVAEngine.EVAResponse eva = EVAEngine.buildRecentAppsResponse(this);
 
-        TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
+        View evaHead = sectionHeader(getString(R.string.eva_section), "01");
         LinearLayout.LayoutParams evaHeadLp = new LinearLayout.LayoutParams(-1, -2);
-        evaHeadLp.topMargin = Kido.px(18);
+        evaHeadLp.topMargin = Kido.px(22);
         evaHead.setAlpha(0f);
         evaHead.setVisibility(View.INVISIBLE);
         content.addView(evaHead, evaHeadLp);
@@ -119,7 +142,7 @@ public class InputPanelActivity extends Activity {
             recentRows.add(r);
         }
 
-        TextView inputsHead = text(getString(R.string.eva_inputs_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
+        View inputsHead = sectionHeader(getString(R.string.eva_inputs_section), "02");
         LinearLayout.LayoutParams inputsHeadLp = new LinearLayout.LayoutParams(-1, -2);
         inputsHeadLp.topMargin = Kido.px(22);
         inputsHead.setAlpha(0f);
@@ -141,8 +164,7 @@ public class InputPanelActivity extends Activity {
             addHiddenRow(content, inputRows, r);
         }
 
-        TextView shortcutsHead = text(getString(R.string.eva_shortcuts_section),
-                Kido.condBold, 24, Kido.AMBER, 0.12f);
+        View shortcutsHead = sectionHeader(getString(R.string.eva_shortcuts_section), "03");
         LinearLayout.LayoutParams shortcutsHeadLp = new LinearLayout.LayoutParams(-1, -2);
         shortcutsHeadLp.topMargin = Kido.px(22);
         shortcutsHead.setAlpha(0f);
@@ -340,9 +362,10 @@ public class InputPanelActivity extends Activity {
         r.setFocusable(true);
         r.setClickable(true);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Kido.PANEL);
-        bg.setStroke(Kido.px(2), Kido.LINE);
+        bg.setColor(0xE80A1720);
+        bg.setStroke(Kido.px(1), Kido.withAlpha(CYBER_CYAN, 0.42f));
         r.setBackground(bg);
+        addCyberRail(r);
 
         TextView number = text(String.format(Locale.ROOT, "%02d", index + 1),
                 Kido.mono, 20, Kido.AMBER, 0.04f);
@@ -359,8 +382,8 @@ public class InputPanelActivity extends Activity {
 
         r.setOnFocusChangeListener((v, has) -> {
             int dark = 0xFF021A0A;
-            bg.setColor(has ? Kido.GREEN : Kido.PANEL);
-            bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
+            bg.setColor(has ? Kido.GREEN : 0xE80A1720);
+            bg.setStroke(Kido.px(has ? 3 : 1), has ? CYBER_MAGENTA : Kido.withAlpha(CYBER_CYAN, 0.42f));
             number.setTextColor(has ? dark : Kido.AMBER);
             label.setTextColor(has ? dark : Kido.CREAM);
             v.animate().translationX(0).setDuration(140).setInterpolator(fluid).start();
@@ -383,6 +406,32 @@ public class InputPanelActivity extends Activity {
     }
 
 
+    private View sectionHeader(String title, String number) {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView index = text(number, Kido.mono, 15, CYBER_CYAN, 0.08f);
+        bar.addView(index);
+        TextView label = text(title, Kido.condBold, 23, Kido.AMBER, 0.12f);
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-2, -2);
+        labelLp.leftMargin = Kido.px(12);
+        bar.addView(label, labelLp);
+        View rule = new View(this);
+        rule.setBackgroundColor(Kido.withAlpha(CYBER_MAGENTA, 0.72f));
+        LinearLayout.LayoutParams ruleLp = new LinearLayout.LayoutParams(0, Kido.px(1), 1f);
+        ruleLp.leftMargin = Kido.px(14);
+        bar.addView(rule, ruleLp);
+        return bar;
+    }
+
+    private void addCyberRail(FrameLayout card) {
+        View rail = new View(this);
+        GradientDrawable glow = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{CYBER_MAGENTA, CYBER_CYAN});
+        rail.setBackground(glow);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Kido.px(3), -1, Gravity.START);
+        card.addView(rail, lp);
+    }
+
     private void addHiddenRow(LinearLayout parent, List<View> rows, View row) {
         row.setAlpha(0f);
         row.setVisibility(View.INVISIBLE);
@@ -397,9 +446,10 @@ public class InputPanelActivity extends Activity {
         r.setFocusable(true);
         r.setClickable(true);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Kido.PANEL);
-        bg.setStroke(Kido.px(2), Kido.LINE);
+        bg.setColor(0xE80A1720);
+        bg.setStroke(Kido.px(1), Kido.withAlpha(CYBER_CYAN, 0.42f));
         r.setBackground(bg);
+        addCyberRail(r);
         TextView number = text(numberText, Kido.mono, 18, Kido.AMBER, 0.02f);
         place(r, number, 12, 22);
         TextView label = text(labelText.toUpperCase(Locale.ROOT),
@@ -414,8 +464,8 @@ public class InputPanelActivity extends Activity {
         r.addView(label, labelLp);
         r.setOnFocusChangeListener((v, has) -> {
             int dark = 0xFF021A0A;
-            bg.setColor(has ? Kido.GREEN : Kido.PANEL);
-            bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
+            bg.setColor(has ? Kido.GREEN : 0xE80A1720);
+            bg.setStroke(Kido.px(has ? 3 : 1), has ? CYBER_MAGENTA : Kido.withAlpha(CYBER_CYAN, 0.42f));
             number.setTextColor(has ? dark : Kido.AMBER);
             label.setTextColor(has ? dark : Kido.CREAM);
             v.animate().translationX(0).setDuration(140).setInterpolator(fluid).start();
@@ -440,9 +490,10 @@ public class InputPanelActivity extends Activity {
         r.setFocusable(true);
         r.setClickable(true);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Kido.PANEL);
-        bg.setStroke(Kido.px(2), Kido.LINE);
+        bg.setColor(0xE80A1720);
+        bg.setStroke(Kido.px(1), Kido.withAlpha(CYBER_CYAN, 0.42f));
         r.setBackground(bg);
+        addCyberRail(r);
 
         TextView number = text(String.format(Locale.ROOT, "%02d", index + 1),
                 Kido.mono, 20, Kido.AMBER, 0.04f);
@@ -469,8 +520,8 @@ public class InputPanelActivity extends Activity {
 
         r.setOnFocusChangeListener((v, has) -> {
             int dark = 0xFF021A0A;
-            bg.setColor(has ? Kido.GREEN : Kido.PANEL);
-            bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
+            bg.setColor(has ? Kido.GREEN : 0xE80A1720);
+            bg.setStroke(Kido.px(has ? 3 : 1), has ? CYBER_MAGENTA : Kido.withAlpha(CYBER_CYAN, 0.42f));
             number.setTextColor(has ? dark : Kido.AMBER);
             label.setTextColor(has ? dark : Kido.CREAM);
             meta.setTextColor(has ? dark : Kido.DIM);
