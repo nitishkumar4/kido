@@ -188,7 +188,7 @@ public class InputPanelActivity extends Activity {
                                                                                 else if (!inputRows.isEmpty()) inputRows.get(0).requestFocus();
                                                                                 else if (!shortcutRows.isEmpty()) shortcutRows.get(0).requestFocus();
                                                                             });
-                                                                        })))))));
+                                                                        }))))))));
 
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(Kido.px(W), -1, Gravity.END);
         root.addView(panel, plp);
