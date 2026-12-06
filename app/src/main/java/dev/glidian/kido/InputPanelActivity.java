@@ -84,7 +84,7 @@ public class InputPanelActivity extends Activity {
         }
         if (rows.isEmpty()) panel.addView(text(getString(R.string.panel_none), Kido.condBold, 30, Kido.DIM, 0.12f));
 
-        EVAEngine.Response eva = EVAEngine.forInputPanel(this);
+        EVAEngine.EVAResponse eva = EVAEngine.forInputPanel(this);
         TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
         LinearLayout.LayoutParams evaHeadLp = new LinearLayout.LayoutParams(-1, -2);
         evaHeadLp.topMargin = Kido.px(20);
@@ -235,7 +235,7 @@ public class InputPanelActivity extends Activity {
         return l.isEmpty() ? null : l;
     }
 
-    private View evaRow(EVAEngine.Option option, int index) {
+    private View evaRow(EVAEngine.EVAOption option, int index) {
         FrameLayout r = new FrameLayout(this);
         r.setFocusable(true);
         r.setClickable(true);
@@ -269,6 +269,7 @@ public class InputPanelActivity extends Activity {
 
         r.setOnClickListener(v -> {
             try {
+                if (!option.action.startsWith("launch:")) return;
                 startActivity(new Intent(option.launchIntent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 getSharedPreferences("kido", MODE_PRIVATE).edit()
                         .putLong("last_opened:" + option.packageName, System.currentTimeMillis())
