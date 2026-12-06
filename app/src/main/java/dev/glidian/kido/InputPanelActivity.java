@@ -115,7 +115,7 @@ public class InputPanelActivity extends Activity {
         inputsHeadLp.topMargin = Kido.px(22);
         panel.addView(inputsHead, inputsHeadLp);
 
-        TextView inputsHint = text(getString(R.string.panel_hint), Kido.mono, 18, Kido.DIM, 0.06f);
+        TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.DIM, 0.025f);
         inputsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         panel.addView(inputsHint);
 
@@ -126,13 +126,19 @@ public class InputPanelActivity extends Activity {
         }
         for (Entry e : inputEntries) {
             View r = row(e, inputEntries.indexOf(e));
-            r.setAlpha(0f);
-            r.setVisibility(View.INVISIBLE);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
-            lp.topMargin = Kido.px(6);
-            panel.addView(r, lp);
-            rows.add(r);
+            addHiddenRow(panel, rows, r);
         }
+
+        TextView shortcutsHead = text(getString(R.string.eva_shortcuts_section),
+                Kido.condBold, 24, Kido.AMBER, 0.12f);
+        LinearLayout.LayoutParams shortcutsHeadLp = new LinearLayout.LayoutParams(-1, -2);
+        shortcutsHeadLp.topMargin = Kido.px(22);
+        panel.addView(shortcutsHead, shortcutsHeadLp);
+
+        addHiddenRow(panel, rows, shortcutRow(getString(R.string.eva_shortcut_back),
+                rows.size(), this::close));
+        addHiddenRow(panel, rows, shortcutRow(getString(R.string.eva_shortcut_home),
+                rows.size(), this::goHome));
 
         for (View r : rows) r.setId(View.generateViewId());
         for (int i = 0; i < rows.size(); i++) {
@@ -277,7 +283,7 @@ public class InputPanelActivity extends Activity {
                 Kido.mono, 20, Kido.AMBER, 0.04f);
         place(r, number, 22, 20);
 
-        TextView label = text(option.label, Kido.condBold, 27, Kido.CREAM, 0.08f);
+        TextView label = text(option.label.toUpperCase(Locale.ROOT), Kido.condBold, 27, Kido.CREAM, 0.08f);
         label.setSingleLine(true);
         label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
@@ -311,6 +317,58 @@ public class InputPanelActivity extends Activity {
         return r;
     }
 
+
+    private void addHiddenRow(LinearLayout parent, List<View> rows, View row) {
+        row.setAlpha(0f);
+        row.setVisibility(View.INVISIBLE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
+        lp.topMargin = Kido.px(6);
+        parent.addView(row, lp);
+        rows.add(row);
+    }
+
+    private View shortcutRow(String labelText, int index, Runnable action) {
+        FrameLayout r = new FrameLayout(this);
+        r.setFocusable(true);
+        r.setClickable(true);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Kido.PANEL);
+        bg.setStroke(Kido.px(2), Kido.LINE);
+        r.setBackground(bg);
+        TextView number = text(String.format(Locale.ROOT, "%02d", index + 1),
+                Kido.mono, 20, Kido.AMBER, 0.04f);
+        place(r, number, 22, 22);
+        TextView label = text(labelText.toUpperCase(Locale.ROOT),
+                Kido.condBold, 25, Kido.CREAM, 0.08f);
+        label.setSingleLine(true);
+        FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
+                Kido.px(W - 168), -2);
+        labelLp.leftMargin = Kido.px(100);
+        labelLp.gravity = Gravity.CENTER_VERTICAL;
+        r.addView(label, labelLp);
+        r.setOnFocusChangeListener((v, has) -> {
+            int dark = 0xFF021A0A;
+            bg.setColor(has ? Kido.GREEN : Kido.PANEL);
+            bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
+            number.setTextColor(has ? dark : Kido.AMBER);
+            label.setTextColor(has ? dark : Kido.CREAM);
+            v.animate().translationX(0).setDuration(140).setInterpolator(fluid).start();
+        });
+        r.setOnClickListener(v -> action.run());
+        return r;
+    }
+
+    private void goHome() {
+        try {
+            Intent home = getPackageManager().getLeanbackLaunchIntentForPackage(getPackageName());
+            if (home == null) home = getPackageManager().getLaunchIntentForPackage(getPackageName());
+            if (home != null) startActivity(home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        } catch (RuntimeException ignored) {
+        }
+        close();
+    }
+
     private View row(Entry e, int index) {
         FrameLayout r = new FrameLayout(this);
         r.setFocusable(true);
@@ -324,7 +382,7 @@ public class InputPanelActivity extends Activity {
                 Kido.mono, 20, Kido.AMBER, 0.04f);
         place(r, number, 22, 22);
 
-        TextView label = text(e.label, Kido.condBold, 25, Kido.CREAM, 0.08f);
+        TextView label = text(e.label.toUpperCase(Locale.ROOT), Kido.condBold, 25, Kido.CREAM, 0.08f);
         label.setSingleLine(true);
         label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
