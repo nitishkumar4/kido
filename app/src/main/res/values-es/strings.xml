@@ -199,7 +199,7 @@
     <string name="cat_app">APP</string>
     <string name="eva_inputs_message">Estas son las fuentes conectadas a tu televisor. Selecciona una para cambiar.</string>
     <string name="eva_shortcuts_section">EVA // ACCESOS DIRECTOS</string>
-    <string name="eva_shortcuts_message">Protocolos de navegación listos. Vuelve a EVA o abre directamente Kido.</string>
-    <string name="eva_shortcut_back">ATRÁS // CERRAR EVA</string>
-    <string name="eva_shortcut_home">INICIO // KIDO HOME</string>
+    <string name="eva_shortcuts_message">Protocolos de navegación listos; vuelve a EVA o abre directamente Kido.</string>
+    <string name="eva_shortcut_back">ATRÁS</string>
+    <string name="eva_shortcut_home">INICIO</string>
 </resources>
