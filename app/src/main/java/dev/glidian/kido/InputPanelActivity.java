@@ -83,6 +83,27 @@ public class InputPanelActivity extends Activity {
             rows.add(r);
         }
         if (rows.isEmpty()) panel.addView(text(getString(R.string.panel_none), Kido.condBold, 30, Kido.DIM, 0.12f));
+
+        EVAEngine.Response eva = EVAEngine.forInputPanel(this);
+        TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
+        LinearLayout.LayoutParams evaHeadLp = new LinearLayout.LayoutParams(-1, -2);
+        evaHeadLp.topMargin = Kido.px(20);
+        panel.addView(evaHead, evaHeadLp);
+
+        TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.DIM, 0.025f);
+        evaMessage.setMaxLines(2);
+        evaMessage.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        evaMessage.setPadding(0, Kido.px(8), 0, Kido.px(8));
+        panel.addView(evaMessage);
+
+        for (int i = 0; i < eva.options.size(); i++) {
+            View r = evaRow(eva.options.get(i), i);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
+            lp.topMargin = Kido.px(6);
+            panel.addView(r, lp);
+            rows.add(r);
+        }
+
         for (View r : rows) r.setId(View.generateViewId());
         for (int i = 0; i < rows.size(); i++) {
             View r = rows.get(i);
@@ -212,6 +233,53 @@ public class InputPanelActivity extends Activity {
         if (!orLabel) return null;
         String l = label(i);
         return l.isEmpty() ? null : l;
+    }
+
+    private View evaRow(EVAEngine.Option option, int index) {
+        FrameLayout r = new FrameLayout(this);
+        r.setFocusable(true);
+        r.setClickable(true);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Kido.PANEL);
+        bg.setStroke(Kido.px(2), Kido.LINE);
+        r.setBackground(bg);
+
+        TextView number = text(String.format(Locale.ROOT, "%02d", index + 1),
+                Kido.mono, 20, Kido.AMBER, 0.04f);
+        place(r, number, 22, 20);
+
+        TextView label = text(option.label, Kido.condBold, 27, Kido.CREAM, 0.08f);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
+                Kido.px(W - 68 - 100), -2);
+        labelLp.leftMargin = Kido.px(100);
+        labelLp.gravity = Gravity.CENTER_VERTICAL;
+        r.addView(label, labelLp);
+
+        r.setOnFocusChangeListener((v, has) -> {
+            int dark = 0xFF021A0A;
+            bg.setColor(has ? Kido.GREEN : Kido.PANEL);
+            bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
+            number.setTextColor(has ? dark : Kido.AMBER);
+            label.setTextColor(has ? dark : Kido.CREAM);
+            v.animate().translationX(has ? -Kido.px(10) : 0)
+                    .setDuration(180).setInterpolator(fluid).start();
+        });
+
+        r.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(option.launchIntent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                getSharedPreferences("kido", MODE_PRIVATE).edit()
+                        .putLong("last_opened:" + option.packageName, System.currentTimeMillis())
+                        .apply();
+                finish();
+                overridePendingTransition(0, 0);
+            } catch (RuntimeException ex) {
+                Toast.makeText(this, R.string.cant_open, Toast.LENGTH_SHORT).show();
+            }
+        });
+        return r;
     }
 
     private View row(Entry e) {
