@@ -198,12 +198,16 @@ public class InputPanelActivity extends Activity {
             r.setNextFocusDownId(allRows.get(Math.min(allRows.size() - 1, i + 1)).getId());
         }
 
-        // Returning focus to the first action should restore the complete panel heading.
+        // Keep the heading and bottom breathing room visible at the ends of the list.
         if (!allRows.isEmpty()) {
             View firstRow = allRows.get(0);
+            View lastRow = allRows.get(allRows.size() - 1);
             scroll.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
                 if (newFocus == firstRow) {
                     scroll.post(() -> scroll.smoothScrollTo(0, 0));
+                } else if (newFocus == lastRow) {
+                    scroll.post(() -> scroll.smoothScrollTo(0,
+                            Math.max(0, content.getHeight() - scroll.getHeight())));
                 }
             });
         }
