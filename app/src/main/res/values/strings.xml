@@ -222,7 +222,7 @@
     <string name="cat_app">APP</string>
     <string name="eva_inputs_message">I found these sources connected to your TV. Select one to switch.</string>
     <string name="eva_shortcuts_section">EVA // SHORTCUTS</string>
-    <string name="eva_shortcuts_message">Navigation protocols ready. Return to EVA or jump straight to Kido home.</string>
-    <string name="eva_shortcut_back">BACK // CLOSE EVA</string>
-    <string name="eva_shortcut_home">HOME // KIDO HOME</string>
+    <string name="eva_shortcuts_message">Navigation protocols ready; return to EVA or jump straight to Kido home.</string>
+    <string name="eva_shortcut_back">BACK</string>
+    <string name="eva_shortcut_home">HOME</string>
 </resources>
