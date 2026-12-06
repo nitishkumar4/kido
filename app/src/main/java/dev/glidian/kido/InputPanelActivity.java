@@ -84,7 +84,7 @@ public class InputPanelActivity extends Activity {
         evaHead.setVisibility(View.INVISIBLE);
         panel.addView(evaHead, evaHeadLp);
 
-        TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.DIM, 0.025f);
+        TextView evaMessage = text(eva.message, Kido.mono, 18, Kido.lime, 0.025f);
         evaMessage.setMaxLines(2);
         evaMessage.setEllipsize(android.text.TextUtils.TruncateAt.END);
         evaMessage.setPadding(0, Kido.px(8), 0, Kido.px(8));
@@ -108,7 +108,7 @@ public class InputPanelActivity extends Activity {
         inputsHead.setVisibility(View.INVISIBLE);
         panel.addView(inputsHead, inputsHeadLp);
 
-        TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.DIM, 0.025f);
+        TextView inputsHint = text(getString(R.string.eva_inputs_message), Kido.mono, 18, Kido.lime, 0.025f);
         inputsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         inputsHint.setText("");
         panel.addView(inputsHint);
@@ -132,7 +132,7 @@ public class InputPanelActivity extends Activity {
         panel.addView(shortcutsHead, shortcutsHeadLp);
 
         TextView shortcutsHint = text(getString(R.string.eva_shortcuts_message),
-                Kido.mono, 18, Kido.DIM, 0.025f);
+                Kido.mono, 14, Kido.lime, 0.025f);
         shortcutsHint.setPadding(0, Kido.px(6), 0, Kido.px(8));
         shortcutsHint.setText("");
         panel.addView(shortcutsHint);
