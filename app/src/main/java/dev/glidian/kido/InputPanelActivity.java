@@ -94,7 +94,15 @@ public class InputPanelActivity extends Activity {
         evaMessage.setMaxLines(2);
         evaMessage.setEllipsize(android.text.TextUtils.TruncateAt.END);
         evaMessage.setPadding(0, Kido.px(8), 0, Kido.px(8));
+        evaMessage.setText("");
         panel.addView(evaMessage);
+
+        android.animation.ValueAnimator reveal = android.animation.ValueAnimator.ofInt(0, eva.message.length());
+        reveal.setDuration(Math.max(250L, eva.message.length() * 14L));
+        reveal.setInterpolator(new android.view.animation.LinearInterpolator());
+        reveal.addUpdateListener(animation -> evaMessage.setText(
+                eva.message.substring(0, (int) animation.getAnimatedValue())));
+        reveal.start();
 
         for (int i = 0; i < eva.options.size(); i++) {
             View r = evaRow(eva.options.get(i), i);
