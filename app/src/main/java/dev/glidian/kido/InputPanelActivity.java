@@ -84,7 +84,7 @@ public class InputPanelActivity extends Activity {
         }
         if (rows.isEmpty()) panel.addView(text(getString(R.string.panel_none), Kido.condBold, 30, Kido.DIM, 0.12f));
 
-        EVAEngine.EVAResponse eva = EVAEngine.forInputPanel(this);
+        EVAEngine.EVAResponse eva = EVAEngine.buildRecentAppsResponse(this);
         TextView evaHead = text(getString(R.string.eva_section), Kido.condBold, 24, Kido.AMBER, 0.12f);
         LinearLayout.LayoutParams evaHeadLp = new LinearLayout.LayoutParams(-1, -2);
         evaHeadLp.topMargin = Kido.px(20);
