@@ -54,9 +54,13 @@ public class InputPanelActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0x99000000);
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
         root.setOnClickListener(v -> close());
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setClipChildren(false);
+        panel.setClipToPadding(false);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xF2050403);
         bg.setStroke(Kido.px(2), Kido.AMBER);
@@ -88,10 +92,18 @@ public class InputPanelActivity extends Activity {
         reveal.setInterpolator(new android.view.animation.LinearInterpolator());
         reveal.addUpdateListener(animation -> evaMessage.setText(
                 eva.message.substring(0, (int) animation.getAnimatedValue())));
+        reveal.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                revealRowsInOrder(rows, 0);
+            }
+        });
         reveal.start();
 
         for (int i = 0; i < eva.options.size(); i++) {
             View r = evaRow(eva.options.get(i), i);
+            r.setAlpha(0f);
+            r.setVisibility(View.INVISIBLE);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
             lp.topMargin = Kido.px(6);
             panel.addView(r, lp);
@@ -113,9 +125,11 @@ public class InputPanelActivity extends Activity {
             panel.addView(none);
         }
         for (Entry e : inputEntries) {
-            View r = row(e);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(96));
-            lp.topMargin = Kido.px(12);
+            View r = row(e, inputEntries.indexOf(e));
+            r.setAlpha(0f);
+            r.setVisibility(View.INVISIBLE);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(62));
+            lp.topMargin = Kido.px(6);
             panel.addView(r, lp);
             rows.add(r);
         }
@@ -134,7 +148,7 @@ public class InputPanelActivity extends Activity {
         setContentView(root);
         panel.setTranslationX(Kido.px(W));
         panel.animate().translationX(0).setDuration(260).setInterpolator(fluid).start();
-        if (!rows.isEmpty()) rows.get(0).requestFocus();
+        if (!rows.isEmpty()) rows.get(0).setFocusableInTouchMode(true);
     }
 
     @Override
@@ -279,8 +293,7 @@ public class InputPanelActivity extends Activity {
             bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
             number.setTextColor(has ? dark : Kido.AMBER);
             label.setTextColor(has ? dark : Kido.CREAM);
-            v.animate().translationX(has ? -Kido.px(10) : 0)
-                    .setDuration(180).setInterpolator(fluid).start();
+            v.animate().translationX(0).setDuration(140).setInterpolator(fluid).start();
         });
 
         r.setOnClickListener(v -> {
@@ -299,7 +312,7 @@ public class InputPanelActivity extends Activity {
         return r;
     }
 
-    private View row(Entry e) {
+    private View row(Entry e, int index) {
         FrameLayout r = new FrameLayout(this);
         r.setFocusable(true);
         r.setClickable(true);
@@ -307,32 +320,39 @@ public class InputPanelActivity extends Activity {
         bg.setColor(Kido.PANEL);
         bg.setStroke(Kido.px(2), Kido.LINE);
         r.setBackground(bg);
-        TextView k = text(e.kanji, Kido.mincho, 40, Kido.AMBER, 0);
-        place(r, k, 22, 22);
-        TextView l = text(e.label, Kido.condBold, 32, Kido.CREAM, 0.1f);
-        l.setSingleLine(true);
-        l.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(Kido.px(W - 68 - 130 - 24), -2);
-        llp.leftMargin = Kido.px(110);
-        llp.topMargin = Kido.px(14);
-        r.addView(l, llp);
-        TextView m = text(e.meta, Kido.mono, 20, Kido.DIM, 0.04f);
-        place(r, m, 110, 58);
-        TextView s = text(e.state, Kido.mono, 20, Kido.DIM, 0.04f);
-        s.setGravity(Gravity.END);
-        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(Kido.px(150), -2, Gravity.END);
-        slp.rightMargin = Kido.px(20);
-        slp.topMargin = Kido.px(58);
-        r.addView(s, slp);
+
+        TextView number = text(String.format(Locale.ROOT, "%02d", index + 1),
+                Kido.mono, 20, Kido.AMBER, 0.04f);
+        place(r, number, 22, 22);
+
+        TextView label = text(e.label, Kido.condBold, 25, Kido.CREAM, 0.08f);
+        label.setSingleLine(true);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
+                Kido.px(W - 68 - 170), -2);
+        labelLp.leftMargin = Kido.px(100);
+        labelLp.gravity = Gravity.CENTER_VERTICAL;
+        labelLp.rightMargin = Kido.px(70);
+        r.addView(label, labelLp);
+
+        TextView meta = text(e.meta, Kido.mono, 15, Kido.DIM, 0.04f);
+        meta.setSingleLine(true);
+        meta.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        FrameLayout.LayoutParams metaLp = new FrameLayout.LayoutParams(
+                Kido.px(150), -2, Gravity.END | Gravity.CENTER_VERTICAL);
+        metaLp.rightMargin = Kido.px(18);
+        r.addView(meta, metaLp);
+
         r.setOnFocusChangeListener((v, has) -> {
             int dark = 0xFF021A0A;
             bg.setColor(has ? Kido.GREEN : Kido.PANEL);
             bg.setStroke(Kido.px(has ? 3 : 2), has ? Kido.FOCUS_RIM : Kido.LINE);
-            k.setTextColor(has ? dark : Kido.AMBER);
-            l.setTextColor(has ? dark : Kido.CREAM);
-            m.setTextColor(has ? dark : Kido.DIM);
-            s.setTextColor(has ? dark : Kido.DIM);
-            v.animate().translationX(has ? -Kido.px(10) : 0).setDuration(180).setInterpolator(fluid).start();
+            number.setTextColor(has ? dark : Kido.AMBER);
+            label.setTextColor(has ? dark : Kido.CREAM);
+            meta.setTextColor(has ? dark : Kido.DIM);
+            // The green focus treatment is already prominent; avoid translating the card
+            // beyond the panel's left edge where Android TV can clip it.
+            v.animate().translationX(0).setDuration(140).setInterpolator(fluid).start();
         });
         r.setOnClickListener(v -> {
             try {
@@ -344,6 +364,20 @@ public class InputPanelActivity extends Activity {
             overridePendingTransition(0, 0);
         });
         return r;
+    }
+
+    /** Reveals actionable rows one at a time after EVA has finished typing its message. */
+    private void revealRowsInOrder(List<View> rows, int index) {
+        if (index >= rows.size() || isFinishing()) {
+            if (!rows.isEmpty() && !isFinishing()) rows.get(0).requestFocus();
+            return;
+        }
+        View row = rows.get(index);
+        row.setVisibility(View.VISIBLE);
+        row.setTranslationY(Kido.px(8));
+        row.animate().alpha(1f).translationY(0).setDuration(150).setInterpolator(fluid)
+                .withEndAction(() -> row.postDelayed(() -> revealRowsInOrder(rows, index + 1), 65))
+                .start();
     }
 
     private TextView text(String s, Typeface tf, float size, int color, float spacing) {
