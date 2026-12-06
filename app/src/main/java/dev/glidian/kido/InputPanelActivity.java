@@ -148,7 +148,6 @@ public class InputPanelActivity extends Activity {
         setContentView(root);
         panel.setTranslationX(Kido.px(W));
         panel.animate().translationX(0).setDuration(260).setInterpolator(fluid).start();
-        if (!rows.isEmpty()) rows.get(0).setFocusableInTouchMode(true);
     }
 
     @Override
@@ -335,7 +334,8 @@ public class InputPanelActivity extends Activity {
         labelLp.rightMargin = Kido.px(70);
         r.addView(label, labelLp);
 
-        TextView meta = text(e.meta, Kido.mono, 15, Kido.DIM, 0.04f);
+        String details = e.meta + (e.state.isEmpty() ? "" : " // " + e.state);
+        TextView meta = text(details, Kido.mono, 15, Kido.DIM, 0.04f);
         meta.setSingleLine(true);
         meta.setEllipsize(android.text.TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams metaLp = new FrameLayout.LayoutParams(
