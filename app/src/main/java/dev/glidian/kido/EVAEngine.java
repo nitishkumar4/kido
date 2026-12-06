@@ -65,7 +65,7 @@ final class EVAEngine {
     }
 
     /** Builds the current INPUT-panel response from KIDŌ's saved launch history. */
-    static EVAResponse forInputPanel(Context context) {
+    static EVAResponse buildRecentAppsResponse(Context context) {
         SharedPreferences prefs = context.getSharedPreferences("kido", Context.MODE_PRIVATE);
         Map<String, ?> saved = prefs.getAll();
         List<Recent> recent = new ArrayList<>();
