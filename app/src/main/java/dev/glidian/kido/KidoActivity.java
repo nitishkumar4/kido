@@ -497,8 +497,8 @@ public class KidoActivity extends Activity {
             app.customName = prefs.getString("app_name:" + pkg, null);
             out.add(app);
         }
-        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);        if (appMetadataStartedAt != 0L) {
-            traceStartupDuration("app labels, metadata and saved names (" + out.size() + ")", appMetadataStartedAt);
+        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);
+        if (appMetadataStartedAt != 0L) {            traceStartupDuration("app labels, metadata and saved names (" + out.size() + ")", appMetadataStartedAt);
         }
 
         long sortStartedAt = SystemClock.elapsedRealtime();
@@ -996,9 +996,9 @@ public class KidoActivity extends Activity {
         systemOkDescription.setGravity(Gravity.END);
         strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
-        place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
-        audioHint.setGravity(Gravity.END);
-        place(z, audioHint, 122, 966, 1676, 34);
+        place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
+        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
+        audioHint.setGravity(Gravity.END);        place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
         traceStartupDuration("system view total", systemStartedAt);
     }
@@ -1497,8 +1497,7 @@ public class KidoActivity extends Activity {
         if (back != null) back.requestFocus();
     }
     /** Shows what's playing, or the data block again when nothing is (or NOW PLAYING is off). */
-    private void showNowPlaying() {
-        if (npPanel == null) return;
+    private void showNowPlaying() {        if (npPanel == null) return;
         boolean show = prefs.getBoolean("nowplaying", false) && nowPlaying.active();
         // Music stopped while the panel had focus: hand focus back before it hides, so it doesn't land at random.
         if (!show && npPanel.hasFocus()) leaveNowPlaying();
@@ -1997,8 +1996,7 @@ public class KidoActivity extends Activity {
         col.addView(glowRule(glowColor));
         LinearLayout body = row();
         body.setGravity(Gravity.CENTER_VERTICAL);
-        body.setPadding(0, Kido.px(30), 0, Kido.px(26));
-        // Title-card type: heavy white Mincho, squeezed narrow and set big.
+        body.setPadding(0, Kido.px(30), 0, Kido.px(26));        // Title-card type: heavy white Mincho, squeezed narrow and set big.
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         LinearLayout top = row();
@@ -2493,12 +2491,12 @@ public class KidoActivity extends Activity {
             if (!musicPlayer.toggle(track.uri, track.title, track.artist, track.duration)) {
                 Toast.makeText(this, "Unable to play: " + track.title, Toast.LENGTH_SHORT).show();
             }
-        }, this::updateMusicFocus, this::focused);        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(
+        }, this::updateMusicFocus, this::focused);
+        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(
                 Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(ZONES[3][0]);
         room.topMargin = Kido.px(ZONES[3][1]);
-        // Keep the room visible in the off-screen board so Android can measure and lay it out as tiles arrive.
-        board.addView(musicView, room);
+        // Keep the room visible in the off-screen board so Android can measure and lay it out as tiles arrive.        board.addView(musicView, room);
         musicPreparing = true;
         musicBuildIndex = 0;
         buildMusicViewBatch(++musicBuildGeneration);
@@ -2992,13 +2990,13 @@ public class KidoActivity extends Activity {
         rebuild(app.pkg);
     }
 
-    /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */    private void renameApp(App app) {
+    /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */
+    private void renameApp(App app) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
         input.setTextSize(24);
         input.setTextColor(Kido.CREAM);
-        input.setHintTextColor(Kido.DIM);
-        input.setHint(str(R.string.rename_hint));
+        input.setHintTextColor(Kido.DIM);        input.setHint(str(R.string.rename_hint));
         input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));
         input.setSelectAllOnFocus(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -3489,7 +3487,8 @@ public class KidoActivity extends Activity {
         try {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException e) {
-            flashToast("入力", str(R.string.input_open_accessibility_settings_failed));        }
+            flashToast("入力", str(R.string.input_open_accessibility_settings_failed));
+        }
     }
 
     /** The Input button helper and Home interception share one lightweight key-filter service. */
@@ -3497,8 +3496,7 @@ public class KidoActivity extends Activity {
         boolean on = !inputKeyOn();
         prefs.edit().putBoolean("inputkey", on).apply();
         log(str(on ? R.string.log_input_on : R.string.log_input_off));
-        if (on && !inputServiceEnabled()) {
-            flashToast("入力", str(R.string.input_enable_service));
+        if (on && !inputServiceEnabled()) {            flashToast("入力", str(R.string.input_enable_service));
             openInputServiceSettings();
         } else {
             flashToast("入力", str(on ? R.string.input_on_toast : R.string.input_off_toast));
