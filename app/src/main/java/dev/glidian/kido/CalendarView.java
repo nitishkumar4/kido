@@ -48,7 +48,7 @@ final class CalendarView extends FrameLayout {
 				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
 						Kido.withAlpha(Kido.RED, 0.55f)}));
 		accent.setPivotX(0);
-		accent.setScaleX(0f);
+		accent.setScaleX(1f);
 		place(accent, 30, 344, 1500, 8);
 
 		LinearLayout title = new LinearLayout(context);
@@ -249,10 +249,6 @@ final class CalendarView extends FrameLayout {
 
 	void intro(Runnable onComplete) {
 		frame.trace(620, onComplete);
-		accent.setScaleX(0f);
-		accent.animate().scaleX(1f).setDuration(560)
-				.setInterpolator(new android.view.animation.PathInterpolator(0.77f, 0f, 0.18f, 1f))
-				.start();
 	}
 
 	private FrameLayout panel() {

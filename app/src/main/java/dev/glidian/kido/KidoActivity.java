@@ -82,10 +82,10 @@ import java.util.Set;
  * new section draws itself in. A fixed HUD holds the clock, section tabs and focus status.
  */
 public class KidoActivity extends Activity {
-    private static final int[][] ZONES = {{0, 0}, {1900, 220}, {2640, 1180}, {720, 2260}};
+    private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {0, 2260}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = 720, METRO_Y = 1180;
+    private static final int METRO_X = -1920, METRO_Y = 1180;
     private static final int CALENDAR_X = 4560, CALENDAR_Y = 1180;
     private static final int TIMELINE_X = 6480, TIMELINE_Y = 1180;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
@@ -1081,25 +1081,10 @@ public class KidoActivity extends Activity {
         });
     }
 
-    /** Music first, then Metro and Calendar, with a display-frame yield between each stage. */
+    /** Keep neighboring rooms deferred, but never prepare Music until the user opens it. */
     private void beginSystemViewPreparation() {
         if (!systemPreloadRequested) return;
-        if (musicReady) {
-            scheduleMetroViewPreparation();
-            return;
-        }
-        if (musicPreparing || musicLoading) return;
-
-        musicPreparationRequested = true;
-        String permission = Build.VERSION.SDK_INT >= 33
-                ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-            scheduleMetroViewPreparation();
-        } else if (musicTracks != null) {
-            createMusicView();
-        } else {
-            startMusicLibraryScan();
-        }
+        scheduleMetroViewPreparation();
     }
 
     private void scheduleMetroViewPreparation() {
@@ -1731,6 +1716,14 @@ public class KidoActivity extends Activity {
             }
             return;
         }
+        if (item.zone == 2) {
+            // System keeps the glow, but snaps it to the focused card without a follow animation.
+            g.animate().cancel();
+            g.setTranslationX(gx);
+            g.setTranslationY(gy);
+            g.setAlpha(1f);
+            return;
+        }
         if (g.getAlpha() > 0.05f) {
             // The glow slides straight from the last tile to the new one, diagonals included, moving X and Y
             // together (and with the honeycomb when it scrolls). While moving an app its alpha pulses instead.
@@ -1887,8 +1880,8 @@ public class KidoActivity extends Activity {
         zoneFrames[z].trace(620, () -> {
             if (z == 2) scheduleSystemViewPreparation();
         });
-        // Apps keeps its frame-trace animation, but its counter and accent bar stay static.
-        if (z == 1) return;
+        // Apps and System keep their counters and accent bars static.
+        if (z == 1 || z == 2) return;
         View a = zoneAccents[z];
         a.setScaleX(0f);
         a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
@@ -2465,19 +2458,6 @@ public class KidoActivity extends Activity {
         }, "Kido-MusicScan").start();
     }
 
-    private void requestMusicPreparation() {
-        if (musicPreparationRequested) return;
-        musicPreparationRequested = true;
-        String permission = Build.VERSION.SDK_INT >= 33
-                ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-            scheduleMetroViewPreparation();
-            return;
-        }
-        if (musicTracks != null) createMusicView();
-        else startMusicLibraryScan();
-    }
-
     private void loadMusicLibrary() {
         if (musicReady) {
             activateMusicRoom();
@@ -2533,7 +2513,6 @@ public class KidoActivity extends Activity {
         musicReady = true;
         musicView.setVisibility(View.VISIBLE);
         if (musicOpenPending) activateMusicRoom();
-        if (systemPreloadRequested) scheduleMetroViewPreparation();
     }
 
     private void activateMusicRoom() {
