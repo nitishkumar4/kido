@@ -611,13 +611,12 @@ public class KidoActivity extends Activity {
         accent.setPivotX(0);
         place(z, accent, 30, 344, 1500, 8);
         zoneAccents[index] = accent;
-        GlowView g = index == 1
-                ? new GlowView(this, Kido.px(44), false, true, Kido.px(40))
-                : new GlowView(this, Kido.px(44), false);
-        if (index == 1) g.setHaloOnly(true);
-        g.setAlpha(0f);
-        place(z, g, 0, 0, 10, 10);
-        zoneGlow[index] = g;
+        if (index != 1) {
+            GlowView g = new GlowView(this, Kido.px(44), false);
+            g.setAlpha(0f);
+            place(z, g, 0, 0, 10, 10);
+            zoneGlow[index] = g;
+        }
         place(z, new RulerView(this, ZONES[index][1] + 440), 36, 446, 64, 580);
 
         LinearLayout title = row();
@@ -1700,32 +1699,32 @@ public class KidoActivity extends Activity {
         Item item = (Item) v.getTag();
         for (int i = 0; i < 3; i++) {
             if (i == item.zone) continue;
-            if (i == 0) zoneGlow[i].setAlpha(0f);
-            else zoneGlow[i].animate().alpha(0f).setDuration(200).start();
+            GlowView other = zoneGlow[i];
+            if (other == null) continue;
+            if (i == 0) other.setAlpha(0f);
+            else other.animate().alpha(0f).setDuration(200).start();
         }
+        if (item.zone == 1) return;
         GlowView g = zoneGlow[item.zone];
         FrameLayout.LayoutParams vp = (FrameLayout.LayoutParams) v.getLayoutParams();
         FrameLayout.LayoutParams gp = (FrameLayout.LayoutParams) g.getLayoutParams();
-        int pad = Kido.px(item.zone == 1 ? 40 : 34);
-        int lift = item.zone == 1 ? 0 : Kido.px(12);
+        int pad = Kido.px(34);
+        int lift = Kido.px(12);
         if (gp.width != vp.width + pad * 2 || gp.height != vp.height + pad * 2) {
             gp.width = vp.width + pad * 2;
             gp.height = vp.height + pad * 2;
             g.setLayoutParams(gp);
         }
-        g.setColor(Kido.withAlpha(item.zone == 2 ? Kido.GREEN : Kido.ORANGE,
-                item.zone == 1 ? 0.26f : 0.7f));
+        g.setColor(Kido.withAlpha(item.zone == 2 ? Kido.GREEN : Kido.ORANGE, 0.7f));
         float gx = vp.leftMargin - pad;
-        float gy = vp.topMargin - pad - lift + (item.zone == 1 ? -Kido.px(hiveTop * HEX_PITCH) : 0);
+        float gy = vp.topMargin - pad - lift;
         if (moving != null) g.setColor(Kido.withAlpha(Kido.WARN, 0.85f));
-        if (item.zone == 0 || item.zone == 1) {
-            // Main and Apps keep their focus glow aligned immediately. Apps uses a persistent, translucent halo.
+        if (item.zone == 0) {
+            // Main keeps its focus glow aligned immediately.
             g.animate().cancel();
             g.setTranslationX(gx);
             g.setTranslationY(gy);
-            if (item.zone == 1) {
-                g.setAlpha(1f);
-            } else if (g.getAlpha() <= 0.05f) {
+            if (g.getAlpha() <= 0.05f) {
                 g.animate().alpha(1f).setDuration(220).start();
             } else {
                 g.setAlpha(1f);
@@ -3304,7 +3303,9 @@ public class KidoActivity extends Activity {
 
     private void pulse(GlowView g) {
         if (movePulse != null) movePulse.cancel();
+        movePulse = null;
         for (GlowView other : zoneGlow) if (other != null && other != g) other.setAlpha(0f);
+        if (g == null) return;
         movePulse = ValueAnimator.ofFloat(1f, 0.35f);
         movePulse.setDuration(650);
         movePulse.setRepeatMode(ValueAnimator.REVERSE);
