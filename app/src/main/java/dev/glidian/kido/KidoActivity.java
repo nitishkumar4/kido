@@ -611,7 +611,10 @@ public class KidoActivity extends Activity {
         accent.setPivotX(0);
         place(z, accent, 30, 344, 1500, 8);
         zoneAccents[index] = accent;
-        GlowView g = new GlowView(this, Kido.px(44), index == 1);
+        GlowView g = index == 1
+                ? new GlowView(this, Kido.px(44), false, true, Kido.px(40))
+                : new GlowView(this, Kido.px(44), false);
+        if (index == 1) g.setHaloOnly(true);
         g.setAlpha(0f);
         place(z, g, 0, 0, 10, 10);
         zoneGlow[index] = g;
@@ -1710,16 +1713,19 @@ public class KidoActivity extends Activity {
             gp.height = vp.height + pad * 2;
             g.setLayoutParams(gp);
         }
-        g.setColor(Kido.withAlpha(item.zone == 2 ? Kido.GREEN : Kido.ORANGE, 0.7f));
+        g.setColor(Kido.withAlpha(item.zone == 2 ? Kido.GREEN : Kido.ORANGE,
+                item.zone == 1 ? 0.26f : 0.7f));
         float gx = vp.leftMargin - pad;
         float gy = vp.topMargin - pad - lift + (item.zone == 1 ? -Kido.px(hiveTop * HEX_PITCH) : 0);
         if (moving != null) g.setColor(Kido.withAlpha(Kido.WARN, 0.85f));
         if (item.zone == 0 || item.zone == 1) {
-            // Main and Apps keep their focus glow aligned immediately; the glow itself can still fade in.
+            // Main and Apps keep their focus glow aligned immediately. Apps uses a persistent, translucent halo.
             g.animate().cancel();
             g.setTranslationX(gx);
             g.setTranslationY(gy);
-            if (g.getAlpha() <= 0.05f) {
+            if (item.zone == 1) {
+                g.setAlpha(1f);
+            } else if (g.getAlpha() <= 0.05f) {
                 g.animate().alpha(1f).setDuration(220).start();
             } else {
                 g.setAlpha(1f);

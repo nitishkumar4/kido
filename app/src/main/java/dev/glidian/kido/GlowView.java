@@ -22,6 +22,7 @@ final class GlowView extends View {
     private final boolean hexagon;
     private int color;
     private boolean on = true;
+    private boolean haloOnly;
 
     GlowView(Context c, float radius, boolean oval) {
         this(c, radius, oval, false, radius);
@@ -52,9 +53,17 @@ final class GlowView extends View {
         invalidate();
     }
 
+    void setHaloOnly(boolean haloOnly) {
+        if (this.haloOnly == haloOnly) return;
+        this.haloOnly = haloOnly;
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas c) {
         paint.setColor(color);
+        paint.setStyle(haloOnly ? Paint.Style.STROKE : Paint.Style.FILL);
+        if (haloOnly) paint.setStrokeWidth(Kido.px(2));
         if (on) paint.setShadowLayer(radius, 0, 0, color);
         else paint.clearShadowLayer();
         r.set(inset, inset, getWidth() - inset, getHeight() - inset);
