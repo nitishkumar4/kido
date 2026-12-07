@@ -1714,11 +1714,16 @@ public class KidoActivity extends Activity {
         float gx = vp.leftMargin - pad;
         float gy = vp.topMargin - pad - lift + (item.zone == 1 ? -Kido.px(hiveTop * HEX_PITCH) : 0);
         if (moving != null) g.setColor(Kido.withAlpha(Kido.WARN, 0.85f));
-        if (item.zone == 0) {
+        if (item.zone == 0 || item.zone == 1) {
+            // Main and Apps keep their focus glow aligned immediately; the glow itself can still fade in.
             g.animate().cancel();
             g.setTranslationX(gx);
             g.setTranslationY(gy);
-            g.setAlpha(1f);
+            if (g.getAlpha() <= 0.05f) {
+                g.animate().alpha(1f).setDuration(220).start();
+            } else {
+                g.setAlpha(1f);
+            }
             return;
         }
         if (g.getAlpha() > 0.05f) {
@@ -1877,6 +1882,8 @@ public class KidoActivity extends Activity {
         zoneFrames[z].trace(620, () -> {
             if (z == 2) scheduleSystemViewPreparation();
         });
+        // Apps keeps its frame-trace animation, but its counter and accent bar stay static.
+        if (z == 1) return;
         View a = zoneAccents[z];
         a.setScaleX(0f);
         a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
