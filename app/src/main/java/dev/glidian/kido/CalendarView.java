@@ -217,7 +217,7 @@ final class CalendarView extends FrameLayout {
 			row.addView(tag, tagParams);
 
 			TextView description = label(event.optString("title", "Historical event"),
-					Kido.mono, 20, Kido.AMBER, 0.02f);
+					Kido.mono, 20, Kido.CREAM, 0.02f);
 			description.setGravity(Gravity.CENTER_VERTICAL);
 			row.addView(description, new LinearLayout.LayoutParams(0, -1, 1f));
 			rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(88)));
