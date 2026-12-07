@@ -497,8 +497,7 @@ public class KidoActivity extends Activity {
             app.customName = prefs.getString("app_name:" + pkg, null);
             out.add(app);
         }
-        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);
-        if (appMetadataStartedAt != 0L) {
+        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);        if (appMetadataStartedAt != 0L) {
             traceStartupDuration("app labels, metadata and saved names (" + out.size() + ")", appMetadataStartedAt);
         }
 
@@ -749,7 +748,7 @@ public class KidoActivity extends Activity {
             stripe.setGlowing(!has);
             ready.setTextColor(has ? 0xFF1A0D00 : Kido.DIM);
             ads.setTextColor(has ? 0xFF1A0D00 : Kido.DIM);
-            v.setTranslationY(0);
+            v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
             if (has) focused(v);
         });
         traceStartupDuration("main card [" + app.label + "]", cardStartedAt);
@@ -997,8 +996,7 @@ public class KidoActivity extends Activity {
         systemOkDescription.setGravity(Gravity.END);
         strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
-        place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
-        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
+        place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
         audioHint.setGravity(Gravity.END);
         place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
@@ -1498,7 +1496,6 @@ public class KidoActivity extends Activity {
         npReturn = null;
         if (back != null) back.requestFocus();
     }
-
     /** Shows what's playing, or the data block again when nothing is (or NOW PLAYING is off). */
     private void showNowPlaying() {
         if (npPanel == null) return;
@@ -1998,7 +1995,6 @@ public class KidoActivity extends Activity {
         bits.setSingleLine(true);
         col.addView(bits);
         col.addView(glowRule(glowColor));
-
         LinearLayout body = row();
         body.setGravity(Gravity.CENTER_VERTICAL);
         body.setPadding(0, Kido.px(30), 0, Kido.px(26));
@@ -2497,8 +2493,7 @@ public class KidoActivity extends Activity {
             if (!musicPlayer.toggle(track.uri, track.title, track.artist, track.duration)) {
                 Toast.makeText(this, "Unable to play: " + track.title, Toast.LENGTH_SHORT).show();
             }
-        }, this::updateMusicFocus, this::focused);
-        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(
+        }, this::updateMusicFocus, this::focused);        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(
                 Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(ZONES[3][0]);
         room.topMargin = Kido.px(ZONES[3][1]);
@@ -2997,8 +2992,7 @@ public class KidoActivity extends Activity {
         rebuild(app.pkg);
     }
 
-    /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */
-    private void renameApp(App app) {
+    /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */    private void renameApp(App app) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
         input.setTextSize(24);
@@ -3218,8 +3212,8 @@ public class KidoActivity extends Activity {
             favViews.clear();
             favViews.addAll(seq);
             for (View v : favViews) {
-                v.setTranslationX(0);
-                v.setTranslationY(v == moving ? -Kido.px(12) : 0);
+                v.animate().translationX(0).translationY(v == moving ? -Kido.px(12) : 0)
+                        .setDuration(240).setInterpolator(fluid).start();
             }
         }
         glowBehind(moving);
@@ -3243,7 +3237,9 @@ public class KidoActivity extends Activity {
     private void showSwap(App app) {
         View target = favViews.get(swapAt);
         App out = ((Item) target.getTag()).app;
-        for (View f : favViews) f.setTranslationY(f == target ? -Kido.px(12) : 0);
+        for (View f : favViews) {
+            f.animate().translationY(f == target ? -Kido.px(12) : 0).setDuration(200).setInterpolator(fluid).start();
+        }
         GlowView g = zoneGlow[0];
         hiveMoved = false;
         glowBehind(target);
@@ -3257,7 +3253,7 @@ public class KidoActivity extends Activity {
         App app = ((Item) moving.getTag()).app;
         if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
             // Back down into the honeycomb, still moving.
-            for (View f : favViews) f.setTranslationY(0);
+            for (View f : favViews) f.animate().translationY(0).setDuration(200).start();
             swapAt = -1;
             moveTo(1);
             glowBehind(moving);
@@ -3296,10 +3292,6 @@ public class KidoActivity extends Activity {
     private void pulse(GlowView g) {
         if (movePulse != null) movePulse.cancel();
         for (GlowView other : zoneGlow) if (other != null && other != g) other.setAlpha(0f);
-        if (g == zoneGlow[0]) {
-            g.setAlpha(1f);
-            return;
-        }
         movePulse = ValueAnimator.ofFloat(1f, 0.35f);
         movePulse.setDuration(650);
         movePulse.setRepeatMode(ValueAnimator.REVERSE);
@@ -3497,8 +3489,7 @@ public class KidoActivity extends Activity {
         try {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException e) {
-            flashToast("入力", str(R.string.input_open_accessibility_settings_failed));
-        }
+            flashToast("入力", str(R.string.input_open_accessibility_settings_failed));        }
     }
 
     /** The Input button helper and Home interception share one lightweight key-filter service. */
