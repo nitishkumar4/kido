@@ -98,7 +98,6 @@ public class KidoActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long startupStartedAt;
-    private boolean startupMainIntroPending = true;
     private boolean startupWifiLogged;
     private boolean wifiConnected;
     private boolean startupUpdatedLogged;
@@ -447,11 +446,7 @@ public class KidoActivity extends Activity {
         root.addView(scan, match());
 
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
-        traceStartup("build complete; posting main intro");
-        root.post(() -> {
-            traceStartup("main intro callback");
-            intro(zone);
-        });
+        traceStartup("build complete; Main view is static");
         scheduleAppVisualPreparation();
     }
 
@@ -502,8 +497,7 @@ public class KidoActivity extends Activity {
             app.customName = prefs.getString("app_name:" + pkg, null);
             out.add(app);
         }
-        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);
-        if (appMetadataStartedAt != 0L) {
+        traceStartupDuration("app launch-intent lookups (" + launchIntentCount + ")", launchIntentsStartedAt);        if (appMetadataStartedAt != 0L) {
             traceStartupDuration("app labels, metadata and saved names (" + out.size() + ")", appMetadataStartedAt);
         }
 
@@ -1003,8 +997,7 @@ public class KidoActivity extends Activity {
         strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
         place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
-        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
-        audioHint.setGravity(Gravity.END);
+        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);        audioHint.setGravity(Gravity.END);
         place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
         traceStartupDuration("system view total", systemStartedAt);
@@ -1503,11 +1496,8 @@ public class KidoActivity extends Activity {
         npReturn = null;
         if (back != null) back.requestFocus();
     }
-
     /** Shows what's playing, or the data block again when nothing is (or NOW PLAYING is off). */
-    private void showNowPlaying() {
-        if (npPanel == null) return;
-        boolean show = prefs.getBoolean("nowplaying", false) && nowPlaying.active();
+    private void showNowPlaying() {        if (npPanel == null) return;        boolean show = prefs.getBoolean("nowplaying", false) && nowPlaying.active();
         // Music stopped while the panel had focus: hand focus back before it hides, so it doesn't land at random.
         if (!show && npPanel.hasFocus()) leaveNowPlaying();
         npPanel.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -1705,7 +1695,11 @@ public class KidoActivity extends Activity {
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
     private void glowBehind(View v) {
         Item item = (Item) v.getTag();
-        for (int i = 0; i < 3; i++) if (i != item.zone) zoneGlow[i].animate().alpha(0f).setDuration(200).start();
+        for (int i = 0; i < 3; i++) {
+            if (i == item.zone) continue;
+            if (i == 0) zoneGlow[i].setAlpha(0f);
+            else zoneGlow[i].animate().alpha(0f).setDuration(200).start();
+        }
         GlowView g = zoneGlow[item.zone];
         FrameLayout.LayoutParams vp = (FrameLayout.LayoutParams) v.getLayoutParams();
         FrameLayout.LayoutParams gp = (FrameLayout.LayoutParams) g.getLayoutParams();
@@ -1720,6 +1714,13 @@ public class KidoActivity extends Activity {
         float gx = vp.leftMargin - pad;
         float gy = vp.topMargin - pad - lift + (item.zone == 1 ? -Kido.px(hiveTop * HEX_PITCH) : 0);
         if (moving != null) g.setColor(Kido.withAlpha(Kido.WARN, 0.85f));
+        if (item.zone == 0) {
+            g.animate().cancel();
+            g.setTranslationX(gx);
+            g.setTranslationY(gy);
+            g.setAlpha(1f);
+            return;
+        }
         if (g.getAlpha() > 0.05f) {
             // The glow slides straight from the last tile to the new one, diagonals included, moving X and Y
             // together (and with the honeycomb when it scrolls). While moving an app its alpha pulses instead.
@@ -1854,11 +1855,8 @@ public class KidoActivity extends Activity {
 
     /** Draws a section in: the frame traces itself, the accent bar extends and the header count runs up. */
     private void intro(int z) {
-        boolean traceMainIntro = z == 0 && startupMainIntroPending;
-        if (traceMainIntro) {
-            startupMainIntroPending = false;
-            traceStartup("main intro animation started");
-        }
+        // Main is intentionally rendered in its final state; no intro or counter animation.
+        if (z == 0) return;
         if (z == 6) {
             if (metroView != null) metroView.intro();
             return;
@@ -1876,36 +1874,19 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        long introSetupStartedAt = SystemClock.elapsedRealtime();
         zoneFrames[z].trace(620, () -> {
-            if (traceMainIntro) traceStartup("main frame trace animation ended");
             if (z == 2) scheduleSystemViewPreparation();
         });
         View a = zoneAccents[z];
         a.setScaleX(0f);
-        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap)
-                .withEndAction(() -> {
-                    if (traceMainIntro) traceStartup("main accent animation ended");
-                }).start();
+        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
         TextView tag = zoneTags[z];
         if (tag == null) return;
         String format = zoneTagFormat[z];
         ValueAnimator count = ValueAnimator.ofInt(0, zoneTagCount[z]);
         count.setDuration(520);
         count.addUpdateListener(v -> tag.setText(String.format(Locale.ROOT, format, (int) v.getAnimatedValue())));
-        if (traceMainIntro) {
-            count.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(android.animation.Animator animation) {
-                    traceStartup("main counter animation ended");
-                }
-            });
-        }
         count.start();
-        if (traceMainIntro) {
-            traceStartupDuration("main intro animation setup", introSetupStartedAt);
-            traceStartup("main intro animations running (trace 620ms, accent 560ms, counter 520ms)");
-        }
     }
 
     /** A section header count, e.g. CHANNELS // 07 ONLINE, which runs up from zero when the section draws in. */
@@ -2012,13 +1993,10 @@ public class KidoActivity extends Activity {
         bits.setSingleLine(true);
         col.addView(bits);
         col.addView(glowRule(glowColor));
-
         LinearLayout body = row();
         body.setGravity(Gravity.CENTER_VERTICAL);
-        body.setPadding(0, Kido.px(30), 0, Kido.px(26));
-        // Title-card type: heavy white Mincho, squeezed narrow and set big.
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(0, Kido.px(30), 0, Kido.px(26));        // Title-card type: heavy white Mincho, squeezed narrow and set big.
+        LinearLayout left = new LinearLayout(this);        left.setOrientation(LinearLayout.VERTICAL);
         LinearLayout top = row();
         top.setGravity(Gravity.BOTTOM);
         TextView stamp = text("起動", Kido.mincho, 230, 0xFFFFFFFF, 0);
@@ -2501,7 +2479,9 @@ public class KidoActivity extends Activity {
     }
 
     private void createMusicView() {
-        if (!musicPreparationRequested || musicPreparing || musicView != null || musicTracks == null) return;
+        if (!musicPreparationRequested || musicPreparing || musicView != null || musicTracks == null) {
+            return;
+        }
         List<MusicLibrary.Track> tracks = musicTracks;
         log(tracks.isEmpty() ? "NO LOCAL TRACKS FOUND"
                 : tracks.size() + " LOCAL TRACKS FOUND");
@@ -2516,11 +2496,11 @@ public class KidoActivity extends Activity {
                 Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(ZONES[3][0]);
         room.topMargin = Kido.px(ZONES[3][1]);
-        // Keep the room visible in the off-screen board so Android can measure and lay it out as tiles arrive.
         board.addView(musicView, room);
         musicPreparing = true;
         musicBuildIndex = 0;
-        buildMusicViewBatch(++musicBuildGeneration);
+        int generation = ++musicBuildGeneration;
+        buildMusicViewBatch(generation);
     }
 
     private void buildMusicViewBatch(int generation) {
@@ -2545,7 +2525,9 @@ public class KidoActivity extends Activity {
     }
 
     private void activateMusicRoom() {
-        if (musicView == null || !musicReady || musicActive) return;
+        if (musicView == null || !musicReady || musicActive) {
+            return;
+        }
         musicOpenPending = false;
         musicActive = true;
         showAudioTab(true);
@@ -3017,10 +2999,8 @@ public class KidoActivity extends Activity {
         input.setSingleLine(true);
         input.setTextSize(24);
         input.setTextColor(Kido.CREAM);
-        input.setHintTextColor(Kido.DIM);
-        input.setHint(str(R.string.rename_hint));
-        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));
-        input.setSelectAllOnFocus(true);
+        input.setHintTextColor(Kido.DIM);        input.setHint(str(R.string.rename_hint));
+        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));        input.setSelectAllOnFocus(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         input.setText(app.displayName());
@@ -3518,10 +3498,8 @@ public class KidoActivity extends Activity {
         boolean on = !inputKeyOn();
         prefs.edit().putBoolean("inputkey", on).apply();
         log(str(on ? R.string.log_input_on : R.string.log_input_off));
-        if (on && !inputServiceEnabled()) {
-            flashToast("入力", str(R.string.input_enable_service));
-            openInputServiceSettings();
-        } else {
+        if (on && !inputServiceEnabled()) {            flashToast("入力", str(R.string.input_enable_service));
+            openInputServiceSettings();        } else {
             flashToast("入力", str(on ? R.string.input_on_toast : R.string.input_off_toast));
         }
     }
