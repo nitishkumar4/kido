@@ -703,12 +703,14 @@ public class KidoActivity extends Activity {
         fitLine(en, (int) room);
         TextView name = text(app.displayName().toUpperCase(Locale.ROOT), Kido.mincho, 50, Kido.CREAM, 0);
         final ImageView emblem = app.look.emblem != 0 ? new ImageView(this) : null;
+        final LogoGlitchView logoGlitch = emblem != null ? new LogoGlitchView(this) : null;
         if (emblem != null) {
             // A themed emblem fills the middle of the card in the theme's color, with the name on one line under it.
             emblem.setImageResource(app.look.emblem);
             emblem.setScaleType(ImageView.ScaleType.FIT_CENTER);
             emblem.setImageTintList(ColorStateList.valueOf(Kido.AMBER));
             place(c, emblem, 24, 66, 268, 136);
+            place(c, logoGlitch, 24, 66, 268, 136);
             name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(40));
             name.setSingleLine(true);
             fitLine(name, Kido.px(268));
@@ -743,7 +745,10 @@ public class KidoActivity extends Activity {
             kanji.setTextColor(has ? t : Kido.INK);
             en.setTextColor(has ? t : Kido.INK);
             name.setTextColor(has ? t : Kido.CREAM);
-            if (emblem != null) emblem.setImageTintList(ColorStateList.valueOf(has ? t : Kido.AMBER));
+            if (emblem != null) {
+                emblem.setImageTintList(ColorStateList.valueOf(has ? t : Kido.AMBER));
+                if (has) logoGlitch.play();
+            }
             stripe.setColor(has ? 0xFF120800 : app.look.glow);
             stripe.setGlowing(!has);
             ready.setTextColor(has ? 0xFF1A0D00 : Kido.DIM);
@@ -3850,6 +3855,53 @@ public class KidoActivity extends Activity {
         Random r = new Random();
         for (int i = 0; i < n; i++) b.append(r.nextBoolean() ? '1' : '0');
         return b.toString();
+    }
+
+    /** Brief, focus-triggered digital fragments; draws a few rectangles and does no image processing. */
+    static final class LogoGlitchView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private ValueAnimator animator;
+        private float progress = 1f;
+
+        private static final float[] FRAGMENT_X = {0.12f, 0.48f, 0.26f, 0.68f, 0.39f, 0.78f};
+        private static final float[] FRAGMENT_Y = {0.22f, 0.34f, 0.49f, 0.61f, 0.75f, 0.44f};
+        private static final float[] FRAGMENT_W = {0.20f, 0.16f, 0.24f, 0.17f, 0.19f, 0.13f};
+
+        LogoGlitchView(Context c) {
+            super(c);
+            setLayerType(View.LAYER_TYPE_NONE, null);
+        }
+
+        void play() {
+            if (animator != null) animator.cancel();
+            progress = 0f;
+            animator = ValueAnimator.ofFloat(0f, 1f);
+            animator.setDuration(260);
+            animator.setInterpolator(new DecelerateInterpolator());
+            animator.addUpdateListener(a -> {
+                progress = (float) a.getAnimatedValue();
+                invalidate();
+            });
+            animator.start();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            if (progress >= 1f) return;
+            float w = getWidth();
+            float h = getHeight();
+            int alpha = (int) (190 * (1f - progress));
+            for (int i = 0; i < FRAGMENT_X.length; i++) {
+                float shift = Kido.px(9) * (1f - progress) * (i % 2 == 0 ? 1f : -1f);
+                paint.setColor(i % 3 == 0 ? Kido.AMBER : Kido.LIME);
+                paint.setAlpha(alpha);
+                float left = FRAGMENT_X[i] * w + shift;
+                float top = FRAGMENT_Y[i] * h;
+                float right = left + FRAGMENT_W[i] * w;
+                float bottom = top + Kido.px(4);
+                canvas.drawRect(left, top, right, bottom, paint);
+            }
+        }
     }
 
     /** A small play or pause mark, drawn rather than typed so it doesn't depend on a font having the symbol. */
