@@ -1081,25 +1081,10 @@ public class KidoActivity extends Activity {
         });
     }
 
-    /** Music first, then Metro and Calendar, with a display-frame yield between each stage. */
+    /** Keep neighboring rooms deferred, but never prepare Music until the user opens it. */
     private void beginSystemViewPreparation() {
         if (!systemPreloadRequested) return;
-        if (musicReady) {
-            scheduleMetroViewPreparation();
-            return;
-        }
-        if (musicPreparing || musicLoading) return;
-
-        musicPreparationRequested = true;
-        String permission = Build.VERSION.SDK_INT >= 33
-                ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-            scheduleMetroViewPreparation();
-        } else if (musicTracks != null) {
-            createMusicView();
-        } else {
-            startMusicLibraryScan();
-        }
+        scheduleMetroViewPreparation();
     }
 
     private void scheduleMetroViewPreparation() {
@@ -2473,19 +2458,6 @@ public class KidoActivity extends Activity {
         }, "Kido-MusicScan").start();
     }
 
-    private void requestMusicPreparation() {
-        if (musicPreparationRequested) return;
-        musicPreparationRequested = true;
-        String permission = Build.VERSION.SDK_INT >= 33
-                ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-            scheduleMetroViewPreparation();
-            return;
-        }
-        if (musicTracks != null) createMusicView();
-        else startMusicLibraryScan();
-    }
-
     private void loadMusicLibrary() {
         if (musicReady) {
             activateMusicRoom();
@@ -2541,7 +2513,6 @@ public class KidoActivity extends Activity {
         musicReady = true;
         musicView.setVisibility(View.VISIBLE);
         if (musicOpenPending) activateMusicRoom();
-        if (systemPreloadRequested) scheduleMetroViewPreparation();
     }
 
     private void activateMusicRoom() {
