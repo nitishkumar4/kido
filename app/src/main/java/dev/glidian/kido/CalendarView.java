@@ -22,7 +22,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Read-only current-month calendar and locally bundled historical events. */
+/** Navigable calendar dates and locally bundled historical events. */
 final class CalendarView extends FrameLayout {
 	private int eventTagColor = Kido.RED;
 	private final TraceView frame;
@@ -191,9 +191,9 @@ final class CalendarView extends FrameLayout {
 			boolean focused = date.equals(focusedDate);
 			boolean selected = date.equals(selectedDate);
 			int fill = isToday ? Kido.LIME : focused ? Kido.withAlpha(Kido.AMBER, 0.24f)
-					: selected ? Kido.withAlpha(Kido.CYAN, 0.16f) : Kido.withAlpha(Kido.PANEL, 0.35f);
+					: selected ? Kido.withAlpha(0xFF35B8FF, 0.16f) : Kido.withAlpha(Kido.PANEL, 0.35f);
 			int stroke = focused ? Kido.AMBER : isToday ? Kido.LIME
-					: selected ? Kido.CYAN : Kido.withAlpha(Kido.LINE, 0.65f);
+					: selected ? 0xFF35B8FF : Kido.withAlpha(Kido.LINE, 0.65f);
 			cell.setTextColor(isToday ? Kido.VOID : Kido.CREAM);
 			cell.setBackground(outline(fill, stroke));
 			if (focused || isToday) cell.setShadowLayer(Kido.px(focused ? 12 : 9), 0, 0,
