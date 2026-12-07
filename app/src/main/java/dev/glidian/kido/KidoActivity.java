@@ -2128,6 +2128,13 @@ public class KidoActivity extends Activity {
                 rightPressOrigin = getCurrentFocus();
             }
         }
+        if (down && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && event.getRepeatCount() == 0) {
+            View focusedView = getCurrentFocus();
+            String focusName = focusedView == null ? "none"
+                    : focusedView.getClass().getSimpleName() + "#" + focusedView.getId();
+            log("DBG MUSIC DOWN focus=" + focusName + " sys=" + sysViews.contains(focusedView)
+                    + " zone=" + zone + " active=" + musicActive);
+        }
         if (musicActive) {
             int key = event.getKeyCode();
             View current = getCurrentFocus();
@@ -2390,6 +2397,7 @@ public class KidoActivity extends Activity {
     private void openMusicView() {
         musicReturn = getCurrentFocus();
         musicStatusReturn = lastFocused;
+        log("DBG MUSIC open ready=" + musicReady + " tracks=" + (musicTracks == null ? "null" : musicTracks.size()));
         if (musicReady) {
             activateMusicRoom();
             return;
