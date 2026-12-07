@@ -22,7 +22,6 @@ final class GlowView extends View {
     private final boolean hexagon;
     private int color;
     private boolean on = true;
-
     GlowView(Context c, float radius, boolean oval) {
         this(c, radius, oval, false, radius);
     }
