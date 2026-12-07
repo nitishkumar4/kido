@@ -2128,13 +2128,6 @@ public class KidoActivity extends Activity {
                 rightPressOrigin = getCurrentFocus();
             }
         }
-        if (down && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && event.getRepeatCount() == 0) {
-            View focusedView = getCurrentFocus();
-            String focusName = focusedView == null ? "none"
-                    : focusedView.getClass().getSimpleName() + "#" + focusedView.getId();
-            log("DBG MUSIC DOWN focus=" + focusName + " sys=" + sysViews.contains(focusedView)
-                    + " zone=" + zone + " active=" + musicActive);
-        }
         if (musicActive) {
             int key = event.getKeyCode();
             View current = getCurrentFocus();
@@ -2397,7 +2390,6 @@ public class KidoActivity extends Activity {
     private void openMusicView() {
         musicReturn = getCurrentFocus();
         musicStatusReturn = lastFocused;
-        log("DBG MUSIC open ready=" + musicReady + " tracks=" + (musicTracks == null ? "null" : musicTracks.size()));
         if (musicReady) {
             activateMusicRoom();
             return;
@@ -2487,11 +2479,7 @@ public class KidoActivity extends Activity {
     }
 
     private void createMusicView() {
-        traceMusic("create requested=" + musicPreparationRequested
-                + " preparing=" + musicPreparing + " view=" + (musicView != null)
-                + " tracks=" + (musicTracks == null ? "null" : musicTracks.size()));
         if (!musicPreparationRequested || musicPreparing || musicView != null || musicTracks == null) {
-            traceMusic("create skipped");
             return;
         }
         List<MusicLibrary.Track> tracks = musicTracks;
@@ -2512,22 +2500,12 @@ public class KidoActivity extends Activity {
         musicPreparing = true;
         musicBuildIndex = 0;
         int generation = ++musicBuildGeneration;
-        traceMusic("view created; build start generation=" + generation
-                + " boardAttached=" + (board.getWindowToken() != null));
         buildMusicViewBatch(generation);
-    }
-
-    private void traceMusic(String message) {
-        android.util.Log.d("KidoMusic", message + " pending=" + musicOpenPending
-                + " preparing=" + musicPreparing
-                + " ready=" + musicReady
-                + " active=" + musicActive);
     }
 
     private void buildMusicViewBatch(int generation) {
         if (generation != musicBuildGeneration) return;
         if (musicView == null || musicTracks == null || isFinishing()) {
-            traceMusic("build stopped: missing view/tracks or activity finishing");
             musicPreparing = false;
             return;
         }
@@ -2542,19 +2520,16 @@ public class KidoActivity extends Activity {
         musicPreparing = false;
         musicReady = true;
         musicView.setVisibility(View.VISIBLE);
-        traceMusic("view ready; activating=" + musicOpenPending);
         if (musicOpenPending) activateMusicRoom();
         if (systemPreloadRequested) scheduleMetroViewPreparation();
     }
 
     private void activateMusicRoom() {
         if (musicView == null || !musicReady || musicActive) {
-            traceMusic("activation skipped: view unavailable, not ready, or already active");
             return;
         }
         musicOpenPending = false;
         musicActive = true;
-        traceMusic("room activated; requesting entry focus");
         showAudioTab(true);
         showMusicFooterOnly();
         launch.setVisibility(View.GONE);
