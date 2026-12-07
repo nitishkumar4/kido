@@ -143,6 +143,7 @@ public class KidoActivity extends Activity {
     private boolean mainOrderChanged;
     private boolean holding;
     private boolean metroOkLongPressHandled;
+    private boolean calendarOkLongPressHandled;
     private long lastMoveAt, landedAt;
     private View pendingStatus;
     private static final long HOLD_STEP_MS = 125, MUSIC_HOLD_STEP_MS = 500, EDGE_PAUSE_MS = 550, SETTLE_MS = 180;
@@ -1164,7 +1165,6 @@ public class KidoActivity extends Activity {
         calendarView.setOnMonthChangedListener(this::updateCalendarPlate);
         calendarView.setOnFocusChangeListener((view, hasFocus) -> {
             if (!hasFocus) return;
-            calendarView.resetMonth();
             updateCalendarPlate(calendarView.getDisplayedMonth());
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 4) {
@@ -2250,36 +2250,39 @@ public class KidoActivity extends Activity {
         }
         if (zone == 4 && calendarView != null && current == calendarView) {
             int key = event.getKeyCode();
-            if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (isArrow(key)) {
                 if (up) {
-                    if (rightPressOrigin == calendarView) {
-                        View target = timelineView != null ? timelineView : timelineAnchor;
-                        if (target != null) target.requestFocus();
-                    }
-                    rightPressOrigin = null;
-                }
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_BACK) {
-                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                if (down && event.getRepeatCount() == 0) {
-                    if (key == KeyEvent.KEYCODE_DPAD_UP) calendarView.previousMonth();
-                    else calendarView.nextMonth();
-                }
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
-                if (down && event.getRepeatCount() == 0) {
-                    calendarView.resetMonth();
+                    holding = false;
+                } else if (down && (event.getRepeatCount() == 0
+                        || SystemClock.uptimeMillis() - lastMoveAt >= HOLD_STEP_MS)) {
+                    lastMoveAt = SystemClock.uptimeMillis();
+                    calendarView.moveFocus(key);
                     updateCalendarPlate(calendarView.getDisplayedMonth());
                     beeps.tick();
                 }
                 return true;
             }
-            if (isArrow(key)) return true;
+            if (key == KeyEvent.KEYCODE_BACK) {
+                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
+                if (down && event.getRepeatCount() == 0) {
+                    calendarOkLongPressHandled = false;
+                } else if (down && event.getRepeatCount() > 0 && !calendarOkLongPressHandled) {
+                    calendarOkLongPressHandled = true;
+                    calendarView.resetToToday();
+                    updateCalendarPlate(calendarView.getDisplayedMonth());
+                    beeps.tick();
+                } else if (up) {
+                    if (!calendarOkLongPressHandled) {
+                        calendarView.selectFocusedDate();
+                        beeps.tick();
+                    }
+                    calendarOkLongPressHandled = false;
+                }
+                return true;
+            }
         }
         if (menu != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             if (up) closeMenu();
