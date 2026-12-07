@@ -2487,7 +2487,13 @@ public class KidoActivity extends Activity {
     }
 
     private void createMusicView() {
-        if (!musicPreparationRequested || musicPreparing || musicView != null || musicTracks == null) return;
+        traceMusic("create requested=" + musicPreparationRequested
+                + " preparing=" + musicPreparing + " view=" + (musicView != null)
+                + " tracks=" + (musicTracks == null ? "null" : musicTracks.size()));
+        if (!musicPreparationRequested || musicPreparing || musicView != null || musicTracks == null) {
+            traceMusic("create skipped");
+            return;
+        }
         List<MusicLibrary.Track> tracks = musicTracks;
         log(tracks.isEmpty() ? "NO LOCAL TRACKS FOUND"
                 : tracks.size() + " LOCAL TRACKS FOUND");
@@ -2502,28 +2508,57 @@ public class KidoActivity extends Activity {
                 Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(ZONES[3][0]);
         room.topMargin = Kido.px(ZONES[3][1]);
-        // Keep the room visible in the off-screen board so Android can measure and lay it out as tiles arrive.        board.addView(musicView, room);
-        musicPreparing = true;        musicBuildIndex = 0;
-        buildMusicViewBatch(++musicBuildGeneration);
+        board.addView(musicView, room);
+        musicPreparing = true;
+        musicBuildIndex = 0;
+        int generation = ++musicBuildGeneration;
+        traceMusic("view created; build start generation=" + generation
+                + " boardAttached=" + (board.getWindowToken() != null));
+        buildMusicViewBatch(generation);
+    }
+
+    private void traceMusic(String message) {
+        android.util.Log.d("KidoMusic", message + " index=" + musicBuildIndex
+                + " generation=" + musicBuildGeneration
+                + " pending=" + musicOpenPending
+                + " preparing=" + musicPreparing
+                + " ready=" + musicReady
+                + " active=" + musicActive);
     }
 
     private void buildMusicViewBatch(int generation) {
-        if (generation != musicBuildGeneration) return;
+        traceMusic("batch entered requestedGeneration=" + generation);
+        if (generation != musicBuildGeneration) {
+            traceMusic("batch stopped: stale generation");
+            return;
+        }
         if (musicView == null || musicTracks == null || isFinishing()) {
+            traceMusic("batch stopped: missing view/tracks or finishing; view="
+                    + (musicView != null) + " tracks="
+                    + (musicTracks == null ? "null" : musicTracks.size())
+                    + " finishing=" + isFinishing());
             musicPreparing = false;
             return;
         }
-        int end = Math.min(musicBuildIndex + MUSIC_BUILD_BATCH_SIZE, musicTracks.size());
-        musicView.addTrackBatch(musicTracks, musicBuildIndex, end);
+        int start = musicBuildIndex;
+        int end = Math.min(start + MUSIC_BUILD_BATCH_SIZE, musicTracks.size());
+        traceMusic("adding batch " + start + ".." + end + " of " + musicTracks.size());
+        musicView.addTrackBatch(musicTracks, start, end);
         musicBuildIndex = end;
         if (musicBuildIndex < musicTracks.size()) {
-            musicView.postOnAnimation(() -> buildMusicViewBatch(generation));
+            traceMusic("posting next batch");
+            musicView.postOnAnimation(() -> {
+                traceMusic("next batch callback fired");
+                buildMusicViewBatch(generation);
+            });
             return;
         }
+        traceMusic("all batches added; finishing view");
         musicView.finishTrackBuild();
         musicPreparing = false;
         musicReady = true;
         musicView.setVisibility(View.VISIBLE);
+        traceMusic("view ready; activating=" + musicOpenPending);
         if (musicOpenPending) activateMusicRoom();
         if (systemPreloadRequested) scheduleMetroViewPreparation();
     }
