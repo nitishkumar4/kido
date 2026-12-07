@@ -1731,6 +1731,14 @@ public class KidoActivity extends Activity {
             }
             return;
         }
+        if (item.zone == 2) {
+            // System keeps the glow, but snaps it to the focused card without a follow animation.
+            g.animate().cancel();
+            g.setTranslationX(gx);
+            g.setTranslationY(gy);
+            g.setAlpha(1f);
+            return;
+        }
         if (g.getAlpha() > 0.05f) {
             // The glow slides straight from the last tile to the new one, diagonals included, moving X and Y
             // together (and with the honeycomb when it scrolls). While moving an app its alpha pulses instead.
@@ -1887,8 +1895,8 @@ public class KidoActivity extends Activity {
         zoneFrames[z].trace(620, () -> {
             if (z == 2) scheduleSystemViewPreparation();
         });
-        // Apps keeps its frame-trace animation, but its counter and accent bar stay static.
-        if (z == 1) return;
+        // Apps and System keep their counters and accent bars static.
+        if (z == 1 || z == 2) return;
         View a = zoneAccents[z];
         a.setScaleX(0f);
         a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
