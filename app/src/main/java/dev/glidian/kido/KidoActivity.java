@@ -2518,42 +2518,26 @@ public class KidoActivity extends Activity {
     }
 
     private void traceMusic(String message) {
-        android.util.Log.d("KidoMusic", message + " index=" + musicBuildIndex
-                + " generation=" + musicBuildGeneration
-                + " pending=" + musicOpenPending
+        android.util.Log.d("KidoMusic", message + " pending=" + musicOpenPending
                 + " preparing=" + musicPreparing
                 + " ready=" + musicReady
                 + " active=" + musicActive);
     }
 
     private void buildMusicViewBatch(int generation) {
-        traceMusic("batch entered requestedGeneration=" + generation);
-        if (generation != musicBuildGeneration) {
-            traceMusic("batch stopped: stale generation");
-            return;
-        }
+        if (generation != musicBuildGeneration) return;
         if (musicView == null || musicTracks == null || isFinishing()) {
-            traceMusic("batch stopped: missing view/tracks or finishing; view="
-                    + (musicView != null) + " tracks="
-                    + (musicTracks == null ? "null" : musicTracks.size())
-                    + " finishing=" + isFinishing());
+            traceMusic("build stopped: missing view/tracks or activity finishing");
             musicPreparing = false;
             return;
         }
-        int start = musicBuildIndex;
-        int end = Math.min(start + MUSIC_BUILD_BATCH_SIZE, musicTracks.size());
-        traceMusic("adding batch " + start + ".." + end + " of " + musicTracks.size());
-        musicView.addTrackBatch(musicTracks, start, end);
+        int end = Math.min(musicBuildIndex + MUSIC_BUILD_BATCH_SIZE, musicTracks.size());
+        musicView.addTrackBatch(musicTracks, musicBuildIndex, end);
         musicBuildIndex = end;
         if (musicBuildIndex < musicTracks.size()) {
-            traceMusic("posting next batch");
-            musicView.postOnAnimation(() -> {
-                traceMusic("next batch callback fired");
-                buildMusicViewBatch(generation);
-            });
+            musicView.postOnAnimation(() -> buildMusicViewBatch(generation));
             return;
         }
-        traceMusic("all batches added; finishing view");
         musicView.finishTrackBuild();
         musicPreparing = false;
         musicReady = true;
@@ -2564,9 +2548,13 @@ public class KidoActivity extends Activity {
     }
 
     private void activateMusicRoom() {
-        if (musicView == null || !musicReady || musicActive) return;
+        if (musicView == null || !musicReady || musicActive) {
+            traceMusic("activation skipped: view unavailable, not ready, or already active");
+            return;
+        }
         musicOpenPending = false;
         musicActive = true;
+        traceMusic("room activated; requesting entry focus");
         showAudioTab(true);
         showMusicFooterOnly();
         launch.setVisibility(View.GONE);
