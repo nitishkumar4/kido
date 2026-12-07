@@ -82,7 +82,7 @@ import java.util.Set;
  * new section draws itself in. A fixed HUD holds the clock, section tabs and focus status.
  */
 public class KidoActivity extends Activity {
-    private static final int[][] ZONES = {{0, 0}, {1900, 220}, {0, 1180}, {720, 2260}};
+    private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {0, 2260}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
     private static final int METRO_X = 2640, METRO_Y = 1180;
