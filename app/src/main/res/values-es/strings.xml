@@ -168,8 +168,13 @@
     <string name="menu_restore">RESTAURAR APLICACIONES OCULTAS</string>
 
     <string name="panel_title">ENTRADAS</string>
+    <string name="eva_title">EVA INTELLIGENCE</string>
     <string name="panel_hint">ELIGE UNA FUENTE // ATRÁS CERRAR</string>
     <string name="panel_none">SIN ENTRADAS</string>
+    <string name="eva_section">EVA // APPS RECIENTES</string>
+    <string name="eva_inputs_section">EVA // ENTRADAS DISPONIBLES</string>
+    <string name="eva_message_recent">Retoma donde lo dejaste. Tus aplicaciones recientes están listas.</string>
+    <string name="eva_message_empty">Abre una aplicación desde Kido y aparecerá aquí.</string>
     <string name="analog">ANALÓGICA</string>
     <string name="antenna_cable">ANTENA // CABLE</string>
     <string name="cant_open_input">No se puede abrir esa entrada</string>
@@ -192,4 +197,9 @@
     <string name="cat_sports">DEPORTES</string>
     <string name="cat_wallpaper">FONDOS</string>
     <string name="cat_app">APP</string>
+    <string name="eva_inputs_message">Estas son las fuentes conectadas a tu televisor. Selecciona una para cambiar.</string>
+    <string name="eva_shortcuts_section">EVA // ACCESOS DIRECTOS</string>
+    <string name="eva_shortcuts_message">Protocolo de navegación listo.</string>
+    <string name="eva_shortcut_back">ATRÁS</string>
+    <string name="eva_shortcut_home">INICIO</string>
 </resources>
