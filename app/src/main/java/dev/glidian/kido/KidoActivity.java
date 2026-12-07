@@ -98,7 +98,6 @@ public class KidoActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long startupStartedAt;
-    private boolean startupMainIntroPending = true;
     private boolean startupWifiLogged;
     private boolean wifiConnected;
     private boolean startupUpdatedLogged;
@@ -447,11 +446,7 @@ public class KidoActivity extends Activity {
         root.addView(scan, match());
 
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
-        traceStartup("build complete; posting main intro");
-        root.post(() -> {
-            traceStartup("main intro callback");
-            intro(zone);
-        });
+        traceStartup("build complete; Main view is static");
         scheduleAppVisualPreparation();
     }
 
@@ -754,7 +749,7 @@ public class KidoActivity extends Activity {
             stripe.setGlowing(!has);
             ready.setTextColor(has ? 0xFF1A0D00 : Kido.DIM);
             ads.setTextColor(has ? 0xFF1A0D00 : Kido.DIM);
-            v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
+            v.setTranslationY(0);
             if (has) focused(v);
         });
         traceStartupDuration("main card [" + app.label + "]", cardStartedAt);
@@ -1705,7 +1700,11 @@ public class KidoActivity extends Activity {
     /** Moves the zone's glow behind the focused tile: orange for apps, green for inputs and settings. */
     private void glowBehind(View v) {
         Item item = (Item) v.getTag();
-        for (int i = 0; i < 3; i++) if (i != item.zone) zoneGlow[i].animate().alpha(0f).setDuration(200).start();
+        for (int i = 0; i < 3; i++) {
+            if (i == item.zone) continue;
+            if (i == 0) zoneGlow[i].setAlpha(0f);
+            else zoneGlow[i].animate().alpha(0f).setDuration(200).start();
+        }
         GlowView g = zoneGlow[item.zone];
         FrameLayout.LayoutParams vp = (FrameLayout.LayoutParams) v.getLayoutParams();
         FrameLayout.LayoutParams gp = (FrameLayout.LayoutParams) g.getLayoutParams();
@@ -1720,6 +1719,13 @@ public class KidoActivity extends Activity {
         float gx = vp.leftMargin - pad;
         float gy = vp.topMargin - pad - lift + (item.zone == 1 ? -Kido.px(hiveTop * HEX_PITCH) : 0);
         if (moving != null) g.setColor(Kido.withAlpha(Kido.WARN, 0.85f));
+        if (item.zone == 0) {
+            g.animate().cancel();
+            g.setTranslationX(gx);
+            g.setTranslationY(gy);
+            g.setAlpha(1f);
+            return;
+        }
         if (g.getAlpha() > 0.05f) {
             // The glow slides straight from the last tile to the new one, diagonals included, moving X and Y
             // together (and with the honeycomb when it scrolls). While moving an app its alpha pulses instead.
@@ -1854,11 +1860,8 @@ public class KidoActivity extends Activity {
 
     /** Draws a section in: the frame traces itself, the accent bar extends and the header count runs up. */
     private void intro(int z) {
-        boolean traceMainIntro = z == 0 && startupMainIntroPending;
-        if (traceMainIntro) {
-            startupMainIntroPending = false;
-            traceStartup("main intro animation started");
-        }
+        // Main is intentionally rendered in its final state; no intro or counter animation.
+        if (z == 0) return;
         if (z == 6) {
             if (metroView != null) metroView.intro();
             return;
@@ -1876,36 +1879,19 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        long introSetupStartedAt = SystemClock.elapsedRealtime();
         zoneFrames[z].trace(620, () -> {
-            if (traceMainIntro) traceStartup("main frame trace animation ended");
             if (z == 2) scheduleSystemViewPreparation();
         });
         View a = zoneAccents[z];
         a.setScaleX(0f);
-        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap)
-                .withEndAction(() -> {
-                    if (traceMainIntro) traceStartup("main accent animation ended");
-                }).start();
+        a.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
         TextView tag = zoneTags[z];
         if (tag == null) return;
         String format = zoneTagFormat[z];
         ValueAnimator count = ValueAnimator.ofInt(0, zoneTagCount[z]);
         count.setDuration(520);
         count.addUpdateListener(v -> tag.setText(String.format(Locale.ROOT, format, (int) v.getAnimatedValue())));
-        if (traceMainIntro) {
-            count.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(android.animation.Animator animation) {
-                    traceStartup("main counter animation ended");
-                }
-            });
-        }
         count.start();
-        if (traceMainIntro) {
-            traceStartupDuration("main intro animation setup", introSetupStartedAt);
-            traceStartup("main intro animations running (trace 620ms, accent 560ms, counter 520ms)");
-        }
     }
 
     /** A section header count, e.g. CHANNELS // 07 ONLINE, which runs up from zero when the section draws in. */
@@ -3232,8 +3218,8 @@ public class KidoActivity extends Activity {
             favViews.clear();
             favViews.addAll(seq);
             for (View v : favViews) {
-                v.animate().translationX(0).translationY(v == moving ? -Kido.px(12) : 0)
-                        .setDuration(240).setInterpolator(fluid).start();
+                v.setTranslationX(0);
+                v.setTranslationY(v == moving ? -Kido.px(12) : 0);
             }
         }
         glowBehind(moving);
@@ -3257,9 +3243,7 @@ public class KidoActivity extends Activity {
     private void showSwap(App app) {
         View target = favViews.get(swapAt);
         App out = ((Item) target.getTag()).app;
-        for (View f : favViews) {
-            f.animate().translationY(f == target ? -Kido.px(12) : 0).setDuration(200).setInterpolator(fluid).start();
-        }
+        for (View f : favViews) f.setTranslationY(f == target ? -Kido.px(12) : 0);
         GlowView g = zoneGlow[0];
         hiveMoved = false;
         glowBehind(target);
@@ -3273,7 +3257,7 @@ public class KidoActivity extends Activity {
         App app = ((Item) moving.getTag()).app;
         if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
             // Back down into the honeycomb, still moving.
-            for (View f : favViews) f.animate().translationY(0).setDuration(200).start();
+            for (View f : favViews) f.setTranslationY(0);
             swapAt = -1;
             moveTo(1);
             glowBehind(moving);
@@ -3312,6 +3296,10 @@ public class KidoActivity extends Activity {
     private void pulse(GlowView g) {
         if (movePulse != null) movePulse.cancel();
         for (GlowView other : zoneGlow) if (other != null && other != g) other.setAlpha(0f);
+        if (g == zoneGlow[0]) {
+            g.setAlpha(1f);
+            return;
+        }
         movePulse = ValueAnimator.ofFloat(1f, 0.35f);
         movePulse.setDuration(650);
         movePulse.setRepeatMode(ValueAnimator.REVERSE);
