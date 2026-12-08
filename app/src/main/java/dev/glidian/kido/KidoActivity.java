@@ -1188,7 +1188,7 @@ public class KidoActivity extends Activity {
         for (int i = 0; i < sysViews.size(); i++) {
             View s = sysViews.get(i);
             if (!favViews.isEmpty()) s.setNextFocusUpId(favViews.get(Math.min(i, favViews.size() - 1)).getId());
-            s.setNextFocusDownId(s.getId());
+            s.setNextFocusDownId(metroId);
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
@@ -2110,7 +2110,7 @@ public class KidoActivity extends Activity {
         View current = getCurrentFocus();
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && current != null
                 && sysViews.contains(current)) {
-            if (down && event.getRepeatCount() == 0) openMusicView();
+            if (down && event.getRepeatCount() == 0) ensureMetroView();
             return true;
         }
         if (zone == 6 && metroView != null && current == metroView) {
@@ -2322,13 +2322,12 @@ public class KidoActivity extends Activity {
             else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
             return;
         }
-        if (zone == 5 && calendarView != null) {
-            View target = calendarView != null ? calendarView : calendarAnchor;
-            if (target != null) target.requestFocus();
+        if (zone == 5 && !sysViews.isEmpty()) {
+            sysViews.get(sysViews.size() - 1).requestFocus();
             return;
         }
-        if (zone == 4 && !sysViews.isEmpty()) {
-            sysViews.get(sysViews.size() - 1).requestFocus();
+        if (zone == 4) {
+            ensureTimelineView();
             return;
         }
         if (musicActive) {
