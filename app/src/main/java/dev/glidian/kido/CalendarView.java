@@ -204,38 +204,24 @@ final class CalendarView extends FrameLayout {
 			return;
 		}
 
-		TextView evaLabel = label("EVA:", Kido.mono, 19, Kido.LIME, 0.12f);
+		TextView evaLabel = label("EVA // INTELLIGENCE", Kido.mono, 17, Kido.LIME, 0.12f);
 		evaLabel.setShadowLayer(Kido.px(7), 0, 0, Kido.withAlpha(Kido.LIME, 0.65f));
-		place(panel, evaLabel, 34, 128, 150, 30);
+		place(panel, evaLabel, 34, 132, 420, 28);
 
 		eventCounterView = label("", Kido.mono, 16, Kido.withAlpha(Kido.LIME, 0.72f), 0.08f);
 		eventCounterView.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(panel, eventCounterView, 690, 128, 160, 30);
 
-		FrameLayout evaBubble = new FrameLayout(context);
-		evaBubble.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.055f),
-				Kido.withAlpha(Kido.LIME, 0.62f)));
-		evaBubble.setElevation(Kido.px(3));
-		place(panel, evaBubble, 34, 166, 520, 238);
-
-		eventMessageView = label("", Kido.condBold, 27, Kido.LIME, 0.015f);
+		eventMessageView = label("", Kido.condBold, 30, Kido.LIME, 0.02f);
 		eventMessageView.setGravity(Gravity.TOP | Gravity.LEFT);
 		eventMessageView.setMaxLines(6);
-		eventMessageView.setLineSpacing(Kido.px(7), 1f);
+		eventMessageView.setLineSpacing(Kido.px(8), 1f);
 		eventMessageView.setShadowLayer(Kido.px(9), 0, 0, Kido.withAlpha(Kido.LIME, 0.62f));
-		place(evaBubble, eventMessageView, 22, 22, 476, 194);
+		place(panel, eventMessageView, 34, 188, 820, 194);
 
-		TextView userLabel = label("USER:", Kido.mono, 18, Kido.AMBER, 0.12f);
-		userLabel.setGravity(Gravity.END);
-		place(panel, userLabel, 610, 286, 240, 28);
-
-		TextView tellMore = label("TELL ME MORE\nOK  //  NEXT", Kido.mono, 17, Kido.AMBER, 0.07f);
-		tellMore.setGravity(Gravity.CENTER);
-		tellMore.setLineSpacing(Kido.px(5), 1f);
-		tellMore.setBackground(outline(Kido.withAlpha(Kido.AMBER, 0.10f),
-				Kido.withAlpha(Kido.AMBER, 0.8f)));
-		tellMore.setShadowLayer(Kido.px(7), 0, 0, Kido.withAlpha(Kido.AMBER, 0.5f));
-		place(panel, tellMore, 610, 324, 240, 80);
+		TextView userLabel = label("USER // TELL ME MORE", Kido.mono, 17, Kido.AMBER, 0.10f);
+		userLabel.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+		place(panel, userLabel, 480, 420, 370, 30);
 		updateEventDisplay();
 	}
 
@@ -252,7 +238,7 @@ final class CalendarView extends FrameLayout {
 
 		String year = String.valueOf(event.optInt("year"));
 		String title = event.optString("title", "a historical event");
-		eventMessage = "Do you know? In " + year + ", " + title + ".";
+		eventMessage = ("DO YOU KNOW? IN " + year + ", " + title + ".").toUpperCase(Locale.ROOT);
 		eventCounterView.setText(String.format(Locale.ROOT, "%02d  /  %02d",
 				selectedEventIndex + 1, Math.min(dailyEvents.length(), 4)));
 
