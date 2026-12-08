@@ -86,8 +86,8 @@ public class KidoActivity extends Activity {
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
     private static final int METRO_X = -1920, METRO_Y = 1180;
-    private static final int CALENDAR_X = 4560, CALENDAR_Y = 1180;
-    private static final int TIMELINE_X = 6480, TIMELINE_Y = 1180;
+    private static final int TIMELINE_X = 1920, TIMELINE_Y = 1180;
+    private static final int CALENDAR_X = 1920, CALENDAR_Y = 2260;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -1239,13 +1239,18 @@ public class KidoActivity extends Activity {
             View first = sysViews.get(0);
             first.setNextFocusLeftId(metroId);
             View last = sysViews.get(sysViews.size() - 1);
-            last.setNextFocusRightId(calendarId);
+            last.setNextFocusRightId(timelineId);
             View calendarTarget = calendarView != null ? calendarView : calendarAnchor;
             View timelineTarget = timelineView != null ? timelineView : timelineAnchor;
             View metroTarget = metroView != null ? metroView : metroAnchor;
-            calendarTarget.setNextFocusLeftId(last.getId());
-            calendarTarget.setNextFocusRightId(timelineId);
-            timelineTarget.setNextFocusLeftId(calendarId);
+            timelineTarget.setNextFocusLeftId(last.getId());
+            timelineTarget.setNextFocusUpId(last.getId());
+            timelineTarget.setNextFocusDownId(calendarId);
+            timelineTarget.setNextFocusRightId(timelineId);
+            calendarTarget.setNextFocusUpId(timelineId);
+            calendarTarget.setNextFocusDownId(calendarId);
+            calendarTarget.setNextFocusLeftId(calendarId);
+            calendarTarget.setNextFocusRightId(calendarId);
             metroTarget.setNextFocusRightId(first.getId());
         }
     }
