@@ -24,6 +24,9 @@ import java.util.Locale;
 /** Read-only current-month calendar and locally bundled historical events. */
 final class CalendarView extends FrameLayout {
 	private int eventTagColor = Kido.RED;
+	private JSONArray dailyEvents;
+	private int selectedEventIndex;
+	private TextView eventYearView, eventTagView, eventDescriptionView, eventCounterView;
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout monthPanel;
@@ -191,50 +194,58 @@ final class CalendarView extends FrameLayout {
 		divider.setBackgroundColor(Kido.LINE);
 		place(panel, divider, 24, 102, 850, 2);
 
-		LinearLayout rows = new LinearLayout(context);
-		rows.setOrientation(LinearLayout.VERTICAL);
-		ScrollView scroll = new ScrollView(context);
-		scroll.setVerticalScrollBarEnabled(false);
-		scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-		scroll.addView(rows);
-		place(panel, scroll, 20, 116, 860, 360);
-
-		JSONArray events = readEvents(context, today);
-		if (events == null || events.length() == 0) {
+		dailyEvents = readEvents(context, today);
+		if (dailyEvents == null || dailyEvents.length() == 0) {
 			TextView empty = label("NO LOCAL EVENTS FOR THIS DATE.", Kido.mono, 20, Kido.DIM, 0.06f);
 			empty.setGravity(Gravity.CENTER_VERTICAL);
-			rows.addView(empty, new LinearLayout.LayoutParams(-1, Kido.px(90)));
+			place(panel, empty, 32, 150, 820, 90);
 			return;
 		}
 
-		for (int i = 0; i < Math.min(events.length(), 1); i++) {
-			JSONObject event = events.optJSONObject(i);
-			if (event == null) continue;
-			LinearLayout row = new LinearLayout(context);
-			row.setOrientation(LinearLayout.HORIZONTAL);
-			row.setGravity(Gravity.CENTER_VERTICAL);
-			row.setPadding(Kido.px(8), Kido.px(6), Kido.px(12), Kido.px(6));
+		eventYearView = label("", Kido.condBold, 38, Kido.LIME, 0.04f);
+		eventYearView.setShadowLayer(Kido.px(10), 0, 0, Kido.withAlpha(Kido.LIME, 0.72f));
+		place(panel, eventYearView, 34, 132, 170, 52);
 
-			TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 34,
-					Kido.AMBER, 0.04f);
-			year.setGravity(Gravity.CENTER);
-			LinearLayout.LayoutParams yearParams = new LinearLayout.LayoutParams(Kido.px(96), -1);
-			row.addView(year, yearParams);
+		eventTagView = label("", Kido.mono, 16, Kido.LIME, 0.08f);
+		eventTagView.setGravity(Gravity.CENTER);
+		eventTagView.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.08f),
+				Kido.withAlpha(Kido.LIME, 0.7f)));
+		eventTagView.setShadowLayer(Kido.px(6), 0, 0, Kido.withAlpha(Kido.LIME, 0.45f));
+		place(panel, eventTagView, 218, 138, 150, 34);
 
-			TextView tag = label(event.optString("tag", "FACT"), Kido.mono, 15, eventTagColor, 0.04f);
-			tag.setGravity(Gravity.CENTER);
-			tag.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.35f), eventTagColor));
-			LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(Kido.px(92), Kido.px(32));
-			tagParams.rightMargin = Kido.px(14);
-			row.addView(tag, tagParams);
+		eventCounterView = label("", Kido.mono, 16, Kido.withAlpha(Kido.LIME, 0.72f), 0.08f);
+		eventCounterView.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+		place(panel, eventCounterView, 690, 138, 160, 34);
 
-			TextView description = label(event.optString("title", "Historical event"),
-					Kido.mono, 20, Kido.CREAM, 0.02f);
-			description.setGravity(Gravity.CENTER_VERTICAL);
-			row.addView(description, new LinearLayout.LayoutParams(0, -1, 1f));
-			rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(88)));
+		eventDescriptionView = label("", Kido.condBold, 27, Kido.LIME, 0.02f);
+		eventDescriptionView.setGravity(Gravity.CENTER_VERTICAL);
+		eventDescriptionView.setMaxLines(5);
+		eventDescriptionView.setShadowLayer(Kido.px(9), 0, 0, Kido.withAlpha(Kido.LIME, 0.62f));
+		place(panel, eventDescriptionView, 34, 210, 820, 176);
 
-		}
+		TextView tellMore = label("TELL ME MORE  //  OK", Kido.mono, 17, Kido.LIME, 0.08f);
+		tellMore.setGravity(Gravity.CENTER);
+		tellMore.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.14f), Kido.LIME));
+		tellMore.setShadowLayer(Kido.px(8), 0, 0, Kido.withAlpha(Kido.LIME, 0.7f));
+		place(panel, tellMore, 570, 424, 280, 42);
+		updateEventDisplay();
+	}
+
+	void nextEvent() {
+		if (dailyEvents == null || dailyEvents.length() == 0) return;
+		selectedEventIndex = (selectedEventIndex + 1) % Math.min(dailyEvents.length(), 4);
+		updateEventDisplay();
+	}
+
+	private void updateEventDisplay() {
+		if (dailyEvents == null || dailyEvents.length() == 0 || eventYearView == null) return;
+		JSONObject event = dailyEvents.optJSONObject(selectedEventIndex);
+		if (event == null) return;
+		eventYearView.setText(String.valueOf(event.optInt("year")));
+		eventTagView.setText(event.optString("tag", "FACT"));
+		eventDescriptionView.setText(event.optString("title", "Historical event"));
+		eventCounterView.setText(String.format(Locale.ROOT, "%02d  /  %02d",
+				selectedEventIndex + 1, Math.min(dailyEvents.length(), 4)));
 	}
 
 	private JSONArray readEvents(Context context, LocalDate date) {
