@@ -79,8 +79,8 @@ final class CalendarView extends FrameLayout {
 
 	private void buildHeader(Context context) {
 		place(label("MAGI SYSTEM  /  06", Kido.mono, 17, Kido.RED, 0.18f),
-				122, 354, 360, 24);
-		place(label("暦", Kido.mincho, 42, Kido.AMBER), 122, 362, 58, 52);
+				122, 354, 360, 16);
+		place(label("暦", Kido.mincho, 42, Kido.AMBER), 122, 374, 58, 48);
 		place(label("DATE ARCHIVE", Kido.condBold, 36, Kido.INK, 0.18f),
 				194, 386, 560, 48);
 		place(label("CHRONOLOGY CONTROL // LOCAL DATABASE", Kido.mono, 15, Kido.DIM, 0.08f),
