@@ -63,7 +63,7 @@ final class CalendarView extends FrameLayout {
 		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 
 		frame = new TraceView(context);
-		place(frame, 30, 432, 1840, 608);
+		place(frame, 30, 330, 1840, 710);
 
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
@@ -76,7 +76,7 @@ final class CalendarView extends FrameLayout {
 		buildMonth(context);
 		buildEvents(context);
 		buildFooter(context);
-		place(new RulerView(context, 440), 28, 450, 48, 570);
+		place(new RulerView(context, 440), 42, 450, 48, 570);
 	}
 
 	private void buildHeader(Context context) {
