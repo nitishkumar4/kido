@@ -973,7 +973,10 @@ public class KidoActivity extends Activity {
                 ml.setTextColor(has ? t : Kido.DIM);
                 mr.setTextColor(has ? t : Kido.DIM);
                 v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
-                if (has) focused(v);
+                if (has) {
+                    focused(v);
+                    if (idx == n - 1) scheduleCalendarViewPreparation();
+                }
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
             sysViews.add(box);
@@ -1080,10 +1083,9 @@ public class KidoActivity extends Activity {
         });
     }
 
-    /** Keep neighboring rooms deferred, but never prepare Music until the user opens it. */
+    /** System entry alone does not build Calendar; preparation starts when Settings receives focus. */
     private void beginSystemViewPreparation() {
-        if (!systemPreloadRequested) return;
-        scheduleCalendarViewPreparation();
+        // Intentionally leave Calendar unloaded while the user is navigating the System cards.
     }
 
     private void scheduleCalendarViewPreparation() {
