@@ -2182,6 +2182,10 @@ public class KidoActivity extends Activity {
                 if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
                 return true;
             }
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (down && event.getRepeatCount() == 0) ensureCalendarView();
+                return true;
+            }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (down && event.getRepeatCount() == 0) {
                     timelineView.resetToToday();
