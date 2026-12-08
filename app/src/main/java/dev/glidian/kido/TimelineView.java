@@ -250,7 +250,11 @@ final class TimelineView extends FrameLayout {
 	}
 
 	void intro() {
-		frame.trace(620);
+		intro(null);
+	}
+
+	void intro(Runnable onComplete) {
+		frame.trace(620, onComplete);
 	}
 
 	private void loadEvents(Context context) {
