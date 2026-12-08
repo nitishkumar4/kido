@@ -207,7 +207,7 @@ final class CalendarView extends FrameLayout {
 			return;
 		}
 
-		for (int i = 0; i < events.length(); i++) {
+		for (int i = 0; i < Math.min(events.length(), 1); i++) {
 			JSONObject event = events.optJSONObject(i);
 			if (event == null) continue;
 			LinearLayout row = new LinearLayout(context);
@@ -234,11 +234,6 @@ final class CalendarView extends FrameLayout {
 			row.addView(description, new LinearLayout.LayoutParams(0, -1, 1f));
 			rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(88)));
 
-			if (i < events.length() - 1) {
-				View line = new View(context);
-				line.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.7f));
-				rows.addView(line, new LinearLayout.LayoutParams(-1, Kido.px(1)));
-			}
 		}
 	}
 
