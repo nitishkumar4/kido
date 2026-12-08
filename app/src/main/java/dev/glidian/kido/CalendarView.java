@@ -123,6 +123,16 @@ final class CalendarView extends FrameLayout {
 				.toUpperCase(Locale.ROOT), Kido.condBold, 30, Kido.INK, 0.12f),
 				28, 22, 460, 42);
 
+		TextView previousMonth = label("⌃", Kido.condBold, 34, Kido.AMBER, 0f);
+		previousMonth.setGravity(Gravity.CENTER);
+		previousMonth.setShadowLayer(Kido.px(8), 0, 0, Kido.withAlpha(Kido.AMBER, 0.55f));
+		place(monthPanel, previousMonth, 548, 4, 34, 30);
+
+		TextView nextMonth = label("⌄", Kido.condBold, 34, Kido.AMBER, 0f);
+		nextMonth.setGravity(Gravity.CENTER);
+		nextMonth.setShadowLayer(Kido.px(8), 0, 0, Kido.withAlpha(Kido.AMBER, 0.55f));
+		place(monthPanel, nextMonth, 548, 34, 34, 30);
+
 		TextView todayTag = label("TODAY", Kido.mono, 18, Kido.LIME, 0.1f);
 		todayTag.setGravity(Gravity.CENTER);
 		todayTag.setVisibility(month.equals(YearMonth.from(today)) ? View.VISIBLE : View.INVISIBLE);
