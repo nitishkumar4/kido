@@ -240,7 +240,7 @@ final class CalendarView extends FrameLayout {
 		if (eventRows == null) return;
 		eventRows.removeAllViews();
 		eventDateLabel.setText(date.format(DateTimeFormatter.ofPattern(
-				"DATE TARGET  //  dd MMM yyyy", Locale.ENGLISH)).toUpperCase(Locale.ROOT));
+				"'DATE TARGET  //  'dd MMM yyyy", Locale.ENGLISH)).toUpperCase(Locale.ROOT));
 
 		JSONArray events = readEvents(getContext(), date);
 		if (events == null || events.length() == 0) {
