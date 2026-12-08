@@ -80,7 +80,7 @@ final class CalendarView extends FrameLayout {
 	private void buildHeader(Context context) {
 		place(label("MAGI SYSTEM  /  06", Kido.mono, 17, Kido.RED, 0.18f),
 				122, 354, 360, 24);
-		place(label("暦", Kido.mincho, 48, Kido.AMBER), 122, 378, 66, 62);
+		place(label("暦", Kido.mincho, 42, Kido.AMBER), 122, 362, 58, 52);
 		place(label("DATE ARCHIVE", Kido.condBold, 36, Kido.INK, 0.18f),
 				194, 386, 560, 48);
 		place(label("CHRONOLOGY CONTROL // LOCAL DATABASE", Kido.mono, 15, Kido.DIM, 0.08f),
@@ -88,11 +88,11 @@ final class CalendarView extends FrameLayout {
 
 		View headerRule = new View(context);
 		headerRule.setBackgroundColor(Kido.LINE);
-		place(headerRule, 122, 420, 1676, 2);
+		place(headerRule, 122, 426, 1676, 2);
 
 		FrameLayout dateModule = new FrameLayout(context);
 		dateModule.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.035f), Kido.withAlpha(Kido.LIME, 0.65f)));
-		place(dateModule, 1290, 354, 508, 58);
+		place(dateModule, 1290, 354, 508, 62);
 		place(dateModule, label("LIVE DATE  //  SYSTEM CLOCK", Kido.mono, 13, Kido.LIME, 0.12f),
 				14, 7, 480, 18);
 		liveDate = label("", Kido.condBold, 22, Kido.CREAM, 0.08f);
