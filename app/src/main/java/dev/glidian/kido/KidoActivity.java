@@ -116,8 +116,7 @@ public class KidoActivity extends Activity {
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
-    private boolean systemPreloadRequested, calendarPreparationRequested, timelinePreparationRequested;
-    private boolean systemPreparationScheduled;
+    private boolean calendarPreparationRequested;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -343,10 +342,7 @@ public class KidoActivity extends Activity {
         musicPreparationRequested = false;
         musicPreparing = false;
         musicReady = false;
-        systemPreloadRequested = false;
         calendarPreparationRequested = false;
-        timelinePreparationRequested = false;
-        systemPreparationScheduled = false;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -1053,68 +1049,14 @@ public class KidoActivity extends Activity {
         timelineView.requestFocus();
     }
 
-    /** Record System entry; defer all neighboring-room preparation until its intro has finished. */
-    private void requestSystemViewPreparation() {
-        systemPreloadRequested = true;
-    }
-
-    /** Give the completed System intro four display frames before starting the sequential preload. */
-    private void scheduleSystemViewPreparation() {
-        if (!systemPreloadRequested || systemPreparationScheduled) return;
-        systemPreparationScheduled = true;
-        postSystemPreparationFrame(4);
-    }
-
-    private void postSystemPreparationFrame(int framesRemaining) {
-        root.postOnAnimation(() -> {
-            if (!systemPreloadRequested || isFinishing() || isDestroyed() || board == null) {
-                systemPreparationScheduled = false;
-                return;
-            }
-            if (zone != 2) {
-                systemPreparationScheduled = false;
-                return;
-            }
-            if (framesRemaining > 1) {
-                postSystemPreparationFrame(framesRemaining - 1);
-                return;
-            }
-            beginSystemViewPreparation();
-        });
-    }
-
-    /** System entry alone does not build Calendar; preparation starts when Settings receives focus. */
-    private void beginSystemViewPreparation() {
-        // Intentionally leave Calendar unloaded while the user is navigating the System cards.
-    }
-
     private void scheduleCalendarViewPreparation() {
-        if (!systemPreloadRequested || calendarPreparationRequested) return;
+        if (calendarPreparationRequested) return;
         calendarPreparationRequested = true;
         root.postOnAnimation(() -> {
-            if (!systemPreloadRequested || !calendarPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            if (!calendarPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
             if (calendarView == null) buildCalendar();
-            traceStartupDuration("calendar view preloaded", startedAt);
-        });
-    }
-
-    private void scheduleTimelineViewPreparation() {
-        if (timelinePreparationRequested) return;
-        timelinePreparationRequested = true;
-        postTimelinePreparationFrame(3);
-    }
-
-    private void postTimelinePreparationFrame(int framesRemaining) {
-        root.postOnAnimation(() -> {
-            if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
-            if (framesRemaining > 1) {
-                postTimelinePreparationFrame(framesRemaining - 1);
-                return;
-            }
-            long startedAt = SystemClock.elapsedRealtime();
-            if (timelineView == null) buildTimeline();
-            traceStartupDuration("timeline view preloaded", startedAt);
+            traceStartupDuration("calendar view preloaded after Timeline intro", startedAt);
         });
     }
 
@@ -1558,7 +1500,6 @@ public class KidoActivity extends Activity {
         if (item.zone == 1 && appVisualsDirty) applyPreparedAppLooks();
         hiveMoved = item.zone == 1 && item.app != null && scrollHive(item.row, true);
         if (item.zone != 3) glowBehind(v);
-        if (item.zone == 2) requestSystemViewPreparation();
         boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
         boolean newZone = item.zone != zone;
         if (newZone) {
@@ -1859,11 +1800,11 @@ public class KidoActivity extends Activity {
             return;
         }
         if (z == 5) {
-            if (timelineView != null) timelineView.intro();
+            if (timelineView != null) timelineView.intro(this::scheduleCalendarViewPreparation);
             return;
         }
         if (z == 4) {
-            if (calendarView != null) calendarView.intro(this::scheduleTimelineViewPreparation);
+            if (calendarView != null) calendarView.intro();
             return;
         }
         if (z == 3) {
@@ -1871,9 +1812,7 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        zoneFrames[z].trace(620, () -> {
-            if (z == 2) scheduleSystemViewPreparation();
-        });
+        zoneFrames[z].trace(620);
         // Apps and System keep their counters and accent bars static.
         if (z == 1 || z == 2) return;
         View a = zoneAccents[z];
