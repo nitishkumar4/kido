@@ -1058,7 +1058,7 @@ public class KidoActivity extends Activity {
             if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
             if (timelineView == null) buildTimeline();
-            traceStartupDuration("timeline view preloaded after System intro", startedAt);
+            traceStartupDuration("timeline view preloaded after System Settings focus", startedAt);
         });
     }
 
