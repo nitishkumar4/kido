@@ -146,7 +146,7 @@ final class CalendarView extends FrameLayout {
 			int column = slot % 7;
 			int row = slot / 7;
 			boolean isCurrentMonth = YearMonth.from(date).equals(month);
-			boolean isToday = date.equals(today);
+			boolean isToday = isCurrentMonth && date.equals(today);
 			boolean isWeekend = column == 0 || column == 6;
 			int textColor = isToday ? Kido.VOID
 					: isCurrentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.22f);
