@@ -22,15 +22,18 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** MAGI-style date archive with a fixed live-date header and TV-first calendar grid. */
+/** Galactic command-terminal calendar with TV-first date navigation. */
 final class CalendarView extends FrameLayout {
-	private static final int SELECTED_BLUE = 0xFF35B8FF;
-	private static final int GRID_X = 122;
+	private static final int SELECTED_BLUE = 0xFF65D7E8;
+	private static final int COMMAND_AMBER = 0xFFFFB84D;
+	private static final int COMMAND_CYAN = 0xFF65D7E8;
+	private static final int COMMAND_GREEN = 0xFF9ABF9A;
+	private static final int GRID_X = 88;
 	private static final int GRID_Y = 438;
-	private static final int GRID_W = 1080;
-	private static final int GRID_H = 484;
-	private static final int EVENTS_X = 1226;
-	private static final int EVENTS_W = 572;
+	private static final int GRID_W = 1110;
+	private static final int GRID_H = 486;
+	private static final int EVENTS_X = 1222;
+	private static final int EVENTS_W = 610;
 
 	private int eventTagColor = Kido.RED;
 	private final TraceView frame;
@@ -64,42 +67,40 @@ final class CalendarView extends FrameLayout {
 
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-				new int[]{Kido.withAlpha(Kido.LIME, 0.7f), Kido.withAlpha(Kido.AMBER, 0.75f),
-						Kido.withAlpha(Kido.RED, 0.65f)}));
+				new int[]{COMMAND_CYAN, COMMAND_AMBER, COMMAND_CYAN}));
 		accent.setPivotX(0);
 		accent.setScaleX(1f);
-		place(accent, 30, 344, 1500, 8);
+		place(accent, 88, 426, 1744, 3);
 
 		buildHeader(context);
 		buildMonth(context);
 		buildEvents(context);
 		buildFooter(context);
-		place(new RulerView(context, 440), 36, 446, 64, 580);
+		place(new RulerView(context, 440), 28, 450, 48, 570);
 	}
 
 	private void buildHeader(Context context) {
-		place(label("MAGI SYSTEM  /  06", Kido.mono, 17, Kido.RED, 0.18f),
-				122, 354, 360, 24);
-		place(label("暦", Kido.mincho, 42, Kido.AMBER), 122, 362, 58, 52);
-		place(label("DATE ARCHIVE", Kido.condBold, 36, Kido.INK, 0.18f),
-				194, 386, 560, 48);
-		place(label("CHRONOLOGY CONTROL // LOCAL DATABASE", Kido.mono, 15, Kido.DIM, 0.08f),
-				198, 432, 650, 24);
-
-		View headerRule = new View(context);
-		headerRule.setBackgroundColor(Kido.LINE);
-		place(headerRule, 122, 426, 1676, 2);
+		place(label("GALACTIC NAVIGATION NETWORK  //  CHRONOLOGY DIVISION",
+				Kido.mono, 14, COMMAND_CYAN, 0.16f), 88, 344, 900, 22);
+		place(label("DATE COMMAND", Kido.condBold, 46, 0xFFE8EDF0, 0.12f),
+				88, 368, 760, 56);
+		place(label("ASTRO-CHRONOLOGY DATABASE  /  LOCAL ARCHIVE TERMINAL",
+				Kido.mono, 14, 0xFF82939C, 0.08f), 92, 414, 760, 20);
 
 		FrameLayout dateModule = new FrameLayout(context);
-		dateModule.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.035f), Kido.withAlpha(Kido.LIME, 0.65f)));
-		place(dateModule, 1290, 354, 508, 62);
-		place(dateModule, label("LIVE DATE  //  SYSTEM CLOCK", Kido.mono, 13, Kido.LIME, 0.12f),
-				14, 7, 480, 18);
-		liveDate = label("", Kido.condBold, 22, Kido.CREAM, 0.08f);
-		place(dateModule, liveDate, 14, 29, 480, 24);
+		dateModule.setBackground(terminalPanel(COMMAND_AMBER, 0.07f));
+		place(dateModule, 1260, 350, 572, 70);
+		place(dateModule, label("GALACTIC STANDARD DATE  //  LIVE",
+				Kido.mono, 13, COMMAND_AMBER, 0.14f), 18, 9, 530, 18);
+		liveDate = label("", Kido.condBold, 23, 0xFFE8EDF0, 0.08f);
+		place(dateModule, liveDate, 18, 34, 530, 26);
 		updateLiveDate();
-	}
 
+		place(label("SYS: ONLINE", Kido.mono, 12, COMMAND_GREEN, 0.10f),
+				1000, 370, 190, 20);
+		place(label("LOCAL DATA // 100%", Kido.mono, 12, COMMAND_CYAN, 0.08f),
+				1000, 394, 220, 20);
+	}
 	private void updateLiveDate() {
 		if (liveDate == null) return;
 		liveDate.setText(LocalDate.now().format(DateTimeFormatter.ofPattern(
@@ -110,31 +111,31 @@ final class CalendarView extends FrameLayout {
 		monthPanel = panel();
 		place(monthPanel, GRID_X, GRID_Y, GRID_W, GRID_H);
 
-		place(monthPanel, label("01", Kido.mono, 15, Kido.RED, 0.16f), 20, 18, 40, 24);
-		monthTitle = label("", Kido.condBold, 38, Kido.INK, 0.16f);
-		place(monthPanel, monthTitle, 70, 14, 650, 48);
+		place(monthPanel, label("01  /  NAVIGATION GRID", Kido.mono, 13, COMMAND_CYAN, 0.12f),
+				22, 16, 420, 20);
+		monthTitle = label("", Kido.condBold, 34, 0xFFE8EDF0, 0.10f);
+		place(monthPanel, monthTitle, 22, 42, 650, 44);
+		monthMeta = label("", Kido.mono, 12, 0xFF82939C, 0.10f);
+		place(monthPanel, monthMeta, 690, 57, 340, 20);
 
-		monthMeta = label("", Kido.mono, 15, Kido.DIM, 0.10f);
-		place(monthPanel, monthMeta, 72, 62, 600, 24);
-
-		todayTag = label("TODAY", Kido.mono, 15, Kido.LIME, 0.14f);
+		todayTag = label("CURRENT CYCLE", Kido.mono, 12, COMMAND_GREEN, 0.10f);
 		todayTag.setGravity(Gravity.CENTER);
-		todayTag.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.08f), Kido.LIME));
-		place(monthPanel, todayTag, 934, 22, 112, 34);
+		todayTag.setBackground(terminalPanel(COMMAND_GREEN, 0.08f));
+		place(monthPanel, todayTag, 840, 22, 240, 30);
 
 		View rule = new View(context);
-		rule.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.9f));
-		place(monthPanel, rule, 22, 102, GRID_W - 44, 2);
+		rule.setBackgroundColor(0xFF35464F);
+		place(monthPanel, rule, 22, 94, GRID_W - 44, 1);
 
 		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		for (int i = 0; i < weekdays.length; i++) {
-			TextView day = label(weekdays[i], Kido.mono, 15, Kido.DIM, 0.12f);
+			TextView day = label(weekdays[i], Kido.mono, 13,
+					i == 0 || i == 6 ? COMMAND_AMBER : COMMAND_CYAN, 0.14f);
 			day.setGravity(Gravity.CENTER);
-			place(monthPanel, day, 22 + i * 148, 120, 132, 24);
+			place(monthPanel, day, 22 + i * 151, 108, 137, 22);
 		}
 		renderMonthGrid();
 	}
-
 	private void renderMonthGrid() {
 		if (monthPanel == null) return;
 		for (int i = monthPanel.getChildCount() - 1; i >= 0; i--) {
@@ -149,24 +150,22 @@ final class CalendarView extends FrameLayout {
 			int column = slot % 7;
 			int row = slot / 7;
 			TextView cell = label(String.format(Locale.ROOT, "%02d", date.getDayOfMonth()),
-					Kido.condBold, 26, Kido.CREAM, 0.03f);
+					Kido.condBold, 25, 0xFFD8E0E4, 0.02f);
 			cell.setGravity(Gravity.CENTER);
 			cell.setTag(date);
-			place(monthPanel, cell, 22 + column * 148, 156 + row * 50, 132, 42);
+			place(monthPanel, cell, 22 + column * 151, 140 + row * 51, 137, 43);
 		}
 		updateDateStyles();
 		updateMonthHeader();
 	}
-
 	private void updateMonthHeader() {
 		monthTitle.setText(displayedMonth.format(
 				DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)).toUpperCase(Locale.ROOT));
-		monthMeta.setText("SECTOR 01  /  " + displayedMonth.lengthOfMonth()
-				+ " DAYS  /  42-DAY SCAN");
+		monthMeta.setText(String.format(Locale.ROOT, "%02d DAYS  //  SECTOR 01",
+				displayedMonth.lengthOfMonth()));
 		todayTag.setVisibility(YearMonth.from(LocalDate.now()).equals(displayedMonth)
 				? View.VISIBLE : View.INVISIBLE);
 	}
-
 	private void updateDateStyles() {
 		if (monthPanel == null) return;
 		LocalDate today = LocalDate.now();
@@ -180,51 +179,51 @@ final class CalendarView extends FrameLayout {
 			boolean focused = date.equals(focusedDate);
 			boolean selected = date.equals(selectedDate);
 
-			int fill = Kido.withAlpha(Kido.PANEL, inMonth ? 0.38f : 0.12f);
-			int stroke = Kido.withAlpha(Kido.LINE, inMonth ? 0.75f : 0.25f);
-			int text = inMonth ? Kido.CREAM : Kido.DIM;
+			int fill = inMonth ? 0xFF111C22 : 0xFF0C1419;
+			int stroke = inMonth ? 0xFF35464F : 0xFF202D34;
+			int text = inMonth ? 0xFFD8E0E4 : 0xFF64737A;
 			if (selected) {
-				fill = Kido.withAlpha(SELECTED_BLUE, 0.10f);
+				fill = 0xFF102832;
 				stroke = SELECTED_BLUE;
-				text = SELECTED_BLUE;
+				text = COMMAND_CYAN;
 			}
 			if (isToday) {
-				fill = Kido.withAlpha(Kido.LIME, 0.10f);
-				stroke = Kido.LIME;
-				text = Kido.LIME;
+				fill = 0xFF17251F;
+				stroke = COMMAND_GREEN;
+				text = COMMAND_GREEN;
 			}
 			if (focused) {
-				fill = Kido.ORANGE;
-				stroke = Kido.FOCUS_RIM;
-				text = Kido.DARK_TEXT;
+				fill = COMMAND_AMBER;
+				stroke = 0xFFFFE0A3;
+				text = 0xFF171B1D;
 			}
 			if (focused && isToday) {
-				fill = Kido.LIME;
-				stroke = Kido.AMBER;
-				text = Kido.VOID;
+				fill = COMMAND_GREEN;
+				stroke = COMMAND_AMBER;
+				text = 0xFF111A17;
 			}
 			cell.setTextColor(text);
-			cell.setAlpha(inMonth || focused || isToday || selected ? 1f : 0.38f);
+			cell.setAlpha(inMonth || focused || isToday || selected ? 1f : 0.42f);
 			cell.setBackground(outline(fill, stroke));
 		}
 	}
-
 	private void buildEvents(Context context) {
 		FrameLayout eventPanel = panel();
 		place(eventPanel, EVENTS_X, GRID_Y, EVENTS_W, GRID_H);
 
-		place(eventPanel, label("02", Kido.mono, 15, Kido.RED, 0.16f), 22, 18, 40, 24);
-		place(eventPanel, label("EVENT LOG", Kido.condBold, 30, Kido.INK, 0.16f),
-				70, 14, EVENTS_W - 92, 44);
-		eventDateLabel = label("", Kido.mono, 15, Kido.AMBER, 0.08f);
-		place(eventPanel, eventDateLabel, 24, 68, EVENTS_W - 48, 24);
+		place(eventPanel, label("02  /  ARCHIVE FEED", Kido.mono, 13, COMMAND_CYAN, 0.12f),
+				22, 16, EVENTS_W - 44, 20);
+		place(eventPanel, label("HISTORICAL INTELLIGENCE", Kido.condBold, 26,
+				0xFFE8EDF0, 0.08f), 22, 43, EVENTS_W - 44, 38);
+		eventDateLabel = label("", Kido.mono, 13, COMMAND_AMBER, 0.08f);
+		place(eventPanel, eventDateLabel, 22, 88, EVENTS_W - 44, 22);
 
 		View divider = new View(context);
-		divider.setBackgroundColor(Kido.withAlpha(Kido.RED, 0.75f));
-		place(eventPanel, divider, 24, 108, EVENTS_W - 48, 2);
+		divider.setBackgroundColor(0xFF8B6738);
+		place(eventPanel, divider, 22, 122, EVENTS_W - 44, 2);
 
-		place(eventPanel, label("ARCHIVED EVENTS  //  INDEXED BY DATE",
-				Kido.mono, 12, Kido.DIM, 0.06f), 24, 120, EVENTS_W - 48, 20);
+		place(eventPanel, label("ARCHIVE RECORDS  //  CHRONOLOGICAL ORDER",
+				Kido.mono, 11, 0xFF82939C, 0.06f), 22, 136, EVENTS_W - 44, 18);
 
 		eventRows = new LinearLayout(context);
 		eventRows.setOrientation(LinearLayout.VERTICAL);
@@ -234,10 +233,9 @@ final class CalendarView extends FrameLayout {
 		eventScroll.setFocusable(false);
 		eventScroll.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 		eventScroll.addView(eventRows);
-		place(eventPanel, eventScroll, 18, 150, EVENTS_W - 36, 316);
+		place(eventPanel, eventScroll, 14, 164, EVENTS_W - 28, 300);
 		updateEvents(selectedDate);
 	}
-
 	private void updateEvents(LocalDate date) {
 		if (eventRows == null) return;
 		eventRows.removeAllViews();
@@ -269,18 +267,18 @@ final class CalendarView extends FrameLayout {
 			meta.setGravity(Gravity.CENTER_VERTICAL);
 
 			TextView year = label(String.format(Locale.ROOT, "%04d", event.optInt("year")),
-					Kido.condBold, 27, Kido.AMBER, 0.06f);
+					Kido.condBold, 27, COMMAND_AMBER, 0.06f);
 			meta.addView(year, new LinearLayout.LayoutParams(Kido.px(104), -2));
 
 			TextView tag = label(event.optString("tag", "FACT").toUpperCase(Locale.ROOT),
-					Kido.mono, 12, eventTagColor, 0.08f);
+					Kido.mono, 12, eventTagColor == Kido.RED ? COMMAND_CYAN : eventTagColor, 0.08f);
 			tag.setGravity(Gravity.CENTER);
 			tag.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.35f), eventTagColor));
 			meta.addView(tag, new LinearLayout.LayoutParams(Kido.px(112), Kido.px(26)));
 			row.addView(meta);
 
 			TextView description = label(event.optString("title", "Historical event"),
-					Kido.mono, 16, Kido.CREAM, 0.01f);
+					Kido.mono, 16, 0xFFD8E0E4, 0.01f);
 			description.setMaxLines(2);
 			description.setLineSpacing(Kido.px(2), 1f);
 			LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(-1, -2);
@@ -298,18 +296,17 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildFooter(Context context) {
-		View leftRule = new View(context);
-		leftRule.setBackgroundColor(Kido.withAlpha(Kido.RED, 0.65f));
-		place(leftRule, 122, 942, 54, 2);
+		View rule = new View(context);
+		rule.setBackgroundColor(0xFF35464F);
+		place(rule, 88, 948, 1744, 1);
 
-		place(label("DIRECTIONAL INPUT  //  DATE NAVIGATION",
-				Kido.mono, 13, Kido.DIM, 0.08f), 188, 930, 620, 24);
-		place(label("◀ PREVIOUS DAY     ▶ NEXT DAY     ▲ / ▼ WEEK",
-				Kido.mono, 13, Kido.DIM, 0.06f), 122, 964, 760, 22);
-		place(label("OK  SELECT     /     HOLD OK  RESET TO TODAY     /     BACK  EXIT",
-				Kido.mono, 13, Kido.DIM, 0.06f), 900, 964, 898, 22);
+		place(label("NAV SYSTEM  //  DIRECTIONAL KEYS",
+				Kido.mono, 12, COMMAND_CYAN, 0.10f), 88, 962, 430, 20);
+		place(label("◀  PREVIOUS     ▶  NEXT     ▲ / ▼  WEEK",
+				Kido.mono, 12, 0xFF82939C, 0.05f), 520, 962, 540, 20);
+		place(label("OK  SELECT     /     HOLD OK  TODAY     /     BACK  EXIT",
+				Kido.mono, 12, COMMAND_AMBER, 0.05f), 1090, 962, 742, 20);
 	}
-
 	void setOnMonthChangedListener(OnMonthChangedListener listener) {
 		monthChangedListener = listener;
 	}
@@ -385,8 +382,15 @@ final class CalendarView extends FrameLayout {
 
 	private FrameLayout panel() {
 		FrameLayout view = new FrameLayout(getContext());
-		view.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.94f), Kido.LINE));
+		view.setBackground(terminalPanel(0xFF52636B, 0.96f));
 		return view;
+	}
+
+	private GradientDrawable terminalPanel(int stroke, float fillAlpha) {
+		GradientDrawable drawable = new GradientDrawable();
+		drawable.setColor(Kido.withAlpha(0xFF0B1318, fillAlpha));
+		drawable.setStroke(Kido.px(2), stroke);
+		return drawable;
 	}
 
 	private GradientDrawable outline(int color, int stroke) {
