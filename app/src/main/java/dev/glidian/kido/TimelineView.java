@@ -281,7 +281,7 @@ final class TimelineView extends FrameLayout {
 				return;
 			}
 		}
-		events.add(new Event(today, today.getDayOfWeek().name(), "TODAY", "DATE MARKER",
+		events.add(new Event(today, today.getDayOfWeek().name(), "TODAY", "NO EVENT",
 				"No public holiday or festival is listed for today.", "IN"));
 	}
 
