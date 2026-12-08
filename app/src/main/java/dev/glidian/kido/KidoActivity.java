@@ -78,14 +78,14 @@ import java.util.Set;
 
 /**
  * KIDŌ home screen. The main board holds the main panels, app honeycomb, system controls and Calendar;
- * the Audio Archive sits below System as its own room. Moving between sections pans the board and the
+ * the Audio Archive and Metro Explorer occupy the rooms left of and below System, respectively. Moving between sections pans the board and the
  * new section draws itself in. A fixed HUD holds the clock, section tabs and focus status.
  */
 public class KidoActivity extends Activity {
-    private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {0, 2260}};
+    private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {-1920, 1180}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = -1920, METRO_Y = 1180;
+    private static final int METRO_X = 0, METRO_Y = 2260;
     private static final int TIMELINE_X = 1920, TIMELINE_Y = 1180;
     private static final int CALENDAR_X = 1920, CALENDAR_Y = 2260;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
@@ -971,7 +971,9 @@ public class KidoActivity extends Activity {
                 ml.setTextColor(has ? t : Kido.DIM);
                 mr.setTextColor(has ? t : Kido.DIM);
                 v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap)
-                        .start();
+                        .withEndAction(() -> {
+                            if (has && idx == n - 1 && v.hasFocus()) scheduleTimelineViewPreparation();
+                        }).start();
                 if (has) focused(v);
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
@@ -1202,7 +1204,7 @@ public class KidoActivity extends Activity {
             timelineTarget.setNextFocusRightId(timelineId);
             calendarTarget.setNextFocusUpId(timelineId);
             calendarTarget.setNextFocusDownId(calendarId);
-            calendarTarget.setNextFocusLeftId(calendarId);
+            calendarTarget.setNextFocusLeftId(metroId);
             calendarTarget.setNextFocusRightId(calendarId);
             metroTarget.setNextFocusRightId(first.getId());
         }
@@ -1823,8 +1825,7 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        if (z == 2) zoneFrames[z].trace(620, this::scheduleTimelineViewPreparation);
-        else zoneFrames[z].trace(620);
+        zoneFrames[z].trace(620);
         // Apps and System keep their counters and accent bars static.
         if (z == 1 || z == 2) return;
         View a = zoneAccents[z];
