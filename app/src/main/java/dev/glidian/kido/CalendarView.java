@@ -149,7 +149,7 @@ final class CalendarView extends FrameLayout {
 			boolean isToday = date.equals(today);
 			boolean isWeekend = column == 0 || column == 6;
 			int textColor = isToday ? Kido.VOID
-					: isCurrentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.62f);
+					: isCurrentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.22f);
 			TextView cell = label(String.format(Locale.ROOT, "%02d", date.getDayOfMonth()),
 					Kido.mono, 24, textColor, 0.02f);
 			cell.setGravity(Gravity.CENTER);
@@ -160,8 +160,8 @@ final class CalendarView extends FrameLayout {
 				cell.setBackground(outline(Kido.withAlpha(Kido.AMBER, 0.07f),
 						Kido.withAlpha(Kido.AMBER, 0.35f)));
 			} else {
-				float fillAlpha = isCurrentMonth ? 0.35f : 0.16f;
-				float lineAlpha = isCurrentMonth ? 0.65f : 0.28f;
+				float fillAlpha = isCurrentMonth ? 0.35f : 0.04f;
+				float lineAlpha = isCurrentMonth ? 0.65f : 0.08f;
 				cell.setBackground(outline(Kido.withAlpha(Kido.PANEL, fillAlpha),
 						Kido.withAlpha(Kido.LINE, lineAlpha)));
 			}
