@@ -972,11 +972,11 @@ public class KidoActivity extends Activity {
                 icon.setColor(has ? t : Kido.AMBER);
                 ml.setTextColor(has ? t : Kido.DIM);
                 mr.setTextColor(has ? t : Kido.DIM);
-                v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
-                if (has) {
-                    focused(v);
-                    if (idx == n - 1) scheduleCalendarViewPreparation();
-                }
+                v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap)
+                        .withEndAction(() -> {
+                            if (has && idx == n - 1 && v.hasFocus()) scheduleCalendarViewPreparation();
+                        }).start();
+                if (has) focused(v);
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
             sysViews.add(box);
