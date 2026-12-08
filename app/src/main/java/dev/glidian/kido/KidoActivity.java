@@ -1939,9 +1939,10 @@ public class KidoActivity extends Activity {
                 0xFF8B5CF6, 0xFFF59E0B, 0xFF60A5FA, 0xFFD946EF
         };
         int index = month.getMonthValue() - 1;
-        String metadata = String.format(Locale.ROOT, "CYCLE // %02d  EPOCH // %02d  PERIOD // %02d",
-                month.getMonthValue(), month.getYear() % 100, month.lengthOfMonth());
-        setStatus(kanji[index], month.getMonth().name(), metadata, "", colors[index]);
+        String metadata = String.format(Locale.ROOT, "CYCLE // %02d  PERIOD // %02d",
+                month.getMonthValue(), month.lengthOfMonth());
+        String epoch = String.format(Locale.ROOT, "EPOCH // %04d", month.getYear());
+        setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index]);
         if (calendarView != null) calendarView.setEventTagColor(colors[index]);
     }
 
