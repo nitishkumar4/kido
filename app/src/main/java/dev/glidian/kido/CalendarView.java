@@ -160,8 +160,8 @@ final class CalendarView extends FrameLayout {
 				cell.setBackground(outline(Kido.withAlpha(Kido.AMBER, 0.07f),
 						Kido.withAlpha(Kido.AMBER, 0.35f)));
 			} else {
-				int fillAlpha = isCurrentMonth ? 0.35f : 0.16f;
-				int lineAlpha = isCurrentMonth ? 0.65f : 0.28f;
+				float fillAlpha = isCurrentMonth ? 0.35f : 0.16f;
+				float lineAlpha = isCurrentMonth ? 0.65f : 0.28f;
 				cell.setBackground(outline(Kido.withAlpha(Kido.PANEL, fillAlpha),
 						Kido.withAlpha(Kido.LINE, lineAlpha)));
 			}
