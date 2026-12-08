@@ -250,7 +250,11 @@ final class TimelineView extends FrameLayout {
 	}
 
 	void intro() {
-		frame.trace(620);
+		intro(null);
+	}
+
+	void intro(Runnable onComplete) {
+		frame.trace(620, onComplete);
 	}
 
 	private void loadEvents(Context context) {
@@ -281,7 +285,7 @@ final class TimelineView extends FrameLayout {
 				return;
 			}
 		}
-		events.add(new Event(today, today.getDayOfWeek().name(), "TODAY", "DATE MARKER",
+		events.add(new Event(today, today.getDayOfWeek().name(), "TODAY", "NO EVENT",
 				"No public holiday or festival is listed for today.", "IN"));
 	}
 

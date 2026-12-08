@@ -78,16 +78,16 @@ import java.util.Set;
 
 /**
  * KIDŌ home screen. The main board holds the main panels, app honeycomb, system controls and Calendar;
- * the Audio Archive sits below System as its own room. Moving between sections pans the board and the
+ * the Audio Archive and Metro Explorer occupy the rooms left of and below System, respectively. Moving between sections pans the board and the
  * new section draws itself in. A fixed HUD holds the clock, section tabs and focus status.
  */
 public class KidoActivity extends Activity {
-    private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {0, 2260}};
+    private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {-1920, 1180}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = -1920, METRO_Y = 1180;
-    private static final int CALENDAR_X = 4560, CALENDAR_Y = 1180;
-    private static final int TIMELINE_X = 6480, TIMELINE_Y = 1180;
+    private static final int METRO_X = 0, METRO_Y = 2260;
+    private static final int TIMELINE_X = 1920, TIMELINE_Y = 1180;
+    private static final int CALENDAR_X = 1920, CALENDAR_Y = 2260;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -116,8 +116,8 @@ public class KidoActivity extends Activity {
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
-    private boolean systemPreloadRequested, metroPreparationRequested, calendarPreparationRequested, timelinePreparationRequested;
-    private boolean systemPreparationScheduled;
+    private boolean timelinePreparationRequested;
+    private boolean calendarPreparationRequested;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -343,11 +343,8 @@ public class KidoActivity extends Activity {
         musicPreparationRequested = false;
         musicPreparing = false;
         musicReady = false;
-        systemPreloadRequested = false;
-        metroPreparationRequested = false;
-        calendarPreparationRequested = false;
         timelinePreparationRequested = false;
-        systemPreparationScheduled = false;
+        calendarPreparationRequested = false;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -973,7 +970,10 @@ public class KidoActivity extends Activity {
                 icon.setColor(has ? t : Kido.AMBER);
                 ml.setTextColor(has ? t : Kido.DIM);
                 mr.setTextColor(has ? t : Kido.DIM);
-                v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap).start();
+                v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap)
+                        .withEndAction(() -> {
+                            if (has && idx == n - 1 && v.hasFocus()) scheduleTimelineViewPreparation();
+                        }).start();
                 if (has) focused(v);
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
@@ -1051,81 +1051,25 @@ public class KidoActivity extends Activity {
         timelineView.requestFocus();
     }
 
-    /** Record System entry; defer all neighboring-room preparation until its intro has finished. */
-    private void requestSystemViewPreparation() {
-        systemPreloadRequested = true;
-    }
-
-    /** Give the completed System intro four display frames before starting the sequential preload. */
-    private void scheduleSystemViewPreparation() {
-        if (!systemPreloadRequested || systemPreparationScheduled) return;
-        systemPreparationScheduled = true;
-        postSystemPreparationFrame(4);
-    }
-
-    private void postSystemPreparationFrame(int framesRemaining) {
+    private void scheduleTimelineViewPreparation() {
+        if (timelinePreparationRequested) return;
+        timelinePreparationRequested = true;
         root.postOnAnimation(() -> {
-            if (!systemPreloadRequested || isFinishing() || isDestroyed() || board == null) {
-                systemPreparationScheduled = false;
-                return;
-            }
-            if (zone != 2) {
-                systemPreparationScheduled = false;
-                return;
-            }
-            if (framesRemaining > 1) {
-                postSystemPreparationFrame(framesRemaining - 1);
-                return;
-            }
-            beginSystemViewPreparation();
-        });
-    }
-
-    /** Keep neighboring rooms deferred, but never prepare Music until the user opens it. */
-    private void beginSystemViewPreparation() {
-        if (!systemPreloadRequested) return;
-        scheduleMetroViewPreparation();
-    }
-
-    private void scheduleMetroViewPreparation() {
-        if (!systemPreloadRequested || metroPreparationRequested) return;
-        metroPreparationRequested = true;
-        root.postOnAnimation(() -> {
-            if (!systemPreloadRequested || !metroPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
-            if (metroView == null) buildMetroView();
-            traceStartupDuration("metro view preloaded", startedAt);
-            scheduleCalendarViewPreparation();
+            if (timelineView == null) buildTimeline();
+            traceStartupDuration("timeline view preloaded after System Settings focus", startedAt);
         });
     }
 
     private void scheduleCalendarViewPreparation() {
-        if (!systemPreloadRequested || calendarPreparationRequested) return;
+        if (calendarPreparationRequested) return;
         calendarPreparationRequested = true;
         root.postOnAnimation(() -> {
-            if (!systemPreloadRequested || !calendarPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            if (!calendarPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
             long startedAt = SystemClock.elapsedRealtime();
             if (calendarView == null) buildCalendar();
-            traceStartupDuration("calendar view preloaded", startedAt);
-        });
-    }
-
-    private void scheduleTimelineViewPreparation() {
-        if (timelinePreparationRequested) return;
-        timelinePreparationRequested = true;
-        postTimelinePreparationFrame(3);
-    }
-
-    private void postTimelinePreparationFrame(int framesRemaining) {
-        root.postOnAnimation(() -> {
-            if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
-            if (framesRemaining > 1) {
-                postTimelinePreparationFrame(framesRemaining - 1);
-                return;
-            }
-            long startedAt = SystemClock.elapsedRealtime();
-            if (timelineView == null) buildTimeline();
-            traceStartupDuration("timeline view preloaded", startedAt);
+            traceStartupDuration("calendar view preloaded after Timeline intro", startedAt);
         });
     }
 
@@ -1244,19 +1188,24 @@ public class KidoActivity extends Activity {
         for (int i = 0; i < sysViews.size(); i++) {
             View s = sysViews.get(i);
             if (!favViews.isEmpty()) s.setNextFocusUpId(favViews.get(Math.min(i, favViews.size() - 1)).getId());
-            s.setNextFocusDownId(s.getId());
+            s.setNextFocusDownId(metroId);
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
             first.setNextFocusLeftId(metroId);
             View last = sysViews.get(sysViews.size() - 1);
-            last.setNextFocusRightId(calendarId);
+            last.setNextFocusRightId(timelineId);
             View calendarTarget = calendarView != null ? calendarView : calendarAnchor;
             View timelineTarget = timelineView != null ? timelineView : timelineAnchor;
             View metroTarget = metroView != null ? metroView : metroAnchor;
-            calendarTarget.setNextFocusLeftId(last.getId());
-            calendarTarget.setNextFocusRightId(timelineId);
-            timelineTarget.setNextFocusLeftId(calendarId);
+            timelineTarget.setNextFocusLeftId(last.getId());
+            timelineTarget.setNextFocusUpId(last.getId());
+            timelineTarget.setNextFocusDownId(calendarId);
+            timelineTarget.setNextFocusRightId(timelineId);
+            calendarTarget.setNextFocusUpId(timelineId);
+            calendarTarget.setNextFocusDownId(calendarId);
+            calendarTarget.setNextFocusLeftId(metroId);
+            calendarTarget.setNextFocusRightId(calendarId);
             metroTarget.setNextFocusRightId(first.getId());
         }
     }
@@ -1564,7 +1513,6 @@ public class KidoActivity extends Activity {
         if (item.zone == 1 && appVisualsDirty) applyPreparedAppLooks();
         hiveMoved = item.zone == 1 && item.app != null && scrollHive(item.row, true);
         if (item.zone != 3) glowBehind(v);
-        if (item.zone == 2) requestSystemViewPreparation();
         boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
         boolean newZone = item.zone != zone;
         if (newZone) {
@@ -1865,11 +1813,11 @@ public class KidoActivity extends Activity {
             return;
         }
         if (z == 5) {
-            if (timelineView != null) timelineView.intro();
+            if (timelineView != null) timelineView.intro(this::scheduleCalendarViewPreparation);
             return;
         }
         if (z == 4) {
-            if (calendarView != null) calendarView.intro(this::scheduleTimelineViewPreparation);
+            if (calendarView != null) calendarView.intro();
             return;
         }
         if (z == 3) {
@@ -1877,9 +1825,7 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        zoneFrames[z].trace(620, () -> {
-            if (z == 2) scheduleSystemViewPreparation();
-        });
+        zoneFrames[z].trace(620);
         // Apps and System keep their counters and accent bars static.
         if (z == 1 || z == 2) return;
         View a = zoneAccents[z];
@@ -1939,9 +1885,10 @@ public class KidoActivity extends Activity {
                 0xFF8B5CF6, 0xFFF59E0B, 0xFF60A5FA, 0xFFD946EF
         };
         int index = month.getMonthValue() - 1;
-        String metadata = String.format(Locale.ROOT, "CYCLE // %02d  EPOCH // %02d  PERIOD // %02d",
-                month.getMonthValue(), month.getYear() % 100, month.lengthOfMonth());
-        setStatus(kanji[index], month.getMonth().name(), metadata, "", colors[index]);
+        String metadata = String.format(Locale.ROOT, "CYCLE // %02d  PERIOD // %02d",
+                month.getMonthValue(), month.lengthOfMonth());
+        String epoch = String.format(Locale.ROOT, "EPOCH // %04d", month.getYear());
+        setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index]);
         if (calendarView != null) calendarView.setEventTagColor(colors[index]);
     }
 
@@ -2163,7 +2110,7 @@ public class KidoActivity extends Activity {
         View current = getCurrentFocus();
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && current != null
                 && sysViews.contains(current)) {
-            if (down && event.getRepeatCount() == 0) openMusicView();
+            if (down && event.getRepeatCount() == 0) ensureMetroView();
             return true;
         }
         if (zone == 6 && metroView != null && current == metroView) {
@@ -2232,10 +2179,11 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up) {
-                    View target = calendarView != null ? calendarView : calendarAnchor;
-                    if (target != null) target.requestFocus();
-                }
+                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (down && event.getRepeatCount() == 0) ensureCalendarView();
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
@@ -2260,8 +2208,12 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_BACK) {
-                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (up) ensureMetroView();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_BACK) {
+                if (up) ensureTimelineView();
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
@@ -2375,13 +2327,12 @@ public class KidoActivity extends Activity {
             else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
             return;
         }
-        if (zone == 5 && calendarView != null) {
-            View target = calendarView != null ? calendarView : calendarAnchor;
-            if (target != null) target.requestFocus();
+        if (zone == 5 && !sysViews.isEmpty()) {
+            sysViews.get(sysViews.size() - 1).requestFocus();
             return;
         }
-        if (zone == 4 && !sysViews.isEmpty()) {
-            sysViews.get(sysViews.size() - 1).requestFocus();
+        if (zone == 4) {
+            ensureTimelineView();
             return;
         }
         if (musicActive) {
