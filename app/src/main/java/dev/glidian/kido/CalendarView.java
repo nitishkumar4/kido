@@ -132,7 +132,9 @@ final class CalendarView extends FrameLayout {
 		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		int cellWidth = 100;
 		for (int i = 0; i < weekdays.length; i++) {
-			TextView day = label(weekdays[i], Kido.mono, 17, Kido.DIM, 0.06f);
+			boolean isWeekend = i == 0 || i == 6;
+			TextView day = label(weekdays[i], Kido.mono, 17,
+					isWeekend ? Kido.withAlpha(Kido.AMBER, 0.78f) : Kido.DIM, 0.06f);
 			day.setGravity(Gravity.CENTER);
 			place(monthPanel, day, 28 + i * cellWidth, 86, cellWidth, 28);
 		}
@@ -143,12 +145,16 @@ final class CalendarView extends FrameLayout {
 			int column = slot % 7;
 			int row = slot / 7;
 			boolean isToday = month.equals(YearMonth.from(today)) && day == today.getDayOfMonth();
+			boolean isWeekend = column == 0 || column == 6;
 			TextView cell = label(String.format(Locale.ROOT, "%02d", day),
 					Kido.mono, 24, isToday ? Kido.VOID : Kido.CREAM, 0.02f);
 			cell.setGravity(Gravity.CENTER);
 			if (isToday) {
 				cell.setBackground(outline(Kido.LIME, Kido.LIME));
 				cell.setShadowLayer(Kido.px(12), 0, 0, Kido.withAlpha(Kido.LIME, 0.6f));
+			} else if (isWeekend) {
+				cell.setBackground(outline(Kido.withAlpha(Kido.AMBER, 0.07f),
+						Kido.withAlpha(Kido.AMBER, 0.35f)));
 			} else {
 				cell.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.35f),
 						Kido.withAlpha(Kido.LINE, 0.65f)));
