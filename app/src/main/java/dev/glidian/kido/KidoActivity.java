@@ -2274,7 +2274,8 @@ public class KidoActivity extends Activity {
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (down && event.getRepeatCount() == 0) {
-                    calendarView.nextEvent();
+                    calendarView.resetMonth();
+                    updateCalendarPlate(calendarView.getDisplayedMonth());
                     beeps.tick();
                 }
                 return true;
