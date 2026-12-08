@@ -1,6 +1,5 @@
 package dev.glidian.kido;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -8,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -24,11 +24,6 @@ import java.util.Locale;
 /** Read-only current-month calendar and locally bundled historical events. */
 final class CalendarView extends FrameLayout {
 	private int eventTagColor = Kido.RED;
-	private JSONArray dailyEvents;
-	private int selectedEventIndex;
-	private TextView eventMessageView, eventCounterView;
-	private ValueAnimator eventTypeAnimator;
-	private String eventMessage = "";
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout monthPanel;
@@ -196,71 +191,55 @@ final class CalendarView extends FrameLayout {
 		divider.setBackgroundColor(Kido.LINE);
 		place(panel, divider, 24, 102, 850, 2);
 
-		dailyEvents = readEvents(context, today);
-		if (dailyEvents == null || dailyEvents.length() == 0) {
+		LinearLayout rows = new LinearLayout(context);
+		rows.setOrientation(LinearLayout.VERTICAL);
+		ScrollView scroll = new ScrollView(context);
+		scroll.setVerticalScrollBarEnabled(false);
+		scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+		scroll.addView(rows);
+		place(panel, scroll, 20, 116, 860, 360);
+
+		JSONArray events = readEvents(context, today);
+		if (events == null || events.length() == 0) {
 			TextView empty = label("NO LOCAL EVENTS FOR THIS DATE.", Kido.mono, 20, Kido.DIM, 0.06f);
 			empty.setGravity(Gravity.CENTER_VERTICAL);
-			place(panel, empty, 32, 150, 820, 90);
+			rows.addView(empty, new LinearLayout.LayoutParams(-1, Kido.px(90)));
 			return;
 		}
 
-		TextView evaLabel = label("EVA // INTELLIGENCE", Kido.mono, 17, Kido.LIME, 0.12f);
-		evaLabel.setShadowLayer(Kido.px(7), 0, 0, Kido.withAlpha(Kido.LIME, 0.65f));
-		place(panel, evaLabel, 34, 132, 420, 28);
+		for (int i = 0; i < events.length(); i++) {
+			JSONObject event = events.optJSONObject(i);
+			if (event == null) continue;
+			LinearLayout row = new LinearLayout(context);
+			row.setOrientation(LinearLayout.HORIZONTAL);
+			row.setGravity(Gravity.CENTER_VERTICAL);
+			row.setPadding(Kido.px(8), Kido.px(6), Kido.px(12), Kido.px(6));
 
-		eventCounterView = label("", Kido.mono, 16, Kido.withAlpha(Kido.LIME, 0.72f), 0.08f);
-		eventCounterView.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-		place(panel, eventCounterView, 690, 128, 160, 30);
+			TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 34,
+					Kido.AMBER, 0.04f);
+			year.setGravity(Gravity.CENTER);
+			LinearLayout.LayoutParams yearParams = new LinearLayout.LayoutParams(Kido.px(96), -1);
+			row.addView(year, yearParams);
 
-		eventMessageView = label("", Kido.condBold, 30, Kido.LIME, 0.02f);
-		eventMessageView.setGravity(Gravity.TOP | Gravity.LEFT);
-		eventMessageView.setMaxLines(6);
-		eventMessageView.setLineSpacing(Kido.px(8), 1f);
-		eventMessageView.setShadowLayer(Kido.px(9), 0, 0, Kido.withAlpha(Kido.LIME, 0.62f));
-		place(panel, eventMessageView, 34, 188, 820, 194);
+			TextView tag = label(event.optString("tag", "FACT"), Kido.mono, 15, eventTagColor, 0.04f);
+			tag.setGravity(Gravity.CENTER);
+			tag.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.35f), eventTagColor));
+			LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(Kido.px(92), Kido.px(32));
+			tagParams.rightMargin = Kido.px(14);
+			row.addView(tag, tagParams);
 
-		TextView userLabel = label("USER // TELL ME MORE", Kido.mono, 17, Kido.AMBER, 0.10f);
-		userLabel.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-		place(panel, userLabel, 480, 420, 370, 30);
-		updateEventDisplay();
-	}
+			TextView description = label(event.optString("title", "Historical event"),
+					Kido.mono, 20, Kido.CREAM, 0.02f);
+			description.setGravity(Gravity.CENTER_VERTICAL);
+			row.addView(description, new LinearLayout.LayoutParams(0, -1, 1f));
+			rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(88)));
 
-	void nextEvent() {
-		if (dailyEvents == null || dailyEvents.length() == 0) return;
-		selectedEventIndex = (selectedEventIndex + 1) % Math.min(dailyEvents.length(), 4);
-		updateEventDisplay();
-	}
-
-	private void updateEventDisplay() {
-		if (dailyEvents == null || dailyEvents.length() == 0 || eventMessageView == null) return;
-		JSONObject event = dailyEvents.optJSONObject(selectedEventIndex);
-		if (event == null) return;
-
-		String year = String.valueOf(event.optInt("year"));
-		String title = event.optString("title", "a historical event");
-		eventMessage = ("DO YOU KNOW? IN " + year + ", " + title + ".").toUpperCase(Locale.ROOT);
-		eventCounterView.setText(String.format(Locale.ROOT, "%02d  /  %02d",
-				selectedEventIndex + 1, Math.min(dailyEvents.length(), 4)));
-
-		if (eventTypeAnimator != null) {
-			eventTypeAnimator.cancel();
-			eventTypeAnimator = null;
-		}
-		eventMessageView.setText("");
-		eventTypeAnimator = ValueAnimator.ofInt(0, eventMessage.length());
-		eventTypeAnimator.setDuration(Math.max(250, eventMessage.length() * 14L));
-		eventTypeAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
-		eventTypeAnimator.addUpdateListener(animation -> {
-			int visibleCharacters = (int) animation.getAnimatedValue();
-			eventMessageView.setText(eventMessage.substring(0, visibleCharacters));
-		});
-		eventTypeAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
-			@Override
-			public void onAnimationEnd(android.animation.Animator animation) {
-				if (eventTypeAnimator == animation) eventTypeAnimator = null;
+			if (i < events.length() - 1) {
+				View line = new View(context);
+				line.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.7f));
+				rows.addView(line, new LinearLayout.LayoutParams(-1, Kido.px(1)));
 			}
-		});
-		eventTypeAnimator.start();
+		}
 	}
 
 	private JSONArray readEvents(Context context, LocalDate date) {
