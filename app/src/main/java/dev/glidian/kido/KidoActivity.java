@@ -116,6 +116,7 @@ public class KidoActivity extends Activity {
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
+    private boolean timelinePreparationRequested;
     private boolean calendarPreparationRequested;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
@@ -342,6 +343,7 @@ public class KidoActivity extends Activity {
         musicPreparationRequested = false;
         musicPreparing = false;
         musicReady = false;
+        timelinePreparationRequested = false;
         calendarPreparationRequested = false;
         musicOpenPending = false;
         musicBuildIndex = 0;
@@ -969,9 +971,7 @@ public class KidoActivity extends Activity {
                 ml.setTextColor(has ? t : Kido.DIM);
                 mr.setTextColor(has ? t : Kido.DIM);
                 v.animate().translationY(has ? -Kido.px(12) : 0).setDuration(300).setInterpolator(snap)
-                        .withEndAction(() -> {
-                            if (has && idx == n - 1 && v.hasFocus()) scheduleCalendarViewPreparation();
-                        }).start();
+                        .start();
                 if (has) focused(v);
             });
             place(z, box, 122 + i * (w + 24), 452, w, 330);
@@ -1047,6 +1047,17 @@ public class KidoActivity extends Activity {
     private void ensureTimelineView() {
         if (timelineView == null) buildTimeline();
         timelineView.requestFocus();
+    }
+
+    private void scheduleTimelineViewPreparation() {
+        if (timelinePreparationRequested) return;
+        timelinePreparationRequested = true;
+        root.postOnAnimation(() -> {
+            if (!timelinePreparationRequested || isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            if (timelineView == null) buildTimeline();
+            traceStartupDuration("timeline view preloaded after System intro", startedAt);
+        });
     }
 
     private void scheduleCalendarViewPreparation() {
@@ -1812,7 +1823,8 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zoneFrames[z] == null) return;
-        zoneFrames[z].trace(620);
+        if (z == 2) zoneFrames[z].trace(620, this::scheduleTimelineViewPreparation);
+        else zoneFrames[z].trace(620);
         // Apps and System keep their counters and accent bars static.
         if (z == 1 || z == 2) return;
         View a = zoneAccents[z];
