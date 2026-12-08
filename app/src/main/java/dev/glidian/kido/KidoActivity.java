@@ -116,7 +116,7 @@ public class KidoActivity extends Activity {
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
-    private boolean systemPreloadRequested, metroPreparationRequested, calendarPreparationRequested, timelinePreparationRequested;
+    private boolean systemPreloadRequested, calendarPreparationRequested, timelinePreparationRequested;
     private boolean systemPreparationScheduled;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
@@ -344,7 +344,6 @@ public class KidoActivity extends Activity {
         musicPreparing = false;
         musicReady = false;
         systemPreloadRequested = false;
-        metroPreparationRequested = false;
         calendarPreparationRequested = false;
         timelinePreparationRequested = false;
         systemPreparationScheduled = false;
@@ -1084,19 +1083,7 @@ public class KidoActivity extends Activity {
     /** Keep neighboring rooms deferred, but never prepare Music until the user opens it. */
     private void beginSystemViewPreparation() {
         if (!systemPreloadRequested) return;
-        scheduleMetroViewPreparation();
-    }
-
-    private void scheduleMetroViewPreparation() {
-        if (!systemPreloadRequested || metroPreparationRequested) return;
-        metroPreparationRequested = true;
-        root.postOnAnimation(() -> {
-            if (!systemPreloadRequested || !metroPreparationRequested || isFinishing() || isDestroyed() || board == null) return;
-            long startedAt = SystemClock.elapsedRealtime();
-            if (metroView == null) buildMetroView();
-            traceStartupDuration("metro view preloaded", startedAt);
-            scheduleCalendarViewPreparation();
-        });
+        scheduleCalendarViewPreparation();
     }
 
     private void scheduleCalendarViewPreparation() {
