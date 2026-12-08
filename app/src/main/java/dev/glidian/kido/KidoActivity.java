@@ -2179,10 +2179,7 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up) {
-                    View target = calendarView != null ? calendarView : calendarAnchor;
-                    if (target != null) target.requestFocus();
-                }
+                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
@@ -2207,8 +2204,12 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_BACK) {
-                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (up) ensureMetroView();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_BACK) {
+                if (up) ensureTimelineView();
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
