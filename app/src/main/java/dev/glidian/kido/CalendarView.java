@@ -150,24 +150,30 @@ final class CalendarView extends FrameLayout {
 		}
 
 		int offset = month.atDay(1).getDayOfWeek().getValue() % 7;
-		for (int day = 1; day <= month.lengthOfMonth(); day++) {
-			int slot = offset + day - 1;
+		LocalDate firstVisibleDate = month.atDay(1).minusDays(offset);
+		for (int slot = 0; slot < 42; slot++) {
+			LocalDate date = firstVisibleDate.plusDays(slot);
 			int column = slot % 7;
 			int row = slot / 7;
-			boolean isToday = month.equals(YearMonth.from(today)) && day == today.getDayOfMonth();
+			boolean isCurrentMonth = YearMonth.from(date).equals(month);
+			boolean isToday = date.equals(today);
 			boolean isWeekend = column == 0 || column == 6;
-			TextView cell = label(String.format(Locale.ROOT, "%02d", day),
-					Kido.mono, 24, isToday ? Kido.VOID : Kido.CREAM, 0.02f);
+			int textColor = isToday ? Kido.VOID
+					: isCurrentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.62f);
+			TextView cell = label(String.format(Locale.ROOT, "%02d", date.getDayOfMonth()),
+					Kido.mono, 24, textColor, 0.02f);
 			cell.setGravity(Gravity.CENTER);
 			if (isToday) {
 				cell.setBackground(outline(Kido.LIME, Kido.LIME));
 				cell.setShadowLayer(Kido.px(12), 0, 0, Kido.withAlpha(Kido.LIME, 0.6f));
-			} else if (isWeekend) {
+			} else if (isWeekend && isCurrentMonth) {
 				cell.setBackground(outline(Kido.withAlpha(Kido.AMBER, 0.07f),
 						Kido.withAlpha(Kido.AMBER, 0.35f)));
 			} else {
-				cell.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.35f),
-						Kido.withAlpha(Kido.LINE, 0.65f)));
+				int fillAlpha = isCurrentMonth ? 0.35f : 0.16f;
+				int lineAlpha = isCurrentMonth ? 0.65f : 0.28f;
+				cell.setBackground(outline(Kido.withAlpha(Kido.PANEL, fillAlpha),
+						Kido.withAlpha(Kido.LINE, lineAlpha)));
 			}
 			place(monthPanel, cell, 28 + column * cellWidth, 124 + row * 54, 88, 46);
 		}
