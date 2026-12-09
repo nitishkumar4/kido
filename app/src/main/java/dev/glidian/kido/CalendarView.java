@@ -30,6 +30,8 @@ final class CalendarView extends FrameLayout {
 	private FrameLayout todayPanel, monthPanel, eventsPanel;
 	private TextView monthHeading;
 	private JSONArray todayEvents;
+	private int eventTagColor = Kido.RED;
+	private final java.util.ArrayList<TextView> eventTypeLabels = new java.util.ArrayList<>();
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
 	private OnMonthChangedListener monthChangedListener;
@@ -70,6 +72,11 @@ final class CalendarView extends FrameLayout {
 		requestInitialFocus();
 		android.util.Log.d("KidoCalendar", "Calendar UI construction duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
+	}
+
+	void setEventTagColor(int color) {
+		eventTagColor = color;
+		for (TextView label : eventTypeLabels) label.setTextColor(color);
 	}
 
 	void setOnMonthChangedListener(OnMonthChangedListener listener) {
@@ -219,7 +226,8 @@ final class CalendarView extends FrameLayout {
 				info.setOrientation(LinearLayout.VERTICAL);
 				info.setGravity(Gravity.CENTER_VERTICAL);
 				TextView type = label(event.optString("tag", "FACT").toUpperCase(Locale.ROOT),
-						Kido.mono, 13, Kido.LIME, 0.08f);
+						Kido.mono, 13, eventTagColor, 0.08f);
+				eventTypeLabels.add(type);
 				TextView message = label(event.optString("title", "Historical event"),
 						Kido.mono, 17, Kido.CREAM, 0.01f);
 				message.setMaxLines(2);
