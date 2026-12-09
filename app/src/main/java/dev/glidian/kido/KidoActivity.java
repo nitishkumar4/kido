@@ -2224,7 +2224,7 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up) ensureTimelineView();
+                if (up && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
                 return true;
             }
             if (section == 1 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
