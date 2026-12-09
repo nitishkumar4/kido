@@ -36,6 +36,10 @@ final class CalendarView extends FrameLayout {
 			"JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
 			"JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
 	};
+	private static final String[] MONTH_KANJI = {
+			"一月", "二月", "三月", "四月", "五月", "六月",
+			"七月", "八月", "九月", "十月", "十一月", "十二月"
+	};
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout todayPanel, monthPanel, eventsPanel;
@@ -263,42 +267,30 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private final class TodayPanelView extends View {
-		private final Paint eyebrowPaint;
 		private final Paint dayPaint;
 		private final Paint weekdayPaint;
+		private final Paint kanjiPaint;
 		private final Paint monthPaint;
-		private final Paint yearPaint;
 		private final String dayText;
 		private final String weekdayText;
+		private final String monthKanji;
 		private final String monthText;
-		private final String yearText;
 		private boolean focused;
 
 		TodayPanelView(Context context) {
 			super(context);
-			long stageStartedAt = SystemClock.elapsedRealtime();
 			LocalDate today = LocalDate.now();
-			logStage("today date lookup", stageStartedAt);
-
-			stageStartedAt = SystemClock.elapsedRealtime();
-			int dayOfMonth = today.getDayOfMonth();
-			dayText = dayOfMonth < 10 ? "0" + dayOfMonth : String.valueOf(dayOfMonth);
+			dayText = String.valueOf(today.getDayOfMonth());
 			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1];
+			monthKanji = MONTH_KANJI[today.getMonthValue() - 1];
 			monthText = MONTH_NAMES[today.getMonthValue() - 1];
-			yearText = String.valueOf(today.getYear());
-			logStage("today date label preparation", stageStartedAt);
 
-			stageStartedAt = SystemClock.elapsedRealtime();
 			setFocusable(false);
-			logStage("today canvas view setup", stageStartedAt);
-
-			stageStartedAt = SystemClock.elapsedRealtime();
-			eyebrowPaint = createPaint(Kido.mono, 16, Kido.DIM);
-			dayPaint = createPaint(Kido.condBold, 116, Kido.CREAM);
+			dayPaint = createPaint(Kido.condBold, 150, Kido.GREEN);
+			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
 			weekdayPaint = createPaint(Kido.condBold, 28, Kido.AMBER);
-			monthPaint = createPaint(Kido.condBold, 36, Kido.CREAM);
-			yearPaint = createPaint(Kido.mono, 20, Kido.DIM);
-			logStage("today paint initialization", stageStartedAt);
+			kanjiPaint = createPaint(Kido.mincho, 64, Kido.AMBER);
+			monthPaint = createPaint(Kido.condBold, 32, Kido.CREAM);
 		}
 
 		void setFocused(boolean value) {
@@ -311,20 +303,23 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			drawAtTop(canvas, "TODAY // LOCAL DATE", eyebrowPaint, 22, 28, 0.8f);
-			drawAtTop(canvas, dayText, dayPaint, 18, 86, 1f);
-			drawAtTop(canvas, weekdayText, weekdayPaint, 24, 260, 0.8f);
-			drawAtTop(canvas, monthText, monthPaint, 24, 314, 1f);
-			drawAtTop(canvas, yearText, yearPaint, 26, 374, 0.8f);
+			drawAtTop(canvas, dayText, dayPaint, 18, 42);
+			drawAtTop(canvas, weekdayText, weekdayPaint, 24, 230);
+			drawAtTop(canvas, monthKanji, kanjiPaint, 24, 294);
+			drawAtTop(canvas, monthText, monthPaint, 24, 394);
 		}
 
-		private void drawAtTop(Canvas canvas, String text, Paint paint, float x, float top, float dimAlpha) {
+		private void drawAtTop(Canvas canvas, String text, Paint paint, float x, float top) {
 			int originalColor = paint.getColor();
 			if (focused) {
-				paint.setColor(Kido.withAlpha(Kido.DARK_TEXT, dimAlpha));
+				paint.setColor(Kido.DARK_TEXT);
+				if (paint == dayPaint) paint.clearShadowLayer();
 			}
 			canvas.drawText(text, Kido.px(x), Kido.px(top) - paint.ascent(), paint);
 			paint.setColor(originalColor);
+			if (focused && paint == dayPaint) {
+				paint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
+			}
 		}
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
