@@ -28,6 +28,8 @@ final class CalendarView extends FrameLayout {
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout monthPanel;
+	private JSONArray todayEvents;
+	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
 	private OnMonthChangedListener monthChangedListener;
 
@@ -233,8 +235,12 @@ final class CalendarView extends FrameLayout {
 
 		logStage("events panel/scroller", stageStartedAt);
 		stageStartedAt = SystemClock.elapsedRealtime();
-		JSONArray events = readEvents(context, today);
-		logStage("events JSON read/parse", stageStartedAt);
+		if (!todayEventsLoaded) {
+			todayEvents = readEvents(context, today);
+			todayEventsLoaded = true;
+		}
+		JSONArray events = todayEvents;
+		logStage("today events lookup (cached)", stageStartedAt);
 		stageStartedAt = SystemClock.elapsedRealtime();
 		if (events == null || events.length() == 0) {
 			TextView empty = label("NO LOCAL EVENTS FOR THIS DATE.", Kido.mono, 20, Kido.DIM, 0.06f);
@@ -283,14 +289,28 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private JSONArray readEvents(Context context, LocalDate date) {
-		String key = date.format(DateTimeFormatter.ofPattern("MM-dd", Locale.ROOT));
-		try (InputStream input = context.getAssets().open("calendar_events.json");
+		String assetPath = "calendar/" + date.getMonthValue() + ".json";
+		StringBuilder json = new StringBuilder();
+		long readStartedAt = SystemClock.elapsedRealtime();
+		try (InputStream input = context.getAssets().open(assetPath);
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			StringBuilder json = new StringBuilder();
 			String line;
 			while ((line = reader.readLine()) != null) json.append(line);
-			return new JSONObject(json.toString()).optJSONArray(key);
 		} catch (Exception ignored) {
+			logStage("events asset read (" + assetPath + ")", readStartedAt);
+			return null;
+		}
+		logStage("events asset read (" + assetPath + ")", readStartedAt);
+
+		long parseStartedAt = SystemClock.elapsedRealtime();
+		try {
+			JSONObject month = new JSONObject(json.toString());
+			String dayKey = date.format(DateTimeFormatter.ofPattern("dd", Locale.ROOT));
+			JSONArray events = month.optJSONArray(dayKey);
+			logStage("events JSON parse + day lookup", parseStartedAt);
+			return events;
+		} catch (Exception ignored) {
+			logStage("events JSON parse + day lookup", parseStartedAt);
 			return null;
 		}
 	}
