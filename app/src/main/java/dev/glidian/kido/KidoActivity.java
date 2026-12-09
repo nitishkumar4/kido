@@ -85,9 +85,9 @@ public class KidoActivity extends Activity {
     private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {-1920, 1180}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = 0, METRO_Y = 2260;
+    private static final int METRO_X = -1920, METRO_Y = 0;
     private static final int TIMELINE_X = 1920, TIMELINE_Y = 1180;
-    private static final int CALENDAR_X = 1920, CALENDAR_Y = 2260;
+    private static final int CALENDAR_X = 0, CALENDAR_Y = 2260;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -254,6 +254,7 @@ public class KidoActivity extends Activity {
         Kido.loadFonts(this);
         traceStartup("fonts loaded");
         root = new FrameLayout(this);
+        root.setClipChildren(false);
         root.setBackgroundColor(Kido.VOID);
         setContentView(root);
         traceStartup("content view attached");
@@ -367,6 +368,7 @@ public class KidoActivity extends Activity {
         menu = null;
 
         board = new FrameLayout(this);
+        board.setClipChildren(false);
         board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
         List<App> apps = loadApps();
@@ -1193,7 +1195,7 @@ public class KidoActivity extends Activity {
         for (int i = 0; i < sysViews.size(); i++) {
             View s = sysViews.get(i);
             if (!favViews.isEmpty()) s.setNextFocusUpId(favViews.get(Math.min(i, favViews.size() - 1)).getId());
-            s.setNextFocusDownId(metroId);
+            s.setNextFocusDownId(calendarId);
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
@@ -2115,7 +2117,7 @@ public class KidoActivity extends Activity {
         View current = getCurrentFocus();
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && current != null
                 && sysViews.contains(current)) {
-            if (down && event.getRepeatCount() == 0) ensureMetroView();
+            if (down && event.getRepeatCount() == 0) ensureCalendarView();
             return true;
         }
         if (zone == 6 && metroView != null && current == metroView) {
