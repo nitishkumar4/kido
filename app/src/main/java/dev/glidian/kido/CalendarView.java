@@ -32,6 +32,7 @@ final class CalendarView extends FrameLayout {
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout todayPanel, monthPanel, eventsPanel;
+	private TodayPanelView todayCanvas;
 	private TextView monthHeading;
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
@@ -139,20 +140,8 @@ final class CalendarView extends FrameLayout {
 	private void buildTodayPanel(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		todayPanel = sectionPanel(context, 110, 452, 320, 500, 0);
-		LocalDate today = LocalDate.now();
-		TextView eyebrow = label("TODAY // LOCAL DATE", Kido.mono, 16, Kido.DIM, 0.08f);
-		place(todayPanel, eyebrow, 22, 28, 276, 24);
-		TextView day = label(today.format(DateTimeFormatter.ofPattern("dd", Locale.ENGLISH)),
-				Kido.condBold, 116, Kido.CREAM, 0f);
-		place(todayPanel, day, 18, 86, 280, 138);
-		TextView weekday = label(today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT), Kido.condBold, 28, Kido.AMBER, 0.08f);
-		place(todayPanel, weekday, 24, 260, 272, 40);
-		TextView month = label(today.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT), Kido.condBold, 36, Kido.CREAM, 0.06f);
-		place(todayPanel, month, 24, 314, 272, 46);
-		TextView year = label(String.valueOf(today.getYear()), Kido.mono, 20, Kido.DIM, 0.12f);
-		place(todayPanel, year, 26, 374, 260, 28);
+		todayCanvas = new TodayPanelView(context);
+		place(todayPanel, todayCanvas, 0, 0, 320, 500);
 		logStage("today section construction", sectionStartedAt);
 	}
 
@@ -243,6 +232,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void setPanelTextColor(FrameLayout panel, int color, int section) {
+		if (section == 0 && todayCanvas != null) todayCanvas.setFocused(color == Kido.DARK_TEXT);
 		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
 		for (int i = 0; i < panel.getChildCount(); i++) {
 			View child = panel.getChildAt(i);
@@ -254,6 +244,65 @@ final class CalendarView extends FrameLayout {
 					text.setTextColor(color);
 				}
 			}
+		}
+	}
+
+	private final class TodayPanelView extends View {
+		private final Paint eyebrowPaint = createPaint(Kido.mono, 16, Kido.DIM);
+		private final Paint dayPaint = createPaint(Kido.condBold, 116, Kido.CREAM);
+		private final Paint weekdayPaint = createPaint(Kido.condBold, 28, Kido.AMBER);
+		private final Paint monthPaint = createPaint(Kido.condBold, 36, Kido.CREAM);
+		private final Paint yearPaint = createPaint(Kido.mono, 20, Kido.DIM);
+		private final String dayText;
+		private final String weekdayText;
+		private final String monthText;
+		private final String yearText;
+		private boolean focused;
+
+		TodayPanelView(Context context) {
+			super(context);
+			LocalDate today = LocalDate.now();
+			dayText = today.format(DateTimeFormatter.ofPattern("dd", Locale.ENGLISH));
+			weekdayText = today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))
+					.toUpperCase(Locale.ROOT);
+			monthText = today.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
+					.toUpperCase(Locale.ROOT);
+			yearText = String.valueOf(today.getYear());
+			setFocusable(false);
+		}
+
+		void setFocused(boolean value) {
+			if (focused != value) {
+				focused = value;
+				invalidate();
+			}
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			drawAtTop(canvas, "TODAY // LOCAL DATE", eyebrowPaint, 22, 28, 0.8f);
+			drawAtTop(canvas, dayText, dayPaint, 18, 86, 1f);
+			drawAtTop(canvas, weekdayText, weekdayPaint, 24, 260, 0.8f);
+			drawAtTop(canvas, monthText, monthPaint, 24, 314, 1f);
+			drawAtTop(canvas, yearText, yearPaint, 26, 374, 0.8f);
+		}
+
+		private void drawAtTop(Canvas canvas, String text, Paint paint, float x, float top, float dimAlpha) {
+			int originalColor = paint.getColor();
+			if (focused) {
+				paint.setColor(Kido.withAlpha(Kido.DARK_TEXT, dimAlpha));
+			}
+			canvas.drawText(text, Kido.px(x), Kido.px(top) - paint.ascent(), paint);
+			paint.setColor(originalColor);
+		}
+
+		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
+			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			paint.setTypeface(typeface);
+			paint.setTextSize(Kido.px(size));
+			paint.setColor(color);
+			return paint;
 		}
 	}
 
