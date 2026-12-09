@@ -283,14 +283,14 @@ final class CalendarView extends FrameLayout {
 			dayText = String.valueOf(today.getDayOfMonth());
 			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1];
 			monthKanji = MONTH_KANJI[today.getMonthValue() - 1];
-			monthText = MONTH_NAMES[today.getMonthValue() - 1];
+			monthText = MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
 
 			setFocusable(false);
-			dayPaint = createPaint(Kido.condBold, 150, Kido.GREEN);
+			dayPaint = createPaint(Kido.condBold, 184, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			weekdayPaint = createPaint(Kido.condBold, 28, Kido.AMBER);
-			kanjiPaint = createPaint(Kido.mincho, 64, Kido.AMBER);
-			monthPaint = createPaint(Kido.condBold, 32, Kido.CREAM);
+			weekdayPaint = createPaint(Kido.condBold, 27, Kido.AMBER);
+			kanjiPaint = createPaint(Kido.mincho, 96, Kido.AMBER);
+			monthPaint = createPaint(Kido.condBold, 76, Kido.CREAM);
 		}
 
 		void setFocused(boolean value) {
@@ -303,10 +303,10 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			drawAtTop(canvas, dayText, dayPaint, 18, 42);
-			drawAtTop(canvas, weekdayText, weekdayPaint, 24, 230);
-			drawAtTop(canvas, monthKanji, kanjiPaint, 24, 294);
-			drawAtTop(canvas, monthText, monthPaint, 24, 394);
+			drawAtTop(canvas, weekdayText, weekdayPaint, 24, 24);
+			drawAtTop(canvas, dayText, dayPaint, 14, 64);
+			drawAtTop(canvas, monthKanji, kanjiPaint, 22, 270);
+			drawAtTop(canvas, monthText, monthPaint, 22, 382);
 		}
 
 		private void drawAtTop(Canvas canvas, String text, Paint paint, float x, float top) {
