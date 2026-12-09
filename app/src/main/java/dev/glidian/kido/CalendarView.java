@@ -256,11 +256,11 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private final class TodayPanelView extends View {
-		private final Paint eyebrowPaint = createPaint(Kido.mono, 16, Kido.DIM);
-		private final Paint dayPaint = createPaint(Kido.condBold, 116, Kido.CREAM);
-		private final Paint weekdayPaint = createPaint(Kido.condBold, 28, Kido.AMBER);
-		private final Paint monthPaint = createPaint(Kido.condBold, 36, Kido.CREAM);
-		private final Paint yearPaint = createPaint(Kido.mono, 20, Kido.DIM);
+		private final Paint eyebrowPaint;
+		private final Paint dayPaint;
+		private final Paint weekdayPaint;
+		private final Paint monthPaint;
+		private final Paint yearPaint;
 		private final String dayText;
 		private final String weekdayText;
 		private final String monthText;
@@ -284,13 +284,12 @@ final class CalendarView extends FrameLayout {
 			logStage("today canvas view setup", stageStartedAt);
 
 			stageStartedAt = SystemClock.elapsedRealtime();
-			// Paints are initialized with the view; measure this separately from date formatting.
-			initializePaints();
+			eyebrowPaint = createPaint(Kido.mono, 16, Kido.DIM);
+			dayPaint = createPaint(Kido.condBold, 116, Kido.CREAM);
+			weekdayPaint = createPaint(Kido.condBold, 28, Kido.AMBER);
+			monthPaint = createPaint(Kido.condBold, 36, Kido.CREAM);
+			yearPaint = createPaint(Kido.mono, 20, Kido.DIM);
 			logStage("today paint initialization", stageStartedAt);
-		}
-
-		private void initializePaints() {
-			// Paint fields are initialized before the constructor body; this marker isolates remaining setup.
 		}
 
 		void setFocused(boolean value) {
