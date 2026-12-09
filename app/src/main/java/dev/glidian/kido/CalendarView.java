@@ -144,7 +144,6 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildMonth(Context context) {
-		if (monthPanel != null) removeView(monthPanel);
 		monthPanel = sectionPanel(context, 450, 452, 560, 500, 1);
 		monthHeading = label("", Kido.condBold, 27, Kido.CREAM, 0.08f);
 		place(monthPanel, monthHeading, 24, 24, 510, 38);
