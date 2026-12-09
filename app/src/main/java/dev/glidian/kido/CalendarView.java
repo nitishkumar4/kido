@@ -1,9 +1,12 @@
 package dev.glidian.kido;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.View;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,6 +32,7 @@ final class CalendarView extends FrameLayout {
 	private final View accent;
 	private FrameLayout todayPanel, monthPanel, eventsPanel;
 	private TextView monthHeading;
+	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private int eventTagColor = Kido.RED;
 	private final java.util.ArrayList<TextView> eventTypeLabels = new java.util.ArrayList<>();
@@ -166,27 +170,17 @@ final class CalendarView extends FrameLayout {
 			heading.setGravity(Gravity.CENTER);
 			place(monthPanel, heading, 22 + i * cellWidth, 88, cellWidth, 24);
 		}
+		calendarGrid = new CalendarGridView(context);
+		place(monthPanel, calendarGrid, 22, 126, 504, 312);
 		renderMonth();
 		logStage("month section construction", sectionStartedAt);
 	}
 
 	private void renderMonth() {
 		if (monthPanel == null) return;
-		for (int i = monthPanel.getChildCount() - 1; i >= 8; i--) monthPanel.removeViewAt(i);
-		LocalDate today = LocalDate.now();
 		monthHeading.setText(displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
 				.toUpperCase(Locale.ROOT));
-		int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
-		LocalDate first = displayedMonth.atDay(1).minusDays(offset);
-		for (int slot = 0; slot < 42; slot++) {
-			LocalDate date = first.plusDays(slot);
-			boolean currentMonth = YearMonth.from(date).equals(displayedMonth);
-			boolean isToday = currentMonth && date.equals(today);
-			int color = isToday ? Kido.LIME : currentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.25f);
-			TextView number = label(String.valueOf(date.getDayOfMonth()), Kido.mono, 23, color, 0f);
-			number.setGravity(Gravity.CENTER);
-			place(monthPanel, number, 22 + (slot % 7) * 72, 126 + (slot / 7) * 52, 72, 42);
-		}
+		if (calendarGrid != null) calendarGrid.invalidate();
 		if (monthChangedListener != null) monthChangedListener.onMonthChanged(displayedMonth);
 	}
 
@@ -214,9 +208,8 @@ final class CalendarView extends FrameLayout {
 			place(eventsPanel, label("NO HISTORICAL RECORD AVAILABLE.", Kido.mono, 18, Kido.DIM),
 					24, 150, 700, 34);
 		} else {
-			for (int i = 0; i < todayEvents.length(); i++) {
-				JSONObject event = todayEvents.optJSONObject(i);
-				if (event == null) continue;
+			JSONObject event = todayEvents.optJSONObject(0);
+			if (event != null) {
 				LinearLayout row = new LinearLayout(context);
 				row.setGravity(Gravity.CENTER_VERTICAL);
 				row.setOrientation(LinearLayout.HORIZONTAL);
@@ -273,6 +266,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void setPanelTextColor(FrameLayout panel, int color, int section) {
+		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
 		for (int i = 0; i < panel.getChildCount(); i++) {
 			View child = panel.getChildAt(i);
 			if (child instanceof TextView) {
@@ -303,6 +297,44 @@ final class CalendarView extends FrameLayout {
 						}
 					}
 				}
+			}
+		}
+	}
+
+
+	private final class CalendarGridView extends View {
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final float cellWidth = Kido.px(72);
+		private final float cellHeight = Kido.px(52);
+		private boolean focused;
+
+		CalendarGridView(Context context) {
+			super(context);
+			paint.setTypeface(Kido.mono);
+			paint.setTextSize(Kido.px(23));
+			paint.setTextAlign(Paint.Align.CENTER);
+		}
+
+		void setFocused(boolean value) {
+			if (focused != value) {
+				focused = value;
+				invalidate();
+			}
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			LocalDate today = LocalDate.now();
+			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
+			int days = displayedMonth.lengthOfMonth();
+			for (int day = 1; day <= days; day++) {
+				int slot = offset + day - 1;
+				boolean isToday = displayedMonth.equals(YearMonth.from(today)) && day == today.getDayOfMonth();
+				paint.setColor(focused ? Kido.DARK_TEXT : isToday ? Kido.LIME : Kido.CREAM);
+				float x = (slot % 7 + 0.5f) * cellWidth;
+				float y = (slot / 7 + 0.5f) * cellHeight - (paint.ascent() + paint.descent()) / 2f;
+				canvas.drawText(String.valueOf(day), x, y, paint);
 			}
 		}
 	}
