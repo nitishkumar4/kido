@@ -1,0 +1,640 @@
+{
+  "10": [
+    {
+      "year": 1996,
+      "tag": "TECHNOLOGY",
+      "title": "IBM's Deep Blue defeats world chess champion Garry Kasparov in a single game, a landmark for computer chess."
+    },
+    {
+      "year": 1906,
+      "tag": "WAR",
+      "title": "HMS Dreadnought, the first of a revolutionary new breed of battleships, is christened."
+    },
+    {
+      "year": 1720,
+      "tag": "SCIENCE",
+      "title": "Astronomer Edmond Halley is appointed the second Astronomer Royal at the Royal Observatory, Greenwich."
+    },
+    {
+      "year": 2009,
+      "tag": "SPACE",
+      "title": "The communications satellites Iridium 33 and Kosmos 2251 collide in orbit, destroying both."
+    }
+  ],
+  "11": [
+    {
+      "year": 1847,
+      "tag": "TECHNOLOGY",
+      "title": "Inventor Thomas Edison is born; his work includes practical electric lighting, sound recording and motion-picture technology."
+    },
+    {
+      "year": 1903,
+      "tag": "CULTURE",
+      "title": "Anton Bruckner's 9th Symphony receives its first performance in Vienna, Austria."
+    },
+    {
+      "year": 1997,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery is launched on a mission to service the Hubble Space Telescope."
+    },
+    {
+      "year": 2015,
+      "tag": "SPACE",
+      "title": "The European Space Agency's Intermediate eXperimental Vehicle is launched on a Vega rocket."
+    }
+  ],
+  "12": [
+    {
+      "year": 1809,
+      "tag": "SCIENCE",
+      "title": "Naturalist Charles Darwin is born; his theory of evolution by natural selection transforms biology."
+    },
+    {
+      "year": 1909,
+      "tag": "CULTURE",
+      "title": "The National Association for the Advancement of Colored People is founded."
+    },
+    {
+      "year": 1941,
+      "tag": "SCIENCE",
+      "title": "Alexander Fleming conducts an early experiment demonstrating the antibacterial action of penicillin in a human patient."
+    },
+    {
+      "year": 2001,
+      "tag": "SPACE",
+      "title": "NEAR Shoemaker spacecraft touches down in the \"saddle\" region of 433 Eros."
+    }
+  ],
+  "13": [
+    {
+      "year": 1880,
+      "tag": "SCIENCE",
+      "title": "Thomas Edison observes thermionic emission."
+    },
+    {
+      "year": 2012,
+      "tag": "CULTURE",
+      "title": "UNESCO's World Radio Day is celebrated for the first time, recognising radio's role in communication and public life."
+    },
+    {
+      "year": 2012,
+      "tag": "SPACE",
+      "title": "The European Space Agency's Vega rocket makes its maiden flight from Europe's Spaceport in French Guiana."
+    },
+    {
+      "year": 1980,
+      "tag": "TECHNOLOGY",
+      "title": "Apollo Computer is incorporated, beginning the development of influential engineering workstations."
+    }
+  ],
+  "14": [
+    {
+      "year": 1876,
+      "tag": "TECHNOLOGY",
+      "title": "Alexander Graham Bell applies for a patent for the telephone, as does Elisha Gray."
+    },
+    {
+      "year": 1946,
+      "tag": "TECHNOLOGY",
+      "title": "The ENIAC, one of the earliest general-purpose electronic digital computers, is publicly unveiled in the United States."
+    },
+    {
+      "year": 1990,
+      "tag": "SPACE",
+      "title": "Voyager 1 photographs the Solar System from beyond Neptune, capturing the image later known as the 'Pale Blue Dot'."
+    },
+    {
+      "year": 1747,
+      "tag": "SCIENCE",
+      "title": "Astronomer James Bradley presents his discovery of the nutation of Earth's axis to the Royal Society."
+    }
+  ],
+  "15": [
+    {
+      "year": 1564,
+      "tag": "SCIENCE",
+      "title": "Astronomer and physicist Galileo Galilei is born; his observations and experiments help transform modern science."
+    },
+    {
+      "year": 1934,
+      "tag": "TECHNOLOGY",
+      "title": "Computer scientist Niklaus Wirth is born; he later designs Pascal and develops influential programming languages."
+    },
+    {
+      "year": 1972,
+      "tag": "ECONOMY",
+      "title": "Sound recordings are granted U.S. federal copyright protection for the first time."
+    },
+    {
+      "year": 2003,
+      "tag": "SPACE",
+      "title": "The last Ariane 4 rocket is launched from the Guiana Space Centre, carrying Intelsat 907."
+    }
+  ],
+  "16": [
+    {
+      "year": 1899,
+      "tag": "SPORTS",
+      "title": "Iceland's first football club, Knattspyrnufélag Reykjavíkur, is founded."
+    },
+    {
+      "year": 1937,
+      "tag": "TECHNOLOGY",
+      "title": "Chemist Wallace Carothers receives a patent for nylon, the first commercially successful synthetic fibre."
+    },
+    {
+      "year": 1978,
+      "tag": "TECHNOLOGY",
+      "title": "The first computer bulletin board system is created."
+    },
+    {
+      "year": 1923,
+      "tag": "CULTURE",
+      "title": "Archaeologist Howard Carter opens the burial chamber of Tutankhamun's tomb in Egypt."
+    }
+  ],
+  "17": [
+    {
+      "year": 1874,
+      "tag": "TECHNOLOGY",
+      "title": "Thomas J. Watson Sr., who later leads IBM through a period of major growth, is born."
+    },
+    {
+      "year": 1932,
+      "tag": "SCIENCE",
+      "title": "Physicist James Chadwick announces the discovery of the neutron, a fundamental particle in atomic nuclei."
+    },
+    {
+      "year": 1996,
+      "tag": "SPACE",
+      "title": "NASA's Discovery Program begins as the NEAR Shoemaker spacecraft lifts off on the first mission ever to orbit and study an asteroid, 433 Eros."
+    },
+    {
+      "year": 2008,
+      "tag": "POLITICS",
+      "title": "Kosovo declares independence; the declaration is recognised by many countries around the world."
+    }
+  ],
+  "18": [
+    {
+      "year": 1885,
+      "tag": "CULTURE",
+      "title": "Adventures of Huckleberry Finn by Mark Twain is published in the United States."
+    },
+    {
+      "year": 1930,
+      "tag": "TECHNOLOGY",
+      "title": "Elm Farm Ollie becomes the first cow to fly in a fixed-wing aircraft and also the first cow to be milked in an aircraft, during a flight over the United States."
+    },
+    {
+      "year": 1745,
+      "tag": "SCIENCE",
+      "title": "Physicist Alessandro Volta is born; his invention of the electric battery gives rise to the unit volt."
+    },
+    {
+      "year": 2021,
+      "tag": "SPACE",
+      "title": "Perseverance, a Mars rover designed to explore Jezero crater on Mars, as part of NASA's Mars 2020 mission."
+    }
+  ],
+  "19": [
+    {
+      "year": 1847,
+      "tag": "POLITICS",
+      "title": "The first group of rescuers reaches the Donner Party."
+    },
+    {
+      "year": 1473,
+      "tag": "SCIENCE",
+      "title": "Astronomer Nicolaus Copernicus is born; his heliocentric model places the Sun at the centre of the planetary system."
+    },
+    {
+      "year": 1960,
+      "tag": "SPACE",
+      "title": "China successfully launches the T-7, its first sounding rocket."
+    },
+    {
+      "year": 1986,
+      "tag": "SPACE",
+      "title": "The Soviet Union launches the Mir space station, which becomes a major platform for long-duration human spaceflight."
+    }
+  ],
+  "20": [
+    {
+      "year": 1937,
+      "tag": "SCIENCE",
+      "title": "Chemist Robert Huber is born; he later shares the Nobel Prize for determining the structure of a photosynthetic reaction centre."
+    },
+    {
+      "year": 1928,
+      "tag": "SCIENCE",
+      "title": "Italian astronomer Antonio Abetti dies; he made important observations of minor planets, comets and stellar occultations."
+    },
+    {
+      "year": 1962,
+      "tag": "SPACE",
+      "title": "Mercury program: While aboard Friendship 7, John Glenn becomes the first American to orbit the Earth."
+    },
+    {
+      "year": 2005,
+      "tag": "POLITICS",
+      "title": "Spain becomes the first country to vote in a referendum on ratification of the proposed Constitution of the European Union, with voters approving it by a wide margin."
+    }
+  ],
+  "21": [
+    {
+      "year": 1878,
+      "tag": "TECHNOLOGY",
+      "title": "The first telephone directory is issued in New Haven, Connecticut."
+    },
+    {
+      "year": 1947,
+      "tag": "TECHNOLOGY",
+      "title": "Edwin Land demonstrates the Polaroid Land instant camera, introducing a new approach to everyday photography."
+    },
+    {
+      "year": 2000,
+      "tag": "CULTURE",
+      "title": "International Mother Language Day is observed for the first time, promoting linguistic and cultural diversity."
+    },
+    {
+      "year": 2013,
+      "tag": "INCIDENT",
+      "title": "At least 17 people are killed and 119 injured following several bombings in the Indian city of Hyderabad."
+    }
+  ],
+  "22": [
+    {
+      "year": 1879,
+      "tag": "ECONOMY",
+      "title": "In Utica, New York, Frank Woolworth opens the first of many of five-and-dime Woolworth stores."
+    },
+    {
+      "year": 1997,
+      "tag": "SCIENCE",
+      "title": "Scientists announce the birth of Dolly the sheep, the first mammal cloned from an adult cell."
+    },
+    {
+      "year": 1979,
+      "tag": "POLITICS",
+      "title": "Saint Lucia gains independence from the United Kingdom."
+    },
+    {
+      "year": 2015,
+      "tag": "GEOGRAPHY",
+      "title": "A ferry carrying 100 passengers capsizes in the Padma River, killing 70 people."
+    }
+  ],
+  "23": [
+    {
+      "year": 1987,
+      "tag": "SPACE",
+      "title": "Supernova 1987A is observed in the Large Magellanic Cloud, providing a rare nearby view of a star's explosion."
+    },
+    {
+      "year": 1898,
+      "tag": "CULTURE",
+      "title": "German archaeologist Reinhard Herbig is born; he becomes known for his research on ancient Greek art and archaeology."
+    },
+    {
+      "year": 1954,
+      "tag": "SCIENCE",
+      "title": "The first mass inoculation of children against polio with the Salk vaccine begins in Pittsburgh."
+    },
+    {
+      "year": 2002,
+      "tag": "SPACE",
+      "title": "An Ariane 4 rocket is launched from the Guiana Space Centre carrying Intelsat 904."
+    }
+  ],
+  "24": [
+    {
+      "year": 1955,
+      "tag": "TECHNOLOGY",
+      "title": "Apple co-founder Steve Jobs is born; his products later reshape personal computing, music players and smartphones."
+    },
+    {
+      "year": 1918,
+      "tag": "POLITICS",
+      "title": "Estonia declares independence, establishing the basis for its first modern independent state."
+    },
+    {
+      "year": 1582,
+      "tag": "SCIENCE",
+      "title": "Pope Gregory XIII promulgates the papal bull Inter gravissimas, introducing the Gregorian calendar reform."
+    },
+    {
+      "year": 2011,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery launches on its final mission, STS-133."
+    }
+  ],
+  "25": [
+    {
+      "year": 1898,
+      "tag": "SCIENCE",
+      "title": "Biologist William Thomas Astbury is born; his X-ray diffraction studies help reveal the structure of biological fibres and nucleic acids."
+    },
+    {
+      "year": 2013,
+      "tag": "SPACE",
+      "title": "The SARAL satellite, a joint Indo-French ocean-observation mission, is launched to study ocean circulation and sea level."
+    },
+    {
+      "year": 1999,
+      "tag": "AVIATION",
+      "title": "Alitalia Flight 1553 crashes at Genoa Cristoforo Colombo Airport in Genoa, Italy, killing four."
+    },
+    {
+      "year": 2015,
+      "tag": "INCIDENT",
+      "title": "At least 310 people are killed in avalanches in northeastern Afghanistan."
+    }
+  ],
+  "26": [
+    {
+      "year": 1794,
+      "tag": "GEOGRAPHY",
+      "title": "The first Christiansborg Palace in Copenhagen burns down."
+    },
+    {
+      "year": 1935,
+      "tag": "TECHNOLOGY",
+      "title": "Robert Watson-Watt and his team conduct a successful radar experiment at Daventry, demonstrating aircraft detection by radio waves."
+    },
+    {
+      "year": 1966,
+      "tag": "SPACE",
+      "title": "Apollo program: Launch of AS-201, the first flight of the Saturn IB rocket."
+    },
+    {
+      "year": 2013,
+      "tag": "AVIATION",
+      "title": "A hot air balloon crashes near Luxor, Egypt, killing 19 people."
+    }
+  ],
+  "27": [
+    {
+      "year": 1870,
+      "tag": "CULTURE",
+      "title": "The current flag of Japan is first adopted as the national flag for Japanese merchant ships."
+    },
+    {
+      "year": 1976,
+      "tag": "TECHNOLOGY",
+      "title": "The NSA's Harvest computer system is retired after years of specialised cryptologic data processing."
+    },
+    {
+      "year": 1942,
+      "tag": "SCIENCE",
+      "title": "Radio engineer J. S. Hey discovers radio emissions from the Sun, helping establish the field of solar radio astronomy."
+    },
+    {
+      "year": 1897,
+      "tag": "SCIENCE",
+      "title": "French astronomer Bernard Lyot is born; he later invents the coronagraph, enabling observation of the solar corona."
+    }
+  ],
+  "28": [
+    {
+      "year": 1928,
+      "tag": "SCIENCE",
+      "title": "C. V. Raman discovers the light-scattering effect that becomes known as the Raman effect."
+    },
+    {
+      "year": 1956,
+      "tag": "TECHNOLOGY",
+      "title": "Jay Forrester receives a patent related to magnetic-core memory, an important technology in early digital computers."
+    },
+    {
+      "year": 1990,
+      "tag": "SPACE",
+      "title": "Space Shuttle Atlantis is launched on STS-36."
+    },
+    {
+      "year": 2024,
+      "tag": "POLITICS",
+      "title": "Prime Minister Modi of India inaugurates the 2nd Space Port of India - Kulasekarapattinam Spaceport."
+    }
+  ],
+  "29": [
+    {
+      "year": 1644,
+      "tag": "GEOGRAPHY",
+      "title": "Abel Tasman's second Pacific voyage begins as he leaves Batavia in command of three ships."
+    },
+    {
+      "year": 1860,
+      "tag": "TECHNOLOGY",
+      "title": "Herman Hollerith is born; his punched-card tabulating machines help lay the foundations of modern data processing."
+    },
+    {
+      "year": 1940,
+      "tag": "CULTURE",
+      "title": "Hattie McDaniel becomes the first African American to win an Academy Award, receiving the Oscar for Best Supporting Actress."
+    },
+    {
+      "year": 2020,
+      "tag": "POLITICS",
+      "title": "Luxembourg becomes the first country in the world to render public transport free nationwide."
+    }
+  ],
+  "01": [
+    {
+      "year": 1884,
+      "tag": "CULTURE",
+      "title": "The first volume of the Oxford English Dictionary is published."
+    },
+    {
+      "year": 1905,
+      "tag": "SCIENCE",
+      "title": "Physicist Emilio Segrè is born; he later helps discover technetium and the antiproton."
+    },
+    {
+      "year": 1998,
+      "tag": "WAR",
+      "title": "Rear Admiral Lillian E. Fishburne becomes the first female African American to be promoted to rear admiral."
+    },
+    {
+      "year": 1976,
+      "tag": "SCIENCE",
+      "title": "Physicist Werner Heisenberg dies; his uncertainty principle becomes a cornerstone of quantum mechanics."
+    }
+  ],
+  "02": [
+    {
+      "year": 1907,
+      "tag": "SCIENCE",
+      "title": "Chemist Dmitri Mendeleev dies; his periodic table organized the elements and predicted undiscovered ones."
+    },
+    {
+      "year": 1970,
+      "tag": "SCIENCE",
+      "title": "Philosopher and logician Bertrand Russell dies; his work profoundly influenced modern logic and analytic philosophy."
+    },
+    {
+      "year": 1996,
+      "tag": "TECHNOLOGY",
+      "title": "Apple names Gil Amelio its chief executive, a pivotal moment in the company's history before Steve Jobs returns."
+    },
+    {
+      "year": 2004,
+      "tag": "SPORTS",
+      "title": "Swiss tennis player Roger Federer becomes the No."
+    }
+  ],
+  "03": [
+    {
+      "year": 1966,
+      "tag": "SPACE",
+      "title": "The Soviet spacecraft Luna 9 makes the first successful soft landing on the Moon and transmits images from its surface."
+    },
+    {
+      "year": 1925,
+      "tag": "SCIENCE",
+      "title": "Physicist and electrical engineer Oliver Heaviside dies; his reformulation of Maxwell's equations shaped modern electromagnetism."
+    },
+    {
+      "year": 1984,
+      "tag": "SPACE",
+      "title": "Space Shuttle program: STS-41-B is launched using Space Shuttle Challenger."
+    },
+    {
+      "year": 2007,
+      "tag": "INCIDENT",
+      "title": "A Baghdad market bombing kills at least 135 people and injures a further 339."
+    }
+  ],
+  "04": [
+    {
+      "year": 1859,
+      "tag": "SCIENCE",
+      "title": "The Codex Sinaiticus is discovered in Egypt."
+    },
+    {
+      "year": 1941,
+      "tag": "WAR",
+      "title": "The United Service Organization is created to entertain American troops."
+    },
+    {
+      "year": 2004,
+      "tag": "TECHNOLOGY",
+      "title": "The social networking website Facebook is launched by Mark Zuckerberg and fellow Harvard students."
+    },
+    {
+      "year": 1938,
+      "tag": "CULTURE",
+      "title": "Walt Disney's Snow White and the Seven Dwarfs opens in theatres, becoming the first full-length cel-animated feature film."
+    }
+  ],
+  "05": [
+    {
+      "year": 1818,
+      "tag": "POLITICS",
+      "title": "Jean-Baptiste Bernadotte ascends to the thrones of Sweden and Norway."
+    },
+    {
+      "year": 1907,
+      "tag": "TECHNOLOGY",
+      "title": "Belgian chemist Leo Baekeland announces the creation of Bakelite, the world's first synthetic plastic."
+    },
+    {
+      "year": 1971,
+      "tag": "SPACE",
+      "title": "Astronauts land on the Moon in the Apollo 14 mission."
+    },
+    {
+      "year": 2019,
+      "tag": "CULTURE",
+      "title": "Pope Francis becomes the first Pope in history to visit and perform papal mass in the Arabian Peninsula, celebrating Mass in Abu Dhabi."
+    }
+  ],
+  "06": [
+    {
+      "year": 1959,
+      "tag": "TECHNOLOGY",
+      "title": "Jack Kilby files a patent application for the integrated circuit, a key step toward modern microelectronics."
+    },
+    {
+      "year": 1971,
+      "tag": "SPACE",
+      "title": "Apollo 14 astronaut Alan Shepard hits two golf balls on the Moon during the mission's lunar surface excursion."
+    },
+    {
+      "year": 1987,
+      "tag": "POLITICS",
+      "title": "Justice Mary Gaudron becomes the first woman to be appointed to the High Court of Australia."
+    },
+    {
+      "year": 2018,
+      "tag": "SPACE",
+      "title": "SpaceX's Falcon Heavy, a super heavy launch vehicle, makes its maiden flight."
+    }
+  ],
+  "07": [
+    {
+      "year": 1812,
+      "tag": "CULTURE",
+      "title": "English novelist Charles Dickens is born; his works become enduring classics of world literature."
+    },
+    {
+      "year": 1940,
+      "tag": "CULTURE",
+      "title": "The second full-length animated Walt Disney film, Pinocchio, premieres."
+    },
+    {
+      "year": 1979,
+      "tag": "SPACE",
+      "title": "Pluto moves inside Neptune's orbit for the first time since either was discovered."
+    },
+    {
+      "year": 2021,
+      "tag": "NATURE",
+      "title": "The 2021 Uttarakhand flood begins."
+    }
+  ],
+  "08": [
+    {
+      "year": 1945,
+      "tag": "TECHNOLOGY",
+      "title": "A patent application is filed for the Harvard Mark I, an electromechanical computer developed by Howard Aiken and IBM."
+    },
+    {
+      "year": 1969,
+      "tag": "NATURE",
+      "title": "The Allende meteorite falls in Chihuahua, Mexico; its fragments become some of the most studied meteorites ever found."
+    },
+    {
+      "year": 1828,
+      "tag": "CULTURE",
+      "title": "French novelist Jules Verne is born; his imaginative adventure novels help shape modern science fiction."
+    },
+    {
+      "year": 2014,
+      "tag": "INCIDENT",
+      "title": "A hotel fire in Medina, Saudi Arabia, kills 15 Egyptian pilgrims with 130 others injured."
+    }
+  ],
+  "09": [
+    {
+      "year": 1950,
+      "tag": "SCIENCE",
+      "title": "Scientists at the University of California, Berkeley, announce the discovery of the synthetic element californium."
+    },
+    {
+      "year": 1900,
+      "tag": "SPORTS",
+      "title": "The Davis Cup competition is established."
+    },
+    {
+      "year": 1971,
+      "tag": "SPACE",
+      "title": "Apollo program: Apollo 14 returns to Earth after the third human Moon landing."
+    },
+    {
+      "year": 1927,
+      "tag": "TECHNOLOGY",
+      "title": "Computer scientist David Wheeler is born; he later contributes to early stored-program computing and the Cambridge computing tradition."
+    }
+  ]
+}
