@@ -1,6 +1,7 @@
 package dev.glidian.kido;
 
 import android.content.Context;
+import android.os.SystemClock;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -36,12 +37,16 @@ final class CalendarView extends FrameLayout {
 
 	CalendarView(Context context) {
 		super(context);
+		long constructorStartedAt = SystemClock.elapsedRealtime();
+		long stageStartedAt = constructorStartedAt;
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 
 		frame = new TraceView(context);
 		place(frame, 30, 432, 1840, 608);
+		logStage("frame", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
@@ -50,6 +55,8 @@ final class CalendarView extends FrameLayout {
 		accent.setPivotX(0);
 		accent.setScaleX(1f);
 		place(accent, 30, 344, 1500, 8);
+		logStage("accent", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 
 		LinearLayout title = new LinearLayout(context);
 		title.setOrientation(LinearLayout.HORIZONTAL);
@@ -60,11 +67,24 @@ final class CalendarView extends FrameLayout {
 		title.addView(gap(14));
 		title.addView(label("SEC-06", Kido.mono, 22, Kido.DIM));
 		place(title, 120, 360, -1, 58);
+		logStage("title", stageStartedAt);
 
+		stageStartedAt = SystemClock.elapsedRealtime();
 		renderMonth();
+		logStage("renderMonth", stageStartedAt);
+
+		stageStartedAt = SystemClock.elapsedRealtime();
 		buildEvents(context);
+		logStage("buildEvents", stageStartedAt);
+
+		stageStartedAt = SystemClock.elapsedRealtime();
 		buildHints();
+		logStage("buildHints", stageStartedAt);
+
+		stageStartedAt = SystemClock.elapsedRealtime();
 		place(new RulerView(context, 440), 36, 446, 64, 580);
+		logStage("ruler", stageStartedAt);
+		logStage("CONSTRUCTOR TOTAL", constructorStartedAt);
 	}
 
 	private void buildHints() {
@@ -114,6 +134,8 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildMonth(Context context) {
+		long buildStartedAt = SystemClock.elapsedRealtime();
+		long stageStartedAt = buildStartedAt;
 		YearMonth month = displayedMonth;
 		LocalDate today = LocalDate.now();
 
@@ -122,6 +144,8 @@ final class CalendarView extends FrameLayout {
 		place(monthPanel, label(month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
 				.toUpperCase(Locale.ROOT), Kido.condBold, 30, Kido.INK, 0.12f),
 				28, 22, 460, 42);
+		logStage("month panel/header", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 
 		TextView todayTag = label("TODAY", Kido.mono, 18, Kido.LIME, 0.1f);
 		todayTag.setGravity(Gravity.CENTER);
@@ -138,6 +162,8 @@ final class CalendarView extends FrameLayout {
 			day.setGravity(Gravity.CENTER);
 			place(monthPanel, day, 28 + i * cellWidth, 86, cellWidth, 28);
 		}
+		logStage("weekday headers (7)", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 
 		int offset = month.atDay(1).getDayOfWeek().getValue() % 7;
 		LocalDate firstVisibleDate = month.atDay(1).minusDays(offset);
@@ -168,8 +194,12 @@ final class CalendarView extends FrameLayout {
 			place(monthPanel, cell, 28 + column * cellWidth, 124 + row * 54, 88, 46);
 		}
 
+		logStage("date cells (42)", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 		TextView note = label("MONTH CYCLE  //  READ ONLY", Kido.mono, 16, Kido.DIM, 0.06f);
 		place(monthPanel, note, 28, 462, -1, 24);
+		logStage("month footer", stageStartedAt);
+		logStage("buildMonth TOTAL", buildStartedAt);
 	}
 
 	void setEventTagColor(int color) {
@@ -177,6 +207,8 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildEvents(Context context) {
+		long buildStartedAt = SystemClock.elapsedRealtime();
+		long stageStartedAt = buildStartedAt;
 		LocalDate today = LocalDate.now();
 		FrameLayout panel = panel();
 		place(panel, 910, 452, 900, 500);
@@ -199,11 +231,17 @@ final class CalendarView extends FrameLayout {
 		scroll.addView(rows);
 		place(panel, scroll, 20, 116, 860, 360);
 
+		logStage("events panel/scroller", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 		JSONArray events = readEvents(context, today);
+		logStage("events JSON read/parse", stageStartedAt);
+		stageStartedAt = SystemClock.elapsedRealtime();
 		if (events == null || events.length() == 0) {
 			TextView empty = label("NO LOCAL EVENTS FOR THIS DATE.", Kido.mono, 20, Kido.DIM, 0.06f);
 			empty.setGravity(Gravity.CENTER_VERTICAL);
 			rows.addView(empty, new LinearLayout.LayoutParams(-1, Kido.px(90)));
+			logStage("event rows (empty)", stageStartedAt);
+			logStage("buildEvents TOTAL", buildStartedAt);
 			return;
 		}
 
@@ -240,6 +278,8 @@ final class CalendarView extends FrameLayout {
 				rows.addView(line, new LinearLayout.LayoutParams(-1, Kido.px(1)));
 			}
 		}
+		logStage("event rows (" + events.length() + ")", stageStartedAt);
+		logStage("buildEvents TOTAL", buildStartedAt);
 	}
 
 	private JSONArray readEvents(Context context, LocalDate date) {
@@ -261,6 +301,11 @@ final class CalendarView extends FrameLayout {
 
 	void intro(Runnable onComplete) {
 		frame.trace(620, onComplete);
+	}
+
+	private void logStage(String stage, long startedAt) {
+		android.util.Log.d("KidoCalendar", stage + " duration="
+				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
 	}
 
 	private FrameLayout panel() {
