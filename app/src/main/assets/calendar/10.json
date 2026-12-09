@@ -1,0 +1,684 @@
+{
+  "10": [
+    {
+      "year": 1731,
+      "tag": "SCIENCE",
+      "title": "Henry Cavendish is born; he discovers hydrogen and measures Earth's density."
+    },
+    {
+      "year": 1945,
+      "tag": "POLITICS",
+      "title": "The Double Tenth Agreement is signed by the Communist Party and the Kuomintang about the future of China."
+    },
+    {
+      "year": 1708,
+      "tag": "SCIENCE",
+      "title": "Mathematician and astronomer David Gregory dies; he is an early promoter of Newton's work."
+    },
+    {
+      "year": 2007,
+      "tag": "SPACE",
+      "title": "Sheikh Muszaphar Shukor becomes the first Malaysian in space on board Soyuz TMA-11."
+    }
+  ],
+  "11": [
+    {
+      "year": 1890,
+      "tag": "POLITICS",
+      "title": "In Washington, D.C., the Daughters of the American Revolution is founded."
+    },
+    {
+      "year": 1910,
+      "tag": "TECHNOLOGY",
+      "title": "Piloted by Arch Hoxsey, Theodore Roosevelt becomes the first U.S. president to fly in an airplane."
+    },
+    {
+      "year": 1968,
+      "tag": "SPACE",
+      "title": "NASA launches Apollo 7, the first successful crewed Apollo mission."
+    },
+    {
+      "year": 2000,
+      "tag": "SPACE",
+      "title": "NASA launches STS-92, the 100th Space Shuttle mission."
+    }
+  ],
+  "12": [
+    {
+      "year": 1799,
+      "tag": "AVIATION",
+      "title": "Jeanne Geneviève Labrosse becomes the first woman to jump from a balloon with a parachute."
+    },
+    {
+      "year": 1492,
+      "tag": "CULTURE",
+      "title": "Piero della Francesca dies; the Italian artist and mathematician writes influential works on perspective and geometry."
+    },
+    {
+      "year": 1931,
+      "tag": "TECHNOLOGY",
+      "title": "Computer scientist Ole-Johan Dahl is born; he co-creates Simula, an early object-oriented language."
+    },
+    {
+      "year": 2005,
+      "tag": "SPACE",
+      "title": "The second Chinese human spaceflight, Shenzhou 6, is launched, carrying two cosmonauts in orbit for five days."
+    }
+  ],
+  "13": [
+    {
+      "year": 1881,
+      "tag": "CULTURE",
+      "title": "First known conversation in modern Hebrew by Eliezer Ben-Yehuda and friends."
+    },
+    {
+      "year": 2003,
+      "tag": "SCIENCE",
+      "title": "Bertram Brockhouse dies; his neutron-scattering methods reveal the properties of solids."
+    },
+    {
+      "year": 1946,
+      "tag": "POLITICS",
+      "title": "France adopts the constitution of the Fourth Republic."
+    },
+    {
+      "year": 1893,
+      "tag": "SCIENCE",
+      "title": "Kurt Reidemeister is born; his moves describe how knot diagrams can be transformed."
+    }
+  ],
+  "14": [
+    {
+      "year": 1888,
+      "tag": "TECHNOLOGY",
+      "title": "Louis Le Prince films the first motion picture, Roundhay Garden Scene."
+    },
+    {
+      "year": 2010,
+      "tag": "SCIENCE",
+      "title": "Benoit Mandelbrot dies; he establishes fractal geometry and popularises the Mandelbrot set."
+    },
+    {
+      "year": 1968,
+      "tag": "SPACE",
+      "title": "Apollo program: The first live television broadcast by American astronauts in orbit is performed by the crew of Apollo 7."
+    },
+    {
+      "year": 2003,
+      "tag": "SPORTS",
+      "title": "The Steve Bartman Incident takes place at Wrigley Field in Chicago, Illinois."
+    }
+  ],
+  "15": [
+    {
+      "year": 1815,
+      "tag": "GEOGRAPHY",
+      "title": "Napoleon begins his exile on Saint Helena in the South Atlantic Ocean."
+    },
+    {
+      "year": 1932,
+      "tag": "TECHNOLOGY",
+      "title": "Tata Airlines makes its first flight."
+    },
+    {
+      "year": 1956,
+      "tag": "TECHNOLOGY",
+      "title": "FORTRAN, the first modern computer language, is first shared with the coding community."
+    },
+    {
+      "year": 2003,
+      "tag": "SPACE",
+      "title": "China launches Shenzhou 5, its first crewed space mission."
+    }
+  ],
+  "16": [
+    {
+      "year": 1869,
+      "tag": "CULTURE",
+      "title": "Girton College, Cambridge is founded, becoming England's first residential college for women."
+    },
+    {
+      "year": 1939,
+      "tag": "WAR",
+      "title": "No. 603 Squadron RAF intercepts the first Luftwaffe raid on Britain."
+    },
+    {
+      "year": 1968,
+      "tag": "CULTURE",
+      "title": "Yasunari Kawabata becomes the first Japanese person to be awarded the Nobel Prize in Literature."
+    },
+    {
+      "year": 2013,
+      "tag": "AVIATION",
+      "title": "Lao Airlines Flight 301 crashes on approach to Pakse International Airport in Laos, killing 49 people."
+    }
+  ],
+  "17": [
+    {
+      "year": 1963,
+      "tag": "SCIENCE",
+      "title": "Jacques Hadamard dies; he independently proves the prime number theorem."
+    },
+    {
+      "year": 1907,
+      "tag": "TECHNOLOGY",
+      "title": "Marconi begins the first commercial transatlantic wireless service."
+    },
+    {
+      "year": 1956,
+      "tag": "TECHNOLOGY",
+      "title": "The first commercial nuclear power station is officially opened by Queen Elizabeth II in Sellafield, England."
+    },
+    {
+      "year": 2019,
+      "tag": "POLITICS",
+      "title": "The 17 October Revolution starts in Lebanon."
+    }
+  ],
+  "18": [
+    {
+      "year": 1851,
+      "tag": "NATURE",
+      "title": "Herman Melville's Moby-Dick is first published as The Whale by Richard Bentley of London."
+    },
+    {
+      "year": 1871,
+      "tag": "SCIENCE",
+      "title": "Charles Babbage dies; he designs the Difference Engine and Analytical Engine, precursors to programmable computers."
+    },
+    {
+      "year": 1963,
+      "tag": "SPACE",
+      "title": "Félicette, a black and white female Parisian stray cat, becomes the first cat launched into space."
+    },
+    {
+      "year": 2019,
+      "tag": "SPACE",
+      "title": "NASA astronauts Jessica Meir and Christina Koch take part in the first all-female spacewalk when they venture outside the International Space Station."
+    }
+  ],
+  "19": [
+    {
+      "year": 1909,
+      "tag": "SCIENCE",
+      "title": "Physicist Marguerite Perey is born; she later discovers the element francium."
+    },
+    {
+      "year": 2017,
+      "tag": "SPACE",
+      "title": "Astronomers discover ʻOumuamua, the first known interstellar object observed passing through the Solar System."
+    },
+    {
+      "year": 1974,
+      "tag": "POLITICS",
+      "title": "Niue becomes a self-governing colony of New Zealand."
+    },
+    {
+      "year": 2005,
+      "tag": "NATURE",
+      "title": "Hurricane Wilma becomes the most intense Atlantic hurricane on record with a minimum pressure of 882 mb."
+    }
+  ],
+  "20": [
+    {
+      "year": 1914,
+      "tag": "SCIENCE",
+      "title": "Topologist R. H. Bing is born; his work advances the study of three-dimensional manifolds."
+    },
+    {
+      "year": 1910,
+      "tag": "GEOGRAPHY",
+      "title": "British ocean liner RMS Olympic is launched."
+    },
+    {
+      "year": 1995,
+      "tag": "SPACE",
+      "title": "Space Shuttle Columbia launches on STS-73."
+    },
+    {
+      "year": 1972,
+      "tag": "SCIENCE",
+      "title": "Harlow Shapley dies; his work shows that the Sun lies far from the Milky Way's centre."
+    }
+  ],
+  "21": [
+    {
+      "year": 1797,
+      "tag": "WAR",
+      "title": "In Boston Harbor, the 44-gun United States Navy frigate USS Constitution is launched."
+    },
+    {
+      "year": 1940,
+      "tag": "CULTURE",
+      "title": "The first edition of the Ernest Hemingway novel For Whom the Bell Tolls is published."
+    },
+    {
+      "year": 1973,
+      "tag": "SPORTS",
+      "title": "Fred Dryer of the Los Angeles Rams becomes the first player in NFL history to score two safeties in the same game, against the Green Bay Packers."
+    },
+    {
+      "year": 2003,
+      "tag": "DISCOVERY",
+      "title": "Images of the dwarf planet Eris are taken and subsequently used in documenting its discovery."
+    }
+  ],
+  "22": [
+    {
+      "year": 1881,
+      "tag": "SCIENCE",
+      "title": "Clinton Davisson is born; his electron-diffraction experiments confirm the wave nature of electrons."
+    },
+    {
+      "year": 1934,
+      "tag": "ECONOMY",
+      "title": "In East Liverpool, Ohio, FBI agents shoot and kill the notorious bank robber Pretty Boy Floyd."
+    },
+    {
+      "year": 1992,
+      "tag": "SPACE",
+      "title": "Space Shuttle Columbia launches on STS-52 to deploy the LAGEOS-2 satellite and microgravity experiments."
+    },
+    {
+      "year": 2008,
+      "tag": "SPACE",
+      "title": "India launches its first uncrewed lunar probe mission Chandrayaan-1."
+    }
+  ],
+  "23": [
+    {
+      "year": 1850,
+      "tag": "POLITICS",
+      "title": "The first National Women's Rights Convention begins in Worcester, Massachusetts."
+    },
+    {
+      "year": 1908,
+      "tag": "SCIENCE",
+      "title": "Ilya Frank is born; he explains Cherenkov radiation and shares the 1958 Nobel Prize in Physics."
+    },
+    {
+      "year": 1956,
+      "tag": "POLITICS",
+      "title": "Secret police shoot several anti-communist protesters, igniting the Hungarian Revolution."
+    },
+    {
+      "year": 2007,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery is launched on STS-120, with Pamela Melroy becoming the second woman to command a space shuttle mission."
+    }
+  ],
+  "24": [
+    {
+      "year": 1601,
+      "tag": "SCIENCE",
+      "title": "Tycho Brahe dies; his precise planetary observations provide the data Kepler uses to derive his laws."
+    },
+    {
+      "year": 1932,
+      "tag": "SCIENCE",
+      "title": "Pierre-Gilles de Gennes is born; he receives the Nobel Prize for work on liquid crystals and polymers."
+    },
+    {
+      "year": 1998,
+      "tag": "SPACE",
+      "title": "Deep Space 1 is launched to explore the asteroid belt and test new spacecraft technologies."
+    },
+    {
+      "year": 2018,
+      "tag": "TECHNOLOGY",
+      "title": "The world's longest sea crossing, the Hong Kong–Zhuhai–Macau Bridge, opens for public traffic."
+    }
+  ],
+  "25": [
+    {
+      "year": 1811,
+      "tag": "SCIENCE",
+      "title": "Évariste Galois is born; his work establishes the foundations of group theory."
+    },
+    {
+      "year": 1932,
+      "tag": "POLITICS",
+      "title": "George Lansbury became the leader of the opposition British Labour Party."
+    },
+    {
+      "year": 1877,
+      "tag": "SCIENCE",
+      "title": "Astronomer Henry Norris Russell is born; he co-develops the Hertzsprung–Russell diagram."
+    },
+    {
+      "year": 2001,
+      "tag": "TECHNOLOGY",
+      "title": "Microsoft releases Windows XP, which becomes one of Microsoft's most successful operating systems."
+    }
+  ],
+  "26": [
+    {
+      "year": 1911,
+      "tag": "SCIENCE",
+      "title": "Shiing-Shen Chern is born; his work makes major contributions to modern differential geometry."
+    },
+    {
+      "year": 1983,
+      "tag": "SCIENCE",
+      "title": "Alfred Tarski dies; his work formalises truth in mathematical logic."
+    },
+    {
+      "year": 1968,
+      "tag": "SPACE",
+      "title": "Space Race: The Soyuz 3 mission achieves the first Soviet space rendezvous."
+    },
+    {
+      "year": 2012,
+      "tag": "TECHNOLOGY",
+      "title": "Microsoft made a public release of Windows 8 and made it available on new PCs."
+    }
+  ],
+  "27": [
+    {
+      "year": 1682,
+      "tag": "CULTURE",
+      "title": "Philadelphia is founded in the Commonwealth of Pennsylvania."
+    },
+    {
+      "year": 1924,
+      "tag": "ECONOMY",
+      "title": "The Uzbek SSR is founded in the Soviet Union."
+    },
+    {
+      "year": 1961,
+      "tag": "SPACE",
+      "title": "NASA tests the first Saturn I rocket in Mission Saturn-Apollo 1."
+    },
+    {
+      "year": 1968,
+      "tag": "SCIENCE",
+      "title": "Lise Meitner dies; she co-discovers nuclear fission and explains its theoretical basis."
+    }
+  ],
+  "28": [
+    {
+      "year": 1845,
+      "tag": "SCIENCE",
+      "title": "Zygmunt Wróblewski is born; he helps liquefy oxygen and nitrogen from air."
+    },
+    {
+      "year": 1942,
+      "tag": "TECHNOLOGY",
+      "title": "The Alaska Highway first connects Alaska to the North American railway network at Dawson Creek in Canada."
+    },
+    {
+      "year": 1971,
+      "tag": "SPACE",
+      "title": "Prospero becomes the only British satellite to be launched by a British rocket."
+    },
+    {
+      "year": 1918,
+      "tag": "SCIENCE",
+      "title": "Mathematician Ulisse Dini dies; his work contributes to real analysis and differential geometry."
+    }
+  ],
+  "29": [
+    {
+      "year": 1675,
+      "tag": "SCIENCE",
+      "title": "Leibniz makes the first use of the long s as a symbol of the integral in calculus."
+    },
+    {
+      "year": 1923,
+      "tag": "POLITICS",
+      "title": "Turkey becomes a republic following the dissolution of the Ottoman Empire."
+    },
+    {
+      "year": 1969,
+      "tag": "TECHNOLOGY",
+      "title": "The first-ever computer-to-computer link is established on ARPANET, the precursor to the Internet."
+    },
+    {
+      "year": 2015,
+      "tag": "POLITICS",
+      "title": "China announces the end of its one-child policy after 35 years."
+    }
+  ],
+  "30": [
+    {
+      "year": 1909,
+      "tag": "SCIENCE",
+      "title": "Homi J. Bhabha is born; his work in nuclear physics helps establish India's research programme."
+    },
+    {
+      "year": 1920,
+      "tag": "POLITICS",
+      "title": "The Communist Party of Australia is founded in Sydney."
+    },
+    {
+      "year": 1985,
+      "tag": "SPACE",
+      "title": "Space Shuttle Challenger lifts off for mission STS-61-A, its final successful mission."
+    },
+    {
+      "year": 2023,
+      "tag": "WAR",
+      "title": "First rescue of a prisoner during the Israeli invasion of Gaza."
+    }
+  ],
+  "31": [
+    {
+      "year": 1864,
+      "tag": "POLITICS",
+      "title": "Nevada is admitted as the 36th U.S. state."
+    },
+    {
+      "year": 1847,
+      "tag": "SCIENCE",
+      "title": "Galileo Ferraris is born; he discovers the rotating magnetic field used in induction motors."
+    },
+    {
+      "year": 1902,
+      "tag": "SCIENCE",
+      "title": "Abraham Wald is born; he later establishes sequential analysis and statistical decision theory."
+    },
+    {
+      "year": 2000,
+      "tag": "SPACE",
+      "title": "Soyuz TM-31 launches, carrying the first resident crew to the International Space Station."
+    }
+  ],
+  "01": [
+    {
+      "year": 1890,
+      "tag": "NATURE",
+      "title": "Yosemite National Park is established by the U.S. Congress."
+    },
+    {
+      "year": 1922,
+      "tag": "SCIENCE",
+      "title": "Chen-Ning Yang is born; his work with Tsung-Dao Lee overturns the assumed conservation of parity."
+    },
+    {
+      "year": 1979,
+      "tag": "CULTURE",
+      "title": "Pope John Paul II begins his first pastoral visit to the United States."
+    },
+    {
+      "year": 2017,
+      "tag": "POLITICS",
+      "title": "An independence referendum, later declared illegal by the Constitutional Court of Spain."
+    }
+  ],
+  "02": [
+    {
+      "year": 1870,
+      "tag": "POLITICS",
+      "title": "By plebiscite, the citizens of the Papal States accept annexation by the Kingdom of Italy."
+    },
+    {
+      "year": 1928,
+      "tag": "CULTURE",
+      "title": "The \"Prelature of the Holy Cross and the Work of God\", commonly known as Opus Dei, is founded."
+    },
+    {
+      "year": 2006,
+      "tag": "SCIENCE",
+      "title": "Mathematician Paul Halmos dies; he is known for work in operator theory, logic and clear mathematical writing."
+    },
+    {
+      "year": 1927,
+      "tag": "SCIENCE",
+      "title": "Svante Arrhenius dies; his work explains ionic dissociation and early estimates of the greenhouse effect."
+    }
+  ],
+  "03": [
+    {
+      "year": 1891,
+      "tag": "SCIENCE",
+      "title": "Édouard Lucas dies; he studies the Fibonacci sequence and invents the Tower of Hanoi puzzle."
+    },
+    {
+      "year": 1932,
+      "tag": "POLITICS",
+      "title": "The Kingdom of Iraq gains independence from the United Kingdom."
+    },
+    {
+      "year": 1991,
+      "tag": "CULTURE",
+      "title": "Nadine Gordimer is announced as the winner of the Nobel Prize in Literature."
+    },
+    {
+      "year": 2022,
+      "tag": "SCIENCE",
+      "title": "Svante Pääbo is awarded the Nobel Prize in Physiology or Medicine."
+    }
+  ],
+  "04": [
+    {
+      "year": 1824,
+      "tag": "POLITICS",
+      "title": "Mexico adopts a new constitution and becomes a federal republic."
+    },
+    {
+      "year": 1927,
+      "tag": "CULTURE",
+      "title": "Gutzon Borglum begins sculpting Mount Rushmore."
+    },
+    {
+      "year": 1957,
+      "tag": "SPACE",
+      "title": "Sputnik 1 becomes the first artificial satellite to orbit the Earth."
+    },
+    {
+      "year": 2006,
+      "tag": "GEOGRAPHY",
+      "title": "WikiLeaks is launched."
+    }
+  ],
+  "05": [
+    {
+      "year": 1781,
+      "tag": "SCIENCE",
+      "title": "Bernard Bolzano is born; his work gives rigorous foundations to mathematical analysis."
+    },
+    {
+      "year": 1921,
+      "tag": "TECHNOLOGY",
+      "title": "The World Series is the first to be broadcast on radio.[citation needed]"
+    },
+    {
+      "year": 1984,
+      "tag": "SPACE",
+      "title": "Marc Garneau becomes the first Canadian in space."
+    },
+    {
+      "year": 1976,
+      "tag": "SCIENCE",
+      "title": "Lars Onsager dies; he receives the Nobel Prize for discoveries in the thermodynamics of irreversible processes."
+    }
+  ],
+  "06": [
+    {
+      "year": 1893,
+      "tag": "SCIENCE",
+      "title": "Meghnad Saha is born; his ionisation equation explains the spectra of stars."
+    },
+    {
+      "year": 1927,
+      "tag": "CULTURE",
+      "title": "Opening of The Jazz Singer, the first prominent \"talkie\" movie."
+    },
+    {
+      "year": 1995,
+      "tag": "SPACE",
+      "title": "The first planet orbiting another sun, 51 Pegasi b, is discovered."
+    },
+    {
+      "year": 2022,
+      "tag": "CULTURE",
+      "title": "Annie Ernaux is awarded the Nobel Prize in Literature."
+    }
+  ],
+  "07": [
+    {
+      "year": 1826,
+      "tag": "TECHNOLOGY",
+      "title": "The Granite Railway begins operations as the first chartered railway in the U.S."
+    },
+    {
+      "year": 1929,
+      "tag": "CULTURE",
+      "title": "Photius II becomes Ecumenical Patriarch of Constantinople."
+    },
+    {
+      "year": 1885,
+      "tag": "SCIENCE",
+      "title": "Niels Bohr is born; his model of the atom becomes a milestone in quantum theory."
+    },
+    {
+      "year": 2002,
+      "tag": "SPACE",
+      "title": "The Space Shuttle Atlantis launches on STS-112 to continue assembly of the International Space Station."
+    }
+  ],
+  "08": [
+    {
+      "year": 1873,
+      "tag": "SCIENCE",
+      "title": "Ejnar Hertzsprung is born; he discovers a relation between the colour and brightness of stars."
+    },
+    {
+      "year": 1921,
+      "tag": "TECHNOLOGY",
+      "title": "KDKA in Pittsburgh's Forbes Field conducts the first live broadcast of a football game."
+    },
+    {
+      "year": 1942,
+      "tag": "SCIENCE",
+      "title": "Mathematician and engineer Sergey Chaplygin dies; his work advances aerodynamics and gas dynamics."
+    },
+    {
+      "year": 2014,
+      "tag": "INCIDENT",
+      "title": "Thomas Eric Duncan, the first person in the United States to be diagnosed with Ebola, dies."
+    }
+  ],
+  "09": [
+    {
+      "year": 1874,
+      "tag": "POLITICS",
+      "title": "The Universal Postal Union is created by the Treaty of Bern."
+    },
+    {
+      "year": 1936,
+      "tag": "TECHNOLOGY",
+      "title": "Boulder Dam begins to generate electricity and transmit it to Los Angeles."
+    },
+    {
+      "year": 1986,
+      "tag": "TECHNOLOGY",
+      "title": "Fox Broadcasting Company launches as the fourth US television network."
+    },
+    {
+      "year": 2009,
+      "tag": "SPACE",
+      "title": "First lunar impact of NASA's Lunar Precursor Robotic Program."
+    }
+  ]
+}

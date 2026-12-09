@@ -1,0 +1,684 @@
+{
+  "10": [
+    {
+      "year": 1876,
+      "tag": "TECHNOLOGY",
+      "title": "The first successful test of a telephone is made by Alexander Graham Bell."
+    },
+    {
+      "year": 1906,
+      "tag": "INCIDENT",
+      "title": "The Courrières mine disaster, Europe's worst ever, kills 1099 miners in northern France."
+    },
+    {
+      "year": 1982,
+      "tag": "SPACE",
+      "title": "Syzygy: All nine planets recognized at this time — Mercury to Pluto — align on the same side of the Sun."
+    },
+    {
+      "year": 2006,
+      "tag": "SPACE",
+      "title": "The Mars Reconnaissance Orbiter arrives at Mars."
+    }
+  ],
+  "11": [
+    {
+      "year": 1811,
+      "tag": "SCIENCE",
+      "title": "French mathematician Urbain Le Verrier is born; using mathematics, he predicts the position of Neptune before its discovery."
+    },
+    {
+      "year": 1927,
+      "tag": "CULTURE",
+      "title": "In New York City, Samuel Roxy Rothafel opens the Roxy Theatre."
+    },
+    {
+      "year": 1920,
+      "tag": "SCIENCE",
+      "title": "Physicist Nicolaas Bloembergen is born; his work on laser spectroscopy earns him a share of the 1981 Nobel Prize."
+    },
+    {
+      "year": 2008,
+      "tag": "SPACE",
+      "title": "Space Shuttle Endeavour launches on STS-123, carrying the first component of the Japanese Kibō laboratory to the International Space Station."
+    }
+  ],
+  "12": [
+    {
+      "year": 1824,
+      "tag": "SCIENCE",
+      "title": "Physicist Gustav Kirchhoff is born; he formulates the circuit laws and helps establish spectral analysis."
+    },
+    {
+      "year": 1898,
+      "tag": "SCIENCE",
+      "title": "Physicist Johann Balmer dies; his formula for hydrogen's visible spectral lines becomes an important clue to atomic structure."
+    },
+    {
+      "year": 1989,
+      "tag": "TECHNOLOGY",
+      "title": "Tim Berners-Lee submits the proposal that develops into the World Wide Web while working at CERN."
+    },
+    {
+      "year": 2014,
+      "tag": "INCIDENT",
+      "title": "A gas explosion in the New York City neighborhood of East Harlem kills eight and injures 70 others."
+    }
+  ],
+  "13": [
+    {
+      "year": 1781,
+      "tag": "SPACE",
+      "title": "William Herschel discovers Uranus, the first planet identified with the aid of a telescope."
+    },
+    {
+      "year": 1899,
+      "tag": "SCIENCE",
+      "title": "Physicist John Hasbrouck Van Vleck is born; his work on the quantum theory of magnetism later earns a Nobel Prize."
+    },
+    {
+      "year": 1989,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery launches on STS-29 carrying the TDRS-4 satellite."
+    },
+    {
+      "year": 2016,
+      "tag": "INCIDENT",
+      "title": "Three gunmen attack two hotels in the Ivory Coast town of Grand-Bassam, killing at least 19 people."
+    }
+  ],
+  "14": [
+    {
+      "year": 1794,
+      "tag": "TECHNOLOGY",
+      "title": "Eli Whitney is granted a patent for the cotton gin."
+    },
+    {
+      "year": 1879,
+      "tag": "SCIENCE",
+      "title": "Albert Einstein is born in Ulm, Germany; his theories of relativity reshape modern physics."
+    },
+    {
+      "year": 1995,
+      "tag": "SPACE",
+      "title": "Norman Thagard becomes the first American astronaut to ride to space on board a Russian launch vehicle."
+    },
+    {
+      "year": 1995,
+      "tag": "SCIENCE",
+      "title": "Physicist William A. Fowler dies; his research explains how nuclear reactions inside stars create the chemical elements."
+    }
+  ],
+  "15": [
+    {
+      "year": 1962,
+      "tag": "SCIENCE",
+      "title": "Physicist Arthur Compton dies; his discovery of the Compton effect showed that light can behave as particles."
+    },
+    {
+      "year": 1897,
+      "tag": "SCIENCE",
+      "title": "Mathematician James Joseph Sylvester dies; he made foundational contributions to matrix theory and invariant theory."
+    },
+    {
+      "year": 1985,
+      "tag": "TECHNOLOGY",
+      "title": "Symbolics.com becomes the first registered .com domain, marking an early milestone in the growth of the internet."
+    },
+    {
+      "year": 2022,
+      "tag": "ECONOMY",
+      "title": "The 2022 Sri Lankan protests begins amidst Sri Lanka's economic collapse."
+    }
+  ],
+  "16": [
+    {
+      "year": 1926,
+      "tag": "TECHNOLOGY",
+      "title": "Robert Goddard launches the world's first liquid-fuelled rocket in Auburn, Massachusetts."
+    },
+    {
+      "year": 1789,
+      "tag": "SCIENCE",
+      "title": "Physicist Georg Ohm is born; he later discovers the relationship between voltage, current and resistance known as Ohm's law."
+    },
+    {
+      "year": 1978,
+      "tag": "AVIATION",
+      "title": "A Balkan Bulgarian Airlines Tupolev Tu-134 crashes near Gabare, Bulgaria, killing 73."
+    },
+    {
+      "year": 2012,
+      "tag": "SPORTS",
+      "title": "Indian cricketer Sachin Tendulkar becomes the first batter in history to score 100 centuries in international cricket, reaching the milestone in an Asia Cup match against Bangladesh."
+    }
+  ],
+  "17": [
+    {
+      "year": 1853,
+      "tag": "SCIENCE",
+      "title": "Physicist Christian Doppler dies; he described the change in frequency of a wave caused by motion of its source or observer."
+    },
+    {
+      "year": 1846,
+      "tag": "SCIENCE",
+      "title": "Astronomer Friedrich Bessel dies; he made the first reliable measurement of the distance to a star using parallax."
+    },
+    {
+      "year": 1845,
+      "tag": "TECHNOLOGY",
+      "title": "The rubber band is patented in England by Stephen Perry, providing a simple but enduring fastening invention."
+    },
+    {
+      "year": 1958,
+      "tag": "SPACE",
+      "title": "The Vanguard 1 satellite is launched; powered by solar cells, it becomes the oldest human-made object still in orbit."
+    }
+  ],
+  "18": [
+    {
+      "year": 1964,
+      "tag": "SCIENCE",
+      "title": "Mathematician Norbert Wiener dies; he founded cybernetics, the study of control and communication in animals and machines."
+    },
+    {
+      "year": 1848,
+      "tag": "CULTURE",
+      "title": "The opera Leonora by William Henry Fry premieres in Philadelphia, becoming the first known grand opera by an American composer."
+    },
+    {
+      "year": 1965,
+      "tag": "SPACE",
+      "title": "Cosmonaut Alexei Leonov, leaving his spacecraft Voskhod 2 for 12 minutes."
+    },
+    {
+      "year": 1899,
+      "tag": "SPACE",
+      "title": "Saturn's moon Phoebe becomes the first natural satellite discovered through photographic plates, taken by William Henry Pickering."
+    }
+  ],
+  "19": [
+    {
+      "year": 1987,
+      "tag": "SCIENCE",
+      "title": "Physicist Louis de Broglie dies; his proposal that particles have wave properties becomes a foundation of quantum mechanics."
+    },
+    {
+      "year": 1932,
+      "tag": "TECHNOLOGY",
+      "title": "The Sydney Harbour Bridge is opened."
+    },
+    {
+      "year": 1900,
+      "tag": "SCIENCE",
+      "title": "French physicist Frédéric Joliot-Curie is born; with Irène Joliot-Curie, he discovers artificial radioactivity."
+    },
+    {
+      "year": 2016,
+      "tag": "INCIDENT",
+      "title": "An explosion occurs in Taksim Square in Istanbul, Turkey, killing five people and injuring 36."
+    }
+  ],
+  "20": [
+    {
+      "year": 1888,
+      "tag": "CULTURE",
+      "title": "The premiere of the very first Romani language operetta is staged in Moscow, Russia."
+    },
+    {
+      "year": 1878,
+      "tag": "SCIENCE",
+      "title": "Physicist Julius Robert von Mayer dies; he was among the first to state the law of conservation of energy."
+    },
+    {
+      "year": 1985,
+      "tag": "SPORTS",
+      "title": "Libby Riddles becomes the first woman to win the 1,135-mile Iditarod Trail Sled Dog Race."
+    },
+    {
+      "year": 1983,
+      "tag": "SCIENCE",
+      "title": "Mathematician Ivan Vinogradov dies; he proved that every sufficiently large odd number is the sum of three primes."
+    }
+  ],
+  "21": [
+    {
+      "year": 1768,
+      "tag": "SCIENCE",
+      "title": "French mathematician Joseph Fourier is born; his work shows how functions can be represented as sums of sine waves."
+    },
+    {
+      "year": 1762,
+      "tag": "SCIENCE",
+      "title": "Astronomer Nicolas-Louis de Lacaille dies; he catalogued nearly 10,000 southern stars and named 14 constellations."
+    },
+    {
+      "year": 1986,
+      "tag": "SPORTS",
+      "title": "Debi Thomas becomes the first African American to win the World Figure Skating Championships."
+    },
+    {
+      "year": 2006,
+      "tag": "TECHNOLOGY",
+      "title": "The social media site Twitter is founded."
+    }
+  ],
+  "22": [
+    {
+      "year": 1894,
+      "tag": "SPORTS",
+      "title": "The Stanley Cup ice hockey competition is held for the first time, in Montreal, Canada."
+    },
+    {
+      "year": 1906,
+      "tag": "SPORTS",
+      "title": "The first England vs France rugby union match is played at Parc des Princes in Paris."
+    },
+    {
+      "year": 1996,
+      "tag": "SPACE",
+      "title": "NASA's Space Shuttle Atlantis is launched on its 16th mission, STS-76."
+    },
+    {
+      "year": 2019,
+      "tag": "INCIDENT",
+      "title": "Two buses crash in Kitampo, a town north of Ghana's capital Accra, killing at least 50 people."
+    }
+  ],
+  "23": [
+    {
+      "year": 1882,
+      "tag": "SCIENCE",
+      "title": "Mathematician Emmy Noether is born; her theorem connects symmetries in physics with conservation laws."
+    },
+    {
+      "year": 2007,
+      "tag": "SCIENCE",
+      "title": "Mathematician Paul Cohen dies; his work on mathematical logic includes the method of forcing."
+    },
+    {
+      "year": 1965,
+      "tag": "SPACE",
+      "title": "NASA launches Gemini 3, the United States' first two-man space flight."
+    },
+    {
+      "year": 1857,
+      "tag": "TECHNOLOGY",
+      "title": "The first passenger elevator equipped with Elisha Otis's safety device is demonstrated, helping make tall buildings practical."
+    }
+  ],
+  "24": [
+    {
+      "year": 1882,
+      "tag": "DISCOVERY",
+      "title": "Robert Koch announces the discovery of Mycobacterium tuberculosis, the bacterium responsible for tuberculosis."
+    },
+    {
+      "year": 1809,
+      "tag": "SCIENCE",
+      "title": "Mathematician Joseph Liouville is born; he proves the existence of transcendental numbers and makes major contributions to analysis."
+    },
+    {
+      "year": 1992,
+      "tag": "SPACE",
+      "title": "Space Shuttle Atlantis launches on STS-45."
+    },
+    {
+      "year": 1835,
+      "tag": "SCIENCE",
+      "title": "Physicist Josef Stefan is born; he formulates the law describing thermal radiation emitted by a hot body."
+    }
+  ],
+  "25": [
+    {
+      "year": 1655,
+      "tag": "SPACE",
+      "title": "Dutch astronomer Christiaan Huygens discovers Titan, Saturn's largest moon, using a telescope of his own design."
+    },
+    {
+      "year": 1818,
+      "tag": "SCIENCE",
+      "title": "Mathematician and surveyor Caspar Wessel dies; he was the first to describe complex numbers geometrically in a plane."
+    },
+    {
+      "year": 1995,
+      "tag": "TECHNOLOGY",
+      "title": "WikiWikiWeb, the world's first wiki, and part of the Portland Pattern Repository."
+    },
+    {
+      "year": 2006,
+      "tag": "POLITICS",
+      "title": "Protesters demanding a new election in Belarus, following the rigged 2006 Belarusian presidential election."
+    }
+  ],
+  "26": [
+    {
+      "year": 1839,
+      "tag": "SPORTS",
+      "title": "The first Henley Royal Regatta is held."
+    },
+    {
+      "year": 1913,
+      "tag": "SCIENCE",
+      "title": "Hungarian mathematician Paul Erdős is born; he becomes one of the most prolific mathematical authors in history."
+    },
+    {
+      "year": 1938,
+      "tag": "SCIENCE",
+      "title": "Physicist Anthony Leggett is born; his work on superfluidity later earns him a share of the Nobel Prize in Physics."
+    },
+    {
+      "year": 1953,
+      "tag": "SCIENCE",
+      "title": "Jonas Salk announces the successful results of his polio vaccine, a milestone in the fight against the disease."
+    }
+  ],
+  "27": [
+    {
+      "year": 1857,
+      "tag": "SCIENCE",
+      "title": "Statistician Karl Pearson is born; he establishes influential methods in mathematical statistics, including the correlation coefficient."
+    },
+    {
+      "year": 1923,
+      "tag": "SCIENCE",
+      "title": "Physicist and chemist James Dewar dies; he invented the vacuum flask and was the first to liquefy hydrogen."
+    },
+    {
+      "year": 1845,
+      "tag": "SCIENCE",
+      "title": "Physicist Wilhelm Röntgen is born; he later discovers X-rays, transforming medical imaging."
+    },
+    {
+      "year": 2000,
+      "tag": "INCIDENT",
+      "title": "A Phillips Petroleum plant explosion in Pasadena, Texas kills one person and injures 71 others."
+    }
+  ],
+  "28": [
+    {
+      "year": 1802,
+      "tag": "SPACE",
+      "title": "Astronomer Heinrich Wilhelm Olbers discovers Pallas, the second asteroid ever identified."
+    },
+    {
+      "year": 1920,
+      "tag": "NATURE",
+      "title": "Palm Sunday tornado outbreak of 1920 affects the Great Lakes region and Deep South states."
+    },
+    {
+      "year": 1928,
+      "tag": "SCIENCE",
+      "title": "Mathematician Alexander Grothendieck is born; his work profoundly reshapes modern algebraic geometry."
+    },
+    {
+      "year": 2001,
+      "tag": "AVIATION",
+      "title": "Athens International Airport Eleftherios Venizelos begins operation."
+    }
+  ],
+  "29": [
+    {
+      "year": 1549,
+      "tag": "CULTURE",
+      "title": "The city of Salvador, Bahia, the first capital of Brazil, is founded."
+    },
+    {
+      "year": 1941,
+      "tag": "POLITICS",
+      "title": "The North American Regional Broadcasting Agreement goes into effect at 03:00 local time."
+    },
+    {
+      "year": 1974,
+      "tag": "SPACE",
+      "title": "NASA's Mariner 10 becomes the first space probe to fly by Mercury."
+    },
+    {
+      "year": 2014,
+      "tag": "CULTURE",
+      "title": "The first same-sex marriages in England and Wales are performed."
+    }
+  ],
+  "30": [
+    {
+      "year": 1892,
+      "tag": "SCIENCE",
+      "title": "Mathematician Stefan Banach is born; he becomes a founder of modern functional analysis."
+    },
+    {
+      "year": 1811,
+      "tag": "SCIENCE",
+      "title": "Chemist Robert Bunsen is born; with Gustav Kirchhoff he develops spectral analysis and discovers caesium and rubidium."
+    },
+    {
+      "year": 1842,
+      "tag": "SCIENCE",
+      "title": "Ether is used as a general anaesthetic during surgery by American physician Crawford Long, a milestone in modern medicine."
+    },
+    {
+      "year": 2017,
+      "tag": "SPACE",
+      "title": "SpaceX conducts the world's first reflight of an orbital class rocket."
+    }
+  ],
+  "31": [
+    {
+      "year": 1889,
+      "tag": "GEOGRAPHY",
+      "title": "The Eiffel Tower is officially opened."
+    },
+    {
+      "year": 1906,
+      "tag": "SCIENCE",
+      "title": "Japanese physicist Shin'ichirō Tomonaga is born; his work on quantum electrodynamics earns him a share of the 1965 Nobel Prize."
+    },
+    {
+      "year": 1966,
+      "tag": "SPACE",
+      "title": "The Soviet Union launches Luna 10 which later becomes the first space probe to enter orbit around the Moon."
+    },
+    {
+      "year": 2005,
+      "tag": "SPACE",
+      "title": "The dwarf planet Makemake is discovered by a team led by astronomer Michael E. Brown at the Palomar Observatory."
+    }
+  ],
+  "01": [
+    {
+      "year": 1872,
+      "tag": "NATURE",
+      "title": "Yellowstone National Park is established as the world's first national park."
+    },
+    {
+      "year": 1862,
+      "tag": "SCIENCE",
+      "title": "English mathematician and physicist Peter Barlow dies; he is known for mathematical tables, optical work and an early electric motor."
+    },
+    {
+      "year": 1998,
+      "tag": "CULTURE",
+      "title": "Titanic becomes the first film to gross over $1 billion worldwide."
+    },
+    {
+      "year": 2002,
+      "tag": "SPACE",
+      "title": "Space Shuttle Columbia is launched on STS-109 to service the Hubble Space Telescope."
+    }
+  ],
+  "02": [
+    {
+      "year": 1962,
+      "tag": "SCIENCE",
+      "title": "Belgian mathematician Charles-Jean de La Vallée Poussin dies; he independently proved the prime number theorem."
+    },
+    {
+      "year": 1995,
+      "tag": "SCIENCE",
+      "title": "Physicists at Fermilab announce the discovery of the top quark, the heaviest known elementary particle."
+    },
+    {
+      "year": 1978,
+      "tag": "SPACE",
+      "title": "Czech Vladimír Remek becomes the first non-Soviet or non-American to go into space."
+    },
+    {
+      "year": 2006,
+      "tag": "INCIDENT",
+      "title": "In Monterrey, Mexico, a man identified as Diego Santoy Riveroll commits a double murder against two children."
+    }
+  ],
+  "03": [
+    {
+      "year": 1891,
+      "tag": "NATURE",
+      "title": "Shoshone National Forest is established as the first national forest in the US and world."
+    },
+    {
+      "year": 1879,
+      "tag": "SCIENCE",
+      "title": "Mathematician William Kingdon Clifford dies; his work on geometric algebra later becomes known as Clifford algebra."
+    },
+    {
+      "year": 1969,
+      "tag": "SPACE",
+      "title": "Apollo program: NASA launches Apollo 9 to test the lunar module."
+    },
+    {
+      "year": 2005,
+      "tag": "TECHNOLOGY",
+      "title": "Steve Fossett becomes the first person to fly an airplane non-stop around the world solo without refueling."
+    }
+  ],
+  "04": [
+    {
+      "year": 1904,
+      "tag": "SCIENCE",
+      "title": "Physicist George Gamow is born; he makes major contributions to quantum theory and the development of the Big Bang model."
+    },
+    {
+      "year": 1979,
+      "tag": "SPACE",
+      "title": "NASA's Voyager 1 reveals Jupiter's faint ring system, the third planetary ring system discovered in the Solar System."
+    },
+    {
+      "year": 1994,
+      "tag": "SPACE",
+      "title": "Space Shuttle program: The Space Shuttle Columbia is launched on STS-62."
+    },
+    {
+      "year": 2020,
+      "tag": "NATURE",
+      "title": "Nik Wallenda becomes the first person to walk over the Masaya Volcano in Nicaragua."
+    }
+  ],
+  "05": [
+    {
+      "year": 1827,
+      "tag": "SCIENCE",
+      "title": "French mathematician Pierre-Simon Laplace dies; his work shaped celestial mechanics and probability theory."
+    },
+    {
+      "year": 1512,
+      "tag": "GEOGRAPHY",
+      "title": "Cartographer Gerardus Mercator is born; his world map projection later becomes widely used for navigation."
+    },
+    {
+      "year": 1991,
+      "tag": "AVIATION",
+      "title": "Aeropostal Alas de Venezuela Flight 109 crashes in Venezuela, killing 45."
+    },
+    {
+      "year": 2021,
+      "tag": "CULTURE",
+      "title": "Pope Francis begins a historic visit to Iraq amidst the COVID-19 pandemic."
+    }
+  ],
+  "06": [
+    {
+      "year": 1787,
+      "tag": "SCIENCE",
+      "title": "German physicist and optician Joseph von Fraunhofer is born; he mapped dark lines in the Sun's spectrum."
+    },
+    {
+      "year": 1939,
+      "tag": "SCIENCE",
+      "title": "Mathematician Ferdinand von Lindemann dies; he proved that pi is transcendental, showing that squaring the circle is impossible."
+    },
+    {
+      "year": 1957,
+      "tag": "POLITICS",
+      "title": "Ghana becomes the first Sub-Saharan country to gain independence from the British."
+    },
+    {
+      "year": 2018,
+      "tag": "ECONOMY",
+      "title": "Forbes names Jeff Bezos as the world's richest person, for the first time, at $112 billion net worth."
+    }
+  ],
+  "07": [
+    {
+      "year": 1876,
+      "tag": "TECHNOLOGY",
+      "title": "Alexander Graham Bell is granted a patent for an invention he calls the \"telephone\"."
+    },
+    {
+      "year": 1792,
+      "tag": "SCIENCE",
+      "title": "Astronomer John Herschel is born; he catalogued thousands of double stars and nebulae and pioneered astronomical photography."
+    },
+    {
+      "year": 1997,
+      "tag": "SCIENCE",
+      "title": "Physicist Edward Purcell dies; his discovery of nuclear magnetic resonance helped transform physics and medical imaging."
+    },
+    {
+      "year": 2024,
+      "tag": "POLITICS",
+      "title": "Sweden officially joins NATO, becoming its 32nd member."
+    }
+  ],
+  "08": [
+    {
+      "year": 1923,
+      "tag": "SCIENCE",
+      "title": "Dutch physicist Johannes Diderik van der Waals dies; his equation of state for gases and liquids earned a Nobel Prize."
+    },
+    {
+      "year": 1910,
+      "tag": "AVIATION",
+      "title": "French aviatrix Raymonde de Laroche becomes the first woman to receive a pilot's license."
+    },
+    {
+      "year": 1950,
+      "tag": "TECHNOLOGY",
+      "title": "The iconic Volkswagen Type 2 \"Bus\" begins production."
+    },
+    {
+      "year": 2001,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery launches on STS-102, carrying the Expedition 2 crew to the International Space Station."
+    }
+  ],
+  "09": [
+    {
+      "year": 1851,
+      "tag": "SCIENCE",
+      "title": "Physicist Hans Christian Ørsted dies; he discovered that an electric current can deflect a compass needle, linking electricity and magnetism."
+    },
+    {
+      "year": 1908,
+      "tag": "SPORTS",
+      "title": "Inter Milan is founded on Football Club Internazionale, following a schism from A.C. Milan."
+    },
+    {
+      "year": 1923,
+      "tag": "SCIENCE",
+      "title": "Physicist Walter Kohn is born; he later develops density functional theory and shares the Nobel Prize in Chemistry."
+    },
+    {
+      "year": 2011,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery makes its final landing after 39 flights."
+    }
+  ]
+}

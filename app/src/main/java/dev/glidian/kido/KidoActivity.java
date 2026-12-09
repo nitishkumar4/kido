@@ -1096,6 +1096,10 @@ public class KidoActivity extends Activity {
     }
 
     private void buildCalendar() {
+        long creationStartedAt = SystemClock.elapsedRealtime();
+        android.util.Log.d("KidoCalendar", "Calendar view creation START at +"
+                + (creationStartedAt - startupStartedAt) + "ms");
+
         int anchorId = calendarAnchor != null ? calendarAnchor.getId() : View.generateViewId();
         if (calendarAnchor != null) board.removeView(calendarAnchor);
         calendarAnchor = null;
@@ -1118,6 +1122,10 @@ public class KidoActivity extends Activity {
         });
         linkEdges();
         traceStartup("calendar view built on first visit");
+        long creationFinishedAt = SystemClock.elapsedRealtime();
+        android.util.Log.d("KidoCalendar", "Calendar view creation END at +"
+                + (creationFinishedAt - startupStartedAt) + "ms; duration="
+                + (creationFinishedAt - creationStartedAt) + "ms");
     }
 
     private void buildTimeline() {
