@@ -74,7 +74,6 @@ final class CalendarView extends FrameLayout {
 		buildMonth(context);
 		buildEvents(context);
 		buildFooter(context);
-		requestInitialFocus();
 		android.util.Log.d("KidoCalendar", "Calendar UI construction duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
 	}
