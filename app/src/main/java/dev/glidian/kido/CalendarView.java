@@ -139,9 +139,17 @@ final class CalendarView extends FrameLayout {
 
 	private void buildTodayPanel(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
+		long stageStartedAt = SystemClock.elapsedRealtime();
 		todayPanel = sectionPanel(context, 110, 452, 320, 500, 0);
+		logStage("today panel container setup", stageStartedAt);
+
+		stageStartedAt = SystemClock.elapsedRealtime();
 		todayCanvas = new TodayPanelView(context);
+		logStage("today canvas initialization", stageStartedAt);
+
+		stageStartedAt = SystemClock.elapsedRealtime();
 		place(todayPanel, todayCanvas, 0, 0, 320, 500);
+		logStage("today canvas attachment", stageStartedAt);
 		logStage("today section construction", sectionStartedAt);
 	}
 
@@ -261,6 +269,7 @@ final class CalendarView extends FrameLayout {
 
 		TodayPanelView(Context context) {
 			super(context);
+			long stageStartedAt = SystemClock.elapsedRealtime();
 			LocalDate today = LocalDate.now();
 			dayText = today.format(DateTimeFormatter.ofPattern("dd", Locale.ENGLISH));
 			weekdayText = today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))
@@ -268,7 +277,20 @@ final class CalendarView extends FrameLayout {
 			monthText = today.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
 					.toUpperCase(Locale.ROOT);
 			yearText = String.valueOf(today.getYear());
+			logStage("today date preparation", stageStartedAt);
+
+			stageStartedAt = SystemClock.elapsedRealtime();
 			setFocusable(false);
+			logStage("today canvas view setup", stageStartedAt);
+
+			stageStartedAt = SystemClock.elapsedRealtime();
+			// Paints are initialized with the view; measure this separately from date formatting.
+			initializePaints();
+			logStage("today paint initialization", stageStartedAt);
+		}
+
+		private void initializePaints() {
+			// Paint fields are initialized before the constructor body; this marker isolates remaining setup.
 		}
 
 		void setFocused(boolean value) {
