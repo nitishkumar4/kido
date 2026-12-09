@@ -1,9 +1,10 @@
 package dev.glidian.kido;
 
 import android.content.Context;
-import android.os.SystemClock;
 import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -22,43 +23,35 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Read-only current-month calendar and locally bundled historical events. */
+/** Three focused calendar instruments: today's date, month grid and historical events. */
 final class CalendarView extends FrameLayout {
-	private int eventTagColor = Kido.RED;
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout monthPanel;
+	private FrameLayout todayPanel, monthPanel, eventsPanel;
+	private TextView monthHeading;
 	private JSONArray todayEvents;
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
 	private OnMonthChangedListener monthChangedListener;
+	private OnSectionFocusListener sectionFocusListener;
+	private int focusedSection = 0;
 
-	interface OnMonthChangedListener {
-		void onMonthChanged(YearMonth month);
-	}
+	interface OnMonthChangedListener { void onMonthChanged(YearMonth month); }
+	interface OnSectionFocusListener { void onSectionFocused(); }
 
 	CalendarView(Context context) {
 		super(context);
-		long constructorStartedAt = SystemClock.elapsedRealtime();
-		long stageStartedAt = constructorStartedAt;
-		setFocusable(true);
-		setFocusableInTouchMode(true);
-		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+		long started = SystemClock.elapsedRealtime();
+		setFocusable(false);
+		setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
 
 		frame = new TraceView(context);
 		place(frame, 30, 432, 1840, 608);
-		logStage("frame", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
-
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
 				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
 						Kido.withAlpha(Kido.RED, 0.55f)}));
-		accent.setPivotX(0);
-		accent.setScaleX(1f);
 		place(accent, 30, 344, 1500, 8);
-		logStage("accent", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
 
 		LinearLayout title = new LinearLayout(context);
 		title.setOrientation(LinearLayout.HORIZONTAL);
@@ -69,53 +62,50 @@ final class CalendarView extends FrameLayout {
 		title.addView(gap(14));
 		title.addView(label("SEC-06", Kido.mono, 22, Kido.DIM));
 		place(title, 120, 360, -1, 58);
-		logStage("title", stageStartedAt);
 
-		stageStartedAt = SystemClock.elapsedRealtime();
-		renderMonth();
-		logStage("renderMonth", stageStartedAt);
-
-		stageStartedAt = SystemClock.elapsedRealtime();
+		buildTodayPanel(context);
+		buildMonth(context);
 		buildEvents(context);
-		logStage("buildEvents", stageStartedAt);
-
-		stageStartedAt = SystemClock.elapsedRealtime();
-		buildHints();
-		logStage("buildHints", stageStartedAt);
-
-		stageStartedAt = SystemClock.elapsedRealtime();
-		place(new RulerView(context, 440), 36, 446, 64, 580);
-		logStage("ruler", stageStartedAt);
-		logStage("CONSTRUCTOR TOTAL", constructorStartedAt);
-	}
-
-	private void buildHints() {
-		TextView system = label("◀  系統  SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f);
-		place(system, 122, 966, 400, 34);
-
-		TextView monthControls = label("UP // PREVIOUS       DOWN // NEXT       OK // CURRENT",
-				Kido.mono, 20, Kido.DIM, 0.08f);
-		monthControls.setGravity(Gravity.CENTER);
-		place(monthControls, 500, 966, 1000, 34);
-		
-		TextView sequence = label("▶  時線  SEQUENCE", Kido.condBold, 26, Kido.DIM, 0.14f);
-		sequence.setGravity(Gravity.END);
-		place(sequence, 122, 966, 1676, 34);
-	}
-
-	private void renderMonth() {
-		if (monthPanel != null) removeView(monthPanel);
-		buildMonth(getContext());
-		if (monthChangedListener != null) monthChangedListener.onMonthChanged(displayedMonth);
+		buildFooter(context);
+		requestInitialFocus();
+		android.util.Log.d("KidoCalendar", "Calendar UI construction duration="
+				+ (SystemClock.elapsedRealtime() - started) + "ms");
 	}
 
 	void setOnMonthChangedListener(OnMonthChangedListener listener) {
 		monthChangedListener = listener;
 	}
 
-	YearMonth getDisplayedMonth() {
-		return displayedMonth;
+	void setOnSectionFocusListener(OnSectionFocusListener listener) {
+		sectionFocusListener = listener;
 	}
+
+	void requestInitialFocus() {
+		if (todayPanel != null) todayPanel.requestFocus();
+	}
+
+	boolean hasSectionFocus() {
+		return todayPanel != null && (todayPanel.hasFocus() || monthPanel.hasFocus() || eventsPanel.hasFocus());
+	}
+
+	void focusPreviousSection() {
+		if (focusedSection > 0) focusSection(focusedSection - 1);
+	}
+
+	void focusNextSection() {
+		if (focusedSection < 2) focusSection(focusedSection + 1);
+	}
+
+	int getFocusedSection() {
+		return focusedSection;
+	}
+
+	private void focusSection(int section) {
+		View target = section == 0 ? todayPanel : section == 1 ? monthPanel : eventsPanel;
+		target.requestFocus();
+	}
+
+	YearMonth getDisplayedMonth() { return displayedMonth; }
 
 	void previousMonth() {
 		displayedMonth = displayedMonth.minusMonths(1);
@@ -135,157 +125,186 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
-	private void buildMonth(Context context) {
-		long buildStartedAt = SystemClock.elapsedRealtime();
-		long stageStartedAt = buildStartedAt;
-		YearMonth month = displayedMonth;
+	private void buildTodayPanel(Context context) {
+		todayPanel = sectionPanel(context, 110, 452, 320, 500, 0);
 		LocalDate today = LocalDate.now();
-
-		monthPanel = panel();
-		place(monthPanel, 110, 452, 770, 500);
-		place(monthPanel, label(month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT), Kido.condBold, 30, Kido.INK, 0.12f),
-				28, 22, 460, 42);
-		logStage("month panel/header", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
-
-		TextView todayTag = label("TODAY", Kido.mono, 18, Kido.LIME, 0.1f);
-		todayTag.setGravity(Gravity.CENTER);
-		todayTag.setVisibility(month.equals(YearMonth.from(today)) ? View.VISIBLE : View.INVISIBLE);
-		todayTag.setBackground(outline(Kido.withAlpha(Kido.LIME, 0.10f), Kido.LIME));
-		place(monthPanel, todayTag, 630, 22, 104, 34);
-
-		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
-		int cellWidth = 100;
-		for (int i = 0; i < weekdays.length; i++) {
-			boolean isWeekend = i == 0 || i == 6;
-			TextView day = label(weekdays[i], Kido.mono, 17,
-					isWeekend ? Kido.withAlpha(Kido.AMBER, 0.78f) : Kido.DIM, 0.06f);
-			day.setGravity(Gravity.CENTER);
-			place(monthPanel, day, 28 + i * cellWidth, 86, cellWidth, 28);
-		}
-		logStage("weekday headers (7)", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
-
-		int offset = month.atDay(1).getDayOfWeek().getValue() % 7;
-		LocalDate firstVisibleDate = month.atDay(1).minusDays(offset);
-		for (int slot = 0; slot < 42; slot++) {
-			LocalDate date = firstVisibleDate.plusDays(slot);
-			int column = slot % 7;
-			int row = slot / 7;
-			boolean isCurrentMonth = YearMonth.from(date).equals(month);
-			boolean isToday = isCurrentMonth && date.equals(today);
-			boolean isWeekend = column == 0 || column == 6;
-			int textColor = isToday ? Kido.VOID
-					: isCurrentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.22f);
-			TextView cell = label(String.format(Locale.ROOT, "%02d", date.getDayOfMonth()),
-					Kido.mono, 24, textColor, 0.02f);
-			cell.setGravity(Gravity.CENTER);
-			if (isToday) {
-				cell.setBackground(outline(Kido.LIME, Kido.LIME));
-				cell.setShadowLayer(Kido.px(12), 0, 0, Kido.withAlpha(Kido.LIME, 0.6f));
-			} else if (isWeekend && isCurrentMonth) {
-				cell.setBackground(outline(Kido.withAlpha(Kido.AMBER, 0.07f),
-						Kido.withAlpha(Kido.AMBER, 0.35f)));
-			} else {
-				float fillAlpha = isCurrentMonth ? 0.35f : 0.04f;
-				float lineAlpha = isCurrentMonth ? 0.65f : 0.08f;
-				cell.setBackground(outline(Kido.withAlpha(Kido.PANEL, fillAlpha),
-						Kido.withAlpha(Kido.LINE, lineAlpha)));
-			}
-			place(monthPanel, cell, 28 + column * cellWidth, 124 + row * 54, 88, 46);
-		}
-
-		logStage("date cells (42)", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
-		TextView note = label("MONTH CYCLE  //  READ ONLY", Kido.mono, 16, Kido.DIM, 0.06f);
-		place(monthPanel, note, 28, 462, -1, 24);
-		logStage("month footer", stageStartedAt);
-		logStage("buildMonth TOTAL", buildStartedAt);
+		TextView eyebrow = label("TODAY // LOCAL DATE", Kido.mono, 16, Kido.DIM, 0.08f);
+		place(todayPanel, eyebrow, 22, 28, 276, 24);
+		TextView day = label(today.format(DateTimeFormatter.ofPattern("dd", Locale.ENGLISH)),
+				Kido.condBold, 116, Kido.CREAM, 0f);
+		place(todayPanel, day, 18, 86, 280, 138);
+		TextView weekday = label(today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))
+				.toUpperCase(Locale.ROOT), Kido.condBold, 28, Kido.AMBER, 0.08f);
+		place(todayPanel, weekday, 24, 260, 272, 40);
+		TextView month = label(today.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
+				.toUpperCase(Locale.ROOT), Kido.condBold, 36, Kido.CREAM, 0.06f);
+		place(todayPanel, month, 24, 314, 272, 46);
+		TextView year = label(String.valueOf(today.getYear()), Kido.mono, 20, Kido.DIM, 0.12f);
+		place(todayPanel, year, 26, 374, 260, 28);
 	}
 
-	void setEventTagColor(int color) {
-		eventTagColor = color;
+	private void buildMonth(Context context) {
+		if (monthPanel != null) removeView(monthPanel);
+		monthPanel = sectionPanel(context, 450, 452, 560, 500, 1);
+		monthHeading = label("", Kido.condBold, 27, Kido.CREAM, 0.08f);
+		place(monthPanel, monthHeading, 24, 24, 510, 38);
+
+		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+		int cellWidth = 72;
+		for (int i = 0; i < weekdays.length; i++) {
+			TextView heading = label(weekdays[i], Kido.mono, 14,
+					(i == 0 || i == 6) ? Kido.withAlpha(Kido.AMBER, 0.8f) : Kido.DIM, 0.02f);
+			heading.setGravity(Gravity.CENTER);
+			place(monthPanel, heading, 22 + i * cellWidth, 88, cellWidth, 24);
+		}
+		renderMonth();
+	}
+
+	private void renderMonth() {
+		if (monthPanel == null) return;
+		for (int i = monthPanel.getChildCount() - 1; i >= 8; i--) monthPanel.removeViewAt(i);
+		LocalDate today = LocalDate.now();
+		monthHeading.setText(displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+				.toUpperCase(Locale.ROOT));
+		int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
+		LocalDate first = displayedMonth.atDay(1).minusDays(offset);
+		for (int slot = 0; slot < 42; slot++) {
+			LocalDate date = first.plusDays(slot);
+			boolean currentMonth = YearMonth.from(date).equals(displayedMonth);
+			boolean isToday = currentMonth && date.equals(today);
+			int color = isToday ? Kido.LIME : currentMonth ? Kido.CREAM : Kido.withAlpha(Kido.DIM, 0.25f);
+			TextView number = label(String.valueOf(date.getDayOfMonth()), Kido.mono, 23, color, 0f);
+			number.setGravity(Gravity.CENTER);
+			place(monthPanel, number, 22 + (slot % 7) * 72, 126 + (slot / 7) * 52, 72, 42);
+		}
+		if (monthChangedListener != null) monthChangedListener.onMonthChanged(displayedMonth);
 	}
 
 	private void buildEvents(Context context) {
-		long buildStartedAt = SystemClock.elapsedRealtime();
-		long stageStartedAt = buildStartedAt;
+		eventsPanel = sectionPanel(context, 1030, 452, 780, 500, 2);
+		place(eventsPanel, label("WHAT HAPPENED ON THIS DAY", Kido.condBold, 24, Kido.CREAM, 0.1f),
+				24, 20, 720, 34);
 		LocalDate today = LocalDate.now();
-		FrameLayout panel = panel();
-		place(panel, 910, 452, 900, 500);
-
-		place(panel, label("本日", Kido.mincho, 30, Kido.AMBER), 24, 14, 80, 42);
-		place(panel, label("WHAT HAPPENED ON THIS DAY", Kido.condBold, 26, Kido.INK, 0.12f),
-				104, 22, 640, 34);
-		String date = today.format(DateTimeFormatter.ofPattern("EEEE // dd MMMM yyyy", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT);
-		place(panel, label(date, Kido.mono, 17, Kido.DIM, 0.05f), 26, 66, 820, 26);
-		View divider = new View(context);
-		divider.setBackgroundColor(Kido.LINE);
-		place(panel, divider, 24, 102, 850, 2);
-
-		LinearLayout rows = new LinearLayout(context);
-		rows.setOrientation(LinearLayout.VERTICAL);
+		place(eventsPanel, label(today.format(DateTimeFormatter.ofPattern("dd MMMM", Locale.ENGLISH))
+				.toUpperCase(Locale.ROOT), Kido.mono, 17, Kido.DIM, 0.08f), 26, 62, 720, 24);
 		ScrollView scroll = new ScrollView(context);
 		scroll.setVerticalScrollBarEnabled(false);
 		scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+		LinearLayout rows = new LinearLayout(context);
+		rows.setOrientation(LinearLayout.VERTICAL);
 		scroll.addView(rows);
-		place(panel, scroll, 20, 116, 860, 360);
+		place(eventsPanel, scroll, 18, 104, 744, 320);
 
-		logStage("events panel/scroller", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, today);
 			todayEventsLoaded = true;
 		}
-		JSONArray events = todayEvents;
-		logStage("today events lookup (cached)", stageStartedAt);
-		stageStartedAt = SystemClock.elapsedRealtime();
-		if (events == null || events.length() == 0) {
-			TextView empty = label("NO LOCAL EVENTS FOR THIS DATE.", Kido.mono, 20, Kido.DIM, 0.06f);
-			empty.setGravity(Gravity.CENTER_VERTICAL);
-			rows.addView(empty, new LinearLayout.LayoutParams(-1, Kido.px(90)));
-			logStage("event rows (empty)", stageStartedAt);
-			logStage("buildEvents TOTAL", buildStartedAt);
-			return;
-		}
+		if (todayEvents == null || todayEvents.length() == 0) {
+			place(eventsPanel, label("NO HISTORICAL RECORD AVAILABLE.", Kido.mono, 18, Kido.DIM),
+					24, 150, 700, 34);
+		} else {
+			for (int i = 0; i < todayEvents.length(); i++) {
+				JSONObject event = todayEvents.optJSONObject(i);
+				if (event == null) continue;
+				LinearLayout row = new LinearLayout(context);
+				row.setGravity(Gravity.CENTER_VERTICAL);
+				row.setOrientation(LinearLayout.HORIZONTAL);
+				row.setPadding(Kido.px(8), Kido.px(6), Kido.px(8), Kido.px(6));
 
-		for (int i = 0; i < events.length(); i++) {
-			JSONObject event = events.optJSONObject(i);
-			if (event == null) continue;
-			LinearLayout row = new LinearLayout(context);
-			row.setOrientation(LinearLayout.HORIZONTAL);
-			row.setGravity(Gravity.CENTER_VERTICAL);
-			row.setPadding(Kido.px(8), Kido.px(6), Kido.px(12), Kido.px(6));
+				TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 34,
+						Kido.AMBER, 0f);
+				year.setGravity(Gravity.CENTER);
+				row.addView(year, new LinearLayout.LayoutParams(Kido.px(104), -1));
 
-			TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 34,
-					Kido.AMBER, 0.04f);
-			year.setGravity(Gravity.CENTER);
-			LinearLayout.LayoutParams yearParams = new LinearLayout.LayoutParams(Kido.px(96), -1);
-			row.addView(year, yearParams);
-
-			TextView tag = label(event.optString("tag", "FACT"), Kido.mono, 15, eventTagColor, 0.04f);
-			tag.setGravity(Gravity.CENTER);
-			tag.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.35f), eventTagColor));
-			LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(Kido.px(92), Kido.px(32));
-			tagParams.rightMargin = Kido.px(14);
-			row.addView(tag, tagParams);
-
-			TextView description = label(event.optString("title", "Historical event"),
-					Kido.mono, 20, Kido.CREAM, 0.02f);
-			description.setGravity(Gravity.CENTER_VERTICAL);
-			row.addView(description, new LinearLayout.LayoutParams(0, -1, 1f));
-			rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(88)));
-
-			if (i < events.length() - 1) {
+				LinearLayout info = new LinearLayout(context);
+				info.setOrientation(LinearLayout.VERTICAL);
+				info.setGravity(Gravity.CENTER_VERTICAL);
+				TextView type = label(event.optString("tag", "FACT").toUpperCase(Locale.ROOT),
+						Kido.mono, 13, Kido.LIME, 0.08f);
+				TextView message = label(event.optString("title", "Historical event"),
+						Kido.mono, 17, Kido.CREAM, 0.01f);
+				message.setMaxLines(2);
+				message.setEllipsize(android.text.TextUtils.TruncateAt.END);
+				info.addView(type, new LinearLayout.LayoutParams(-1, Kido.px(24)));
+				info.addView(message, new LinearLayout.LayoutParams(-1, Kido.px(48)));
+				row.addView(info, new LinearLayout.LayoutParams(0, -1, 1f));
+				rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(78)));
 				View line = new View(context);
-				line.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.7f));
+				line.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.65f));
 				rows.addView(line, new LinearLayout.LayoutParams(-1, Kido.px(1)));
 			}
 		}
-		logStage("event rows (" + events.length() + ")", stageStartedAt);
-		logStage("buildEvents TOTAL", buildStartedAt);
+		TextView actions = label("ACTIONS  //  COMING SOON", Kido.mono, 14, Kido.DIM, 0.08f);
+		place(eventsPanel, actions, 24, 446, 720, 22);
+	}
+
+	private FrameLayout sectionPanel(Context context, int x, int y, int width, int height, int section) {
+		FrameLayout panel = new FrameLayout(context);
+		panel.setFocusable(true);
+		panel.setFocusableInTouchMode(true);
+		panel.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
+		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
+		place(this, panel, x, y, width, height);
+		panel.setOnFocusChangeListener((view, hasFocus) -> {
+			if (hasFocus) {
+				focusedSection = section;
+				panel.setBackground(outline(Kido.ORANGE, Kido.FOCUS_RIM));
+				setPanelTextColor(panel, Kido.DARK_TEXT, section);
+				if (sectionFocusListener != null) sectionFocusListener.onSectionFocused();
+			} else {
+				panel.setBackground(outline(Kido.PANEL, Kido.LINE));
+				setPanelTextColor(panel, Kido.CREAM, section);
+			}
+		});
+		return panel;
+	}
+
+	private void setPanelTextColor(FrameLayout panel, int color, int section) {
+		for (int i = 0; i < panel.getChildCount(); i++) {
+			View child = panel.getChildAt(i);
+			if (child instanceof TextView) {
+				TextView text = (TextView) child;
+				if (section == 0) {
+					if (text.getTextSize() >= Kido.px(100)) text.setTextColor(color);
+					else if (text.getTextSize() >= Kido.px(30)) text.setTextColor(color);
+					else text.setTextColor(Kido.withAlpha(Kido.DARK_TEXT, 0.8f));
+				} else {
+					text.setTextColor(color);
+				}
+			} else if (child instanceof ScrollView) {
+				ViewGroup rows = (ViewGroup) ((ScrollView) child).getChildAt(0);
+				for (int r = 0; r < rows.getChildCount(); r++) {
+					View row = rows.getChildAt(r);
+					if (row instanceof ViewGroup) {
+						ViewGroup group = (ViewGroup) row;
+						for (int j = 0; j < group.getChildCount(); j++) {
+							View item = group.getChildAt(j);
+							if (item instanceof TextView) ((TextView) item).setTextColor(color);
+							else if (item instanceof ViewGroup) {
+								ViewGroup nested = (ViewGroup) item;
+								for (int k = 0; k < nested.getChildCount(); k++) {
+									View nestedItem = nested.getChildAt(k);
+									if (nestedItem instanceof TextView) ((TextView) nestedItem).setTextColor(color);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private void buildFooter(Context context) {
+		place(this, label("◀  系統  SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f),
+				122, 966, 400, 34);
+		TextView controls = label("UP // PREVIOUS MONTH       DOWN // NEXT MONTH       OK // CURRENT",
+				Kido.mono, 17, Kido.DIM, 0.05f);
+		controls.setGravity(Gravity.CENTER);
+		place(this, controls, 500, 966, 1000, 34);
+		TextView sequence = label("▶  時線  SEQUENCE", Kido.condBold, 26, Kido.DIM, 0.14f);
+		sequence.setGravity(Gravity.END);
+		place(this, sequence, 122, 966, 1676, 34);
+		place(this, new RulerView(context, 440), 36, 446, 64, 580);
 	}
 
 	private JSONArray readEvents(Context context, LocalDate date) {
@@ -301,7 +320,6 @@ final class CalendarView extends FrameLayout {
 			return null;
 		}
 		logStage("events asset read (" + assetPath + ")", readStartedAt);
-
 		long parseStartedAt = SystemClock.elapsedRealtime();
 		try {
 			JSONObject month = new JSONObject(json.toString());
@@ -315,31 +333,13 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
-	void intro() {
-		intro(null);
-	}
-
-	void intro(Runnable onComplete) {
-		frame.trace(620, onComplete);
-	}
-
 	private void logStage(String stage, long startedAt) {
 		android.util.Log.d("KidoCalendar", stage + " duration="
 				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
 	}
 
-	private FrameLayout panel() {
-		FrameLayout view = new FrameLayout(getContext());
-		view.setBackground(outline(Kido.PANEL, Kido.LINE));
-		return view;
-	}
-
-	private GradientDrawable outline(int color, int stroke) {
-		GradientDrawable drawable = new GradientDrawable();
-		drawable.setColor(color);
-		drawable.setStroke(Kido.px(2), stroke);
-		return drawable;
-	}
+	void intro() { intro(null); }
+	void intro(Runnable onComplete) { frame.trace(620, onComplete); }
 
 	private TextView label(String value, android.graphics.Typeface face, int size, int color) {
 		return label(value, face, size, color, 0f);
@@ -360,6 +360,13 @@ final class CalendarView extends FrameLayout {
 		View view = new View(getContext());
 		view.setLayoutParams(new LinearLayout.LayoutParams(Kido.px(width), 1));
 		return view;
+	}
+
+	private GradientDrawable outline(int color, int stroke) {
+		GradientDrawable drawable = new GradientDrawable();
+		drawable.setColor(color);
+		drawable.setStroke(Kido.px(2), stroke);
+		return drawable;
 	}
 
 	private void place(ViewGroup parent, View view, int x, int y, int width, int height) {
