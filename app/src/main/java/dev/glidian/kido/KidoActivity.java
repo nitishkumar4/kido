@@ -1164,7 +1164,7 @@ public class KidoActivity extends Activity {
         }
         if (!favViews.isEmpty()) {
             View first = favViews.get(0), last = favViews.get(favViews.size() - 1);
-            first.setNextFocusLeftId(first.getId());
+            first.setNextFocusLeftId(metroId);
             last.setNextFocusRightId(hexViews.isEmpty() ? last.getId() : hexViews.get(0).getId());
         }
         for (HexView h : hexViews) {
@@ -1209,11 +1209,11 @@ public class KidoActivity extends Activity {
             timelineTarget.setNextFocusUpId(last.getId());
             timelineTarget.setNextFocusDownId(calendarId);
             timelineTarget.setNextFocusRightId(timelineId);
-            calendarTarget.setNextFocusUpId(timelineId);
+            calendarTarget.setNextFocusUpId(sysViews.isEmpty() ? timelineId : sysViews.get(sysViews.size() - 1).getId());
             calendarTarget.setNextFocusDownId(calendarId);
             calendarTarget.setNextFocusLeftId(metroId);
             calendarTarget.setNextFocusRightId(calendarId);
-            metroTarget.setNextFocusRightId(first.getId());
+            metroTarget.setNextFocusRightId(favViews.isEmpty() ? first.getId() : favViews.get(0).getId());
         }
     }
 
