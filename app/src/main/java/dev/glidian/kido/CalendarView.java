@@ -11,7 +11,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -23,10 +22,13 @@ import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /** Three focused calendar instruments: today's date, month grid and historical events. */
 final class CalendarView extends FrameLayout {
+	private static final Map<Integer, JSONObject> MONTH_EVENT_CACHE = new HashMap<>();
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout todayPanel, monthPanel, eventsPanel;
@@ -188,59 +190,36 @@ final class CalendarView extends FrameLayout {
 		eventsPanel = sectionPanel(context, 1030, 452, 780, 500, 2);
 		place(eventsPanel, label("WHAT HAPPENED ON THIS DAY", Kido.condBold, 24, Kido.CREAM, 0.1f),
 				24, 20, 720, 34);
-		LocalDate today = LocalDate.now();
-		place(eventsPanel, label(today.format(DateTimeFormatter.ofPattern("dd MMMM", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT), Kido.mono, 17, Kido.DIM, 0.08f), 26, 62, 720, 24);
-		ScrollView scroll = new ScrollView(context);
-		scroll.setVerticalScrollBarEnabled(false);
-		scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-		LinearLayout rows = new LinearLayout(context);
-		rows.setOrientation(LinearLayout.VERTICAL);
-		scroll.addView(rows);
-		place(eventsPanel, scroll, 18, 104, 744, 320);
 
+		LocalDate today = LocalDate.now();
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, today);
 			todayEventsLoaded = true;
 		}
+
 		if (todayEvents == null || todayEvents.length() == 0) {
-			place(eventsPanel, label("NO HISTORICAL RECORD AVAILABLE.", Kido.mono, 18, Kido.DIM),
-					24, 150, 700, 34);
+			place(eventsPanel, label("NO HISTORICAL RECORD AVAILABLE.", Kido.mono, 22, Kido.DIM),
+					28, 190, 700, 80);
 		} else {
 			JSONObject event = todayEvents.optJSONObject(0);
 			if (event != null) {
-				LinearLayout row = new LinearLayout(context);
-				row.setGravity(Gravity.CENTER_VERTICAL);
-				row.setOrientation(LinearLayout.HORIZONTAL);
-				row.setPadding(Kido.px(8), Kido.px(6), Kido.px(8), Kido.px(6));
-
-				TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 34,
+				TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 88,
 						Kido.AMBER, 0f);
-				year.setGravity(Gravity.CENTER);
-				row.addView(year, new LinearLayout.LayoutParams(Kido.px(104), -1));
+				place(eventsPanel, year, 28, 82, 700, 112);
 
-				LinearLayout info = new LinearLayout(context);
-				info.setOrientation(LinearLayout.VERTICAL);
-				info.setGravity(Gravity.CENTER_VERTICAL);
 				TextView type = label(event.optString("tag", "FACT").toUpperCase(Locale.ROOT),
-						Kido.mono, 13, eventTagColor, 0.08f);
+						Kido.mono, 16, eventTagColor, 0.1f);
 				eventTypeLabels.add(type);
+				place(eventsPanel, type, 30, 218, 700, 28);
+
 				TextView message = label(event.optString("title", "Historical event"),
-						Kido.mono, 17, Kido.CREAM, 0.01f);
-				message.setMaxLines(2);
+						Kido.condBold, 30, Kido.CREAM, 0.01f);
+				message.setMaxLines(5);
 				message.setEllipsize(android.text.TextUtils.TruncateAt.END);
-				info.addView(type, new LinearLayout.LayoutParams(-1, Kido.px(24)));
-				info.addView(message, new LinearLayout.LayoutParams(-1, Kido.px(48)));
-				row.addView(info, new LinearLayout.LayoutParams(0, -1, 1f));
-				rows.addView(row, new LinearLayout.LayoutParams(-1, Kido.px(78)));
-				View line = new View(context);
-				line.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.65f));
-				rows.addView(line, new LinearLayout.LayoutParams(-1, Kido.px(1)));
+				place(eventsPanel, message, 28, 266, 704, 190);
 			}
 		}
-		TextView actions = label("ACTIONS  //  COMING SOON", Kido.mono, 14, Kido.DIM, 0.08f);
-		place(eventsPanel, actions, 24, 446, 720, 22);
-		logStage("events section construction (includes data read/parse)", sectionStartedAt);
+		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
 	private FrameLayout sectionPanel(Context context, int x, int y, int width, int height, int section) {
@@ -270,36 +249,14 @@ final class CalendarView extends FrameLayout {
 			View child = panel.getChildAt(i);
 			if (child instanceof TextView) {
 				TextView text = (TextView) child;
-				if (section == 0) {
-					if (text.getTextSize() >= Kido.px(100)) text.setTextColor(color);
-					else if (text.getTextSize() >= Kido.px(30)) text.setTextColor(color);
-					else text.setTextColor(Kido.withAlpha(Kido.DARK_TEXT, 0.8f));
+				if (section == 0 && text.getTextSize() < Kido.px(30)) {
+					text.setTextColor(Kido.withAlpha(Kido.DARK_TEXT, 0.8f));
 				} else {
 					text.setTextColor(color);
-				}
-			} else if (child instanceof ScrollView) {
-				ViewGroup rows = (ViewGroup) ((ScrollView) child).getChildAt(0);
-				for (int r = 0; r < rows.getChildCount(); r++) {
-					View row = rows.getChildAt(r);
-					if (row instanceof ViewGroup) {
-						ViewGroup group = (ViewGroup) row;
-						for (int j = 0; j < group.getChildCount(); j++) {
-							View item = group.getChildAt(j);
-							if (item instanceof TextView) ((TextView) item).setTextColor(color);
-							else if (item instanceof ViewGroup) {
-								ViewGroup nested = (ViewGroup) item;
-								for (int k = 0; k < nested.getChildCount(); k++) {
-									View nestedItem = nested.getChildAt(k);
-									if (nestedItem instanceof TextView) ((TextView) nestedItem).setTextColor(color);
-								}
-							}
-						}
-					}
 				}
 			}
 		}
 	}
-
 
 	private final class CalendarGridView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -352,29 +309,41 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private JSONArray readEvents(Context context, LocalDate date) {
-		String assetPath = "calendar/" + date.getMonthValue() + ".json";
-		StringBuilder json = new StringBuilder();
-		long readStartedAt = SystemClock.elapsedRealtime();
-		try (InputStream input = context.getAssets().open(assetPath);
-				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			String line;
-			while ((line = reader.readLine()) != null) json.append(line);
-		} catch (Exception ignored) {
-			logStage("events asset read (" + assetPath + ")", readStartedAt);
-			return null;
+		int monthNumber = date.getMonthValue();
+		JSONObject month;
+		synchronized (MONTH_EVENT_CACHE) {
+			month = MONTH_EVENT_CACHE.get(monthNumber);
+			if (month == null) {
+				String assetPath = "calendar/" + monthNumber + ".json";
+				StringBuilder json = new StringBuilder();
+				long readStartedAt = SystemClock.elapsedRealtime();
+				try (InputStream input = context.getAssets().open(assetPath);
+						BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
+					String line;
+					while ((line = reader.readLine()) != null) json.append(line);
+				} catch (Exception ignored) {
+					logStage("events asset read (" + assetPath + ")", readStartedAt);
+					return null;
+				}
+				logStage("events asset read (" + assetPath + ")", readStartedAt);
+
+				long parseStartedAt = SystemClock.elapsedRealtime();
+				try {
+					month = new JSONObject(json.toString());
+					MONTH_EVENT_CACHE.put(monthNumber, month);
+				} catch (Exception ignored) {
+					logStage("events JSON parse", parseStartedAt);
+					return null;
+				}
+				logStage("events JSON parse", parseStartedAt);
+			} else {
+				android.util.Log.d("KidoCalendar", "events month cache hit month=" + monthNumber);
+			}
 		}
-		logStage("events asset read (" + assetPath + ")", readStartedAt);
-		long parseStartedAt = SystemClock.elapsedRealtime();
-		try {
-			JSONObject month = new JSONObject(json.toString());
-			String dayKey = date.format(DateTimeFormatter.ofPattern("dd", Locale.ROOT));
-			JSONArray events = month.optJSONArray(dayKey);
-			logStage("events JSON parse + day lookup", parseStartedAt);
-			return events;
-		} catch (Exception ignored) {
-			logStage("events JSON parse + day lookup", parseStartedAt);
-			return null;
-		}
+
+		String dayKey = date.format(DateTimeFormatter.ofPattern("dd", Locale.ROOT));
+		JSONArray events = month.optJSONArray(dayKey);
+		return events;
 	}
 
 	private void logStage(String stage, long startedAt) {
