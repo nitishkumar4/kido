@@ -133,6 +133,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildTodayPanel(Context context) {
+		long sectionStartedAt = SystemClock.elapsedRealtime();
 		todayPanel = sectionPanel(context, 110, 452, 320, 500, 0);
 		LocalDate today = LocalDate.now();
 		TextView eyebrow = label("TODAY // LOCAL DATE", Kido.mono, 16, Kido.DIM, 0.08f);
@@ -148,9 +149,11 @@ final class CalendarView extends FrameLayout {
 		place(todayPanel, month, 24, 314, 272, 46);
 		TextView year = label(String.valueOf(today.getYear()), Kido.mono, 20, Kido.DIM, 0.12f);
 		place(todayPanel, year, 26, 374, 260, 28);
+		logStage("today section construction", sectionStartedAt);
 	}
 
 	private void buildMonth(Context context) {
+		long sectionStartedAt = SystemClock.elapsedRealtime();
 		monthPanel = sectionPanel(context, 450, 452, 560, 500, 1);
 		monthHeading = label("", Kido.condBold, 27, Kido.CREAM, 0.08f);
 		place(monthPanel, monthHeading, 24, 24, 510, 38);
@@ -164,6 +167,7 @@ final class CalendarView extends FrameLayout {
 			place(monthPanel, heading, 22 + i * cellWidth, 88, cellWidth, 24);
 		}
 		renderMonth();
+		logStage("month section construction", sectionStartedAt);
 	}
 
 	private void renderMonth() {
@@ -187,6 +191,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildEvents(Context context) {
+		long sectionStartedAt = SystemClock.elapsedRealtime();
 		eventsPanel = sectionPanel(context, 1030, 452, 780, 500, 2);
 		place(eventsPanel, label("WHAT HAPPENED ON THIS DAY", Kido.condBold, 24, Kido.CREAM, 0.1f),
 				24, 20, 720, 34);
@@ -243,6 +248,7 @@ final class CalendarView extends FrameLayout {
 		}
 		TextView actions = label("ACTIONS  //  COMING SOON", Kido.mono, 14, Kido.DIM, 0.08f);
 		place(eventsPanel, actions, 24, 446, 720, 22);
+		logStage("events section construction (includes data read/parse)", sectionStartedAt);
 	}
 
 	private FrameLayout sectionPanel(Context context, int x, int y, int width, int height, int section) {
