@@ -1,0 +1,684 @@
+{
+  "10": [
+    {
+      "year": 1768,
+      "tag": "CULTURE",
+      "title": "The first edition of the Encyclopædia Britannica is published."
+    },
+    {
+      "year": 1909,
+      "tag": "CULTURE",
+      "title": "Selma Lagerlöf becomes the first female writer to receive the Nobel Prize in Literature."
+    },
+    {
+      "year": 1804,
+      "tag": "SCIENCE",
+      "title": "Carl Gustav Jacob Jacobi is born; the German mathematician makes fundamental contributions to elliptic functions and differential equations."
+    },
+    {
+      "year": 2017,
+      "tag": "WAR",
+      "title": "ISIL is defeated in Iraq."
+    }
+  ],
+  "11": [
+    {
+      "year": 1816,
+      "tag": "POLITICS",
+      "title": "Indiana becomes the 19th U.S. state."
+    },
+    {
+      "year": 1781,
+      "tag": "SCIENCE",
+      "title": "David Brewster is born; the Scottish physicist studies the polarisation of light and invents the kaleidoscope."
+    },
+    {
+      "year": 1972,
+      "tag": "SPACE",
+      "title": "Apollo 17 becomes the sixth and final Apollo mission to land on the Moon."
+    },
+    {
+      "year": 2019,
+      "tag": "POLITICS",
+      "title": "The results of the 2019 Bougainvillean independence referendum are announced."
+    }
+  ],
+  "12": [
+    {
+      "year": 1927,
+      "tag": "TECHNOLOGY",
+      "title": "Robert Noyce is born; the physicist co-invents the integrated circuit and later co-founds Intel."
+    },
+    {
+      "year": 1939,
+      "tag": "WAR",
+      "title": "Winter War: The Battle of Tolvajärvi, also known as the first major Finnish victory in the Winter War, begins."
+    },
+    {
+      "year": 1963,
+      "tag": "POLITICS",
+      "title": "Kenya declares independence from Great Britain."
+    },
+    {
+      "year": 2012,
+      "tag": "SPACE",
+      "title": "North Korea successfully launches its first satellite, Kwangmyŏngsŏng-3 Unit 2."
+    }
+  ],
+  "13": [
+    {
+      "year": 1642,
+      "tag": "GEOGRAPHY",
+      "title": "Abel Tasman is the first recorded European to sight New Zealand."
+    },
+    {
+      "year": 1867,
+      "tag": "SCIENCE",
+      "title": "Kristian Birkeland is born; the Norwegian physicist explains the aurora as charged particles guided by Earth's magnetic field."
+    },
+    {
+      "year": 1962,
+      "tag": "SPACE",
+      "title": "NASA launches Relay 1, the first active repeater communications satellite in orbit."
+    },
+    {
+      "year": 2002,
+      "tag": "POLITICS",
+      "title": "European Union enlargement: The EU announces that Cyprus, the Czech Republic, Estonia, Hungary, Latvia."
+    }
+  ],
+  "14": [
+    {
+      "year": 1896,
+      "tag": "TECHNOLOGY",
+      "title": "The Glasgow Underground Railway is opened by the Glasgow District Subway Company."
+    },
+    {
+      "year": 1940,
+      "tag": "SCIENCE",
+      "title": "Plutonium is first isolated at Berkeley, California."
+    },
+    {
+      "year": 1962,
+      "tag": "SPACE",
+      "title": "NASA's Mariner 2 becomes the first spacecraft to fly by Venus."
+    },
+    {
+      "year": 1922,
+      "tag": "SCIENCE",
+      "title": "Nikolay Basov is born; the Soviet physicist co-invents the maser and laser and shares the 1964 Nobel Prize in Physics."
+    }
+  ],
+  "15": [
+    {
+      "year": 1791,
+      "tag": "POLITICS",
+      "title": "The United States Bill of Rights becomes law when ratified by the Virginia General Assembly."
+    },
+    {
+      "year": 1970,
+      "tag": "SPACE",
+      "title": "The Soviet Venera 7 becomes the first spacecraft to land softly on another planet and transmit data from its surface."
+    },
+    {
+      "year": 1965,
+      "tag": "SPACE",
+      "title": "Project Gemini: Gemini 6A, crewed by Wally Schirra and Thomas Stafford, is launched from Cape Kennedy, Florida."
+    },
+    {
+      "year": 2005,
+      "tag": "TECHNOLOGY",
+      "title": "Introduction of the Lockheed Martin F-22 Raptor into USAF active service."
+    }
+  ],
+  "16": [
+    {
+      "year": 1777,
+      "tag": "POLITICS",
+      "title": "Virginia becomes the first state to ratify the Articles of Confederation."
+    },
+    {
+      "year": 1776,
+      "tag": "SCIENCE",
+      "title": "Johann Wilhelm Ritter is born; the German physicist discovers ultraviolet light and builds an early rechargeable battery."
+    },
+    {
+      "year": 1972,
+      "tag": "POLITICS",
+      "title": "The Constitution of the People's Republic of Bangladesh is enacted."
+    },
+    {
+      "year": 2024,
+      "tag": "CULTURE",
+      "title": "The Abundant Life Christian School shooting in Madison, Wisconsin, United States, takes place."
+    }
+  ],
+  "17": [
+    {
+      "year": 1892,
+      "tag": "CULTURE",
+      "title": "First issue of Vogue is published."
+    },
+    {
+      "year": 1842,
+      "tag": "SCIENCE",
+      "title": "Sophus Lie is born; the Norwegian mathematician creates the theory of continuous symmetry, now known as Lie groups and Lie algebras."
+    },
+    {
+      "year": 1957,
+      "tag": "WAR",
+      "title": "The United States successfully launches the first Atlas intercontinental ballistic missile at Cape Canaveral."
+    },
+    {
+      "year": 2003,
+      "tag": "AVIATION",
+      "title": "SpaceShipOne, piloted by Brian Binnie, makes its first powered and first supersonic flight."
+    }
+  ],
+  "18": [
+    {
+      "year": 1787,
+      "tag": "POLITICS",
+      "title": "New Jersey becomes the third state to ratify the U.S. Constitution."
+    },
+    {
+      "year": 1995,
+      "tag": "TECHNOLOGY",
+      "title": "Konrad Zuse dies; the German engineer builds the Z3, an early programmable, fully automatic digital computer."
+    },
+    {
+      "year": 1958,
+      "tag": "SPACE",
+      "title": "Project SCORE, the world's first communications satellite, is launched."
+    },
+    {
+      "year": 2019,
+      "tag": "POLITICS",
+      "title": "The United States House of Representatives impeaches Donald Trump for the first time."
+    }
+  ],
+  "19": [
+    {
+      "year": 1946,
+      "tag": "SCIENCE",
+      "title": "Paul Langevin dies; the French physicist develops theories of magnetism and Brownian motion and pioneers ultrasonic detection."
+    },
+    {
+      "year": 1932,
+      "tag": "CULTURE",
+      "title": "BBC World Service begins broadcasting as the BBC Empire Service."
+    },
+    {
+      "year": 1999,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery is launched on STS-103, the third Hubble Space Telescope servicing mission."
+    },
+    {
+      "year": 2013,
+      "tag": "SPACE",
+      "title": "Spacecraft Gaia is launched by the European Space Agency."
+    }
+  ],
+  "20": [
+    {
+      "year": 1917,
+      "tag": "SCIENCE",
+      "title": "David Bohm is born; the physicist proposes a deterministic pilot-wave interpretation of quantum mechanics."
+    },
+    {
+      "year": 1917,
+      "tag": "CULTURE",
+      "title": "Cheka, the first Soviet secret police force, is founded."
+    },
+    {
+      "year": 1957,
+      "tag": "TECHNOLOGY",
+      "title": "The initial production version of the Boeing 707 makes its first flight."
+    },
+    {
+      "year": 2019,
+      "tag": "WAR",
+      "title": "The United States Space Force becomes the first new branch of the United States Armed Forces since 1947."
+    }
+  ],
+  "21": [
+    {
+      "year": 1968,
+      "tag": "SPACE",
+      "title": "Apollo 8 launches toward the Moon; its crew becomes the first humans to orbit the Moon and see its far side."
+    },
+    {
+      "year": 1941,
+      "tag": "WAR",
+      "title": "A Thai-Japanese Pact of Alliance is signed."
+    },
+    {
+      "year": 1965,
+      "tag": "POLITICS",
+      "title": "International Convention on the Elimination of All Forms of Racial Discrimination is adopted."
+    },
+    {
+      "year": 2022,
+      "tag": "SPACE",
+      "title": "A Vega C rocket carrying two Pléiades Neo satellites fails after liftoff."
+    }
+  ],
+  "22": [
+    {
+      "year": 1891,
+      "tag": "SPACE",
+      "title": "Asteroid 323 Brucia becomes the first asteroid discovered using photography."
+    },
+    {
+      "year": 1867,
+      "tag": "SCIENCE",
+      "title": "Jean-Victor Poncelet dies; the French engineer and mathematician revives projective geometry and advances applied mechanics."
+    },
+    {
+      "year": 1996,
+      "tag": "AVIATION",
+      "title": "Airborne Express Flight 827 crashes in Narrows, Virginia, killing all six people on board."
+    },
+    {
+      "year": 2016,
+      "tag": "SCIENCE",
+      "title": "A study finds the VSV-EBOV vaccine against the Ebola virus between 70 and 100% effective."
+    }
+  ],
+  "23": [
+    {
+      "year": 1815,
+      "tag": "CULTURE",
+      "title": "The novel Emma by Jane Austen is first published."
+    },
+    {
+      "year": 1722,
+      "tag": "SCIENCE",
+      "title": "Pierre Varignon dies; the French mathematician applies calculus to mechanics and proves a theorem on quadrilaterals."
+    },
+    {
+      "year": 1954,
+      "tag": "SCIENCE",
+      "title": "First successful kidney transplant is performed by J. Hartwell Harrison and Joseph Murray."
+    },
+    {
+      "year": 2003,
+      "tag": "INCIDENT",
+      "title": "An explosion at the PetroChina Chuandongbei natural gas field in Kai County, Chongqing, China."
+    }
+  ],
+  "24": [
+    {
+      "year": 1822,
+      "tag": "SCIENCE",
+      "title": "Charles Hermite is born; the French mathematician proves that the number e is transcendental."
+    },
+    {
+      "year": 1914,
+      "tag": "WAR",
+      "title": "The \"Christmas truce\" begins."
+    },
+    {
+      "year": 1979,
+      "tag": "SPACE",
+      "title": "The first Ariane 1 rocket is launched from ELA-1 at the Guiana Space Centre."
+    },
+    {
+      "year": 2003,
+      "tag": "INCIDENT",
+      "title": "The Spanish police thwart an attempt by ETA to detonate 50 kg of explosives at 3:55 p.m."
+    }
+  ],
+  "25": [
+    {
+      "year": 1870,
+      "tag": "CULTURE",
+      "title": "Wagner's Siegfried Idyll is first performed."
+    },
+    {
+      "year": 1906,
+      "tag": "SCIENCE",
+      "title": "Ernst Ruska is born; the German physicist designs the first electron microscope."
+    },
+    {
+      "year": 1977,
+      "tag": "POLITICS",
+      "title": "Israeli Prime Minister Menachem Begin meets in Egypt with its president Anwar Sadat."
+    },
+    {
+      "year": 2021,
+      "tag": "SPACE",
+      "title": "The James Webb Space Telescope is launched."
+    }
+  ],
+  "26": [
+    {
+      "year": 1871,
+      "tag": "CULTURE",
+      "title": "Thespis, the first Gilbert and Sullivan collaboration, debuts."
+    },
+    {
+      "year": 1869,
+      "tag": "SCIENCE",
+      "title": "Jean Léonard Marie Poiseuille dies; the French physicist and physiologist studies liquid flow through narrow tubes."
+    },
+    {
+      "year": 1975,
+      "tag": "TECHNOLOGY",
+      "title": "Tu-144, the world's first commercial supersonic aircraft, surpassing Mach 2, goes into service."
+    },
+    {
+      "year": 2004,
+      "tag": "POLITICS",
+      "title": "Orange Revolution: The final run-off election in Ukraine is held under heavy international scrutiny."
+    }
+  ],
+  "27": [
+    {
+      "year": 1845,
+      "tag": "SCIENCE",
+      "title": "Ether anesthetic is used for childbirth for the first time by Dr. Crawford Long in Jefferson, Georgia."
+    },
+    {
+      "year": 1773,
+      "tag": "TECHNOLOGY",
+      "title": "George Cayley is born; the English engineer identifies the forces acting on a wing and helps found the science of aerodynamics."
+    },
+    {
+      "year": 1968,
+      "tag": "SPACE",
+      "title": "Apollo program: Apollo 8 splashes down in the Pacific Ocean, ending the first crewed mission to orbit the Moon and return safely to Earth."
+    },
+    {
+      "year": 2008,
+      "tag": "WAR",
+      "title": "Operation Cast Lead: Israel launches three-week operation on Gaza."
+    }
+  ],
+  "28": [
+    {
+      "year": 1895,
+      "tag": "SCIENCE",
+      "title": "Wilhelm Röntgen's paper announcing the discovery of X-rays is published in Würzburg."
+    },
+    {
+      "year": 1944,
+      "tag": "SPORTS",
+      "title": "Maurice Richard becomes the first player to score eight points in one game of NHL ice hockey."
+    },
+    {
+      "year": 1973,
+      "tag": "NATURE",
+      "title": "The United States Endangered Species Act is signed into law by President Richard Nixon."
+    },
+    {
+      "year": 2014,
+      "tag": "GEOGRAPHY",
+      "title": "Indonesia AirAsia Flight 8501 crashes into the Karimata Strait en route from Surabaya to Singapore."
+    }
+  ],
+  "29": [
+    {
+      "year": 1891,
+      "tag": "SCIENCE",
+      "title": "Leopold Kronecker dies; the German mathematician works in number theory, algebra and logic."
+    },
+    {
+      "year": 1913,
+      "tag": "CULTURE",
+      "title": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man."
+    },
+    {
+      "year": 1998,
+      "tag": "WAR",
+      "title": "Leaders of the Khmer Rouge apologize for the Cambodian genocide that claimed over one million lives."
+    },
+    {
+      "year": 2003,
+      "tag": "CULTURE",
+      "title": "The last known speaker of Akkala Sami dies, rendering the language extinct."
+    }
+  ],
+  "30": [
+    {
+      "year": 1971,
+      "tag": "SCIENCE",
+      "title": "Vikram Sarabhai dies; the Indian physicist studies cosmic rays and founds India's space programme."
+    },
+    {
+      "year": 1927,
+      "tag": "TECHNOLOGY",
+      "title": "The Ginza Line, the first subway line in Asia, opens in Tokyo, Japan."
+    },
+    {
+      "year": 1972,
+      "tag": "WAR",
+      "title": "Vietnam War: Operation Linebacker II ends."
+    },
+    {
+      "year": 2020,
+      "tag": "INCIDENT",
+      "title": "A large explosion at the airport in the southern Yemeni city of Aden kills at least 22 people and wounds 50."
+    }
+  ],
+  "31": [
+    {
+      "year": 1790,
+      "tag": "CULTURE",
+      "title": "Efimeris, the oldest Greek newspaper of which issues have survived till today, is published for the first time."
+    },
+    {
+      "year": 1691,
+      "tag": "SCIENCE",
+      "title": "Robert Boyle dies; the natural philosopher formulates Boyle's law of gases and helps found modern chemistry."
+    },
+    {
+      "year": 1961,
+      "tag": "TECHNOLOGY",
+      "title": "RTÉ, Ireland's state broadcaster, launches its first national television service."
+    },
+    {
+      "year": 2020,
+      "tag": "SCIENCE",
+      "title": "The World Health Organization issues its first emergency use validation for a COVID-19 vaccine."
+    }
+  ],
+  "01": [
+    {
+      "year": 1878,
+      "tag": "TECHNOLOGY",
+      "title": "President Rutherford B. Hayes gets the first telephone installed in the White House."
+    },
+    {
+      "year": 1918,
+      "tag": "POLITICS",
+      "title": "Iceland becomes a sovereign state, yet remains a part of the Danish kingdom."
+    },
+    {
+      "year": 1743,
+      "tag": "SCIENCE",
+      "title": "Martin Heinrich Klaproth is born; the German chemist discovers uranium and zirconium and helps establish analytical chemistry."
+    },
+    {
+      "year": 2019,
+      "tag": "SCIENCE",
+      "title": "The outbreak of coronavirus infection begins in Wuhan."
+    }
+  ],
+  "02": [
+    {
+      "year": 1984,
+      "tag": "SCIENCE",
+      "title": "Maryna Viazovska is born; the Ukrainian mathematician later solves the sphere-packing problem in dimensions eight and twenty-four."
+    },
+    {
+      "year": 1939,
+      "tag": "AVIATION",
+      "title": "New York City's LaGuardia Airport opens."
+    },
+    {
+      "year": 1992,
+      "tag": "SPACE",
+      "title": "Space Shuttle Discovery is launched on STS-53 for the United States Department of Defense."
+    },
+    {
+      "year": 2001,
+      "tag": "ECONOMY",
+      "title": "Enron files for Chapter 11 bankruptcy."
+    }
+  ],
+  "03": [
+    {
+      "year": 1881,
+      "tag": "CULTURE",
+      "title": "The first issue of Tamperean daily newspaper Aamulehti is published."
+    },
+    {
+      "year": 1910,
+      "tag": "TECHNOLOGY",
+      "title": "Modern neon lighting is first demonstrated by Georges Claude at the Paris Motor Show."
+    },
+    {
+      "year": 1973,
+      "tag": "SPACE",
+      "title": "NASA's Pioneer 10 makes the first flyby of Jupiter and returns the first close-up images of the giant planet."
+    },
+    {
+      "year": 2005,
+      "tag": "SPACE",
+      "title": "XCOR Aerospace makes the first crewed rocket aircraft delivery of U.S. Mail in Kern County, California."
+    }
+  ],
+  "04": [
+    {
+      "year": 1881,
+      "tag": "CULTURE",
+      "title": "The first edition of the Los Angeles Times is published."
+    },
+    {
+      "year": 1639,
+      "tag": "SPACE",
+      "title": "Jeremiah Horrocks and William Crabtree make the first recorded observation of Venus crossing the face of the Sun."
+    },
+    {
+      "year": 1998,
+      "tag": "SPACE",
+      "title": "The Unity Module, the second module of the International Space Station, is launched."
+    },
+    {
+      "year": 2015,
+      "tag": "GEOGRAPHY",
+      "title": "A firebomb is thrown into a restaurant in the Egyptian capital of Cairo, killing 17 people."
+    }
+  ],
+  "05": [
+    {
+      "year": 1895,
+      "tag": "CULTURE",
+      "title": "New Haven Symphony Orchestra of Connecticut performs its first concert."
+    },
+    {
+      "year": 1933,
+      "tag": "POLITICS",
+      "title": "The Twenty-first Amendment to the United States Constitution is ratified."
+    },
+    {
+      "year": 1903,
+      "tag": "SCIENCE",
+      "title": "Cecil Frank Powell is born; the British physicist develops photographic methods for studying nuclear processes and discovers the pion."
+    },
+    {
+      "year": 2014,
+      "tag": "TECHNOLOGY",
+      "title": "Exploration Flight Test-1, the first flight test of Orion, is launched."
+    }
+  ],
+  "06": [
+    {
+      "year": 1897,
+      "tag": "GEOGRAPHY",
+      "title": "London becomes the world's first city to host licensed taxicabs."
+    },
+    {
+      "year": 1778,
+      "tag": "SCIENCE",
+      "title": "Joseph Louis Gay-Lussac is born; the French chemist and physicist formulates laws relating gas volumes and temperature."
+    },
+    {
+      "year": 1977,
+      "tag": "POLITICS",
+      "title": "South Africa grants independence to Bophuthatswana, although it is not recognized by any other country."
+    },
+    {
+      "year": 2006,
+      "tag": "SPACE",
+      "title": "NASA reveals photographs taken by Mars Global Surveyor suggesting the presence of liquid water on Mars."
+    }
+  ],
+  "07": [
+    {
+      "year": 1905,
+      "tag": "SPACE",
+      "title": "Gerard Kuiper is born; the Dutch-American astronomer discovers moons of Uranus and Neptune and studies Titan's atmosphere."
+    },
+    {
+      "year": 1936,
+      "tag": "SPORTS",
+      "title": "Australian cricketer Jack Fingleton becomes the first player to score centuries in four consecutive Test innings."
+    },
+    {
+      "year": 1995,
+      "tag": "SPACE",
+      "title": "The Galileo spacecraft arrives at Jupiter, a little more than six years after it was launched by Space Shuttle Atlantis."
+    },
+    {
+      "year": 2017,
+      "tag": "CULTURE",
+      "title": "Aztec High School shooting: William Atchison kills two students at his former high school."
+    }
+  ],
+  "08": [
+    {
+      "year": 1894,
+      "tag": "SCIENCE",
+      "title": "Pafnuty Chebyshev dies; the Russian mathematician makes lasting contributions to probability, number theory and mechanics."
+    },
+    {
+      "year": 1933,
+      "tag": "WAR",
+      "title": "Anarchist insurrection breaks out in Zaragoza, Spain."
+    },
+    {
+      "year": 1955,
+      "tag": "POLITICS",
+      "title": "The Flag of Europe is adopted by Council of Europe."
+    },
+    {
+      "year": 2013,
+      "tag": "INCIDENT",
+      "title": "Riots break out in Singapore, after a fatal accident in Little India."
+    }
+  ],
+  "09": [
+    {
+      "year": 1851,
+      "tag": "CULTURE",
+      "title": "The first YMCA in North America is established in Montreal."
+    },
+    {
+      "year": 1906,
+      "tag": "TECHNOLOGY",
+      "title": "Grace Hopper is born; the computer scientist develops early compilers and helps create the COBOL programming language."
+    },
+    {
+      "year": 1987,
+      "tag": "WAR",
+      "title": "Israeli–Palestinian conflict: The First Intifada begins in the Gaza Strip and West Bank."
+    },
+    {
+      "year": 2019,
+      "tag": "NATURE",
+      "title": "A volcano on Whakaari / White Island, New Zealand, kills 22 people after it erupts."
+    }
+  ]
+}
