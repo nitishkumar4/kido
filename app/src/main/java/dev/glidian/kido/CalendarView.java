@@ -29,6 +29,13 @@ import java.util.Map;
 /** Three focused calendar instruments: today's date, month grid and historical events. */
 final class CalendarView extends FrameLayout {
 	private static final Map<Integer, JSONObject> MONTH_EVENT_CACHE = new HashMap<>();
+	private static final String[] WEEKDAY_NAMES = {
+			"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
+	};
+	private static final String[] MONTH_NAMES = {
+			"JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+			"JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+	};
 	private final TraceView frame;
 	private final View accent;
 	private FrameLayout todayPanel, monthPanel, eventsPanel;
@@ -271,13 +278,15 @@ final class CalendarView extends FrameLayout {
 			super(context);
 			long stageStartedAt = SystemClock.elapsedRealtime();
 			LocalDate today = LocalDate.now();
-			dayText = today.format(DateTimeFormatter.ofPattern("dd", Locale.ENGLISH));
-			weekdayText = today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))
-					.toUpperCase(Locale.ROOT);
-			monthText = today.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
-					.toUpperCase(Locale.ROOT);
+			logStage("today date lookup", stageStartedAt);
+
+			stageStartedAt = SystemClock.elapsedRealtime();
+			int dayOfMonth = today.getDayOfMonth();
+			dayText = dayOfMonth < 10 ? "0" + dayOfMonth : String.valueOf(dayOfMonth);
+			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1];
+			monthText = MONTH_NAMES[today.getMonthValue() - 1];
 			yearText = String.valueOf(today.getYear());
-			logStage("today date preparation", stageStartedAt);
+			logStage("today date label preparation", stageStartedAt);
 
 			stageStartedAt = SystemClock.elapsedRealtime();
 			setFocusable(false);
