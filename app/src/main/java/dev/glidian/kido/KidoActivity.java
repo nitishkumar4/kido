@@ -1043,7 +1043,7 @@ public class KidoActivity extends Activity {
 
     private void ensureCalendarView() {
         if (calendarView == null) buildCalendar();
-        calendarView.requestFocus();
+        calendarView.requestInitialFocus();
     }
 
     private void ensureTimelineView() {
@@ -1110,10 +1110,7 @@ public class KidoActivity extends Activity {
         room.topMargin = Kido.px(CALENDAR_Y);
         board.addView(calendarView, room);
         calendarView.setOnMonthChangedListener(this::updateCalendarPlate);
-        calendarView.setOnFocusChangeListener((view, hasFocus) -> {
-            if (!hasFocus) return;
-            calendarView.resetMonth();
-            updateCalendarPlate(calendarView.getDisplayedMonth());
+        calendarView.setOnSectionFocusListener(() -> {
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 4) {
                 if (byKey) beeps.section();
@@ -2204,27 +2201,31 @@ public class KidoActivity extends Activity {
             }
             if (isArrow(key)) return true;
         }
-        if (zone == 4 && calendarView != null && current == calendarView) {
+        if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
             int key = event.getKeyCode();
+            int section = calendarView.getFocusedSection();
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (up) {
-                    if (rightPressOrigin == calendarView) {
+                    if (section < 2) calendarView.focusNextSection();
+                    else {
                         View target = timelineView != null ? timelineView : timelineAnchor;
                         if (target != null) target.requestFocus();
                     }
-                    rightPressOrigin = null;
                 }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                if (up) ensureMetroView();
+                if (up) {
+                    if (section > 0) calendarView.focusPreviousSection();
+                    else ensureMetroView();
+                }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
                 if (up) ensureTimelineView();
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (section == 1 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (down && event.getRepeatCount() == 0) {
                     if (key == KeyEvent.KEYCODE_DPAD_UP) calendarView.previousMonth();
                     else calendarView.nextMonth();
@@ -2232,7 +2233,7 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
-                if (down && event.getRepeatCount() == 0) {
+                if (down && event.getRepeatCount() == 0 && section == 1) {
                     calendarView.resetMonth();
                     updateCalendarPlate(calendarView.getDisplayedMonth());
                     beeps.tick();
