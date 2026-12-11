@@ -50,7 +50,6 @@ final class CalendarView extends FrameLayout {
 	private JSONArray todayEvents;
 	private EventPanelView eventsCanvas;
 	private int eventIndex;
-	private int eventTagColor = Kido.RED;
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
 	private OnMonthChangedListener monthChangedListener;
@@ -90,11 +89,6 @@ final class CalendarView extends FrameLayout {
 		buildFooter(context);
 		android.util.Log.d("KidoCalendar", "Calendar UI construction duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
-	}
-
-	void setEventTagColor(int color) {
-		eventTagColor = color;
-		if (eventsCanvas != null) eventsCanvas.setTagColor(color);
 	}
 
 	boolean nextEvent() {
@@ -278,10 +272,10 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private final class EventPanelView extends View {
-		private final Paint headingPaint = createPaint(Kido.condBold, 24, Kido.CREAM);
-		private final Paint yearPaint = createPaint(Kido.condBold, 88, Kido.AMBER);
-		private final Paint tagPaint = createPaint(Kido.mono, 16, eventTagColor);
-		private final Paint messagePaint = createPaint(Kido.condBold, 30, Kido.CREAM);
+		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
+		private final Paint yearPaint = createPaint(Kido.condBold, 104, Kido.AMBER);
+		private final Paint tagPaint = createPaint(Kido.mono, 18, Kido.AMBER);
+		private final Paint messagePaint = createPaint(Kido.mono, 27, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private String yearText = "";
 		private String tagText = "";
@@ -292,11 +286,6 @@ final class CalendarView extends FrameLayout {
 			super(context);
 			setFocusable(false);
 			setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
-		}
-
-		void setTagColor(int color) {
-			tagPaint.setColor(color);
-			invalidate();
 		}
 
 		void setFocused(boolean value) {
