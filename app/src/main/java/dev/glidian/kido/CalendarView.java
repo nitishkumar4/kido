@@ -381,7 +381,7 @@ final class CalendarView extends FrameLayout {
 			super.onDraw(canvas);
 			for (int i = 0; i < weekdays.length; i++) {
 				boolean weekend = i == 0 || i == 6;
-				paint.setTypeface(Kido.mono);
+				paint.setTypeface(Kido.condBold);
 				paint.setTextSize(Kido.px(14));
 				paint.setColor(focused ? Kido.DARK_TEXT
 						: weekend ? Kido.AMBER : Kido.DIM);
@@ -390,7 +390,7 @@ final class CalendarView extends FrameLayout {
 				canvas.drawText(weekdays[i], x, y, paint);
 			}
 
-			paint.setTypeface(Kido.condBold);
+			paint.setTypeface(Kido.mono);
 			paint.setTextSize(Kido.px(25));
 			LocalDate today = LocalDate.now();
 			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
@@ -400,12 +400,27 @@ final class CalendarView extends FrameLayout {
 				int column = slot % 7;
 				boolean weekend = column == 0 || column == 6;
 				boolean isToday = displayedMonth.equals(YearMonth.from(today)) && day == today.getDayOfMonth();
-				paint.setColor(focused ? Kido.DARK_TEXT
-						: isToday ? Kido.LIME : weekend ? Kido.AMBER : Kido.CREAM);
 				float x = (column + 0.5f) * cellWidth;
-				float y = headerHeight + (slot / 7 + 0.5f) * cellHeight
-						- (paint.ascent() + paint.descent()) / 2f;
-				canvas.drawText(String.valueOf(day), x, y, paint);
+				float y = headerHeight + (slot / 7 + 0.5f) * cellHeight;
+				if (isToday) {
+					paint.setStyle(Paint.Style.FILL);
+					paint.setColor(Kido.LIME);
+					float radius = Kido.px(20);
+					android.graphics.Path hexagon = new android.graphics.Path();
+					for (int vertex = 0; vertex < 6; vertex++) {
+						double angle = Math.toRadians(60 * vertex - 30);
+						float hx = x + radius * (float) Math.cos(angle);
+						float hy = y + radius * (float) Math.sin(angle);
+						if (vertex == 0) hexagon.moveTo(hx, hy);
+						else hexagon.lineTo(hx, hy);
+					}
+					hexagon.close();
+					canvas.drawPath(hexagon, paint);
+				}
+				paint.setColor(isToday ? Kido.DARK_TEXT
+						: focused ? Kido.DARK_TEXT : weekend ? Kido.AMBER : Kido.CREAM);
+				float baseline = y - (paint.ascent() + paint.descent()) / 2f;
+				canvas.drawText(String.valueOf(day), x, baseline, paint);
 			}
 		}
 	}
