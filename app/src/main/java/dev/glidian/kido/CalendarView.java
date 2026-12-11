@@ -303,7 +303,7 @@ final class CalendarView extends FrameLayout {
 			setFocusable(false);
 			dayPaint = createPaint(Kido.condBold, 208, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			weekdayPaint = createPaint(Kido.condBold, 92, Kido.AMBER);
+			weekdayPaint = createPaint(Kido.condBold, 120, Kido.AMBER);
 		}
 
 		void setFocused(boolean value) {
@@ -317,21 +317,23 @@ final class CalendarView extends FrameLayout {
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float centerX = getWidth() / 2f;
+			float centerY = getHeight() / 2f;
 			if (weekdayOnly) {
-				drawCenteredAtTop(canvas, weekdayText, weekdayPaint, centerX, 70);
+				drawCentered(canvas, weekdayText, weekdayPaint, centerX, centerY);
 			} else {
-				drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 16);
+				drawCentered(canvas, dayText, dayPaint, centerX, centerY);
 			}
 		}
 
-		private void drawCenteredAtTop(Canvas canvas, String text, Paint paint, float centerX, float top) {
+		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
 			int originalColor = paint.getColor();
 			if (focused) {
 				paint.setColor(Kido.DARK_TEXT);
 				if (paint == dayPaint) paint.clearShadowLayer();
 			}
 			paint.setTextAlign(Paint.Align.CENTER);
-			canvas.drawText(text, centerX, Kido.px(top) - paint.ascent(), paint);
+			float baseline = centerY - (paint.ascent() + paint.descent()) / 2f;
+			canvas.drawText(text, centerX, baseline, paint);
 			paint.setColor(originalColor);
 			if (focused && paint == dayPaint) {
 				paint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
