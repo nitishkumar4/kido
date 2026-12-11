@@ -290,6 +290,8 @@ final class CalendarView extends FrameLayout {
 		private final Paint radarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint sweepPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint blipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final float[] bearings = {42f, 148f, 258f};
+		private final float[] distances = {0.62f, 0.78f, 0.43f};
 		private final Runnable animationTick = new Runnable() {
 			@Override
 			public void run() {
@@ -354,8 +356,6 @@ final class CalendarView extends FrameLayout {
 					sweepAngle - 34f, 34f, false, sweepPaint);
 
 			// Fixed contacts briefly illuminate as the sweep passes their bearings.
-			float[] bearings = {42f, 148f, 258f};
-			float[] distances = {0.62f, 0.78f, 0.43f};
 			for (int i = 0; i < bearings.length; i++) {
 				float angle = (float) Math.toRadians(bearings[i]);
 				float bx = centerX + (float) Math.cos(angle) * radius * distances[i];
