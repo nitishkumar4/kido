@@ -233,7 +233,7 @@ final class CalendarView extends FrameLayout {
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
-		place(this, new MagiFormationView(context), 1030, 902, 440, 44);
+		place(this, new MagiFormationView(context), 1030, 902, 780, 44);
 		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
 		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(this, eventsInfoTag, 1030, 902, 780, 44);
@@ -289,12 +289,13 @@ final class CalendarView extends FrameLayout {
 	private final class MagiFormationView extends View {
 		private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint secondaryPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint terminalPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final android.graphics.Path wavePath = new android.graphics.Path();
 		private final Runnable waveTick = new Runnable() {
 			@Override
 			public void run() {
 				invalidate();
-				postDelayed(this, 60);
+				postDelayed(this, 100);
 			}
 		};
 		private long animationStart;
@@ -308,7 +309,11 @@ final class CalendarView extends FrameLayout {
 			wavePaint.setColor(Kido.withAlpha(Kido.LIME, 0.75f));
 			secondaryPaint.setStyle(Paint.Style.STROKE);
 			secondaryPaint.setStrokeWidth(Kido.px(1));
+			secondaryPaint.setStrokeCap(Paint.Cap.ROUND);
 			secondaryPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.5f));
+			terminalPaint.setStyle(Paint.Style.STROKE);
+			terminalPaint.setStrokeWidth(Kido.px(1.5f));
+			terminalPaint.setColor(Kido.AMBER);
 		}
 
 		@Override
@@ -329,27 +334,39 @@ final class CalendarView extends FrameLayout {
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float width = getWidth();
+			if (eventsInfoTag != null && eventsInfoTag.getText().length() > 0) {
+				float tagWidth = eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString());
+				width -= tagWidth + Kido.px(28);
+			}
+			float startX = Kido.px(12);
+			float endX = Math.max(startX + Kido.px(40), width - Kido.px(12));
 			float centerY = getHeight() / 2f;
 			float amplitude = Kido.px(11);
 			float period = Kido.px(118);
 			float phase = (SystemClock.uptimeMillis() - animationStart) * 0.003f;
 
 			wavePath.reset();
-			for (int x = 0; x <= width; x += Kido.px(4)) {
-				float y = centerY + (float) Math.sin((x / period * (float) (Math.PI * 2)) - phase) * amplitude;
-				if (x == 0) wavePath.moveTo(x, y);
+			for (float x = startX; x <= endX; x += Kido.px(4)) {
+				float y = centerY + (float) Math.sin(((x - startX) / period * (float) (Math.PI * 2)) - phase) * amplitude;
+				if (x == startX) wavePath.moveTo(x, y);
 				else wavePath.lineTo(x, y);
 			}
 			canvas.drawPath(wavePath, wavePaint);
 
 			wavePath.reset();
-			for (int x = 0; x <= width; x += Kido.px(4)) {
-				float y = centerY + (float) Math.sin((x / period * (float) (Math.PI * 2)) - phase - 0.9f)
+			for (float x = startX; x <= endX; x += Kido.px(4)) {
+				float y = centerY + (float) Math.sin(((x - startX) / period * (float) (Math.PI * 2)) - phase - 0.9f)
 						* amplitude * 0.42f;
-				if (x == 0) wavePath.moveTo(x, y);
+				if (x == startX) wavePath.moveTo(x, y);
 				else wavePath.lineTo(x, y);
 			}
 			canvas.drawPath(wavePath, secondaryPaint);
+
+			// Small terminal markers give the signal a deliberate start and end.
+			canvas.drawLine(startX, centerY - Kido.px(8), startX, centerY + Kido.px(8), terminalPaint);
+			canvas.drawCircle(startX, centerY, Kido.px(3), terminalPaint);
+			canvas.drawLine(endX, centerY - Kido.px(8), endX, centerY + Kido.px(8), terminalPaint);
+			canvas.drawCircle(endX, centerY, Kido.px(3), terminalPaint);
 		}
 	}
 
