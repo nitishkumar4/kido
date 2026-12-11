@@ -268,29 +268,26 @@ final class CalendarView extends FrameLayout {
 
 	private final class TodayPanelView extends View {
 		private final Paint dayPaint;
-		private final Paint weekdayPaint;
+		private final Paint headerPaint;
 		private final Paint kanjiPaint;
-		private final Paint monthPaint;
 		private final String dayText;
-		private final String weekdayText;
+		private final String headerText;
 		private final String monthKanji;
-		private final String monthText;
 		private boolean focused;
 
 		TodayPanelView(Context context) {
 			super(context);
 			LocalDate today = LocalDate.now();
 			dayText = String.valueOf(today.getDayOfMonth());
-			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1];
+			headerText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 3)
+					+ "  " + MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
 			monthKanji = MONTH_KANJI[today.getMonthValue() - 1];
-			monthText = MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
 
 			setFocusable(false);
 			dayPaint = createPaint(Kido.condBold, 184, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			weekdayPaint = createPaint(Kido.condBold, 27, Kido.AMBER);
+			headerPaint = createPaint(Kido.condBold, 32, Kido.AMBER);
 			kanjiPaint = createPaint(Kido.mincho, 96, Kido.AMBER);
-			monthPaint = createPaint(Kido.condBold, 76, Kido.CREAM);
 		}
 
 		void setFocused(boolean value) {
@@ -303,19 +300,20 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			drawAtTop(canvas, weekdayText, weekdayPaint, 24, 24);
-			drawAtTop(canvas, dayText, dayPaint, 14, 64);
-			drawAtTop(canvas, monthKanji, kanjiPaint, 22, 270);
-			drawAtTop(canvas, monthText, monthPaint, 22, 382);
+			float centerX = getWidth() / 2f;
+			drawCenteredAtTop(canvas, headerText, headerPaint, centerX, 34);
+			drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 112);
+			drawCenteredAtTop(canvas, monthKanji, kanjiPaint, centerX, 330);
 		}
 
-		private void drawAtTop(Canvas canvas, String text, Paint paint, float x, float top) {
+		private void drawCenteredAtTop(Canvas canvas, String text, Paint paint, float centerX, float top) {
 			int originalColor = paint.getColor();
 			if (focused) {
 				paint.setColor(Kido.DARK_TEXT);
 				if (paint == dayPaint) paint.clearShadowLayer();
 			}
-			canvas.drawText(text, Kido.px(x), Kido.px(top) - paint.ascent(), paint);
+			paint.setTextAlign(Paint.Align.CENTER);
+			canvas.drawText(text, centerX, Kido.px(top) - paint.ascent(), paint);
 			paint.setColor(originalColor);
 			if (focused && paint == dayPaint) {
 				paint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
