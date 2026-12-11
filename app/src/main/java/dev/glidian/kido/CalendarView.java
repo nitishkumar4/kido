@@ -49,6 +49,8 @@ final class CalendarView extends FrameLayout {
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
+	private DayInfoView dayInfoCanvas;
+	private int dayInfoIndex;
 	private boolean animationsEnabled;
 	private int eventIndex;
 	private boolean todayEventsLoaded;
@@ -309,6 +311,45 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
+
+	private final class DayInfoView extends View {
+		private final Paint labelPaint = createPaint(Kido.mono, 17, Kido.DIM);
+		private final Paint valuePaint = createPaint(Kido.condBold, 38, Kido.AMBER);
+		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
+		private final String[] values;
+
+		DayInfoView(Context context) {
+			super(context);
+			LocalDate date = LocalDate.now();
+			values = new String[] {
+					String.valueOf(date.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear())),
+					String.valueOf(date.getDayOfYear()),
+					WEEKDAY_NAMES[date.getDayOfWeek().getValue() - 1],
+					"Q" + ((date.getMonthValue() - 1) / 3 + 1)
+			};
+			setFocusable(false);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float centerY = getHeight() / 2f;
+			float labelBaseline = centerY - (labelPaint.ascent() + labelPaint.descent()) / 2f;
+			float valueBaseline = centerY - (valuePaint.ascent() + valuePaint.descent()) / 2f;
+			canvas.drawText(labels[dayInfoIndex], Kido.px(28), labelBaseline, labelPaint);
+			valuePaint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText(values[dayInfoIndex], getWidth() - Kido.px(28), valueBaseline, valuePaint);
+			valuePaint.setTextAlign(Paint.Align.LEFT);
+		}
+
+		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
+			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			paint.setTypeface(typeface);
+			paint.setTextSize(Kido.px(size));
+			paint.setColor(color);
+			return paint;
+		}
+	}
 
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
@@ -655,6 +696,20 @@ final class CalendarView extends FrameLayout {
 		panel.setFocusable(false);
 		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, panel, 1030, 869, 780, 83);
+	}
+
+	private void buildEventsFooterPanel(Context context) {
+		FrameLayout panel = new FrameLayout(context);
+		panel.setFocusable(false);
+		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
+		place(this, panel, 1030, 869, 780, 83);
+		dayInfoCanvas = new DayInfoView(context);
+		place(panel, dayInfoCanvas, 0, 0, 780, 83);
+	}
+
+	void nextDayInfo() {
+		dayInfoIndex = (dayInfoIndex + 1) % 4;
+		if (dayInfoCanvas != null) dayInfoCanvas.invalidate();
 	}
 
 	private void buildFooter(Context context) {
