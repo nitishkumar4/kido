@@ -424,10 +424,10 @@ final class CalendarView extends FrameLayout {
 
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
-		private final Paint yearPaint = createPaint(Kido.mono, 245, Kido.AMBER);
+		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
-		private final Paint messagePaint = createPaint(Kido.condBold, 20, Kido.CREAM);
+		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL), 20, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
@@ -583,9 +583,11 @@ final class CalendarView extends FrameLayout {
 					float yearBaseline = yearCenter - (yearPaint.ascent() + yearPaint.descent()) / 2f;
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 					canvas.drawText("歴史", Kido.px(28), yearBaseline, historyPaint);
-					yearPaint.setTextAlign(Paint.Align.RIGHT);
+					yearPaint.setTextAlign(Paint.Align.CENTER);
+					float yearSlotWidth = yearPaint.measureText("8888");
+					float yearCenterX = getWidth() - Kido.px(28) - yearSlotWidth / 2f;
 					canvas.drawText(yearAnimator != null ? animatedYearText : yearText,
-							getWidth() - Kido.px(28), yearBaseline, yearPaint);
+							yearCenterX, yearBaseline, yearPaint);
 					yearPaint.setTextAlign(Paint.Align.LEFT);
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
