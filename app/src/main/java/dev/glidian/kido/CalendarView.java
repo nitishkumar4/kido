@@ -739,8 +739,8 @@ final class CalendarView extends FrameLayout {
 
 		void animateTodayMarker() {
 			if (todayMarkerAnimator != null) todayMarkerAnimator.cancel();
-			todayMarkerAnimator = ValueAnimator.ofFloat(0f, 1f, 0f);
-			todayMarkerAnimator.setDuration(900);
+			todayMarkerAnimator = ValueAnimator.ofFloat(0f, 1f, 1f, 0f);
+			todayMarkerAnimator.setDuration(2400);
 			todayMarkerAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
 			todayMarkerAnimator.addUpdateListener(animation -> {
 				todayMarkerProgress = (float) animation.getAnimatedValue();
