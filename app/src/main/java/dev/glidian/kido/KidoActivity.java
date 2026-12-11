@@ -2262,7 +2262,10 @@ public class KidoActivity extends Activity {
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (down && event.getRepeatCount() == 0) {
-                    if (section == 0) {
+                    if (section == 0 && calendarView.isWeekdayPanelFocused()) {
+                        calendarView.nextDayInfo();
+                        beeps.tick();
+                    } else if (section == 0) {
                         calendarView.resetMonth();
                         updateCalendarPlate(calendarView.getDisplayedMonth());
                         beeps.tick();
