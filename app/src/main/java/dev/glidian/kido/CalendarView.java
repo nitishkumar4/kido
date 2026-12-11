@@ -51,6 +51,7 @@ final class CalendarView extends FrameLayout {
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
 	private DayInfoView dayInfoCanvas;
+	private View monthFocusCorners;
 	private int dayInfoIndex;
 	private boolean animationsEnabled;
 	private int eventIndex;
@@ -224,6 +225,10 @@ final class CalendarView extends FrameLayout {
 		long gridAttachStartedAt = SystemClock.elapsedRealtime();
 		place(monthPanel, calendarGrid, 28, 37, 504, 330);
 		logGridStage("ATTACH", gridAttachStartedAt);
+		monthFocusCorners = new MonthFocusCornersView(context);
+		monthFocusCorners.setVisibility(View.GONE);
+		monthPanel.addView(monthFocusCorners, new FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 		renderMonth();
 		logPanel("CALENDAR_PANEL", calendarPanelStartedAt);
 		logStage("month section construction", sectionStartedAt);
@@ -278,12 +283,21 @@ final class CalendarView extends FrameLayout {
 		panel.setOnFocusChangeListener((view, hasFocus) -> {
 			if (hasFocus) {
 				focusedSection = section;
-				panel.setBackground(outline(Kido.ORANGE, Kido.FOCUS_RIM));
-				setPanelTextColor(panel, Kido.DARK_TEXT, section);
+				if (section == 1) {
+					panel.setBackground(outline(Kido.PANEL, Kido.LINE));
+					if (monthFocusCorners != null) monthFocusCorners.setVisibility(View.VISIBLE);
+				} else {
+					panel.setBackground(outline(Kido.ORANGE, Kido.FOCUS_RIM));
+					setPanelTextColor(panel, Kido.DARK_TEXT, section);
+				}
 				if (sectionFocusListener != null) sectionFocusListener.onSectionFocused();
 			} else {
 				panel.setBackground(outline(Kido.PANEL, Kido.LINE));
-				setPanelTextColor(panel, Kido.CREAM, section);
+				if (section == 1) {
+					if (monthFocusCorners != null) monthFocusCorners.setVisibility(View.GONE);
+				} else {
+					setPanelTextColor(panel, Kido.CREAM, section);
+				}
 			}
 		});
 		return panel;
@@ -294,7 +308,6 @@ final class CalendarView extends FrameLayout {
 			if (todayCanvas != null) todayCanvas.setFocused(panel == todayPanel && color == Kido.DARK_TEXT);
 			if (weekdayCanvas != null) weekdayCanvas.setFocused(panel == weekdayPanel && color == Kido.DARK_TEXT);
 		}
-		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
 		if (section == 2) {
 			if (eventsHeaderCanvas != null) eventsHeaderCanvas.setFocused(panel == eventsHeaderPanel && color == Kido.DARK_TEXT);
 			if (eventsInfoCanvas != null) eventsInfoCanvas.setFocused(panel == eventsInfoPanel && color == Kido.DARK_TEXT);
@@ -312,6 +325,36 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
+
+	private final class MonthFocusCornersView extends View {
+		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+		MonthFocusCornersView(Context context) {
+			super(context);
+			setFocusable(false);
+			cornerPaint.setColor(Kido.ORANGE);
+			cornerPaint.setStyle(Paint.Style.STROKE);
+			cornerPaint.setStrokeWidth(Kido.px(3));
+			cornerPaint.setStrokeCap(Paint.Cap.SQUARE);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float inset = Kido.px(9);
+			float length = Kido.px(28);
+			float right = getWidth() - inset;
+			float bottom = getHeight() - inset;
+			canvas.drawLine(inset, inset, inset + length, inset, cornerPaint);
+			canvas.drawLine(inset, inset, inset, inset + length, cornerPaint);
+			canvas.drawLine(right - length, inset, right, inset, cornerPaint);
+			canvas.drawLine(right, inset, right, inset + length, cornerPaint);
+			canvas.drawLine(inset, bottom, inset + length, bottom, cornerPaint);
+			canvas.drawLine(inset, bottom - length, inset, bottom, cornerPaint);
+			canvas.drawLine(right - length, bottom, right, bottom, cornerPaint);
+			canvas.drawLine(right, bottom - length, right, bottom, cornerPaint);
+		}
+	}
 
 	private final class DayInfoView extends View {
 		private final Paint labelPaint = createPaint(Kido.mono, 17, Kido.DIM);
