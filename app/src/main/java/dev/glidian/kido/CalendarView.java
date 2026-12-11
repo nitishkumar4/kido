@@ -42,13 +42,13 @@ final class CalendarView extends FrameLayout {
 	};
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsPanel;
+	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsHeaderPanel, eventsInfoPanel;
 	private TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
 	private TextView monthHeading;
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
-	private EventPanelView eventsCanvas;
+	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
 	private int eventIndex;
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
@@ -94,7 +94,8 @@ final class CalendarView extends FrameLayout {
 	boolean nextEvent() {
 		if (todayEvents == null || todayEvents.length() < 2) return false;
 		eventIndex = (eventIndex + 1) % todayEvents.length();
-		if (eventsCanvas != null) eventsCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
+		if (eventsHeaderCanvas != null) eventsHeaderCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
+		if (eventsInfoCanvas != null) eventsInfoCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
 		return true;
 	}
 
@@ -111,7 +112,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	boolean hasSectionFocus() {
-		return todayPanel != null && (todayPanel.hasFocus() || weekdayPanel.hasFocus() || monthPanel.hasFocus() || eventsPanel.hasFocus());
+		return todayPanel != null && (todayPanel.hasFocus() || weekdayPanel.hasFocus() || monthPanel.hasFocus() || eventsHeaderPanel.hasFocus() || eventsInfoPanel.hasFocus());
 	}
 
 	boolean isWeekdayPanelFocused() {
@@ -139,7 +140,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void focusSection(int section) {
-		View target = section == 0 ? todayPanel : section == 1 ? monthPanel : eventsPanel;
+		View target = section == 0 ? todayPanel : section == 1 ? monthPanel : eventsHeaderPanel;
 		target.requestFocus();
 	}
 
@@ -218,15 +219,18 @@ final class CalendarView extends FrameLayout {
 
 	private void buildEvents(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		eventsPanel = sectionPanel(context, 1030, 452, 780, 500, 2);
+		eventsHeaderPanel = sectionPanel(context, 1030, 452, 780, 245, 2);
+		eventsInfoPanel = sectionPanel(context, 1030, 707, 780, 245, 2);
 
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
 		}
 		eventIndex = 0;
-		eventsCanvas = new EventPanelView(context);
-		place(eventsPanel, eventsCanvas, 0, 0, 780, 500);
+		eventsHeaderCanvas = new EventPanelView(context, true);
+		eventsInfoCanvas = new EventPanelView(context, false);
+		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
+		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 245);
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
@@ -257,7 +261,10 @@ final class CalendarView extends FrameLayout {
 			if (weekdayCanvas != null) weekdayCanvas.setFocused(panel == weekdayPanel && color == Kido.DARK_TEXT);
 		}
 		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
-		if (section == 2 && eventsCanvas != null) eventsCanvas.setFocused(color == Kido.DARK_TEXT);
+		if (section == 2) {
+			if (eventsHeaderCanvas != null) eventsHeaderCanvas.setFocused(panel == eventsHeaderPanel && color == Kido.DARK_TEXT);
+			if (eventsInfoCanvas != null) eventsInfoCanvas.setFocused(panel == eventsInfoPanel && color == Kido.DARK_TEXT);
+		}
 		for (int i = 0; i < panel.getChildCount(); i++) {
 			View child = panel.getChildAt(i);
 			if (child instanceof TextView) {
@@ -277,6 +284,7 @@ final class CalendarView extends FrameLayout {
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint messagePaint = createPaint(Kido.mono, 27, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
+		private final boolean headerPanel;
 		private String yearText = "";
 		private String tagText = "";
 		private String[] messageLines = new String[0];
@@ -285,8 +293,9 @@ final class CalendarView extends FrameLayout {
 		private Runnable typingTask;
 		private boolean focused;
 
-		EventPanelView(Context context) {
+		EventPanelView(Context context, boolean headerPanel) {
 			super(context);
+			this.headerPanel = headerPanel;
 			setFocusable(false);
 			setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
 		}
@@ -311,9 +320,9 @@ final class CalendarView extends FrameLayout {
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
-			revealedCharacters = 0;
+			revealedCharacters = headerPanel ? totalCharacters : 0;
 			invalidate();
-			startTyping();
+			if (!headerPanel) startTyping();
 		}
 
 		private void startTyping() {
@@ -356,26 +365,33 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			int headingColor = headingPaint.getColor();
-			int yearColor = yearPaint.getColor();
-			int tagColor = tagPaint.getColor();
+			if (headerPanel) {
+				int headingColor = headingPaint.getColor();
+				int yearColor = yearPaint.getColor();
+				int tagColor = tagPaint.getColor();
+				if (focused) {
+					headingPaint.setColor(Kido.DARK_TEXT);
+					yearPaint.setColor(Kido.DARK_TEXT);
+					tagPaint.setColor(Kido.DARK_TEXT);
+				}
+				canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
+				if (!yearText.isEmpty()) {
+					float yearBaseline = Kido.px(184);
+					canvas.drawText(yearText, Kido.px(28), yearBaseline, yearPaint);
+					float yearCenter = yearBaseline - (yearPaint.ascent() + yearPaint.descent()) / 2f;
+					float tagBaseline = yearCenter - (tagPaint.ascent() + tagPaint.descent()) / 2f;
+					float tagX = Kido.px(28) + yearPaint.measureText(yearText) + Kido.px(28);
+					canvas.drawText(tagText, tagX, tagBaseline, tagPaint);
+				}
+				headingPaint.setColor(headingColor);
+				yearPaint.setColor(yearColor);
+				tagPaint.setColor(tagColor);
+				return;
+			}
+
 			int messageColor = messagePaint.getColor();
-			if (focused) {
-				headingPaint.setColor(Kido.DARK_TEXT);
-				yearPaint.setColor(Kido.DARK_TEXT);
-				tagPaint.setColor(Kido.DARK_TEXT);
-				messagePaint.setColor(Kido.DARK_TEXT);
-			}
-			canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
-			if (!yearText.isEmpty()) {
-				float yearBaseline = Kido.px(184);
-				canvas.drawText(yearText, Kido.px(28), yearBaseline, yearPaint);
-				float yearCenter = yearBaseline - (yearPaint.ascent() + yearPaint.descent()) / 2f;
-				float tagBaseline = yearCenter - (tagPaint.ascent() + tagPaint.descent()) / 2f;
-				float tagX = Kido.px(28) + yearPaint.measureText(yearText) + Kido.px(28);
-				canvas.drawText(tagText, tagX, tagBaseline, tagPaint);
-			}
-			float baseline = Kido.px(286);
+			if (focused) messagePaint.setColor(Kido.DARK_TEXT);
+			float baseline = Kido.px(150);
 			float lineHeight = Kido.px(40);
 			int remaining = revealedCharacters;
 			for (String line : messageLines) {
@@ -386,9 +402,6 @@ final class CalendarView extends FrameLayout {
 				remaining -= visible;
 				baseline += lineHeight;
 			}
-			headingPaint.setColor(headingColor);
-			yearPaint.setColor(yearColor);
-			tagPaint.setColor(tagColor);
 			messagePaint.setColor(messageColor);
 		}
 
