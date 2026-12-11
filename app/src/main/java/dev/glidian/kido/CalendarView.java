@@ -362,11 +362,27 @@ final class CalendarView extends FrameLayout {
 			}
 			canvas.drawPath(wavePath, secondaryPaint);
 
-			// Small terminal markers give the signal a deliberate start and end.
-			canvas.drawLine(startX, centerY - Kido.px(8), startX, centerY + Kido.px(8), terminalPaint);
-			canvas.drawCircle(startX, centerY, Kido.px(3), terminalPaint);
-			canvas.drawLine(endX, centerY - Kido.px(8), endX, centerY + Kido.px(8), terminalPaint);
-			canvas.drawCircle(endX, centerY, Kido.px(3), terminalPaint);
+			// Three linked nodes form a compact MAGI-style terminal signature.
+			drawMagiTerminal(canvas, startX, centerY);
+			drawMagiTerminal(canvas, endX, centerY);
+		}
+
+		private void drawMagiTerminal(Canvas canvas, float x, float y) {
+			float node = Kido.px(4);
+			float offsetX = Kido.px(5);
+			float offsetY = Kido.px(5);
+			float leftX = x - offsetX;
+			float rightX = x + offsetX;
+			float topY = y - offsetY;
+			float bottomY = y + offsetY;
+
+			canvas.drawLine(leftX, topY, rightX, topY, terminalPaint);
+			canvas.drawLine(leftX, topY, x, bottomY, terminalPaint);
+			canvas.drawLine(rightX, topY, x, bottomY, terminalPaint);
+			canvas.drawCircle(leftX, topY, node, terminalPaint);
+			canvas.drawCircle(rightX, topY, node, terminalPaint);
+			canvas.drawCircle(x, bottomY, node, terminalPaint);
+		}
 		}
 	}
 
