@@ -240,8 +240,8 @@ final class CalendarView extends FrameLayout {
 	private void renderMonth() {
 		if (monthPanel == null) return;
 		long formatStartedAt = SystemClock.elapsedRealtime();
-		String heading = displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT);
+		String heading = MONTH_NAMES[displayedMonth.getMonthValue() - 1]
+				+ " " + displayedMonth.getYear();
 		logGridStage("HEADING_FORMAT", formatStartedAt);
 		long headingStartedAt = SystemClock.elapsedRealtime();
 		monthHeading.setText(heading);
