@@ -347,7 +347,7 @@ final class CalendarView extends FrameLayout {
 		private String[] wrapMessage(String message) {
 			java.util.ArrayList<String> lines = new java.util.ArrayList<>();
 			StringBuilder line = new StringBuilder();
-			float maxWidth = Kido.px(704);
+			float maxWidth = Kido.px(680);
 			for (String word : message.split("\\s+")) {
 				String candidate = line.length() == 0 ? word : line + " " + word;
 				if (line.length() > 0 && messagePaint.measureText(candidate) > maxWidth) {
@@ -394,17 +394,26 @@ final class CalendarView extends FrameLayout {
 			float baseline = Kido.px(54);
 			float lineHeight = Kido.px(40);
 			int remaining = revealedCharacters;
-			for (String line : messageLines) {
-				int visible = Math.min(line.length(), remaining);
+			if (messageLines.length > 0) {
+				canvas.drawText("▶", Kido.px(28), baseline, messagePaint);
+				int visible = Math.min(messageLines[0].length(), remaining);
 				if (visible > 0) {
-					canvas.drawText(line, 0, visible, Kido.px(28), baseline, messagePaint);
+					canvas.drawText(messageLines[0], 0, visible, Kido.px(64), baseline, messagePaint);
 				}
 				remaining -= visible;
 				baseline += lineHeight;
+				for (int i = 1; i < messageLines.length; i++) {
+					visible = Math.min(messageLines[i].length(), remaining);
+					if (visible > 0) {
+						canvas.drawText(messageLines[i], 0, visible, Kido.px(28), baseline, messagePaint);
+					}
+					remaining -= visible;
+					baseline += lineHeight;
+				}
 			}
-			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
-			hintPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
+			messagePaint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText("◀ PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(28), messagePaint);
+			messagePaint.setTextAlign(Paint.Align.LEFT);
 			messagePaint.setColor(messageColor);
 		}
 
