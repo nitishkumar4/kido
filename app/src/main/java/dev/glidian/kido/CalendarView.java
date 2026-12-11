@@ -268,28 +268,30 @@ final class CalendarView extends FrameLayout {
 
 	private final class TodayPanelView extends View {
 		private final Paint dayPaint;
-		private final Paint headerPaint;
-		private final Paint kanjiPaint;
+		private final Paint monthPaint;
+		private final Paint weekdayPaint;
+		private final Paint squarePaint;
 		private final String dayText;
-		private final String headerText;
-		private final String monthKanji;
+		private final String monthText;
+		private final String weekdayText;
 		private boolean focused;
 
 		TodayPanelView(Context context) {
 			super(context);
 			LocalDate today = LocalDate.now();
 			dayText = String.valueOf(today.getDayOfMonth());
-			headerText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 1)
-					+ WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(1, 3).toLowerCase()
-					+ "  " + MONTH_NAMES[today.getMonthValue() - 1].substring(0, 1)
-					+ MONTH_NAMES[today.getMonthValue() - 1].substring(1, 3).toLowerCase();
-			monthKanji = MONTH_KANJI[today.getMonthValue() - 1];
+			monthText = MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
+			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 3);
 
 			setFocusable(false);
-			dayPaint = createPaint(Kido.condBold, 224, Kido.GREEN);
+			dayPaint = createPaint(Kido.condBold, 220, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			headerPaint = createPaint(Kido.condBold, 40, Kido.AMBER);
-			kanjiPaint = createPaint(Kido.mincho, 96, Kido.AMBER);
+			monthPaint = createPaint(Kido.condBold, 40, Kido.AMBER);
+			weekdayPaint = createPaint(Kido.condBold, 88, Kido.AMBER);
+			squarePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			squarePaint.setStyle(Paint.Style.STROKE);
+			squarePaint.setStrokeWidth(Kido.px(1));
+			squarePaint.setColor(Kido.LINE);
 		}
 
 		void setFocused(boolean value) {
@@ -302,10 +304,21 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
+			float squareSize = Kido.px(236);
+			float left = (getWidth() - squareSize) / 2f;
+			float top = Kido.px(6);
+			float bottomTop = Kido.px(258);
+
+			squarePaint.setColor(focused ? Kido.withAlpha(Kido.DARK_TEXT, 0.28f) : Kido.LINE);
+			canvas.drawRoundRect(left, top, left + squareSize, top + squareSize,
+					Kido.px(8), Kido.px(8), squarePaint);
+			canvas.drawRoundRect(left, bottomTop, left + squareSize, bottomTop + squareSize,
+					Kido.px(8), Kido.px(8), squarePaint);
+
 			float centerX = getWidth() / 2f;
-			drawCenteredAtTop(canvas, headerText, headerPaint, centerX, 26);
-			drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 98);
-			drawCenteredAtTop(canvas, monthKanji, kanjiPaint, centerX, 352);
+			drawCenteredAtTop(canvas, monthText, monthPaint, centerX, 30);
+			drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 68);
+			drawCenteredAtTop(canvas, weekdayText, weekdayPaint, centerX, 330);
 		}
 
 		private void drawCenteredAtTop(Canvas canvas, String text, Paint paint, float centerX, float top) {
@@ -330,7 +343,6 @@ final class CalendarView extends FrameLayout {
 			return paint;
 		}
 	}
-
 	private final class CalendarGridView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final float cellWidth = Kido.px(72);
