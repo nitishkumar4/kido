@@ -493,7 +493,7 @@ final class CalendarView extends FrameLayout {
 				int targetYear = Integer.parseInt(to);
 				animatedYearText = from;
 				yearAnimator = ValueAnimator.ofInt(startYear, targetYear);
-				yearAnimator.setDuration(900);
+				yearAnimator.setDuration(2000);
 				yearAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
 				yearAnimator.addUpdateListener(animation -> {
 					animatedYearText = String.valueOf(animation.getAnimatedValue());
