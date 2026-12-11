@@ -287,9 +287,9 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class MagiFormationView extends View {
-		private final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint scanPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint radarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint sweepPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint blipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Runnable animationTick = new Runnable() {
 			@Override
 			public void run() {
@@ -302,10 +302,7 @@ final class CalendarView extends FrameLayout {
 		MagiFormationView(Context context) {
 			super(context);
 			setFocusable(false);
-			framePaint.setStyle(Paint.Style.STROKE);
-			framePaint.setStrokeWidth(Kido.px(1.5f));
-			scanPaint.setStyle(Paint.Style.FILL);
-			glowPaint.setStyle(Paint.Style.FILL);
+			radarPaint.setStyle(Paint.Style.STROKE);
 		}
 
 		@Override
@@ -325,62 +322,63 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float h = getHeight();
-			float mid = h / 2f;
-			float left = Kido.px(8);
 			float tagWidth = eventsInfoTag != null && eventsInfoTag.getText().length() > 0
 					? eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString()) : 0f;
 			float right = getWidth() - tagWidth - Kido.px(28);
-			if (right <= left + Kido.px(80)) return;
+			float left = Kido.px(8);
+			if (right <= left + Kido.px(60)) return;
+
 			float elapsed = (SystemClock.uptimeMillis() - animationStart) / 1000f;
-			float width = right - left;
+			float centerX = left + Kido.px(22);
+			float centerY = getHeight() / 2f;
+			float radius = Math.min(Kido.px(17), getHeight() / 2f - Kido.px(4));
+			float sweepAngle = (elapsed * 105f) % 360f;
 
-			// Cyberpunk HUD rails: broken neon frame, corner cuts and a travelling scan beam.
-			framePaint.setColor(Kido.withAlpha(Kido.LIME, 0.55f));
-			float cut = Kido.px(12);
-			float top = Kido.px(4);
-			float bottom = h - Kido.px(4);
-			canvas.drawLine(left, top, left + cut, top, framePaint);
-			canvas.drawLine(left, top, left, mid - Kido.px(5), framePaint);
-			canvas.drawLine(left, mid + Kido.px(5), left, bottom, framePaint);
-			canvas.drawLine(left, bottom, left + cut, bottom, framePaint);
-			canvas.drawLine(right - cut, top, right, top, framePaint);
-			canvas.drawLine(right, top, right, mid - Kido.px(5), framePaint);
-			canvas.drawLine(right, mid + Kido.px(5), right, bottom, framePaint);
-			canvas.drawLine(right - cut, bottom, right, bottom, framePaint);
+			// Compact radar scope: two rings, cardinal guides and a rotating sweep.
+			rad arPaint.setStyle(Paint.Style.STROKE);
+			rad arPaint.setStrokeWidth(Kido.px(1));
+			rad arPaint.setColor(Kido.withAlpha(Kido.LIME, 0.48f));
+			canvas.drawCircle(centerX, centerY, radius, radarPaint);
+			canvas.drawCircle(centerX, centerY, radius * 0.52f, radarPaint);
+			canvas.drawLine(centerX - radius, centerY, centerX + radius, centerY, radarPaint);
+			canvas.drawLine(centerX, centerY - radius, centerX, centerY + radius, radarPaint);
 
-			// Broken baseline with small data ticks keeps the display technical, not ornamental.
-			float railLeft = left + Kido.px(22);
-			float railRight = right - Kido.px(22);
-			framePaint.setColor(Kido.withAlpha(Kido.AMBER, 0.42f));
-			canvas.drawLine(railLeft, mid, railRight, mid, framePaint);
-			for (int i = 0; i < 3; i++) {
-				float x = railLeft + width * (0.18f + i * 0.23f);
-				canvas.drawLine(x, mid - Kido.px(5), x, mid + Kido.px(5), framePaint);
+			float radians = (float) Math.toRadians(sweepAngle);
+			float sweepX = centerX + (float) Math.cos(radians) * radius;
+			float sweepY = centerY + (float) Math.sin(radians) * radius;
+			sweepPaint.setStyle(Paint.Style.STROKE);
+			sweepPaint.setStrokeWidth(Kido.px(2));
+			sweepPaint.setColor(Kido.LIME);
+			canvas.drawLine(centerX, centerY, sweepX, sweepY, sweepPaint);
+			canvas.drawArc(centerX - radius, centerY - radius, centerX + radius, centerY + radius,
+					sweepAngle - 34f, 34f, false, sweepPaint);
+
+			// Fixed contacts briefly illuminate as the sweep passes their bearings.
+			float[] bearings = {42f, 148f, 258f};
+			float[] distances = {0.62f, 0.78f, 0.43f};
+			for (int i = 0; i < bearings.length; i++) {
+				float angle = (float) Math.toRadians(bearings[i]);
+				float bx = centerX + (float) Math.cos(angle) * radius * distances[i];
+				float by = centerY + (float) Math.sin(angle) * radius * distances[i];
+				float difference = Math.abs(((sweepAngle - bearings[i] + 540f) % 360f) - 180f);
+				int alpha = difference < 48f ? 230 : 65;
+				blipPaint.setStyle(Paint.Style.FILL);
+				blipPaint.setColor(Kido.withAlpha(i == 1 ? Kido.AMBER : Kido.LIME, alpha / 255f));
+				float dot = difference < 12f ? Kido.px(3) : Kido.px(2);
+				canvas.drawCircle(bx, by, dot, blipPaint);
 			}
 
-			// A sharp scan column sweeps across the rail; its head flashes amber.
-			float scanTravel = (elapsed * 0.34f) % 1f;
-			float scanX = railLeft + scanTravel * (railRight - railLeft);
-			float beamWidth = Kido.px(18);
-			glowPaint.setColor(Kido.withAlpha(Kido.LIME, 0.13f));
-			canvas.drawRect(scanX - beamWidth, top + Kido.px(2),
-					scanX + beamWidth, bottom - Kido.px(2), glowPaint);
-			scanPaint.setColor(Kido.LIME);
-			canvas.drawRect(scanX - Kido.px(1), top + Kido.px(3),
-					scanX + Kido.px(1), bottom - Kido.px(3), scanPaint);
-			scanPaint.setColor(Kido.AMBER);
-			canvas.drawRect(scanX - Kido.px(3), mid - Kido.px(3),
-					scanX + Kido.px(3), mid + Kido.px(3), scanPaint);
-
-			// Brief offset glitch bars pulse at fixed HUD coordinates.
-			float glitch = (float) Math.sin(elapsed * 5.1f);
-			if (glitch > 0.72f) {
-				float gx = railLeft + (float) Math.abs(Math.sin(elapsed * 1.7f)) * (railRight - railLeft - Kido.px(34));
-				scanPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.9f));
-				canvas.drawRect(gx, mid - Kido.px(9), gx + Kido.px(22), mid - Kido.px(7), scanPaint);
-				scanPaint.setColor(Kido.withAlpha(Kido.LIME, 0.85f));
-				canvas.drawRect(gx + Kido.px(8), mid + Kido.px(7), gx + Kido.px(34), mid + Kido.px(9), scanPaint);
+			// Minimal signal rail carries the radar line toward the event tag.
+			rad arPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.38f));
+			float railStart = centerX + radius + Kido.px(12);
+			float railEnd = right;
+			float railY = centerY;
+			if (railEnd > railStart) {
+				canvas.drawLine(railStart, railY, railEnd, railY, radarPaint);
+				for (int i = 0; i < 3; i++) {
+					float x = railStart + (railEnd - railStart) * (0.2f + i * 0.3f);
+					canvas.drawLine(x, railY - Kido.px(3), x, railY + Kido.px(3), radarPaint);
+				}
 			}
 		}
 	}
