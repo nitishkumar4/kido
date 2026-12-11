@@ -636,7 +636,7 @@ final class CalendarView extends FrameLayout {
 			cornerKanjiPaint.setTextAlign(Paint.Align.RIGHT);
 
 			// Keep the date unobstructed, with labels tucked into the panel corners.
-			canvas.drawText("MAGI // 02", left, top, cornerLabelPaint);
+			canvas.drawText("MAGI // 02", left, top - Kido.px(4), cornerLabelPaint);
 			canvas.drawText("今", right, top, cornerKanjiPaint);
 			canvas.drawText("TODAY", left, bottom, cornerLabelPaint);
 		}
