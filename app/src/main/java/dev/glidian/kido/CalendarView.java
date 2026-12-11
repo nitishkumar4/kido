@@ -357,8 +357,8 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private final class DayInfoView extends View {
-		private final Paint labelPaint = createPaint(Kido.mono, 17, Kido.DIM);
-		private final Paint valuePaint = createPaint(Kido.condBold, 38, Kido.AMBER);
+		private final Paint labelPaint = createPaint(Kido.mono, 16, Kido.DIM);
+		private final Paint valuePaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Rect labelBounds = new Rect();
 		private final Rect valueBounds = new Rect();
 		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
