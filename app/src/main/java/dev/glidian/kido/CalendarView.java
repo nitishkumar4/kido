@@ -90,6 +90,7 @@ final class CalendarView extends FrameLayout {
 		buildTodayPanel(context);
 		buildMonth(context);
 		buildEvents(context);
+		buildEventsFooterPanel(context);
 		buildFooter(context);
 		android.util.Log.d("KidoCalendar", "Calendar view creation END duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
@@ -647,6 +648,13 @@ final class CalendarView extends FrameLayout {
 				logGridStage("FIRST_ON_DRAW", drawStartedAt);
 			}
 		}
+	}
+
+	private void buildEventsFooterPanel(Context context) {
+		FrameLayout panel = new FrameLayout(context);
+		panel.setFocusable(false);
+		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
+		place(this, panel, 1030, 869, 780, 83);
 	}
 
 	private void buildFooter(Context context) {
