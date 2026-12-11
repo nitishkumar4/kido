@@ -182,15 +182,23 @@ final class CalendarView extends FrameLayout {
 
 	private void buildMonth(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		monthPanel = sectionPanel(context, 450, 452, 560, 417, 1);
+		monthPanel = sectionPanel(context, 450, 452, 560, 405, 1);
 		monthNamePanel = new FrameLayout(context);
 		monthNamePanel.setFocusable(false);
 		monthNamePanel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, monthNamePanel, 450, 869, 560, 83);
 
+		TextView previousArrow = label("↑", Kido.mono, 30, Kido.AMBER);
+		previousArrow.setGravity(Gravity.CENTER);
+		place(monthNamePanel, previousArrow, 18, 0, 64, 83);
+
 		monthHeading = label("", Kido.condBold, 32, Kido.CREAM, 0.08f);
 		monthHeading.setGravity(Gravity.CENTER);
-		place(monthNamePanel, monthHeading, 12, 0, 536, 83);
+		place(monthNamePanel, monthHeading, 82, 0, 396, 83);
+
+		TextView nextArrow = label("↓", Kido.mono, 30, Kido.AMBER);
+		nextArrow.setGravity(Gravity.CENTER);
+		place(monthNamePanel, nextArrow, 478, 0, 64, 83);
 
 		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		int cellWidth = 72;
