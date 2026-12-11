@@ -545,6 +545,7 @@ final class CalendarView extends FrameLayout {
 		}
 
 		private void drawRollingYear(Canvas canvas, float baseline) {
+			yearPaint.setTextAlign(Paint.Align.CENTER);
 			int count = yearText.length();
 			float digitWidth = 0f;
 			for (int digit = 0; digit <= 9; digit++) {
@@ -575,6 +576,7 @@ final class CalendarView extends FrameLayout {
 				canvas.drawText(String.valueOf(newDigit), centerX, baseline + newOffset, yearPaint);
 				canvas.restore();
 			}
+			yearPaint.setTextAlign(Paint.Align.LEFT);
 		}
 
 		private String[] wrapMessage(String message) {
