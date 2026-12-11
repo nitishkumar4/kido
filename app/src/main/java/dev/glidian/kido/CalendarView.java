@@ -287,10 +287,9 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class MagiFormationView extends View {
-		private final Paint armorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint visorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint railPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint energyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint scanPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Runnable animationTick = new Runnable() {
 			@Override
 			public void run() {
@@ -303,13 +302,10 @@ final class CalendarView extends FrameLayout {
 		MagiFormationView(Context context) {
 			super(context);
 			setFocusable(false);
-			armorPaint.setStyle(Paint.Style.STROKE);
-			armorPaint.setStrokeWidth(Kido.px(1.8f));
-			armorPaint.setStrokeJoin(Paint.Join.BEVEL);
-			visorPaint.setStyle(Paint.Style.FILL);
-			railPaint.setStyle(Paint.Style.STROKE);
-			railPaint.setStrokeWidth(Kido.px(1.4f));
-			energyPaint.setStyle(Paint.Style.FILL);
+			framePaint.setStyle(Paint.Style.STROKE);
+			framePaint.setStrokeWidth(Kido.px(1.5f));
+			scanPaint.setStyle(Paint.Style.FILL);
+			glowPaint.setStyle(Paint.Style.FILL);
 		}
 
 		@Override
@@ -335,41 +331,56 @@ final class CalendarView extends FrameLayout {
 			float tagWidth = eventsInfoTag != null && eventsInfoTag.getText().length() > 0
 					? eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString()) : 0f;
 			float right = getWidth() - tagWidth - Kido.px(28);
+			if (right <= left + Kido.px(80)) return;
 			float elapsed = (SystemClock.uptimeMillis() - animationStart) / 1000f;
+			float width = right - left;
 
-			// Abstract EVA-unit helmet: twin horns, armored crown and a narrow active visor.
-			armorPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.9f));
-			canvas.drawLine(left + Kido.px(4), mid - Kido.px(4), left + Kido.px(10), mid - Kido.px(17), armorPaint);
-			canvas.drawLine(left + Kido.px(10), mid - Kido.px(17), left + Kido.px(19), mid - Kido.px(8), armorPaint);
-			canvas.drawLine(left + Kido.px(19), mid - Kido.px(8), left + Kido.px(28), mid - Kido.px(17), armorPaint);
-			canvas.drawLine(left + Kido.px(28), mid - Kido.px(17), left + Kido.px(35), mid - Kido.px(4), armorPaint);
-			canvas.drawLine(left + Kido.px(4), mid - Kido.px(4), left + Kido.px(8), mid + Kido.px(11), armorPaint);
-			canvas.drawLine(left + Kido.px(8), mid + Kido.px(11), left + Kido.px(19), mid + Kido.px(18), armorPaint);
-			canvas.drawLine(left + Kido.px(19), mid + Kido.px(18), left + Kido.px(31), mid + Kido.px(11), armorPaint);
-			canvas.drawLine(left + Kido.px(31), mid + Kido.px(11), left + Kido.px(35), mid - Kido.px(4), armorPaint);
-			canvas.drawLine(left + Kido.px(11), mid - Kido.px(1), left + Kido.px(27), mid - Kido.px(1), armorPaint);
+			// Cyberpunk HUD rails: broken neon frame, corner cuts and a travelling scan beam.
+			framePaint.setColor(Kido.withAlpha(Kido.LIME, 0.55f));
+			float cut = Kido.px(12);
+			float top = Kido.px(4);
+			float bottom = h - Kido.px(4);
+			canvas.drawLine(left, top, left + cut, top, framePaint);
+			canvas.drawLine(left, top, left, mid - Kido.px(5), framePaint);
+			canvas.drawLine(left, mid + Kido.px(5), left, bottom, framePaint);
+			canvas.drawLine(left, bottom, left + cut, bottom, framePaint);
+			canvas.drawLine(right - cut, top, right, top, framePaint);
+			canvas.drawLine(right, top, right, mid - Kido.px(5), framePaint);
+			canvas.drawLine(right, mid + Kido.px(5), right, bottom, framePaint);
+			canvas.drawLine(right - cut, bottom, right, bottom, framePaint);
 
-			float visorPulse = 0.65f + 0.35f * (float) Math.sin(elapsed * 2.4f);
-			visorPaint.setColor(Kido.withAlpha(Kido.LIME, visorPulse));
-			canvas.drawRect(left + Kido.px(12), mid + Kido.px(2), left + Kido.px(26), mid + Kido.px(5), visorPaint);
-			canvas.drawRect(left + Kido.px(17), mid + Kido.px(7), left + Kido.px(21), mid + Kido.px(9), visorPaint);
+			// Broken baseline with small data ticks keeps the display technical, not ornamental.
+			float railLeft = left + Kido.px(22);
+			float railRight = right - Kido.px(22);
+			framePaint.setColor(Kido.withAlpha(Kido.AMBER, 0.42f));
+			canvas.drawLine(railLeft, mid, railRight, mid, framePaint);
+			for (int i = 0; i < 3; i++) {
+				float x = railLeft + width * (0.18f + i * 0.23f);
+				canvas.drawLine(x, mid - Kido.px(5), x, mid + Kido.px(5), framePaint);
+			}
 
-			// Armored power rail: short illuminated plates travel like a reactor charge cycle.
-			float railStart = left + Kido.px(48);
-			float railEnd = Math.max(railStart + Kido.px(24), right - Kido.px(8));
-			float segmentWidth = Kido.px(13);
-			float segmentGap = Kido.px(5);
-			int segments = Math.max(1, (int) ((railEnd - railStart) / (segmentWidth + segmentGap)));
-			int active = (int) (elapsed * 2.2f) % segments;
-			for (int i = 0; i < segments; i++) {
-				float x = railStart + i * (segmentWidth + segmentGap);
-				float y = mid + ((i % 2 == 0) ? -Kido.px(5) : Kido.px(5));
-				railPaint.setColor(Kido.withAlpha(i % 3 == 0 ? Kido.AMBER : Kido.LIME, 0.28f));
-				canvas.drawLine(x, y, x + segmentWidth, y, railPaint);
-				if (i == active || i == (active + 1) % segments) {
-					energyPaint.setColor(i == active ? Kido.LIME : Kido.withAlpha(Kido.AMBER, 0.8f));
-					canvas.drawRect(x, y - Kido.px(2), x + segmentWidth, y + Kido.px(2), energyPaint);
-				}
+			// A sharp scan column sweeps across the rail; its head flashes amber.
+			float scanTravel = (elapsed * 0.34f) % 1f;
+			float scanX = railLeft + scanTravel * (railRight - railLeft);
+			float beamWidth = Kido.px(18);
+			glowPaint.setColor(Kido.withAlpha(Kido.LIME, 0.13f));
+			canvas.drawRect(scanX - beamWidth, top + Kido.px(2),
+					scanX + beamWidth, bottom - Kido.px(2), glowPaint);
+			scanPaint.setColor(Kido.LIME);
+			canvas.drawRect(scanX - Kido.px(1), top + Kido.px(3),
+					scanX + Kido.px(1), bottom - Kido.px(3), scanPaint);
+			scanPaint.setColor(Kido.AMBER);
+			canvas.drawRect(scanX - Kido.px(3), mid - Kido.px(3),
+					scanX + Kido.px(3), mid + Kido.px(3), scanPaint);
+
+			// Brief offset glitch bars pulse at fixed HUD coordinates.
+			float glitch = (float) Math.sin(elapsed * 5.1f);
+			if (glitch > 0.72f) {
+				float gx = railLeft + (float) Math.abs(Math.sin(elapsed * 1.7f)) * (railRight - railLeft - Kido.px(34));
+				scanPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.9f));
+				canvas.drawRect(gx, mid - Kido.px(9), gx + Kido.px(22), mid - Kido.px(7), scanPaint);
+				scanPaint.setColor(Kido.withAlpha(Kido.LIME, 0.85f));
+				canvas.drawRect(gx + Kido.px(8), mid + Kido.px(7), gx + Kido.px(34), mid + Kido.px(9), scanPaint);
 			}
 		}
 	}
