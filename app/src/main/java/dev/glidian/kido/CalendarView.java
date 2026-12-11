@@ -335,9 +335,9 @@ final class CalendarView extends FrameLayout {
 			float sweepAngle = (elapsed * 105f) % 360f;
 
 			// Compact radar scope: two rings, cardinal guides and a rotating sweep.
-			rad arPaint.setStyle(Paint.Style.STROKE);
-			rad arPaint.setStrokeWidth(Kido.px(1));
-			rad arPaint.setColor(Kido.withAlpha(Kido.LIME, 0.48f));
+			radarPaint.setStyle(Paint.Style.STROKE);
+			radarPaint.setStrokeWidth(Kido.px(1));
+			radarPaint.setColor(Kido.withAlpha(Kido.LIME, 0.48f));
 			canvas.drawCircle(centerX, centerY, radius, radarPaint);
 			canvas.drawCircle(centerX, centerY, radius * 0.52f, radarPaint);
 			canvas.drawLine(centerX - radius, centerY, centerX + radius, centerY, radarPaint);
@@ -369,7 +369,7 @@ final class CalendarView extends FrameLayout {
 			}
 
 			// Minimal signal rail carries the radar line toward the event tag.
-			rad arPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.38f));
+			radarPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.38f));
 			float railStart = centerX + radius + Kido.px(12);
 			float railEnd = right;
 			float railY = centerY;
