@@ -383,7 +383,6 @@ final class CalendarView extends FrameLayout {
 			canvas.drawCircle(rightX, topY, node, terminalPaint);
 			canvas.drawCircle(x, bottomY, node, terminalPaint);
 		}
-		}
 	}
 
 	private final class EventPanelView extends View {
