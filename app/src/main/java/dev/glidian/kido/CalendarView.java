@@ -42,7 +42,7 @@ final class CalendarView extends FrameLayout {
 	};
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout todayPanel, weekdayPanel, monthPanel, eventsPanel;
+	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsPanel;
 	private TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
 	private TextView monthHeading;
@@ -182,9 +182,15 @@ final class CalendarView extends FrameLayout {
 
 	private void buildMonth(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		monthPanel = sectionPanel(context, 450, 452, 560, 500, 1);
-		monthHeading = label("", Kido.condBold, 27, Kido.CREAM, 0.08f);
-		place(monthPanel, monthHeading, 24, 24, 510, 38);
+		monthPanel = sectionPanel(context, 450, 452, 560, 417, 1);
+		monthNamePanel = new FrameLayout(context);
+		monthNamePanel.setFocusable(false);
+		monthNamePanel.setBackground(outline(Kido.PANEL, Kido.LINE));
+		place(this, monthNamePanel, 450, 869, 560, 83);
+
+		monthHeading = label("", Kido.condBold, 32, Kido.CREAM, 0.08f);
+		monthHeading.setGravity(Gravity.CENTER);
+		place(monthNamePanel, monthHeading, 12, 0, 536, 83);
 
 		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		int cellWidth = 72;
@@ -192,10 +198,10 @@ final class CalendarView extends FrameLayout {
 			TextView heading = label(weekdays[i], Kido.mono, 14,
 					(i == 0 || i == 6) ? Kido.withAlpha(Kido.AMBER, 0.8f) : Kido.DIM, 0.02f);
 			heading.setGravity(Gravity.CENTER);
-			place(monthPanel, heading, 22 + i * cellWidth, 88, cellWidth, 24);
+			place(monthPanel, heading, 22 + i * cellWidth, 20, cellWidth, 24);
 		}
 		calendarGrid = new CalendarGridView(context);
-		place(monthPanel, calendarGrid, 22, 126, 504, 312);
+		place(monthPanel, calendarGrid, 22, 58, 504, 312);
 		renderMonth();
 		logStage("month section construction", sectionStartedAt);
 	}
