@@ -233,9 +233,7 @@ final class CalendarView extends FrameLayout {
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
-		TextView eventsInfoMeta = label("◇ MAGI // ARCHIVE NODE 06", Kido.mono, 16, Kido.DIM, 0.08f);
-		eventsInfoMeta.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-		place(this, eventsInfoMeta, 1030, 902, 440, 44);
+		place(this, new MagiFormationView(context), 1030, 902, 440, 44);
 		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
 		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(this, eventsInfoTag, 1030, 902, 780, 44);
@@ -284,6 +282,65 @@ final class CalendarView extends FrameLayout {
 					text.setTextColor(color);
 				}
 			}
+		}
+	}
+
+
+	private final class MagiFormationView extends View {
+		private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint nodePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint corePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+		MagiFormationView(Context context) {
+			super(context);
+			setFocusable(false);
+			linePaint.setStyle(Paint.Style.STROKE);
+			linePaint.setStrokeWidth(Kido.px(1.5f));
+			linePaint.setColor(Kido.withAlpha(Kido.LIME, 0.48f));
+			nodePaint.setStyle(Paint.Style.STROKE);
+			nodePaint.setStrokeWidth(Kido.px(1.5f));
+			nodePaint.setColor(Kido.AMBER);
+			corePaint.setStyle(Paint.Style.FILL);
+			corePaint.setColor(Kido.withAlpha(Kido.LIME, 0.75f));
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float h = getHeight();
+			float cx = Kido.px(38);
+			float cy = h / 2f;
+			float radius = Kido.px(8);
+			float topX = cx + Kido.px(23);
+			float topY = cy - Kido.px(13);
+			float bottomX = cx + Kido.px(23);
+			float bottomY = cy + Kido.px(13);
+
+			// Three linked MAGI decision nodes in a compact triangular formation.
+			canvas.drawLine(cx, cy, topX, topY, linePaint);
+			canvas.drawLine(cx, cy, bottomX, bottomY, linePaint);
+			canvas.drawLine(topX, topY, bottomX, bottomY, linePaint);
+			canvas.drawCircle(cx, cy, radius, nodePaint);
+			canvas.drawCircle(topX, topY, radius, nodePaint);
+			canvas.drawCircle(bottomX, bottomY, radius, nodePaint);
+			canvas.drawCircle(cx, cy, Kido.px(2.5f), corePaint);
+			canvas.drawCircle(topX, topY, Kido.px(2), corePaint);
+			canvas.drawCircle(bottomX, bottomY, Kido.px(2), corePaint);
+
+			float traceStart = cx + Kido.px(36);
+			float traceEnd = getWidth() - Kido.px(12);
+			canvas.drawLine(traceStart, cy, traceEnd, cy, linePaint);
+			canvas.drawLine(traceStart + Kido.px(18), cy - Kido.px(10),
+					traceStart + Kido.px(18), cy, linePaint);
+			canvas.drawLine(traceStart + Kido.px(18), cy - Kido.px(10),
+					traceEnd - Kido.px(34), cy - Kido.px(10), linePaint);
+			canvas.drawLine(traceStart + Kido.px(42), cy + Kido.px(10),
+					traceStart + Kido.px(42), cy, linePaint);
+			canvas.drawLine(traceStart + Kido.px(42), cy + Kido.px(10),
+					traceEnd - Kido.px(68), cy + Kido.px(10), linePaint);
+			canvas.drawCircle(traceEnd, cy, Kido.px(3), nodePaint);
+			canvas.drawLine(traceEnd - Kido.px(12), cy - Kido.px(17),
+					traceEnd - Kido.px(12), cy + Kido.px(17), linePaint);
 		}
 	}
 
