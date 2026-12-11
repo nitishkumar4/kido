@@ -49,6 +49,8 @@ final class CalendarView extends FrameLayout {
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
+	private MagiFormationView radarView;
+	private boolean animationsEnabled;
 	private TextView eventsInfoTag;
 	private int eventIndex;
 	private boolean todayEventsLoaded;
@@ -238,7 +240,8 @@ final class CalendarView extends FrameLayout {
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
-		place(this, new MagiFormationView(context), 1030, 902, 780, 44);
+		radarView = new MagiFormationView(context);
+		place(this, radarView, 1030, 902, 780, 44);
 		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
 		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(this, eventsInfoTag, 1030, 902, 780, 44);
@@ -317,6 +320,11 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onAttachedToWindow() {
 			super.onAttachedToWindow();
+			if (animationsEnabled) startAnimation();
+		}
+
+		void startAnimation() {
+			if (!isAttachedToWindow()) return;
 			animationStart = SystemClock.uptimeMillis();
 			removeCallbacks(animationTick);
 			post(animationTick);
@@ -434,10 +442,11 @@ final class CalendarView extends FrameLayout {
 			for (String line : messageLines) totalCharacters += line.length();
 			revealedCharacters = headerPanel ? totalCharacters : 0;
 			invalidate();
-			if (!headerPanel) startTyping();
+			if (!headerPanel && animationsEnabled) startTyping();
 		}
 
-		private void startTyping() {
+		void startTypingAnimation() {
+			if (headerPanel || revealedCharacters >= totalCharacters || typingTask != null) return;
 			typingTask = new Runnable() {
 				@Override
 				public void run() {
@@ -747,8 +756,28 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
-	void intro() { intro(null); }
-	void intro(Runnable onComplete) { frame.trace(620, onComplete); }
+	void intro() {
+		intro(null);
+	}
+
+	void intro(Runnable onComplete) {
+		frame.trace(620, () -> {
+			startAnimations();
+			if (onComplete != null) onComplete.run();
+		});
+	}
+
+	private void startAnimations() {
+		animationsEnabled = true;
+		if (radarView != null) radarView.startAnimation();
+		if (eventsInfoCanvas != null) eventsInfoCanvas.startTypingAnimation();
+	}
+
+	@Override
+	protected void onDetachedFromWindow() {
+		animationsEnabled = false;
+		super.onDetachedFromWindow();
+	}
 
 	private TextView label(String value, android.graphics.Typeface face, int size, int color) {
 		return label(value, face, size, color, 0f);
