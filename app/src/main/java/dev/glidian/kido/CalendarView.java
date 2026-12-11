@@ -287,9 +287,10 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class MagiFormationView extends View {
-		private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint pulsePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint armorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint visorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint railPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint energyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Runnable animationTick = new Runnable() {
 			@Override
 			public void run() {
@@ -302,11 +303,13 @@ final class CalendarView extends FrameLayout {
 		MagiFormationView(Context context) {
 			super(context);
 			setFocusable(false);
-			trackPaint.setStyle(Paint.Style.STROKE);
-			trackPaint.setStrokeWidth(Kido.px(1));
-			pulsePaint.setStyle(Paint.Style.FILL);
-			markerPaint.setStyle(Paint.Style.STROKE);
-			markerPaint.setStrokeWidth(Kido.px(1.5f));
+			armorPaint.setStyle(Paint.Style.STROKE);
+			armorPaint.setStrokeWidth(Kido.px(1.8f));
+			armorPaint.setStrokeJoin(Paint.Join.BEVEL);
+			visorPaint.setStyle(Paint.Style.FILL);
+			railPaint.setStyle(Paint.Style.STROKE);
+			railPaint.setStrokeWidth(Kido.px(1.4f));
+			energyPaint.setStyle(Paint.Style.FILL);
 		}
 
 		@Override
@@ -326,52 +329,48 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float width = getWidth();
-			if (eventsInfoTag != null && eventsInfoTag.getText().length() > 0) {
-				float tagWidth = eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString());
-				width -= tagWidth + Kido.px(28);
-			}
-
-			float startX = Kido.px(54);
-			float endX = Math.max(startX + Kido.px(40), width - Kido.px(12));
-			float trackWidth = endX - startX;
-			float[] rowY = {Kido.px(8), getHeight() / 2f, getHeight() - Kido.px(8)};
-			int[] colors = {Kido.LIME, Kido.AMBER, Kido.CREAM};
+			float h = getHeight();
+			float mid = h / 2f;
+			float left = Kido.px(8);
+			float tagWidth = eventsInfoTag != null && eventsInfoTag.getText().length() > 0
+					? eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString()) : 0f;
+			float right = getWidth() - tagWidth - Kido.px(28);
 			float elapsed = (SystemClock.uptimeMillis() - animationStart) / 1000f;
 
-			// Three independent MAGI diagnostic channels with travelling scan signals.
-			for (int row = 0; row < 3; row++) {
-				float y = rowY[row];
-				trackPaint.setColor(Kido.withAlpha(colors[row], 0.24f));
-				canvas.drawLine(startX, y, endX, y, trackPaint);
+			// Abstract EVA-unit helmet: twin horns, armored crown and a narrow active visor.
+			armorPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.9f));
+			canvas.drawLine(left + Kido.px(4), mid - Kido.px(4), left + Kido.px(10), mid - Kido.px(17), armorPaint);
+			canvas.drawLine(left + Kido.px(10), mid - Kido.px(17), left + Kido.px(19), mid - Kido.px(8), armorPaint);
+			canvas.drawLine(left + Kido.px(19), mid - Kido.px(8), left + Kido.px(28), mid - Kido.px(17), armorPaint);
+			canvas.drawLine(left + Kido.px(28), mid - Kido.px(17), left + Kido.px(35), mid - Kido.px(4), armorPaint);
+			canvas.drawLine(left + Kido.px(4), mid - Kido.px(4), left + Kido.px(8), mid + Kido.px(11), armorPaint);
+			canvas.drawLine(left + Kido.px(8), mid + Kido.px(11), left + Kido.px(19), mid + Kido.px(18), armorPaint);
+			canvas.drawLine(left + Kido.px(19), mid + Kido.px(18), left + Kido.px(31), mid + Kido.px(11), armorPaint);
+			canvas.drawLine(left + Kido.px(31), mid + Kido.px(11), left + Kido.px(35), mid - Kido.px(4), armorPaint);
+			canvas.drawLine(left + Kido.px(11), mid - Kido.px(1), left + Kido.px(27), mid - Kido.px(1), armorPaint);
 
-				for (float x = startX + Kido.px(18); x < endX; x += Kido.px(30)) {
-					canvas.drawLine(x, y - Kido.px(2), x, y + Kido.px(2), trackPaint);
+			float visorPulse = 0.65f + 0.35f * (float) Math.sin(elapsed * 2.4f);
+			visorPaint.setColor(Kido.withAlpha(Kido.LIME, visorPulse));
+			canvas.drawRect(left + Kido.px(12), mid + Kido.px(2), left + Kido.px(26), mid + Kido.px(5), visorPaint);
+			canvas.drawRect(left + Kido.px(17), mid + Kido.px(7), left + Kido.px(21), mid + Kido.px(9), visorPaint);
+
+			// Armored power rail: short illuminated plates travel like a reactor charge cycle.
+			float railStart = left + Kido.px(48);
+			float railEnd = Math.max(railStart + Kido.px(24), right - Kido.px(8));
+			float segmentWidth = Kido.px(13);
+			float segmentGap = Kido.px(5);
+			int segments = Math.max(1, (int) ((railEnd - railStart) / (segmentWidth + segmentGap)));
+			int active = (int) (elapsed * 2.2f) % segments;
+			for (int i = 0; i < segments; i++) {
+				float x = railStart + i * (segmentWidth + segmentGap);
+				float y = mid + ((i % 2 == 0) ? -Kido.px(5) : Kido.px(5));
+				railPaint.setColor(Kido.withAlpha(i % 3 == 0 ? Kido.AMBER : Kido.LIME, 0.28f));
+				canvas.drawLine(x, y, x + segmentWidth, y, railPaint);
+				if (i == active || i == (active + 1) % segments) {
+					energyPaint.setColor(i == active ? Kido.LIME : Kido.withAlpha(Kido.AMBER, 0.8f));
+					canvas.drawRect(x, y - Kido.px(2), x + segmentWidth, y + Kido.px(2), energyPaint);
 				}
-
-				float pulseLength = Kido.px(row == 1 ? 34 : 24);
-				float speed = 0.20f + row * 0.055f;
-				float travel = (elapsed * speed + row * 0.31f) % 1f;
-				float pulseX = startX + travel * Math.max(1f, trackWidth - pulseLength);
-				pulsePaint.setColor(Kido.withAlpha(colors[row], 0.78f));
-				canvas.drawRect(pulseX, y - Kido.px(2), pulseX + pulseLength, y + Kido.px(2), pulsePaint);
-				pulsePaint.setColor(colors[row]);
-				canvas.drawRect(pulseX + pulseLength - Kido.px(2), y - Kido.px(4),
-						pulseX + pulseLength, y + Kido.px(4), pulsePaint);
 			}
-
-			// Angular brackets frame the channels like a compact MAGI console.
-			markerPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.8f));
-			float inset = Kido.px(8);
-			float bracket = Kido.px(10);
-			float top = Kido.px(2);
-			float bottom = getHeight() - Kido.px(2);
-			canvas.drawLine(inset + bracket, top, inset, top, markerPaint);
-			canvas.drawLine(inset, top, inset, bottom, markerPaint);
-			canvas.drawLine(inset, bottom, inset + bracket, bottom, markerPaint);
-			canvas.drawLine(endX + Kido.px(4), top, endX + Kido.px(4) + bracket, top, markerPaint);
-			canvas.drawLine(endX + Kido.px(4) + bracket, top, endX + Kido.px(4) + bracket, bottom, markerPaint);
-			canvas.drawLine(endX + Kido.px(4) + bracket, bottom, endX + Kido.px(4), bottom, markerPaint);
 		}
 	}
 
