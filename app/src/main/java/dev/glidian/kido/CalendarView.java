@@ -424,7 +424,6 @@ final class CalendarView extends FrameLayout {
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint messagePaint = createPaint(Kido.mono, 27, Kido.CREAM);
-		private final Paint magiLabelPaint = createPaint(Kido.condBold, 18, Kido.GREEN);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
@@ -496,9 +495,11 @@ final class CalendarView extends FrameLayout {
 			java.util.ArrayList<String> lines = new java.util.ArrayList<>();
 			StringBuilder line = new StringBuilder();
 			float maxWidth = Kido.px(680);
+			float firstLineWidth = maxWidth - messagePaint.measureText("MAGI-01 // MELCHIOR") - Kido.px(72);
 			for (String word : message.split("\\s+")) {
 				String candidate = line.length() == 0 ? word : line + " " + word;
-				if (line.length() > 0 && messagePaint.measureText(candidate) > maxWidth) {
+				float availableWidth = lines.isEmpty() ? firstLineWidth : maxWidth;
+				if (line.length() > 0 && messagePaint.measureText(candidate) > availableWidth) {
 					lines.add(line.toString());
 					line.setLength(0);
 				}
@@ -546,20 +547,18 @@ final class CalendarView extends FrameLayout {
 
 			int messageColor = messagePaint.getColor();
 			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
-			int magiLabelColor = magiLabelPaint.getColor();
-			magiLabelPaint.setColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
-			if (!focused) magiLabelPaint.setShadowLayer(Kido.px(12), 0, 0, Kido.GREEN);
-			canvas.drawText("MAGI-01 // MELCHIOR", Kido.px(28), Kido.px(30), magiLabelPaint);
-			magiLabelPaint.setColor(magiLabelColor);
-			magiLabelPaint.clearShadowLayer();
 			float baseline = Kido.px(54);
 			float lineHeight = Kido.px(40);
 			int remaining = revealedCharacters;
 			if (messageLines.length > 0) {
-				canvas.drawText("▶", Kido.px(28), baseline, messagePaint);
+				float labelX = Kido.px(28);
+				canvas.drawText("MAGI-01 // MELCHIOR", labelX, baseline, messagePaint);
+				float arrowX = labelX + messagePaint.measureText("MAGI-01 // MELCHIOR") + Kido.px(12);
+				canvas.drawText("▶", arrowX, baseline, messagePaint);
+				float messageX = arrowX + Kido.px(36);
 				int visible = Math.min(messageLines[0].length(), remaining);
 				if (visible > 0) {
-					canvas.drawText(messageLines[0], 0, visible, Kido.px(64), baseline, messagePaint);
+					canvas.drawText(messageLines[0], 0, visible, messageX, baseline, messagePaint);
 				}
 				remaining -= visible;
 				baseline += lineHeight;
