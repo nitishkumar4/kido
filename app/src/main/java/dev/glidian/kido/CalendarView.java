@@ -274,7 +274,7 @@ final class CalendarView extends FrameLayout {
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
 		private final Paint yearPaint = createPaint(Kido.condBold, 104, Kido.AMBER);
-		private final Paint tagPaint = createPaint(Kido.mono, 18, Kido.AMBER);
+		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint messagePaint = createPaint(Kido.mono, 27, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private String yearText = "";
@@ -368,10 +368,14 @@ final class CalendarView extends FrameLayout {
 			}
 			canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
 			if (!yearText.isEmpty()) {
-				canvas.drawText(yearText, Kido.px(28), Kido.px(184), yearPaint);
-				canvas.drawText(tagText, Kido.px(30), Kido.px(246), tagPaint);
+				float yearBaseline = Kido.px(184);
+				canvas.drawText(yearText, Kido.px(28), yearBaseline, yearPaint);
+				float yearCenter = yearBaseline - (yearPaint.ascent() + yearPaint.descent()) / 2f;
+				float tagBaseline = yearCenter - (tagPaint.ascent() + tagPaint.descent()) / 2f;
+				float tagX = Kido.px(28) + yearPaint.measureText(yearText) + Kido.px(28);
+				canvas.drawText(tagText, tagX, tagBaseline, tagPaint);
 			}
-			float baseline = Kido.px(318);
+			float baseline = Kido.px(286);
 			float lineHeight = Kido.px(40);
 			int remaining = revealedCharacters;
 			for (String line : messageLines) {
