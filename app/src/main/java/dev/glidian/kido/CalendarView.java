@@ -261,7 +261,7 @@ final class CalendarView extends FrameLayout {
 		panel.setOnFocusChangeListener((view, hasFocus) -> {
 			if (hasFocus) {
 				focusedSection = section;
-				panel.setBackground(outline(Kido.ORANGE, Kido.FOCUS_RIM));
+				panel.setBackground(outline(0xFF00D9FF, 0xFF8AF2FF));
 				setPanelTextColor(panel, Kido.DARK_TEXT, section);
 				if (sectionFocusListener != null) sectionFocusListener.onSectionFocused();
 			} else {
