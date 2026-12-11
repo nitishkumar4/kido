@@ -599,7 +599,7 @@ final class CalendarView extends FrameLayout {
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
 			weekdayPaint = createPaint(Kido.condBold, 120, Kido.AMBER);
 			cornerLabelPaint = createPaint(Kido.mono, 17, Kido.DIM);
-			cornerKanjiPaint = createPaint(Kido.mincho, 28, Kido.AMBER);
+			cornerKanjiPaint = createPaint(Kido.mincho, 46, Kido.AMBER);
 		}
 
 		void setFocused(boolean value) {
@@ -626,19 +626,21 @@ final class CalendarView extends FrameLayout {
 			int labelColor = focused ? Kido.DARK_TEXT : Kido.DIM;
 			cornerLabelPaint.setColor(labelColor);
 			cornerKanjiPaint.setColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
-			float left = Kido.px(20);
-			float right = getWidth() - Kido.px(20);
-			float top = Kido.px(38);
-			float bottom = getHeight() - Kido.px(24);
+			float inset = Kido.px(28);
+			float left = inset;
+			float right = getWidth() - inset;
+			float topLabelBaseline = inset - cornerLabelPaint.ascent();
+			float topKanjiBaseline = inset - cornerKanjiPaint.ascent();
+			float bottomLabelBaseline = getHeight() - inset - cornerLabelPaint.descent();
 
 			cornerLabelPaint.setTextAlign(Paint.Align.LEFT);
 			cornerKanjiPaint.setTextAlign(Paint.Align.RIGHT);
 
-			// Four restrained MAGI terminal readouts; the date remains the focal point.
-			canvas.drawText("MAGI // 01", left, top, cornerLabelPaint);
-			canvas.drawText("今日", right, top, cornerKanjiPaint);
-			canvas.drawText("LOCAL // CYCLE", left, bottom, cornerLabelPaint);
-			canvas.drawText("TODAY", right, bottom, cornerLabelPaint);
+			// Keep the four readouts on a consistent inset, accounting for each font's metrics.
+			canvas.drawText("MAGI // 01", left, topLabelBaseline, cornerLabelPaint);
+			canvas.drawText("今", right, topKanjiBaseline, cornerKanjiPaint);
+			canvas.drawText("LOCAL // CYCLE", left, bottomLabelBaseline, cornerLabelPaint);
+			canvas.drawText("TODAY", right, bottomLabelBaseline, cornerLabelPaint);
 		}
 
 		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
