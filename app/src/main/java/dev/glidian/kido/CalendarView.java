@@ -296,7 +296,7 @@ final class CalendarView extends FrameLayout {
 			@Override
 			public void run() {
 				invalidate();
-				postDelayed(this, 1000);
+				postDelayed(this, 500);
 			}
 		};
 		private long animationStart;
