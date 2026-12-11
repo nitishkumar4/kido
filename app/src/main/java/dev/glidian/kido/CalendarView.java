@@ -424,7 +424,7 @@ final class CalendarView extends FrameLayout {
 
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
-		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
+		private final Paint yearPaint = createPaint(Kido.mono, 245, Kido.AMBER);
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint messagePaint = createPaint(Kido.condBold, 20, Kido.CREAM);
