@@ -412,6 +412,7 @@ final class CalendarView extends FrameLayout {
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint messagePaint = createPaint(Kido.mono, 27, Kido.CREAM);
+		private final Paint magiLabelPaint = createPaint(Kido.condBold, 18, Kido.GREEN);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
@@ -511,8 +512,6 @@ final class CalendarView extends FrameLayout {
 					historyPaint.setColor(Kido.DARK_TEXT);
 					historyPaint.clearShadowLayer();
 					tagPaint.setColor(Kido.DARK_TEXT);
-				} else {
-					historyPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.GREEN);
 				}
 				canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
 				if (!yearText.isEmpty()) {
@@ -535,6 +534,12 @@ final class CalendarView extends FrameLayout {
 
 			int messageColor = messagePaint.getColor();
 			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
+			int magiLabelColor = magiLabelPaint.getColor();
+			magiLabelPaint.setColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
+			if (!focused) magiLabelPaint.setShadowLayer(Kido.px(12), 0, 0, Kido.GREEN);
+			canvas.drawText("MAGI-01 // MELCHIOR", Kido.px(28), Kido.px(30), magiLabelPaint);
+			magiLabelPaint.setColor(magiLabelColor);
+			magiLabelPaint.clearShadowLayer();
 			float baseline = Kido.px(54);
 			float lineHeight = Kido.px(40);
 			int remaining = revealedCharacters;
