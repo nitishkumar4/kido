@@ -45,7 +45,7 @@ final class CalendarView extends FrameLayout {
 	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsHeaderPanel, eventsInfoPanel;
 	private TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
-	private TextView monthHeading;
+	private MonthNameView monthNameCanvas;
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
@@ -212,17 +212,8 @@ final class CalendarView extends FrameLayout {
 		place(this, monthNamePanel, 450, 869, 560, 83);
 		logStage("month name panel creation and attachment", panelStartedAt);
 
-		TextView previousArrow = label("▲", Kido.mono, 30, Kido.AMBER);
-		previousArrow.setGravity(Gravity.CENTER);
-		place(monthNamePanel, previousArrow, 18, 0, 64, 83);
-
-		monthHeading = label("", Kido.condBold, 32, Kido.CREAM, 0.08f);
-		monthHeading.setGravity(Gravity.CENTER);
-		place(monthNamePanel, monthHeading, 82, 0, 396, 83);
-
-		TextView nextArrow = label("▼", Kido.mono, 30, Kido.AMBER);
-		nextArrow.setGravity(Gravity.CENTER);
-		place(monthNamePanel, nextArrow, 478, 0, 64, 83);
+		monthNameCanvas = new MonthNameView(context);
+		place(monthNamePanel, monthNameCanvas, 0, 0, 560, 83);
 		logPanel("MONTH_NAME_PANEL", panelStartedAt);
 
 		long calendarPanelStartedAt = SystemClock.elapsedRealtime();
@@ -244,7 +235,7 @@ final class CalendarView extends FrameLayout {
 				+ " " + displayedMonth.getYear();
 		logGridStage("HEADING_FORMAT", formatStartedAt);
 		long headingStartedAt = SystemClock.elapsedRealtime();
-		monthHeading.setText(heading);
+		if (monthNameCanvas != null) monthNameCanvas.setMonth(heading);
 		logGridStage("HEADING_SET_TEXT", headingStartedAt);
 		long invalidateStartedAt = SystemClock.elapsedRealtime();
 		if (calendarGrid != null) calendarGrid.invalidate();
@@ -649,6 +640,61 @@ final class CalendarView extends FrameLayout {
 			return paint;
 		}
 	}
+	private final class MonthNameView extends View {
+		private final Paint arrowPaint = createPaint(Kido.mono, 30, Kido.AMBER);
+		private final Paint headingPaint = createPaint(Kido.condBold, 32, Kido.CREAM);
+		private final char[] headingChars = new char[32];
+		private String heading = "";
+
+		MonthNameView(Context context) {
+			super(context);
+			setFocusable(false);
+		}
+
+		void setMonth(String value) {
+			heading = value;
+			invalidate();
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float centerY = getHeight() / 2f;
+			drawCentered(canvas, "▲", arrowPaint, Kido.px(50), centerY);
+			drawTrackedCentered(canvas, heading, headingPaint, getWidth() / 2f, centerY, 0.08f);
+			drawCentered(canvas, "▼", arrowPaint, Kido.px(510), centerY);
+		}
+
+		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
+			float baseline = centerY - (paint.ascent() + paint.descent()) / 2f;
+			canvas.drawText(text, centerX - paint.measureText(text) / 2f, baseline, paint);
+		}
+
+		private void drawTrackedCentered(Canvas canvas, String text, Paint paint,
+				float centerX, float centerY, float letterSpacing) {
+			if (text.isEmpty()) return;
+			int count = Math.min(text.length(), headingChars.length);
+			text.getChars(0, count, headingChars, 0);
+			float spacing = paint.getTextSize() * letterSpacing;
+			float width = paint.measureText(headingChars, 0, count) + spacing * (count - 1);
+			float x = centerX - width / 2f;
+			float baseline = centerY - (paint.ascent() + paint.descent()) / 2f;
+			for (int i = 0; i < count; i++) {
+				float charWidth = paint.measureText(headingChars, i, 1);
+				canvas.drawText(headingChars, i, 1, x, baseline, paint);
+				x += charWidth + spacing;
+			}
+		}
+
+		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
+			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			paint.setTypeface(typeface);
+			paint.setTextSize(Kido.px(size));
+			paint.setColor(color);
+			return paint;
+		}
+	}
+
 	private final class CalendarGridView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private boolean firstDrawLogged;
