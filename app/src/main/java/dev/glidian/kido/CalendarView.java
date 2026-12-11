@@ -67,6 +67,7 @@ final class CalendarView extends FrameLayout {
 	CalendarView(Context context) {
 		super(context);
 		long started = SystemClock.elapsedRealtime();
+		android.util.Log.d("KidoCalendar", "========== SECTION_BREAKDOWN_BEGIN ==========");
 		android.util.Log.d("KidoCalendar", "Calendar view creation START");
 		setFocusable(false);
 		setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
@@ -93,6 +94,7 @@ final class CalendarView extends FrameLayout {
 		buildMonth(context);
 		buildEvents(context);
 		buildFooter(context);
+		android.util.Log.d("KidoCalendar", "========== SECTION_BREAKDOWN_END ==========");
 		android.util.Log.d("KidoCalendar", "Calendar view creation END duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
 	}
@@ -173,32 +175,31 @@ final class CalendarView extends FrameLayout {
 
 	private void buildTodayPanel(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		long stageStartedAt = SystemClock.elapsedRealtime();
 		todayPanel = sectionPanel(context, "today date", 110, 452, 320, 245, 0);
-		weekdayPanel = sectionPanel(context, "weekday", 110, 707, 320, 245, 0);
-		logStage("today panel containers setup", stageStartedAt);
-
-		stageStartedAt = SystemClock.elapsedRealtime();
 		todayCanvas = new TodayPanelView(context, false);
-		weekdayCanvas = new TodayPanelView(context, true);
-		logStage("today canvas initialization", stageStartedAt);
-
-		stageStartedAt = SystemClock.elapsedRealtime();
 		place(todayPanel, todayCanvas, 0, 0, 320, 245);
+		logSectionBreakdown("DATE_PANEL", sectionStartedAt);
+
+		sectionStartedAt = SystemClock.elapsedRealtime();
+		weekdayPanel = sectionPanel(context, "weekday", 110, 707, 320, 245, 0);
+		weekdayCanvas = new TodayPanelView(context, true);
 		place(weekdayPanel, weekdayCanvas, 0, 0, 320, 245);
-		logStage("today canvas attachment", stageStartedAt);
-		logStage("today section construction", sectionStartedAt);
+		logSectionBreakdown("DAY_PANEL", sectionStartedAt);
 	}
 
 	private void buildMonth(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		monthPanel = sectionPanel(context, "month grid", 450, 452, 560, 405, 1);
-		long panelStartedAt = SystemClock.elapsedRealtime();
+		calendarGrid = new CalendarGridView(context);
+		place(monthPanel, calendarGrid, 28, 37, 504, 330);
+		renderMonth();
+		logSectionBreakdown("CALENDAR_PANEL", sectionStartedAt);
+
+		sectionStartedAt = SystemClock.elapsedRealtime();
 		monthNamePanel = new FrameLayout(context);
 		monthNamePanel.setFocusable(false);
 		monthNamePanel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, monthNamePanel, 450, 869, 560, 83);
-		logStage("month name panel creation and attachment", panelStartedAt);
 
 		TextView previousArrow = label("▲", Kido.mono, 30, Kido.AMBER);
 		previousArrow.setGravity(Gravity.CENTER);
@@ -211,11 +212,8 @@ final class CalendarView extends FrameLayout {
 		TextView nextArrow = label("▼", Kido.mono, 30, Kido.AMBER);
 		nextArrow.setGravity(Gravity.CENTER);
 		place(monthNamePanel, nextArrow, 478, 0, 64, 83);
-
-		calendarGrid = new CalendarGridView(context);
-		place(monthPanel, calendarGrid, 28, 37, 504, 330);
 		renderMonth();
-		logStage("month section construction", sectionStartedAt);
+		logSectionBreakdown("MONTH_NAME_PANEL", sectionStartedAt);
 	}
 
 	private void renderMonth() {
@@ -227,26 +225,34 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void buildEvents(Context context) {
-		long sectionStartedAt = SystemClock.elapsedRealtime();
-		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2);
-		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 190, 2);
-
+		long dataStartedAt = SystemClock.elapsedRealtime();
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
 		}
 		eventIndex = 0;
+		logSectionBreakdown("EVENT_DATA_LOOKUP (not a visual panel)", dataStartedAt);
+
+		long sectionStartedAt = SystemClock.elapsedRealtime();
+		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2);
 		eventsHeaderCanvas = new EventPanelView(context, true);
-		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
+		logSectionBreakdown("YEAR_PANEL", sectionStartedAt);
+
+		sectionStartedAt = SystemClock.elapsedRealtime();
+		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 190, 2);
+		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
+		logSectionBreakdown("INFO_PANEL", sectionStartedAt);
+
+		sectionStartedAt = SystemClock.elapsedRealtime();
 		radarView = new MagiFormationView(context);
 		place(this, radarView, 1030, 902, 780, 44);
 		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
 		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(this, eventsInfoTag, 1030, 902, 780, 44);
 		updateEventTag();
-		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
+		logSectionBreakdown("TAG_SECTION (radar + tag text)", sectionStartedAt);
 	}
 
 	private FrameLayout sectionPanel(Context context, String panelName, int x, int y, int width, int height, int section) {
@@ -755,6 +761,11 @@ final class CalendarView extends FrameLayout {
 
 	private void logStage(String stage, long startedAt) {
 		android.util.Log.d("KidoCalendar", stage + " duration="
+				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
+	}
+
+	private void logSectionBreakdown(String section, long startedAt) {
+		android.util.Log.d("KidoCalendar", "[SECTION_BREAKDOWN] " + section + " duration="
 				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
 	}
 
