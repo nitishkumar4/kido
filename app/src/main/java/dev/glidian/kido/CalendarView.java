@@ -465,10 +465,10 @@ final class CalendarView extends FrameLayout {
 				if (!yearText.isEmpty()) {
 					float yearCenter = getHeight() / 2f;
 					float yearBaseline = yearCenter - (yearPaint.ascent() + yearPaint.descent()) / 2f;
-					yearPaint.setTextAlign(Paint.Align.LEFT);
-					canvas.drawText(yearText, Kido.px(28), yearBaseline, yearPaint);
-					historyPaint.setTextAlign(Paint.Align.RIGHT);
-					canvas.drawText("歴史", getWidth() - Kido.px(28), yearBaseline, historyPaint);
+					historyPaint.setTextAlign(Paint.Align.LEFT);
+					canvas.drawText("歴史", Kido.px(28), yearBaseline, historyPaint);
+					yearPaint.setTextAlign(Paint.Align.RIGHT);
+					canvas.drawText(yearText, getWidth() - Kido.px(28), yearBaseline, yearPaint);
 					yearPaint.setTextAlign(Paint.Align.LEFT);
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
