@@ -427,7 +427,7 @@ final class CalendarView extends FrameLayout {
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
-		private final Paint messagePaint = createPaint(Kido.mono, 20, Kido.CREAM);
+		private final Paint messagePaint = createPaint(Kido.mono, 23, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
@@ -462,7 +462,7 @@ final class CalendarView extends FrameLayout {
 			} else {
 				yearText = String.valueOf(event.optInt("year"));
 				tagText = event.optString("tag", "FACT").toUpperCase(Locale.ROOT);
-				messageLines = wrapMessage(event.optString("title", "Historical event"));
+				messageLines = wrapMessage(event.optString("title", "Historical event").toUpperCase(Locale.ROOT));
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
@@ -551,8 +551,13 @@ final class CalendarView extends FrameLayout {
 
 			int messageColor = messagePaint.getColor();
 			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
+			if (focused) {
+				messagePaint.clearShadowLayer();
+			} else {
+				messagePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.withAlpha(Kido.LIME, 0.32f));
+			}
 			float baseline = Kido.px(54);
-			float lineHeight = Kido.px(40);
+			float lineHeight = Kido.px(44);
 			int remaining = revealedCharacters;
 			if (messageLines.length > 0) {
 				float labelX = Kido.px(28);
@@ -579,6 +584,7 @@ final class CalendarView extends FrameLayout {
 			hintPaint.setTextAlign(Paint.Align.RIGHT);
 			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
 			messagePaint.setColor(messageColor);
+			messagePaint.clearShadowLayer();
 		}
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
