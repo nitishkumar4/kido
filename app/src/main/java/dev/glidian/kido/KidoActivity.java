@@ -2227,6 +2227,16 @@ public class KidoActivity extends Activity {
                 if (up && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
                 return true;
             }
+            if (section == 0 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
+                if (down && event.getRepeatCount() == 0) {
+                    if (key == KeyEvent.KEYCODE_DPAD_DOWN && !calendarView.isWeekdayPanelFocused()) {
+                        calendarView.focusWeekdayPanel();
+                    } else if (key == KeyEvent.KEYCODE_DPAD_UP && calendarView.isWeekdayPanelFocused()) {
+                        calendarView.focusDatePanel();
+                    }
+                }
+                return true;
+            }
             if (section == 1 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (down && event.getRepeatCount() == 0) {
                     if (key == KeyEvent.KEYCODE_DPAD_UP) calendarView.previousMonth();
