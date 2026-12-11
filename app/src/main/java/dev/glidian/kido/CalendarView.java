@@ -42,7 +42,7 @@ final class CalendarView extends FrameLayout {
 	};
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout todayPanel, monthPanel, eventsPanel;
+	private FrameLayout todayPanel, weekdayPanel, monthPanel, eventsPanel;\n\tprivate TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
 	private TextView monthHeading;
 	private CalendarGridView calendarGrid;
@@ -108,7 +108,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	boolean hasSectionFocus() {
-		return todayPanel != null && (todayPanel.hasFocus() || monthPanel.hasFocus() || eventsPanel.hasFocus());
+		return todayPanel != null && (todayPanel.hasFocus() || weekdayPanel.hasFocus() || monthPanel.hasFocus() || eventsPanel.hasFocus());
 	}
 
 	void focusPreviousSection() {
@@ -151,15 +151,18 @@ final class CalendarView extends FrameLayout {
 	private void buildTodayPanel(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		long stageStartedAt = SystemClock.elapsedRealtime();
-		todayPanel = sectionPanel(context, 110, 452, 320, 500, 0);
-		logStage("today panel container setup", stageStartedAt);
+		todayPanel = sectionPanel(context, 110, 452, 320, 245, 0);
+		weekdayPanel = sectionPanel(context, 110, 707, 320, 245, 0);
+		logStage("today panel containers setup", stageStartedAt);
 
 		stageStartedAt = SystemClock.elapsedRealtime();
-		todayCanvas = new TodayPanelView(context);
+		todayCanvas = new TodayPanelView(context, false);
+		weekdayCanvas = new TodayPanelView(context, true);
 		logStage("today canvas initialization", stageStartedAt);
 
 		stageStartedAt = SystemClock.elapsedRealtime();
-		place(todayPanel, todayCanvas, 0, 0, 320, 500);
+		place(todayPanel, todayCanvas, 0, 0, 320, 245);
+		place(weekdayPanel, weekdayCanvas, 0, 0, 320, 245);
 		logStage("today canvas attachment", stageStartedAt);
 		logStage("today section construction", sectionStartedAt);
 	}
@@ -251,7 +254,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void setPanelTextColor(FrameLayout panel, int color, int section) {
-		if (section == 0 && todayCanvas != null) todayCanvas.setFocused(color == Kido.DARK_TEXT);
+		if (section == 0) {\n\t\t\tif (todayCanvas != null) todayCanvas.setFocused(panel == todayPanel && color == Kido.DARK_TEXT);\n\t\t\tif (weekdayCanvas != null) weekdayCanvas.setFocused(panel == weekdayPanel && color == Kido.DARK_TEXT);\n\t\t}
 		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
 		for (int i = 0; i < panel.getChildCount(); i++) {
 			View child = panel.getChildAt(i);
@@ -270,28 +273,25 @@ final class CalendarView extends FrameLayout {
 		private final Paint dayPaint;
 		private final Paint monthPaint;
 		private final Paint weekdayPaint;
-		private final Paint squarePaint;
 		private final String dayText;
 		private final String monthText;
 		private final String weekdayText;
+		private final boolean weekdayOnly;
 		private boolean focused;
 
-		TodayPanelView(Context context) {
+		TodayPanelView(Context context, boolean weekdayOnly) {
 			super(context);
+			this.weekdayOnly = weekdayOnly;
 			LocalDate today = LocalDate.now();
 			dayText = String.valueOf(today.getDayOfMonth());
 			monthText = MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
 			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 3);
 
 			setFocusable(false);
-			dayPaint = createPaint(Kido.condBold, 220, Kido.GREEN);
+			dayPaint = createPaint(Kido.condBold, 176, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			monthPaint = createPaint(Kido.condBold, 40, Kido.AMBER);
-			weekdayPaint = createPaint(Kido.condBold, 88, Kido.AMBER);
-			squarePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-			squarePaint.setStyle(Paint.Style.STROKE);
-			squarePaint.setStrokeWidth(Kido.px(1));
-			squarePaint.setColor(Kido.LINE);
+			monthPaint = createPaint(Kido.condBold, 36, Kido.AMBER);
+			weekdayPaint = createPaint(Kido.condBold, 92, Kido.AMBER);
 		}
 
 		void setFocused(boolean value) {
@@ -304,21 +304,13 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float squareSize = Kido.px(236);
-			float left = (getWidth() - squareSize) / 2f;
-			float top = Kido.px(6);
-			float bottomTop = Kido.px(258);
-
-			squarePaint.setColor(focused ? Kido.withAlpha(Kido.DARK_TEXT, 0.28f) : Kido.LINE);
-			canvas.drawRoundRect(left, top, left + squareSize, top + squareSize,
-					Kido.px(8), Kido.px(8), squarePaint);
-			canvas.drawRoundRect(left, bottomTop, left + squareSize, bottomTop + squareSize,
-					Kido.px(8), Kido.px(8), squarePaint);
-
 			float centerX = getWidth() / 2f;
-			drawCenteredAtTop(canvas, monthText, monthPaint, centerX, 30);
-			drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 68);
-			drawCenteredAtTop(canvas, weekdayText, weekdayPaint, centerX, 330);
+			if (weekdayOnly) {
+				drawCenteredAtTop(canvas, weekdayText, weekdayPaint, centerX, 70);
+			} else {
+				drawCenteredAtTop(canvas, monthText, monthPaint, centerX, 24);
+				drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 55);
+			}
 		}
 
 		private void drawCenteredAtTop(Canvas canvas, String text, Paint paint, float centerX, float top) {
