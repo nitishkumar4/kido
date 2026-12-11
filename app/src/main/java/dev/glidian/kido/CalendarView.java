@@ -377,26 +377,14 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float gridBottom = headerHeight + 6 * cellHeight;
+			LocalDate today = LocalDate.now();
+			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
+			int days = displayedMonth.lengthOfMonth();
+			int rows = (offset + days + 6) / 7;
+			float contentHeight = headerHeight + rows * cellHeight;
+			float top = Math.max(0, (getHeight() - contentHeight) / 2f);
 
-			// Give weekends a quiet visual lane without competing with the dates.
-			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(focused ? Kido.withAlpha(Kido.DARK_TEXT, 0.035f)
-					: Kido.withAlpha(Kido.AMBER, 0.055f));
-			float laneInset = Kido.px(5);
-			float laneTop = headerHeight + Kido.px(2);
-			float laneBottom = gridBottom - Kido.px(2);
-			canvas.drawRoundRect(cellWidth * 0 + laneInset, laneTop,
-					cellWidth - laneInset, laneBottom, Kido.px(9), Kido.px(9), paint);
-			canvas.drawRoundRect(cellWidth * 6 + laneInset, laneTop,
-					cellWidth * 7 - laneInset, laneBottom, Kido.px(9), Kido.px(9), paint);
-
-			// A fine rule separates the weekday labels from the date grid.
-			paint.setColor(focused ? Kido.withAlpha(Kido.DARK_TEXT, 0.18f)
-					: Kido.withAlpha(Kido.LINE, 0.75f));
-			paint.setStrokeWidth(Kido.px(1));
-			canvas.drawLine(Kido.px(4), headerHeight, getWidth() - Kido.px(4), headerHeight, paint);
-
+			// Weekday labels carry the visual emphasis; the dates stay clean and light.
 			paint.setTypeface(Kido.condBold);
 			paint.setTextSize(Kido.px(15));
 			for (int i = 0; i < weekdays.length; i++) {
@@ -404,13 +392,11 @@ final class CalendarView extends FrameLayout {
 				paint.setColor(focused ? Kido.DARK_TEXT
 						: weekend ? Kido.AMBER : Kido.DIM);
 				float x = (i + 0.5f) * cellWidth;
-				float y = headerHeight / 2f - (paint.ascent() + paint.descent()) / 2f;
-				canvas.drawText(weekdays[i], x, y, paint);
+				float baseline = top + headerHeight / 2f
+						- (paint.ascent() + paint.descent()) / 2f;
+				canvas.drawText(weekdays[i], x, baseline, paint);
 			}
 
-			LocalDate today = LocalDate.now();
-			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
-			int days = displayedMonth.lengthOfMonth();
 			paint.setTypeface(Kido.mono);
 			paint.setTextSize(Kido.px(23));
 			for (int day = 1; day <= days; day++) {
@@ -418,29 +404,13 @@ final class CalendarView extends FrameLayout {
 				int column = slot % 7;
 				int row = slot / 7;
 				boolean weekend = column == 0 || column == 6;
-				boolean isToday = displayedMonth.equals(YearMonth.from(today)) && day == today.getDayOfMonth();
+				boolean isToday = displayedMonth.equals(YearMonth.from(today))
+						&& day == today.getDayOfMonth();
+				paint.setColor(focused ? Kido.DARK_TEXT
+						: isToday ? Kido.LIME : weekend ? Kido.AMBER : Kido.CREAM);
 				float x = (column + 0.5f) * cellWidth;
-				float centerY = headerHeight + (row + 0.5f) * cellHeight;
-
-				if (isToday) {
-					paint.setStyle(Paint.Style.FILL);
-					paint.setColor(Kido.LIME);
-					float radius = Kido.px(19);
-					android.graphics.Path hexagon = new android.graphics.Path();
-					for (int vertex = 0; vertex < 6; vertex++) {
-						double angle = Math.toRadians(60 * vertex - 30);
-						float hx = x + radius * (float) Math.cos(angle);
-						float hy = centerY + radius * (float) Math.sin(angle);
-						if (vertex == 0) hexagon.moveTo(hx, hy);
-						else hexagon.lineTo(hx, hy);
-					}
-					hexagon.close();
-					canvas.drawPath(hexagon, paint);
-				}
-
-				paint.setColor(isToday ? Kido.DARK_TEXT
-						: focused ? Kido.DARK_TEXT : weekend ? Kido.AMBER : Kido.CREAM);
-				float baseline = centerY - (paint.ascent() + paint.descent()) / 2f;
+				float baseline = top + headerHeight + (row + 0.5f) * cellHeight
+						- (paint.ascent() + paint.descent()) / 2f;
 				canvas.drawText(String.valueOf(day), x, baseline, paint);
 			}
 		}
