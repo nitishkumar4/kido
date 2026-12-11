@@ -3,6 +3,7 @@ package dev.glidian.kido;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.view.Gravity;
@@ -315,6 +316,8 @@ final class CalendarView extends FrameLayout {
 	private final class DayInfoView extends View {
 		private final Paint labelPaint = createPaint(Kido.mono, 17, Kido.DIM);
 		private final Paint valuePaint = createPaint(Kido.condBold, 38, Kido.AMBER);
+		private final Rect labelBounds = new Rect();
+		private final Rect valueBounds = new Rect();
 		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
 		private final String[] values;
 
@@ -339,11 +342,15 @@ final class CalendarView extends FrameLayout {
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float centerY = getHeight() / 2f;
-			float labelBaseline = centerY - (labelPaint.ascent() + labelPaint.descent()) / 2f;
-			float valueBaseline = centerY - (valuePaint.ascent() + valuePaint.descent()) / 2f;
-			canvas.drawText(labels[dayInfoIndex], Kido.px(28), labelBaseline, labelPaint);
+			String label = labels[dayInfoIndex];
+			String value = values[dayInfoIndex];
+			labelPaint.getTextBounds(label, 0, label.length(), labelBounds);
+			valuePaint.getTextBounds(value, 0, value.length(), valueBounds);
+			float labelBaseline = centerY - (labelBounds.top + labelBounds.bottom) / 2f;
+			float valueBaseline = centerY - (valueBounds.top + valueBounds.bottom) / 2f;
+			canvas.drawText(label, Kido.px(28), labelBaseline, labelPaint);
 			valuePaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText(values[dayInfoIndex], getWidth() - Kido.px(28), valueBaseline, valuePaint);
+			canvas.drawText(value, getWidth() - Kido.px(28), valueBaseline, valuePaint);
 			valuePaint.setTextAlign(Paint.Align.LEFT);
 		}
 
@@ -459,7 +466,10 @@ final class CalendarView extends FrameLayout {
 					headingPaint.setColor(Kido.DARK_TEXT);
 					yearPaint.setColor(Kido.DARK_TEXT);
 					historyPaint.setColor(Kido.DARK_TEXT);
+					historyPaint.clearShadowLayer();
 					tagPaint.setColor(Kido.DARK_TEXT);
+				} else {
+					historyPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.GREEN);
 				}
 				canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
 				if (!yearText.isEmpty()) {
@@ -475,6 +485,7 @@ final class CalendarView extends FrameLayout {
 				headingPaint.setColor(headingColor);
 				yearPaint.setColor(yearColor);
 				historyPaint.setColor(historyColor);
+				historyPaint.clearShadowLayer();
 				tagPaint.setColor(tagColor);
 				return;
 			}
