@@ -42,7 +42,8 @@ final class CalendarView extends FrameLayout {
 	};
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout todayPanel, weekdayPanel, monthPanel, eventsPanel;\n\tprivate TodayPanelView weekdayCanvas;
+	private FrameLayout todayPanel, weekdayPanel, monthPanel, eventsPanel;
+	private TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
 	private TextView monthHeading;
 	private CalendarGridView calendarGrid;
@@ -254,7 +255,10 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void setPanelTextColor(FrameLayout panel, int color, int section) {
-		if (section == 0) {\n\t\t\tif (todayCanvas != null) todayCanvas.setFocused(panel == todayPanel && color == Kido.DARK_TEXT);\n\t\t\tif (weekdayCanvas != null) weekdayCanvas.setFocused(panel == weekdayPanel && color == Kido.DARK_TEXT);\n\t\t}
+		if (section == 0) {
+			if (todayCanvas != null) todayCanvas.setFocused(panel == todayPanel && color == Kido.DARK_TEXT);
+			if (weekdayCanvas != null) weekdayCanvas.setFocused(panel == weekdayPanel && color == Kido.DARK_TEXT);
+		}
 		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
 		for (int i = 0; i < panel.getChildCount(); i++) {
 			View child = panel.getChildAt(i);
