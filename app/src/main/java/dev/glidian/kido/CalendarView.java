@@ -359,6 +359,7 @@ final class CalendarView extends FrameLayout {
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
+		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint messagePaint = createPaint(Kido.mono, 27, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
@@ -452,23 +453,28 @@ final class CalendarView extends FrameLayout {
 			if (headerPanel) {
 				int headingColor = headingPaint.getColor();
 				int yearColor = yearPaint.getColor();
+				int historyColor = historyPaint.getColor();
 				int tagColor = tagPaint.getColor();
 				if (focused) {
 					headingPaint.setColor(Kido.DARK_TEXT);
 					yearPaint.setColor(Kido.DARK_TEXT);
+					historyPaint.setColor(Kido.DARK_TEXT);
 					tagPaint.setColor(Kido.DARK_TEXT);
 				}
 				canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
 				if (!yearText.isEmpty()) {
 					float yearCenter = getHeight() / 2f;
 					float yearBaseline = yearCenter - (yearPaint.ascent() + yearPaint.descent()) / 2f;
-					yearPaint.setTextAlign(Paint.Align.RIGHT);
-					canvas.drawText(yearText, getWidth() - Kido.px(28), yearBaseline, yearPaint);
 					yearPaint.setTextAlign(Paint.Align.LEFT);
-					
+					canvas.drawText(yearText, Kido.px(28), yearBaseline, yearPaint);
+					historyPaint.setTextAlign(Paint.Align.RIGHT);
+					canvas.drawText("歴史", getWidth() - Kido.px(28), yearBaseline, historyPaint);
+					yearPaint.setTextAlign(Paint.Align.LEFT);
+					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
 				headingPaint.setColor(headingColor);
 				yearPaint.setColor(yearColor);
+				historyPaint.setColor(historyColor);
 				tagPaint.setColor(tagColor);
 				return;
 			}
