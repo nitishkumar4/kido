@@ -390,8 +390,8 @@ final class CalendarView extends FrameLayout {
 			}
 
 			int messageColor = messagePaint.getColor();
-			if (focused) messagePaint.setColor(Kido.DARK_TEXT);
-			float baseline = Kido.px(150);
+			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
+			float baseline = Kido.px(54);
 			float lineHeight = Kido.px(40);
 			int remaining = revealedCharacters;
 			for (String line : messageLines) {
@@ -402,6 +402,9 @@ final class CalendarView extends FrameLayout {
 				remaining -= visible;
 				baseline += lineHeight;
 			}
+			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
+			hintPaint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
 			messagePaint.setColor(messageColor);
 		}
 
