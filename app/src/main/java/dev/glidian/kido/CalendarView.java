@@ -226,8 +226,12 @@ final class CalendarView extends FrameLayout {
 		logPanel("MONTH_NAME_PANEL", panelStartedAt);
 
 		long calendarPanelStartedAt = SystemClock.elapsedRealtime();
+		long gridCreateStartedAt = SystemClock.elapsedRealtime();
 		calendarGrid = new CalendarGridView(context);
+		logGridStage("CONSTRUCTOR", gridCreateStartedAt);
+		long gridAttachStartedAt = SystemClock.elapsedRealtime();
 		place(monthPanel, calendarGrid, 28, 37, 504, 330);
+		logGridStage("ATTACH", gridAttachStartedAt);
 		renderMonth();
 		logPanel("CALENDAR_PANEL", calendarPanelStartedAt);
 		logStage("month section construction", sectionStartedAt);
@@ -235,10 +239,19 @@ final class CalendarView extends FrameLayout {
 
 	private void renderMonth() {
 		if (monthPanel == null) return;
-		monthHeading.setText(displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT));
+		long formatStartedAt = SystemClock.elapsedRealtime();
+		String heading = displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+				.toUpperCase(Locale.ROOT);
+		logGridStage("HEADING_FORMAT", formatStartedAt);
+		long headingStartedAt = SystemClock.elapsedRealtime();
+		monthHeading.setText(heading);
+		logGridStage("HEADING_SET_TEXT", headingStartedAt);
+		long invalidateStartedAt = SystemClock.elapsedRealtime();
 		if (calendarGrid != null) calendarGrid.invalidate();
+		logGridStage("INVALIDATE", invalidateStartedAt);
+		long listenerStartedAt = SystemClock.elapsedRealtime();
 		if (monthChangedListener != null) monthChangedListener.onMonthChanged(displayedMonth);
+		logGridStage("MONTH_LISTENER", listenerStartedAt);
 	}
 
 	private void buildEvents(Context context) {
@@ -638,6 +651,7 @@ final class CalendarView extends FrameLayout {
 	}
 	private final class CalendarGridView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private boolean firstDrawLogged;
 		private final String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		private final float cellWidth = Kido.px(72);
 		private final float cellHeight = Kido.px(50);
@@ -658,6 +672,7 @@ final class CalendarView extends FrameLayout {
 
 		@Override
 		protected void onDraw(Canvas canvas) {
+			long drawStartedAt = SystemClock.elapsedRealtime();
 			super.onDraw(canvas);
 			LocalDate today = LocalDate.now();
 			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
@@ -694,6 +709,10 @@ final class CalendarView extends FrameLayout {
 				float baseline = top + headerHeight + (row + 0.5f) * cellHeight
 						- (paint.ascent() + paint.descent()) / 2f;
 				canvas.drawText(String.valueOf(day), x, baseline, paint);
+			}
+			if (!firstDrawLogged) {
+				firstDrawLogged = true;
+				logGridStage("FIRST_ON_DRAW", drawStartedAt);
 			}
 		}
 	}
@@ -776,6 +795,11 @@ final class CalendarView extends FrameLayout {
 
 	private void logPanel(String panel, long startedAt) {
 		android.util.Log.d("KidoCalendar", "[PANEL] " + panel + " content="
+				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
+	}
+
+	private void logGridStage(String stage, long startedAt) {
+		android.util.Log.d("KidoCalendar", "[GRID] " + stage + " duration="
 				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
 	}
 
