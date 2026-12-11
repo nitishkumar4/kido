@@ -321,11 +321,16 @@ final class CalendarView extends FrameLayout {
 		DayInfoView(Context context) {
 			super(context);
 			LocalDate date = LocalDate.now();
+			int week = date.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
+			int dayOfYear = date.getDayOfYear();
+			int daysInYear = date.lengthOfYear();
+			int quarter = (date.getMonthValue() - 1) / 3 + 1;
+			String weekday = date.getDayOfWeek().name();
 			values = new String[] {
-					String.valueOf(date.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear())),
-					String.valueOf(date.getDayOfYear()),
-					WEEKDAY_NAMES[date.getDayOfWeek().getValue() - 1],
-					"Q" + ((date.getMonthValue() - 1) / 3 + 1)
+					String.format(Locale.ROOT, "%02d", week),
+					String.format(Locale.ROOT, "%03d / %03d", dayOfYear, daysInYear),
+					weekday,
+					"Q" + quarter
 			};
 			setFocusable(false);
 		}
