@@ -1896,7 +1896,6 @@ public class KidoActivity extends Activity {
                 month.getMonthValue(), month.lengthOfMonth());
         String epoch = String.format(Locale.ROOT, "EPOCH // %04d", month.getYear());
         setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index]);
-        if (calendarView != null) calendarView.setEventTagColor(colors[index]);
     }
 
     private void updateTimelineStatus() {
