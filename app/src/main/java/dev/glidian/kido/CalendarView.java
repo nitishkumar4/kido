@@ -427,7 +427,7 @@ final class CalendarView extends FrameLayout {
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
-		private final Paint messagePaint = createPaint(Kido.mono, 23, Kido.CREAM);
+		private final Paint messagePaint = createPaint(Kido.condBold, 20, Kido.CREAM);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
