@@ -504,7 +504,7 @@ final class CalendarView extends FrameLayout {
 	private void buildFooter(Context context) {
 		place(this, label("◀  系統  SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f),
 				122, 966, 400, 34);
-		TextView controls = label("UP // PREVIOUS MONTH       DOWN // NEXT MONTH       OK // CURRENT",
+		TextView controls = label("UP // PREVIOUS MONTH       DOWN // NEXT MONTH       OK // RESET / NEXT EVENT",
 				Kido.mono, 17, Kido.DIM, 0.05f);
 		controls.setGravity(Gravity.CENTER);
 		place(this, controls, 500, 966, 1000, 34);
