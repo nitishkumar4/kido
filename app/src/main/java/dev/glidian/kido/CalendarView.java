@@ -188,7 +188,7 @@ final class CalendarView extends FrameLayout {
 		monthNamePanel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, monthNamePanel, 450, 869, 560, 83);
 
-		TextView previousArrow = label("↑", Kido.mono, 30, Kido.AMBER);
+		TextView previousArrow = label("▲", Kido.mono, 30, Kido.AMBER);
 		previousArrow.setGravity(Gravity.CENTER);
 		place(monthNamePanel, previousArrow, 18, 0, 64, 83);
 
@@ -196,7 +196,7 @@ final class CalendarView extends FrameLayout {
 		monthHeading.setGravity(Gravity.CENTER);
 		place(monthNamePanel, monthHeading, 82, 0, 396, 83);
 
-		TextView nextArrow = label("↓", Kido.mono, 30, Kido.AMBER);
+		TextView nextArrow = label("▼", Kido.mono, 30, Kido.AMBER);
 		nextArrow.setGravity(Gravity.CENTER);
 		place(monthNamePanel, nextArrow, 478, 0, 64, 83);
 
