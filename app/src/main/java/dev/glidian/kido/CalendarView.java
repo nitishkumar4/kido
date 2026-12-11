@@ -626,7 +626,7 @@ final class CalendarView extends FrameLayout {
 			int labelColor = focused ? Kido.DARK_TEXT : Kido.DIM;
 			cornerLabelPaint.setColor(labelColor);
 			cornerKanjiPaint.setColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
-			float inset = Kido.px(24);
+			float inset = Kido.px(4);
 			float left = inset;
 			float right = getWidth() - inset;
 			float top = inset - Math.min(cornerLabelPaint.ascent(), cornerKanjiPaint.ascent());
@@ -635,10 +635,10 @@ final class CalendarView extends FrameLayout {
 			cornerLabelPaint.setTextAlign(Paint.Align.LEFT);
 			cornerKanjiPaint.setTextAlign(Paint.Align.RIGHT);
 
-			// Keep the date unobstructed: two aligned top readouts and one bottom marker.
-			canvas.drawText("MAGI // 01", left, top, cornerLabelPaint);
+			// Keep the date unobstructed, with labels tucked into the panel corners.
+			canvas.drawText("MAGI // 02", left, top, cornerLabelPaint);
 			canvas.drawText("今", right, top, cornerKanjiPaint);
-			canvas.drawText("TODAY", right, bottom, cornerLabelPaint);
+			canvas.drawText("TODAY", left, bottom, cornerLabelPaint);
 		}
 
 		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
