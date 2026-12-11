@@ -618,18 +618,6 @@ final class CalendarView extends FrameLayout {
 			}
 		}
 
-		void animateTodayMarker() {
-			if (todayMarkerAnimator != null) todayMarkerAnimator.cancel();
-			todayMarkerAnimator = ValueAnimator.ofFloat(0f, 1f, 0f);
-			todayMarkerAnimator.setDuration(900);
-			todayMarkerAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
-			todayMarkerAnimator.addUpdateListener(animation -> {
-				todayMarkerProgress = (float) animation.getAnimatedValue();
-				invalidate();
-			});
-			todayMarkerAnimator.start();
-		}
-
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
@@ -748,6 +736,18 @@ final class CalendarView extends FrameLayout {
 			}
 		}
 
+
+		void animateTodayMarker() {
+			if (todayMarkerAnimator != null) todayMarkerAnimator.cancel();
+			todayMarkerAnimator = ValueAnimator.ofFloat(0f, 1f, 0f);
+			todayMarkerAnimator.setDuration(900);
+			todayMarkerAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+			todayMarkerAnimator.addUpdateListener(animation -> {
+				todayMarkerProgress = (float) animation.getAnimatedValue();
+				invalidate();
+			});
+			todayMarkerAnimator.start();
+		}
 		@Override
 		protected void onDraw(Canvas canvas) {
 			long drawStartedAt = SystemClock.elapsedRealtime();
