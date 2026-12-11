@@ -287,11 +287,10 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class MagiFormationView extends View {
-		private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint secondaryPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint terminalPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final android.graphics.Path wavePath = new android.graphics.Path();
-		private final Runnable waveTick = new Runnable() {
+		private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint pulsePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Runnable animationTick = new Runnable() {
 			@Override
 			public void run() {
 				invalidate();
@@ -303,30 +302,24 @@ final class CalendarView extends FrameLayout {
 		MagiFormationView(Context context) {
 			super(context);
 			setFocusable(false);
-			wavePaint.setStyle(Paint.Style.STROKE);
-			wavePaint.setStrokeWidth(Kido.px(2));
-			wavePaint.setStrokeCap(Paint.Cap.ROUND);
-			wavePaint.setColor(Kido.withAlpha(Kido.LIME, 0.75f));
-			secondaryPaint.setStyle(Paint.Style.STROKE);
-			secondaryPaint.setStrokeWidth(Kido.px(1));
-			secondaryPaint.setStrokeCap(Paint.Cap.ROUND);
-			secondaryPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.5f));
-			terminalPaint.setStyle(Paint.Style.STROKE);
-			terminalPaint.setStrokeWidth(Kido.px(1.5f));
-			terminalPaint.setColor(Kido.AMBER);
+			trackPaint.setStyle(Paint.Style.STROKE);
+			trackPaint.setStrokeWidth(Kido.px(1));
+			pulsePaint.setStyle(Paint.Style.FILL);
+			markerPaint.setStyle(Paint.Style.STROKE);
+			markerPaint.setStrokeWidth(Kido.px(1.5f));
 		}
 
 		@Override
 		protected void onAttachedToWindow() {
 			super.onAttachedToWindow();
 			animationStart = SystemClock.uptimeMillis();
-			removeCallbacks(waveTick);
-			post(waveTick);
+			removeCallbacks(animationTick);
+			post(animationTick);
 		}
 
 		@Override
 		protected void onDetachedFromWindow() {
-			removeCallbacks(waveTick);
+			removeCallbacks(animationTick);
 			super.onDetachedFromWindow();
 		}
 
@@ -338,50 +331,47 @@ final class CalendarView extends FrameLayout {
 				float tagWidth = eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString());
 				width -= tagWidth + Kido.px(28);
 			}
-			float startX = Kido.px(12);
+
+			float startX = Kido.px(54);
 			float endX = Math.max(startX + Kido.px(40), width - Kido.px(12));
-			float centerY = getHeight() / 2f;
-			float amplitude = Kido.px(11);
-			float period = Kido.px(118);
-			float phase = (SystemClock.uptimeMillis() - animationStart) * 0.003f;
+			float trackWidth = endX - startX;
+			float[] rowY = {Kido.px(8), getHeight() / 2f, getHeight() - Kido.px(8)};
+			int[] colors = {Kido.LIME, Kido.AMBER, Kido.CREAM};
+			float elapsed = (SystemClock.uptimeMillis() - animationStart) / 1000f;
 
-			wavePath.reset();
-			for (float x = startX; x <= endX; x += Kido.px(4)) {
-				float y = centerY + (float) Math.sin(((x - startX) / period * (float) (Math.PI * 2)) - phase) * amplitude;
-				if (x == startX) wavePath.moveTo(x, y);
-				else wavePath.lineTo(x, y);
+			// Three independent MAGI diagnostic channels with travelling scan signals.
+			for (int row = 0; row < 3; row++) {
+				float y = rowY[row];
+				trackPaint.setColor(Kido.withAlpha(colors[row], 0.24f));
+				canvas.drawLine(startX, y, endX, y, trackPaint);
+
+				for (float x = startX + Kido.px(18); x < endX; x += Kido.px(30)) {
+					canvas.drawLine(x, y - Kido.px(2), x, y + Kido.px(2), trackPaint);
+				}
+
+				float pulseLength = Kido.px(row == 1 ? 34 : 24);
+				float speed = 0.20f + row * 0.055f;
+				float travel = (elapsed * speed + row * 0.31f) % 1f;
+				float pulseX = startX + travel * Math.max(1f, trackWidth - pulseLength);
+				pulsePaint.setColor(Kido.withAlpha(colors[row], 0.78f));
+				canvas.drawRect(pulseX, y - Kido.px(2), pulseX + pulseLength, y + Kido.px(2), pulsePaint);
+				pulsePaint.setColor(colors[row]);
+				canvas.drawRect(pulseX + pulseLength - Kido.px(2), y - Kido.px(4),
+						pulseX + pulseLength, y + Kido.px(4), pulsePaint);
 			}
-			canvas.drawPath(wavePath, wavePaint);
 
-			wavePath.reset();
-			for (float x = startX; x <= endX; x += Kido.px(4)) {
-				float y = centerY + (float) Math.sin(((x - startX) / period * (float) (Math.PI * 2)) - phase - 0.9f)
-						* amplitude * 0.42f;
-				if (x == startX) wavePath.moveTo(x, y);
-				else wavePath.lineTo(x, y);
-			}
-			canvas.drawPath(wavePath, secondaryPaint);
-
-			// Three linked nodes form a compact MAGI-style terminal signature.
-			drawMagiTerminal(canvas, startX, centerY);
-			drawMagiTerminal(canvas, endX, centerY);
-		}
-
-		private void drawMagiTerminal(Canvas canvas, float x, float y) {
-			float node = Kido.px(4);
-			float offsetX = Kido.px(5);
-			float offsetY = Kido.px(5);
-			float leftX = x - offsetX;
-			float rightX = x + offsetX;
-			float topY = y - offsetY;
-			float bottomY = y + offsetY;
-
-			canvas.drawLine(leftX, topY, rightX, topY, terminalPaint);
-			canvas.drawLine(leftX, topY, x, bottomY, terminalPaint);
-			canvas.drawLine(rightX, topY, x, bottomY, terminalPaint);
-			canvas.drawCircle(leftX, topY, node, terminalPaint);
-			canvas.drawCircle(rightX, topY, node, terminalPaint);
-			canvas.drawCircle(x, bottomY, node, terminalPaint);
+			// Angular brackets frame the channels like a compact MAGI console.
+			markerPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.8f));
+			float inset = Kido.px(8);
+			float bracket = Kido.px(10);
+			float top = Kido.px(2);
+			float bottom = getHeight() - Kido.px(2);
+			canvas.drawLine(inset + bracket, top, inset, top, markerPaint);
+			canvas.drawLine(inset, top, inset, bottom, markerPaint);
+			canvas.drawLine(inset, bottom, inset + bracket, bottom, markerPaint);
+			canvas.drawLine(endX + Kido.px(4), top, endX + Kido.px(4) + bracket, top, markerPaint);
+			canvas.drawLine(endX + Kido.px(4) + bracket, top, endX + Kido.px(4) + bracket, bottom, markerPaint);
+			canvas.drawLine(endX + Kido.px(4) + bracket, bottom, endX + Kido.px(4), bottom, markerPaint);
 		}
 	}
 
