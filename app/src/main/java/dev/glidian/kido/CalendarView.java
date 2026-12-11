@@ -580,6 +580,8 @@ final class CalendarView extends FrameLayout {
 	private final class TodayPanelView extends View {
 		private final Paint dayPaint;
 		private final Paint weekdayPaint;
+		private final Paint cornerLabelPaint;
+		private final Paint cornerKanjiPaint;
 		private final String dayText;
 		private final String weekdayText;
 		private final boolean weekdayOnly;
@@ -596,6 +598,8 @@ final class CalendarView extends FrameLayout {
 			dayPaint = createPaint(Kido.condBold, 208, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
 			weekdayPaint = createPaint(Kido.condBold, 120, Kido.AMBER);
+			cornerLabelPaint = createPaint(Kido.mono, 17, Kido.DIM);
+			cornerKanjiPaint = createPaint(Kido.mincho, 21, Kido.AMBER);
 		}
 
 		void setFocused(boolean value) {
@@ -613,8 +617,22 @@ final class CalendarView extends FrameLayout {
 			if (weekdayOnly) {
 				drawCentered(canvas, weekdayText, weekdayPaint, centerX, centerY);
 			} else {
+				drawCornerLabels(canvas);
 				drawCentered(canvas, dayText, dayPaint, centerX, centerY);
 			}
+		}
+
+		private void drawCornerLabels(Canvas canvas) {
+			int labelColor = focused ? Kido.DARK_TEXT : Kido.DIM;
+			cornerLabelPaint.setColor(labelColor);
+			cornerKanjiPaint.setColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
+			float left = Kido.px(18);
+			float right = getWidth() - Kido.px(18);
+			float top = Kido.px(24);
+			cornerLabelPaint.setTextAlign(Paint.Align.LEFT);
+			cornerKanjiPaint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText("TODAY", left, top, cornerLabelPaint);
+			canvas.drawText("今日", right, top, cornerKanjiPaint);
 		}
 
 		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
