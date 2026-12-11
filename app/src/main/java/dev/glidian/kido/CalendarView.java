@@ -304,7 +304,7 @@ final class CalendarView extends FrameLayout {
 			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 3);
 
 			setFocusable(false);
-			dayPaint = createPaint(Kido.condBold, 176, Kido.GREEN);
+			dayPaint = createPaint(Kido.condBold, 160, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
 			monthPaint = createPaint(Kido.condBold, 36, Kido.AMBER);
 			weekdayPaint = createPaint(Kido.condBold, 92, Kido.AMBER);
