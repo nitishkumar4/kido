@@ -200,16 +200,8 @@ final class CalendarView extends FrameLayout {
 		nextArrow.setGravity(Gravity.CENTER);
 		place(monthNamePanel, nextArrow, 478, 0, 64, 83);
 
-		String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
-		int cellWidth = 72;
-		for (int i = 0; i < weekdays.length; i++) {
-			TextView heading = label(weekdays[i], Kido.mono, 14,
-					(i == 0 || i == 6) ? Kido.withAlpha(Kido.AMBER, 0.8f) : Kido.DIM, 0.02f);
-			heading.setGravity(Gravity.CENTER);
-			place(monthPanel, heading, 22 + i * cellWidth, 20, cellWidth, 24);
-		}
 		calendarGrid = new CalendarGridView(context);
-		place(monthPanel, calendarGrid, 22, 58, 504, 312);
+		place(monthPanel, calendarGrid, 28, 37, 504, 330);
 		renderMonth();
 		logStage("month section construction", sectionStartedAt);
 	}
@@ -364,15 +356,17 @@ final class CalendarView extends FrameLayout {
 	}
 	private final class CalendarGridView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		private final float cellWidth = Kido.px(72);
-		private final float cellHeight = Kido.px(52);
+		private final float cellHeight = Kido.px(50);
+		private final float headerHeight = Kido.px(30);
 		private boolean focused;
 
 		CalendarGridView(Context context) {
 			super(context);
-			paint.setTypeface(Kido.mono);
-			paint.setTextSize(Kido.px(23));
 			paint.setTextAlign(Paint.Align.CENTER);
+			paint.setTypeface(Kido.condBold);
+			paint.setTextSize(Kido.px(25));
 		}
 
 		void setFocused(boolean value) {
@@ -385,15 +379,32 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
+			for (int i = 0; i < weekdays.length; i++) {
+				boolean weekend = i == 0 || i == 6;
+				paint.setTypeface(Kido.mono);
+				paint.setTextSize(Kido.px(14));
+				paint.setColor(focused ? Kido.DARK_TEXT
+						: weekend ? Kido.AMBER : Kido.DIM);
+				float x = (i + 0.5f) * cellWidth;
+				float y = headerHeight / 2f - (paint.ascent() + paint.descent()) / 2f;
+				canvas.drawText(weekdays[i], x, y, paint);
+			}
+
+			paint.setTypeface(Kido.condBold);
+			paint.setTextSize(Kido.px(25));
 			LocalDate today = LocalDate.now();
 			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
 			int days = displayedMonth.lengthOfMonth();
 			for (int day = 1; day <= days; day++) {
 				int slot = offset + day - 1;
+				int column = slot % 7;
+				boolean weekend = column == 0 || column == 6;
 				boolean isToday = displayedMonth.equals(YearMonth.from(today)) && day == today.getDayOfMonth();
-				paint.setColor(focused ? Kido.DARK_TEXT : isToday ? Kido.LIME : Kido.CREAM);
-				float x = (slot % 7 + 0.5f) * cellWidth;
-				float y = (slot / 7 + 0.5f) * cellHeight - (paint.ascent() + paint.descent()) / 2f;
+				paint.setColor(focused ? Kido.DARK_TEXT
+						: isToday ? Kido.LIME : weekend ? Kido.AMBER : Kido.CREAM);
+				float x = (column + 0.5f) * cellWidth;
+				float y = headerHeight + (slot / 7 + 0.5f) * cellHeight
+						- (paint.ascent() + paint.descent()) / 2f;
 				canvas.drawText(String.valueOf(day), x, y, paint);
 			}
 		}
