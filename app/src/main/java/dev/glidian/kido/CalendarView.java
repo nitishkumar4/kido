@@ -233,6 +233,9 @@ final class CalendarView extends FrameLayout {
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
+		TextView eventsInfoMeta = label("◇ MAGI // ARCHIVE NODE 06", Kido.mono, 16, Kido.DIM, 0.08f);
+		eventsInfoMeta.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+		place(this, eventsInfoMeta, 1030, 902, 440, 44);
 		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
 		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(this, eventsInfoTag, 1030, 902, 780, 44);
