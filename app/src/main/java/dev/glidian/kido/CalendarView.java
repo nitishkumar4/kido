@@ -629,10 +629,16 @@ final class CalendarView extends FrameLayout {
 			float left = Kido.px(18);
 			float right = getWidth() - Kido.px(18);
 			float top = Kido.px(24);
+			float bottom = getHeight() - Kido.px(16);
+
 			cornerLabelPaint.setTextAlign(Paint.Align.LEFT);
 			cornerKanjiPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("TODAY", left, top, cornerLabelPaint);
-			canvas.drawText("今日", right, top, cornerKanjiPaint);
+
+			// Four restrained MAGI terminal readouts; the date remains the focal point.
+			canvas.drawText("MAGI // 01", left, top, cornerLabelPaint);
+			canvas.drawText("今日 // DATE", right, top, cornerKanjiPaint);
+			canvas.drawText("LOCAL // CYCLE", left, bottom, cornerLabelPaint);
+			canvas.drawText("SYNC // 100%", right, bottom, cornerLabelPaint);
 		}
 
 		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
