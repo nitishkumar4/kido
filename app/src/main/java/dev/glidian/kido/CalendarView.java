@@ -248,7 +248,11 @@ final class CalendarView extends FrameLayout {
 	private void buildEvents(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2);
-		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 190, 2);
+		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 150, 2);
+		FrameLayout eventsFooterPanel = new FrameLayout(context);
+		eventsFooterPanel.setFocusable(false);
+		eventsFooterPanel.setBackground(outline(Kido.PANEL, Kido.LINE));
+		place(this, eventsFooterPanel, 1030, 869, 780, 83);
 
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
@@ -261,14 +265,14 @@ final class CalendarView extends FrameLayout {
 		logPanel("YEAR_PANEL", yearPanelStartedAt);
 		long infoPanelStartedAt = SystemClock.elapsedRealtime();
 		eventsInfoCanvas = new EventPanelView(context, false);
-		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
+		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 150);
 		logPanel("INFO_PANEL", infoPanelStartedAt);
 		long tagPanelStartedAt = SystemClock.elapsedRealtime();
 		radarView = new MagiFormationView(context);
-		place(this, radarView, 1030, 902, 780, 44);
+		place(eventsFooterPanel, radarView, 0, 33, 780, 44);
 		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
 		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-		place(this, eventsInfoTag, 1030, 902, 780, 44);
+		place(eventsFooterPanel, eventsInfoTag, 0, 33, 780, 44);
 		updateEventTag();
 		logPanel("TAG_SECTION", tagPanelStartedAt);
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
