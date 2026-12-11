@@ -287,10 +287,8 @@ final class CalendarView extends FrameLayout {
 
 	private final class TodayPanelView extends View {
 		private final Paint dayPaint;
-		private final Paint monthPaint;
 		private final Paint weekdayPaint;
 		private final String dayText;
-		private final String monthText;
 		private final String weekdayText;
 		private final boolean weekdayOnly;
 		private boolean focused;
@@ -300,13 +298,11 @@ final class CalendarView extends FrameLayout {
 			this.weekdayOnly = weekdayOnly;
 			LocalDate today = LocalDate.now();
 			dayText = String.valueOf(today.getDayOfMonth());
-			monthText = MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
 			weekdayText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 3);
 
 			setFocusable(false);
-			dayPaint = createPaint(Kido.condBold, 160, Kido.GREEN);
+			dayPaint = createPaint(Kido.condBold, 208, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			monthPaint = createPaint(Kido.condBold, 36, Kido.AMBER);
 			weekdayPaint = createPaint(Kido.condBold, 92, Kido.AMBER);
 		}
 
@@ -324,8 +320,7 @@ final class CalendarView extends FrameLayout {
 			if (weekdayOnly) {
 				drawCenteredAtTop(canvas, weekdayText, weekdayPaint, centerX, 70);
 			} else {
-				drawCenteredAtTop(canvas, monthText, monthPaint, centerX, 24);
-				drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 55);
+				drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 16);
 			}
 		}
 
