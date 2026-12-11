@@ -280,6 +280,9 @@ final class CalendarView extends FrameLayout {
 		private String yearText = "";
 		private String tagText = "";
 		private String[] messageLines = new String[0];
+		private int revealedCharacters;
+		private int totalCharacters;
+		private Runnable typingTask;
 		private boolean focused;
 
 		EventPanelView(Context context) {
@@ -296,6 +299,7 @@ final class CalendarView extends FrameLayout {
 		}
 
 		void setEvent(JSONObject event) {
+			if (typingTask != null) removeCallbacks(typingTask);
 			if (event == null) {
 				yearText = "";
 				tagText = "";
@@ -305,7 +309,30 @@ final class CalendarView extends FrameLayout {
 				tagText = event.optString("tag", "FACT").toUpperCase(Locale.ROOT);
 				messageLines = wrapMessage(event.optString("title", "Historical event"));
 			}
+			totalCharacters = 0;
+			for (String line : messageLines) totalCharacters += line.length();
+			revealedCharacters = 0;
 			invalidate();
+			startTyping();
+		}
+
+		private void startTyping() {
+			typingTask = new Runnable() {
+				@Override
+				public void run() {
+					if (revealedCharacters >= totalCharacters) return;
+					revealedCharacters++;
+					invalidate();
+					postDelayed(this, 24);
+				}
+			};
+			if (totalCharacters > 0) post(typingTask);
+		}
+
+		@Override
+		protected void onDetachedFromWindow() {
+			if (typingTask != null) removeCallbacks(typingTask);
+			super.onDetachedFromWindow();
 		}
 
 		private String[] wrapMessage(String message) {
@@ -346,8 +373,13 @@ final class CalendarView extends FrameLayout {
 			}
 			float baseline = Kido.px(318);
 			float lineHeight = Kido.px(40);
+			int remaining = revealedCharacters;
 			for (String line : messageLines) {
-				canvas.drawText(line, Kido.px(28), baseline, messagePaint);
+				int visible = Math.min(line.length(), remaining);
+				if (visible > 0) {
+					canvas.drawText(line, 0, visible, Kido.px(28), baseline, messagePaint);
+				}
+				remaining -= visible;
 				baseline += lineHeight;
 			}
 			headingPaint.setColor(headingColor);
