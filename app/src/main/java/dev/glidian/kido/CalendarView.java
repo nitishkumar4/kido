@@ -1,8 +1,10 @@
 package dev.glidian.kido;
 
 import android.content.Context;
+import android.animation.ValueAnimator;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
@@ -10,6 +12,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -171,6 +174,7 @@ final class CalendarView extends FrameLayout {
 			displayedMonth = current;
 			renderMonth();
 		}
+		if (calendarGrid != null) calendarGrid.animateTodayMarker();
 	}
 
 	private void buildTodayPanel(Context context) {
@@ -614,6 +618,18 @@ final class CalendarView extends FrameLayout {
 			}
 		}
 
+		void animateTodayMarker() {
+			if (todayMarkerAnimator != null) todayMarkerAnimator.cancel();
+			todayMarkerAnimator = ValueAnimator.ofFloat(0f, 1f, 0f);
+			todayMarkerAnimator.setDuration(900);
+			todayMarkerAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+			todayMarkerAnimator.addUpdateListener(animation -> {
+				todayMarkerProgress = (float) animation.getAnimatedValue();
+				invalidate();
+			});
+			todayMarkerAnimator.start();
+		}
+
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
@@ -706,6 +722,10 @@ final class CalendarView extends FrameLayout {
 
 	private final class CalendarGridView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint todayMarkerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Path todayMarkerPath = new Path();
+		private ValueAnimator todayMarkerAnimator;
+		private float todayMarkerProgress;
 		private boolean firstDrawLogged;
 		private final String[] weekdays = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 		private final float cellWidth = Kido.px(72);
@@ -716,6 +736,9 @@ final class CalendarView extends FrameLayout {
 		CalendarGridView(Context context) {
 			super(context);
 			paint.setTextAlign(Paint.Align.CENTER);
+			todayMarkerPaint.setColor(Kido.GREEN);
+			todayMarkerPaint.setStyle(Paint.Style.STROKE);
+			todayMarkerPaint.setStrokeWidth(Kido.px(2));
 		}
 
 		void setFocused(boolean value) {
@@ -764,6 +787,22 @@ final class CalendarView extends FrameLayout {
 				float baseline = top + headerHeight + (row + 0.5f) * cellHeight
 						- (paint.ascent() + paint.descent()) / 2f;
 				canvas.drawText(String.valueOf(day), x, baseline, paint);
+				if (isToday && todayMarkerProgress > 0f) {
+					float centerY = top + headerHeight + (row + 0.5f) * cellHeight;
+					float radiusX = Kido.px(25);
+					float radiusY = Kido.px(21);
+					float halfX = radiusX * 0.5f;
+					todayMarkerPath.reset();
+					todayMarkerPath.moveTo(x - radiusX, centerY);
+					todayMarkerPath.lineTo(x - halfX, centerY - radiusY);
+					todayMarkerPath.lineTo(x + halfX, centerY - radiusY);
+					todayMarkerPath.lineTo(x + radiusX, centerY);
+					todayMarkerPath.lineTo(x + halfX, centerY + radiusY);
+					todayMarkerPath.lineTo(x - halfX, centerY + radiusY);
+					todayMarkerPath.close();
+					todayMarkerPaint.setAlpha((int) (230 * todayMarkerProgress));
+					canvas.drawPath(todayMarkerPath, todayMarkerPaint);
+				}
 			}
 			if (!firstDrawLogged) {
 				firstDrawLogged = true;
