@@ -220,7 +220,7 @@ final class CalendarView extends FrameLayout {
 	private void buildEvents(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderPanel = sectionPanel(context, 1030, 452, 780, 245, 2);
-		eventsInfoPanel = sectionPanel(context, 1030, 707, 780, 245, 2);
+		eventsInfoPanel = sectionPanel(context, 1030, 707, 780, 190, 2);
 
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
@@ -230,7 +230,7 @@ final class CalendarView extends FrameLayout {
 		eventsHeaderCanvas = new EventPanelView(context, true);
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
-		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 245);
+		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
@@ -356,9 +356,9 @@ final class CalendarView extends FrameLayout {
 				}
 				if (line.length() > 0) line.append(' ');
 				line.append(word);
-				if (lines.size() == 5) break;
+				if (lines.size() == 3) break;
 			}
-			if (line.length() > 0 && lines.size() < 5) lines.add(line.toString());
+			if (line.length() > 0 && lines.size() < 3) lines.add(line.toString());
 			return lines.toArray(new String[0]);
 		}
 
@@ -381,8 +381,7 @@ final class CalendarView extends FrameLayout {
 					yearPaint.setTextAlign(Paint.Align.RIGHT);
 					canvas.drawText(yearText, getWidth() - Kido.px(28), yearBaseline, yearPaint);
 					yearPaint.setTextAlign(Paint.Align.LEFT);
-					float tagBaseline = yearCenter - (tagPaint.ascent() + tagPaint.descent()) / 2f;
-					canvas.drawText(tagText, Kido.px(28), tagBaseline, tagPaint);
+					
 				}
 				headingPaint.setColor(headingColor);
 				yearPaint.setColor(yearColor);
@@ -412,6 +411,8 @@ final class CalendarView extends FrameLayout {
 					baseline += lineHeight;
 				}
 			}
+			tagPaint.setColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
+			canvas.drawText(tagText, Kido.px(28), getHeight() - Kido.px(28), tagPaint);
 			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
 			hintPaint.setTextAlign(Paint.Align.RIGHT);
 			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
