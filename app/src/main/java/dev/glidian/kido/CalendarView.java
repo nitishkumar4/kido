@@ -438,9 +438,7 @@ final class CalendarView extends FrameLayout {
 		private Runnable typingTask;
 		private boolean focused;
 		private ValueAnimator yearAnimator;
-		private String previousYearText = "";
-		private float yearAnimationProgress = 1f;
-		private int yearRollDirection = 1;
+		private String animatedYearText = "";
 
 		EventPanelView(Context context, boolean headerPanel) {
 			super(context);
@@ -480,8 +478,7 @@ final class CalendarView extends FrameLayout {
 			if (animateYear && !oldYear.isEmpty() && !yearText.isEmpty() && !oldYear.equals(yearText)) {
 				startYearAnimation(oldYear, yearText);
 			} else {
-				previousYearText = yearText;
-				yearAnimationProgress = 1f;
+				animatedYearText = yearText;
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
@@ -491,29 +488,29 @@ final class CalendarView extends FrameLayout {
 		}
 
 		private void startYearAnimation(String from, String to) {
-			previousYearText = from;
 			try {
-				yearRollDirection = Integer.parseInt(to) >= Integer.parseInt(from) ? 1 : -1;
-			} catch (NumberFormatException ignored) {
-				yearRollDirection = to.compareTo(from) >= 0 ? 1 : -1;
-			}
-			yearAnimationProgress = 0f;
-			yearAnimator = ValueAnimator.ofFloat(0f, 1f);
-			yearAnimator.setDuration(850);
-			yearAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
-			yearAnimator.addUpdateListener(animation -> {
-				yearAnimationProgress = (float) animation.getAnimatedValue();
-				invalidate();
-			});
-			yearAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
-				@Override
-				public void onAnimationEnd(android.animation.Animator animation) {
-					yearAnimationProgress = 1f;
-					yearAnimator = null;
+				int startYear = Integer.parseInt(from);
+				int targetYear = Integer.parseInt(to);
+				animatedYearText = from;
+				yearAnimator = ValueAnimator.ofInt(startYear, targetYear);
+				yearAnimator.setDuration(900);
+				yearAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+				yearAnimator.addUpdateListener(animation -> {
+					animatedYearText = String.valueOf(animation.getAnimatedValue());
 					invalidate();
-				}
-			});
-			yearAnimator.start();
+				});
+				yearAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+					@Override
+					public void onAnimationEnd(android.animation.Animator animation) {
+						animatedYearText = yearText;
+						yearAnimator = null;
+						invalidate();
+					}
+				});
+				yearAnimator.start();
+			} catch (NumberFormatException ignored) {
+				animatedYearText = to;
+			}
 		}
 
 		void startTypingAnimation() {
@@ -544,40 +541,6 @@ final class CalendarView extends FrameLayout {
 			super.onDetachedFromWindow();
 		}
 
-		private void drawRollingYear(Canvas canvas, float baseline) {
-			yearPaint.setTextAlign(Paint.Align.CENTER);
-			int count = yearText.length();
-			float digitWidth = 0f;
-			for (int digit = 0; digit <= 9; digit++) {
-				digitWidth = Math.max(digitWidth, yearPaint.measureText(String.valueOf(digit)));
-			}
-			float slotWidth = digitWidth + Kido.px(2);
-			float right = getWidth() - Kido.px(28);
-			float top = baseline + yearPaint.ascent();
-			float bottom = baseline + yearPaint.descent();
-			float travel = bottom - top;
-			for (int i = 0; i < count; i++) {
-				char oldDigit = previousYearText.charAt(i);
-				char newDigit = yearText.charAt(i);
-				float centerX = right - (count - i - 0.5f) * slotWidth;
-				if (oldDigit == newDigit || !Character.isDigit(oldDigit) || !Character.isDigit(newDigit)) {
-					canvas.drawText(String.valueOf(newDigit), centerX, baseline, yearPaint);
-					continue;
-				}
-				float stagger = i * 0.055f;
-				float progress = Math.max(0f, Math.min(1f,
-						(yearAnimationProgress - stagger) / (1f - stagger)));
-				float offset = travel * progress;
-				canvas.save();
-				canvas.clipRect(centerX - slotWidth / 2f, top, centerX + slotWidth / 2f, bottom);
-				float oldOffset = yearRollDirection > 0 ? -offset : offset;
-				float newOffset = yearRollDirection > 0 ? travel - offset : -travel + offset;
-				canvas.drawText(String.valueOf(oldDigit), centerX, baseline + oldOffset, yearPaint);
-				canvas.drawText(String.valueOf(newDigit), centerX, baseline + newOffset, yearPaint);
-				canvas.restore();
-			}
-			yearPaint.setTextAlign(Paint.Align.LEFT);
-		}
 
 		private String[] wrapMessage(String message) {
 			java.util.ArrayList<String> lines = new java.util.ArrayList<>();
@@ -620,12 +583,9 @@ final class CalendarView extends FrameLayout {
 					float yearBaseline = yearCenter - (yearPaint.ascent() + yearPaint.descent()) / 2f;
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 					canvas.drawText("歴史", Kido.px(28), yearBaseline, historyPaint);
-					if (yearAnimationProgress < 1f && previousYearText.length() == yearText.length()) {
-						drawRollingYear(canvas, yearBaseline);
-					} else {
-						yearPaint.setTextAlign(Paint.Align.RIGHT);
-						canvas.drawText(yearText, getWidth() - Kido.px(28), yearBaseline, yearPaint);
-					}
+					yearPaint.setTextAlign(Paint.Align.RIGHT);
+					canvas.drawText(yearAnimator != null ? animatedYearText : yearText,
+							getWidth() - Kido.px(28), yearBaseline, yearPaint);
 					yearPaint.setTextAlign(Paint.Align.LEFT);
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
