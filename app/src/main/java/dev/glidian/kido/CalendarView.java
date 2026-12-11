@@ -701,13 +701,6 @@ final class CalendarView extends FrameLayout {
 		panel.setFocusable(false);
 		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, panel, 1030, 869, 780, 83);
-	}
-
-	private void buildEventsFooterPanel(Context context) {
-		FrameLayout panel = new FrameLayout(context);
-		panel.setFocusable(false);
-		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
-		place(this, panel, 1030, 869, 780, 83);
 		dayInfoCanvas = new DayInfoView(context);
 		place(panel, dayInfoCanvas, 0, 0, 780, 83);
 	}
