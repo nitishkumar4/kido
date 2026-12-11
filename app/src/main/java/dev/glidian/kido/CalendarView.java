@@ -49,6 +49,7 @@ final class CalendarView extends FrameLayout {
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
+	private TextView eventsInfoTag;
 	private int eventIndex;
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
@@ -96,6 +97,7 @@ final class CalendarView extends FrameLayout {
 		eventIndex = (eventIndex + 1) % todayEvents.length();
 		if (eventsHeaderCanvas != null) eventsHeaderCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
 		if (eventsInfoCanvas != null) eventsInfoCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
+		updateEventTag();
 		return true;
 	}
 
@@ -231,6 +233,10 @@ final class CalendarView extends FrameLayout {
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 190);
+		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
+		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+		place(this, eventsInfoTag, 1030, 902, 780, 44);
+		updateEventTag();
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
@@ -411,8 +417,6 @@ final class CalendarView extends FrameLayout {
 					baseline += lineHeight;
 				}
 			}
-			tagPaint.setColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
-			canvas.drawText(tagText, Kido.px(28), getHeight() - Kido.px(28), tagPaint);
 			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
 			hintPaint.setTextAlign(Paint.Align.RIGHT);
 			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
@@ -602,6 +606,13 @@ final class CalendarView extends FrameLayout {
 		String dayKey = date.format(DateTimeFormatter.ofPattern("dd", Locale.ROOT));
 		JSONArray events = month.optJSONArray(dayKey);
 		return events;
+	}
+
+	private void updateEventTag() {
+		if (eventsInfoTag == null) return;
+		JSONObject event = todayEvents != null ? todayEvents.optJSONObject(eventIndex) : null;
+		eventsInfoTag.setText(event != null
+				? event.optString("tag", "FACT").toUpperCase(Locale.ROOT) : "");
 	}
 
 	private void logStage(String stage, long startedAt) {
