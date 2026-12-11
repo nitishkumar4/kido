@@ -429,6 +429,7 @@ final class CalendarView extends FrameLayout {
 
 		void setEvent(JSONObject event) {
 			if (typingTask != null) removeCallbacks(typingTask);
+			typingTask = null;
 			if (event == null) {
 				yearText = "";
 				tagText = "";
@@ -442,7 +443,7 @@ final class CalendarView extends FrameLayout {
 			for (String line : messageLines) totalCharacters += line.length();
 			revealedCharacters = headerPanel ? totalCharacters : 0;
 			invalidate();
-			if (!headerPanel && animationsEnabled) startTyping();
+			if (!headerPanel && animationsEnabled) startTypingAnimation();
 		}
 
 		void startTypingAnimation() {
@@ -450,7 +451,10 @@ final class CalendarView extends FrameLayout {
 			typingTask = new Runnable() {
 				@Override
 				public void run() {
-					if (revealedCharacters >= totalCharacters) return;
+					if (revealedCharacters >= totalCharacters) {
+						typingTask = null;
+						return;
+					}
 					revealedCharacters++;
 					invalidate();
 					postDelayed(this, 24);
@@ -462,6 +466,7 @@ final class CalendarView extends FrameLayout {
 		@Override
 		protected void onDetachedFromWindow() {
 			if (typingTask != null) removeCallbacks(typingTask);
+			typingTask = null;
 			super.onDetachedFromWindow();
 		}
 
