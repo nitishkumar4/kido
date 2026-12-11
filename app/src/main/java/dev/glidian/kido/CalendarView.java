@@ -287,60 +287,69 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class MagiFormationView extends View {
-		private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint nodePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint corePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint secondaryPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final android.graphics.Path wavePath = new android.graphics.Path();
+		private final Runnable waveTick = new Runnable() {
+			@Override
+			public void run() {
+				invalidate();
+				postDelayed(this, 60);
+			}
+		};
+		private long animationStart;
 
 		MagiFormationView(Context context) {
 			super(context);
 			setFocusable(false);
-			linePaint.setStyle(Paint.Style.STROKE);
-			linePaint.setStrokeWidth(Kido.px(1.5f));
-			linePaint.setColor(Kido.withAlpha(Kido.LIME, 0.48f));
-			nodePaint.setStyle(Paint.Style.STROKE);
-			nodePaint.setStrokeWidth(Kido.px(1.5f));
-			nodePaint.setColor(Kido.AMBER);
-			corePaint.setStyle(Paint.Style.FILL);
-			corePaint.setColor(Kido.withAlpha(Kido.LIME, 0.75f));
+			wavePaint.setStyle(Paint.Style.STROKE);
+			wavePaint.setStrokeWidth(Kido.px(2));
+			wavePaint.setStrokeCap(Paint.Cap.ROUND);
+			wavePaint.setColor(Kido.withAlpha(Kido.LIME, 0.75f));
+			secondaryPaint.setStyle(Paint.Style.STROKE);
+			secondaryPaint.setStrokeWidth(Kido.px(1));
+			secondaryPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.5f));
+		}
+
+		@Override
+		protected void onAttachedToWindow() {
+			super.onAttachedToWindow();
+			animationStart = SystemClock.uptimeMillis();
+			removeCallbacks(waveTick);
+			post(waveTick);
+		}
+
+		@Override
+		protected void onDetachedFromWindow() {
+			removeCallbacks(waveTick);
+			super.onDetachedFromWindow();
 		}
 
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float h = getHeight();
-			float cx = Kido.px(38);
-			float cy = h / 2f;
-			float radius = Kido.px(8);
-			float topX = cx + Kido.px(23);
-			float topY = cy - Kido.px(13);
-			float bottomX = cx + Kido.px(23);
-			float bottomY = cy + Kido.px(13);
+			float width = getWidth();
+			float centerY = getHeight() / 2f;
+			float amplitude = Kido.px(11);
+			float period = Kido.px(118);
+			float phase = (SystemClock.uptimeMillis() - animationStart) * 0.003f;
 
-			// Three linked MAGI decision nodes in a compact triangular formation.
-			canvas.drawLine(cx, cy, topX, topY, linePaint);
-			canvas.drawLine(cx, cy, bottomX, bottomY, linePaint);
-			canvas.drawLine(topX, topY, bottomX, bottomY, linePaint);
-			canvas.drawCircle(cx, cy, radius, nodePaint);
-			canvas.drawCircle(topX, topY, radius, nodePaint);
-			canvas.drawCircle(bottomX, bottomY, radius, nodePaint);
-			canvas.drawCircle(cx, cy, Kido.px(2.5f), corePaint);
-			canvas.drawCircle(topX, topY, Kido.px(2), corePaint);
-			canvas.drawCircle(bottomX, bottomY, Kido.px(2), corePaint);
+			wavePath.reset();
+			for (int x = 0; x <= width; x += Kido.px(4)) {
+				float y = centerY + (float) Math.sin((x / period * (float) (Math.PI * 2)) - phase) * amplitude;
+				if (x == 0) wavePath.moveTo(x, y);
+				else wavePath.lineTo(x, y);
+			}
+			canvas.drawPath(wavePath, wavePaint);
 
-			float traceStart = cx + Kido.px(36);
-			float traceEnd = getWidth() - Kido.px(12);
-			canvas.drawLine(traceStart, cy, traceEnd, cy, linePaint);
-			canvas.drawLine(traceStart + Kido.px(18), cy - Kido.px(10),
-					traceStart + Kido.px(18), cy, linePaint);
-			canvas.drawLine(traceStart + Kido.px(18), cy - Kido.px(10),
-					traceEnd - Kido.px(34), cy - Kido.px(10), linePaint);
-			canvas.drawLine(traceStart + Kido.px(42), cy + Kido.px(10),
-					traceStart + Kido.px(42), cy, linePaint);
-			canvas.drawLine(traceStart + Kido.px(42), cy + Kido.px(10),
-					traceEnd - Kido.px(68), cy + Kido.px(10), linePaint);
-			canvas.drawCircle(traceEnd, cy, Kido.px(3), nodePaint);
-			canvas.drawLine(traceEnd - Kido.px(12), cy - Kido.px(17),
-					traceEnd - Kido.px(12), cy + Kido.px(17), linePaint);
+			wavePath.reset();
+			for (int x = 0; x <= width; x += Kido.px(4)) {
+				float y = centerY + (float) Math.sin((x / period * (float) (Math.PI * 2)) - phase - 0.9f)
+						* amplitude * 0.42f;
+				if (x == 0) wavePath.moveTo(x, y);
+				else wavePath.lineTo(x, y);
+			}
+			canvas.drawPath(wavePath, secondaryPaint);
 		}
 	}
 
