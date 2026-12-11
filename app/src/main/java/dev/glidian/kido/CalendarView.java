@@ -580,8 +580,6 @@ final class CalendarView extends FrameLayout {
 	private final class TodayPanelView extends View {
 		private final Paint dayPaint;
 		private final Paint weekdayPaint;
-		private final Paint cornerLabelPaint;
-		private final Paint cornerKanjiPaint;
 		private final String dayText;
 		private final String weekdayText;
 		private final boolean weekdayOnly;
@@ -598,8 +596,6 @@ final class CalendarView extends FrameLayout {
 			dayPaint = createPaint(Kido.condBold, 208, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
 			weekdayPaint = createPaint(Kido.condBold, 120, Kido.AMBER);
-			cornerLabelPaint = createPaint(Kido.mono, 17, Kido.DIM);
-			cornerKanjiPaint = createPaint(Kido.mincho, 46, Kido.AMBER);
 		}
 
 		void setFocused(boolean value) {
@@ -617,28 +613,8 @@ final class CalendarView extends FrameLayout {
 			if (weekdayOnly) {
 				drawCentered(canvas, weekdayText, weekdayPaint, centerX, centerY);
 			} else {
-				drawCornerLabels(canvas);
 				drawCentered(canvas, dayText, dayPaint, centerX, centerY);
 			}
-		}
-
-		private void drawCornerLabels(Canvas canvas) {
-			int labelColor = focused ? Kido.DARK_TEXT : Kido.DIM;
-			cornerLabelPaint.setColor(labelColor);
-			cornerKanjiPaint.setColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
-			float inset = Kido.px(4);
-			float left = inset;
-			float right = getWidth() - inset;
-			float top = inset - Math.min(cornerLabelPaint.ascent(), cornerKanjiPaint.ascent());
-			float bottom = getHeight() - inset - cornerLabelPaint.descent();
-
-			cornerLabelPaint.setTextAlign(Paint.Align.LEFT);
-			cornerKanjiPaint.setTextAlign(Paint.Align.RIGHT);
-
-			// Keep the date unobstructed, with labels tucked into the panel corners.
-			canvas.drawText("MAGI // 02", left, inset - cornerLabelPaint.ascent(), cornerLabelPaint);
-			canvas.drawText("今", right, top, cornerKanjiPaint);
-			canvas.drawText("TODAY", left, bottom, cornerLabelPaint);
 		}
 
 		private void drawCentered(Canvas canvas, String text, Paint paint, float centerX, float centerY) {
