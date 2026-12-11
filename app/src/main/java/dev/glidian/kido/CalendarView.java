@@ -112,6 +112,18 @@ final class CalendarView extends FrameLayout {
 		return todayPanel != null && (todayPanel.hasFocus() || weekdayPanel.hasFocus() || monthPanel.hasFocus() || eventsPanel.hasFocus());
 	}
 
+	boolean isWeekdayPanelFocused() {
+		return weekdayPanel != null && weekdayPanel.hasFocus();
+	}
+
+	void focusWeekdayPanel() {
+		if (weekdayPanel != null) weekdayPanel.requestFocus();
+	}
+
+	void focusDatePanel() {
+		if (todayPanel != null) todayPanel.requestFocus();
+	}
+
 	void focusPreviousSection() {
 		if (focusedSection > 0) focusSection(focusedSection - 1);
 	}
