@@ -49,9 +49,7 @@ final class CalendarView extends FrameLayout {
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
-	private MagiFormationView radarView;
 	private boolean animationsEnabled;
-	private TextView eventsInfoTag;
 	private int eventIndex;
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
@@ -102,7 +100,6 @@ final class CalendarView extends FrameLayout {
 		eventIndex = (eventIndex + 1) % todayEvents.length();
 		if (eventsHeaderCanvas != null) eventsHeaderCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
 		if (eventsInfoCanvas != null) eventsInfoCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
-		updateEventTag();
 		return true;
 	}
 
@@ -249,11 +246,6 @@ final class CalendarView extends FrameLayout {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2);
 		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 150, 2);
-		FrameLayout eventsFooterPanel = new FrameLayout(context);
-		eventsFooterPanel.setFocusable(false);
-		eventsFooterPanel.setBackground(outline(Kido.PANEL, Kido.LINE));
-		place(this, eventsFooterPanel, 1030, 869, 780, 83);
-
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
@@ -267,14 +259,6 @@ final class CalendarView extends FrameLayout {
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 150);
 		logPanel("INFO_PANEL", infoPanelStartedAt);
-		long tagPanelStartedAt = SystemClock.elapsedRealtime();
-		radarView = new MagiFormationView(context);
-		place(eventsFooterPanel, radarView, 0, 33, 780, 44);
-		eventsInfoTag = label("", Kido.condBold, 34, Kido.AMBER);
-		eventsInfoTag.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-		place(eventsFooterPanel, eventsInfoTag, 0, 33, 780, 44);
-		updateEventTag();
-		logPanel("TAG_SECTION", tagPanelStartedAt);
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
@@ -324,108 +308,6 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
-
-	private final class MagiFormationView extends View {
-		private final Paint radarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint sweepPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint blipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final float[] bearings = {42f, 148f, 258f};
-		private final float[] distances = {0.62f, 0.78f, 0.43f};
-		private final Runnable animationTick = new Runnable() {
-			@Override
-			public void run() {
-				invalidate();
-				postDelayed(this, 500);
-			}
-		};
-		private long animationStart;
-
-		MagiFormationView(Context context) {
-			super(context);
-			setFocusable(false);
-			radarPaint.setStyle(Paint.Style.STROKE);
-		}
-
-		@Override
-		protected void onAttachedToWindow() {
-			super.onAttachedToWindow();
-			if (animationsEnabled) startAnimation();
-		}
-
-		void startAnimation() {
-			if (!isAttachedToWindow()) return;
-			animationStart = SystemClock.uptimeMillis();
-			removeCallbacks(animationTick);
-			post(animationTick);
-		}
-
-		@Override
-		protected void onDetachedFromWindow() {
-			removeCallbacks(animationTick);
-			super.onDetachedFromWindow();
-		}
-
-		@Override
-		protected void onDraw(Canvas canvas) {
-			super.onDraw(canvas);
-			float tagWidth = eventsInfoTag != null && eventsInfoTag.getText().length() > 0
-					? eventsInfoTag.getPaint().measureText(eventsInfoTag.getText().toString()) : 0f;
-			float right = getWidth() - tagWidth - Kido.px(28);
-			float left = Kido.px(8);
-			if (right <= left + Kido.px(60)) return;
-
-			float elapsed = (SystemClock.uptimeMillis() - animationStart) / 1000f;
-			float centerX = left + Kido.px(22);
-			float centerY = getHeight() / 2f;
-			float radius = Math.min(Kido.px(17), getHeight() / 2f - Kido.px(4));
-			float sweepAngle = (elapsed * 105f) % 360f;
-
-			// Compact radar scope: two rings, cardinal guides and a rotating sweep.
-			radarPaint.setStyle(Paint.Style.STROKE);
-			radarPaint.setStrokeWidth(Kido.px(1));
-			radarPaint.setColor(Kido.withAlpha(Kido.LIME, 0.48f));
-			canvas.drawCircle(centerX, centerY, radius, radarPaint);
-			canvas.drawCircle(centerX, centerY, radius * 0.52f, radarPaint);
-			canvas.drawLine(centerX - radius, centerY, centerX + radius, centerY, radarPaint);
-			canvas.drawLine(centerX, centerY - radius, centerX, centerY + radius, radarPaint);
-
-			float radians = (float) Math.toRadians(sweepAngle);
-			float sweepX = centerX + (float) Math.cos(radians) * radius;
-			float sweepY = centerY + (float) Math.sin(radians) * radius;
-			sweepPaint.setStyle(Paint.Style.STROKE);
-			sweepPaint.setStrokeWidth(Kido.px(2));
-			sweepPaint.setColor(Kido.LIME);
-			canvas.drawLine(centerX, centerY, sweepX, sweepY, sweepPaint);
-			canvas.drawArc(centerX - radius, centerY - radius, centerX + radius, centerY + radius,
-					sweepAngle - 34f, 34f, false, sweepPaint);
-
-			// Fixed contacts briefly illuminate as the sweep passes their bearings.
-			for (int i = 0; i < bearings.length; i++) {
-				float angle = (float) Math.toRadians(bearings[i]);
-				float bx = centerX + (float) Math.cos(angle) * radius * distances[i];
-				float by = centerY + (float) Math.sin(angle) * radius * distances[i];
-				float difference = Math.abs(((sweepAngle - bearings[i] + 540f) % 360f) - 180f);
-				int alpha = difference < 48f ? 230 : 65;
-				blipPaint.setStyle(Paint.Style.FILL);
-				blipPaint.setColor(Kido.withAlpha(i == 1 ? Kido.AMBER : Kido.LIME, alpha / 255f));
-				float dot = difference < 12f ? Kido.px(3) : Kido.px(2);
-				canvas.drawCircle(bx, by, dot, blipPaint);
-			}
-
-			// Minimal signal rail carries the radar line toward the event tag.
-			radarPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.38f));
-			float railStart = centerX + radius + Kido.px(12);
-			float railEnd = right;
-			float railY = centerY;
-			if (railEnd > railStart) {
-				canvas.drawLine(railStart, railY, railEnd, railY, radarPaint);
-				for (int i = 0; i < 3; i++) {
-					float x = railStart + (railEnd - railStart) * (0.2f + i * 0.3f);
-					canvas.drawLine(x, railY - Kido.px(3), x, railY + Kido.px(3), radarPaint);
-				}
-			}
-		}
-	}
 
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
@@ -836,13 +718,6 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
-	private void updateEventTag() {
-		if (eventsInfoTag == null) return;
-		JSONObject event = todayEvents != null ? todayEvents.optJSONObject(eventIndex) : null;
-		eventsInfoTag.setText(event != null
-				? event.optString("tag", "FACT").toUpperCase(Locale.ROOT) : "");
-	}
-
 	private void logPanel(String panel, long startedAt) {
 		android.util.Log.d("KidoCalendar", "[PANEL] " + panel + " content="
 				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
@@ -892,7 +767,6 @@ final class CalendarView extends FrameLayout {
 
 	private void startAnimations() {
 		animationsEnabled = true;
-		if (radarView != null) radarView.startAnimation();
 		if (eventsInfoCanvas != null) eventsInfoCanvas.startTypingAnimation();
 	}
 
