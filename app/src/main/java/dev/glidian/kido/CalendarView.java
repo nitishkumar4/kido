@@ -411,9 +411,9 @@ final class CalendarView extends FrameLayout {
 					baseline += lineHeight;
 				}
 			}
-			messagePaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("◀ PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(28), messagePaint);
-			messagePaint.setTextAlign(Paint.Align.LEFT);
+			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
+			hintPaint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
 			messagePaint.setColor(messageColor);
 		}
 
