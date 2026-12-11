@@ -328,23 +328,30 @@ final class CalendarView extends FrameLayout {
 
 	private final class MonthFocusCornersView extends View {
 		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
 		MonthFocusCornersView(Context context) {
 			super(context);
 			setFocusable(false);
-			cornerPaint.setColor(Kido.ORANGE);
+			cornerPaint.setColor(Kido.GREEN);
 			cornerPaint.setStyle(Paint.Style.STROKE);
-			cornerPaint.setStrokeWidth(Kido.px(3));
+			cornerPaint.setStrokeWidth(Kido.px(2));
 			cornerPaint.setStrokeCap(Paint.Cap.SQUARE);
+			accentPaint.setColor(Kido.AMBER);
+			accentPaint.setStrokeWidth(Kido.px(2));
+			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
 		}
 
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float inset = Kido.px(9);
-			float length = Kido.px(28);
+			float length = Kido.px(30);
+			float tick = Kido.px(6);
 			float right = getWidth() - inset;
 			float bottom = getHeight() - inset;
+
+			// Technical MAGI-style brackets: green rails with small amber end ticks.
 			canvas.drawLine(inset, inset, inset + length, inset, cornerPaint);
 			canvas.drawLine(inset, inset, inset, inset + length, cornerPaint);
 			canvas.drawLine(right - length, inset, right, inset, cornerPaint);
@@ -353,6 +360,11 @@ final class CalendarView extends FrameLayout {
 			canvas.drawLine(inset, bottom - length, inset, bottom, cornerPaint);
 			canvas.drawLine(right - length, bottom, right, bottom, cornerPaint);
 			canvas.drawLine(right, bottom - length, right, bottom, cornerPaint);
+
+			canvas.drawLine(inset + length - tick, inset, inset + length, inset, accentPaint);
+			canvas.drawLine(right - length, inset, right - length + tick, inset, accentPaint);
+			canvas.drawLine(inset + length - tick, bottom, inset + length, bottom, accentPaint);
+			canvas.drawLine(right - length, bottom, right - length + tick, bottom, accentPaint);
 		}
 	}
 
