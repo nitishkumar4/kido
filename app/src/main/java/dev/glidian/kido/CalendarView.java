@@ -56,6 +56,8 @@ final class CalendarView extends FrameLayout {
 	private OnMonthChangedListener monthChangedListener;
 	private OnSectionFocusListener sectionFocusListener;
 	private int focusedSection = 0;
+	private final long creationStartedAt = SystemClock.elapsedRealtime();
+	private boolean firstPreDrawLogged;
 
 	interface OnMonthChangedListener { void onMonthChanged(YearMonth month); }
 	interface OnSectionFocusListener { void onSectionFocused(); }
@@ -63,6 +65,7 @@ final class CalendarView extends FrameLayout {
 	CalendarView(Context context) {
 		super(context);
 		long started = SystemClock.elapsedRealtime();
+		android.util.Log.d("KidoCalendar", "Calendar view creation START");
 		setFocusable(false);
 		setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
 
@@ -88,7 +91,7 @@ final class CalendarView extends FrameLayout {
 		buildMonth(context);
 		buildEvents(context);
 		buildFooter(context);
-		android.util.Log.d("KidoCalendar", "Calendar UI construction duration="
+		android.util.Log.d("KidoCalendar", "Calendar view creation END duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
 	}
 
@@ -169,8 +172,8 @@ final class CalendarView extends FrameLayout {
 	private void buildTodayPanel(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		long stageStartedAt = SystemClock.elapsedRealtime();
-		todayPanel = sectionPanel(context, 110, 452, 320, 245, 0);
-		weekdayPanel = sectionPanel(context, 110, 707, 320, 245, 0);
+		todayPanel = sectionPanel(context, "today date", 110, 452, 320, 245, 0);
+		weekdayPanel = sectionPanel(context, "weekday", 110, 707, 320, 245, 0);
 		logStage("today panel containers setup", stageStartedAt);
 
 		stageStartedAt = SystemClock.elapsedRealtime();
@@ -187,11 +190,13 @@ final class CalendarView extends FrameLayout {
 
 	private void buildMonth(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		monthPanel = sectionPanel(context, 450, 452, 560, 405, 1);
+		monthPanel = sectionPanel(context, "month grid", 450, 452, 560, 405, 1);
+		long panelStartedAt = SystemClock.elapsedRealtime();
 		monthNamePanel = new FrameLayout(context);
 		monthNamePanel.setFocusable(false);
 		monthNamePanel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, monthNamePanel, 450, 869, 560, 83);
+		logStage("month name panel creation and attachment", panelStartedAt);
 
 		TextView previousArrow = label("▲", Kido.mono, 30, Kido.AMBER);
 		previousArrow.setGravity(Gravity.CENTER);
@@ -221,8 +226,8 @@ final class CalendarView extends FrameLayout {
 
 	private void buildEvents(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		eventsHeaderPanel = sectionPanel(context, 1030, 452, 780, 245, 2);
-		eventsInfoPanel = sectionPanel(context, 1030, 707, 780, 190, 2);
+		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2);
+		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 190, 2);
 
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
@@ -241,13 +246,15 @@ final class CalendarView extends FrameLayout {
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
-	private FrameLayout sectionPanel(Context context, int x, int y, int width, int height, int section) {
+	private FrameLayout sectionPanel(Context context, String panelName, int x, int y, int width, int height, int section) {
+		long panelStartedAt = SystemClock.elapsedRealtime();
 		FrameLayout panel = new FrameLayout(context);
 		panel.setFocusable(true);
 		panel.setFocusableInTouchMode(true);
 		panel.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, panel, x, y, width, height);
+		logStage(panelName + " panel creation and attachment", panelStartedAt);
 		panel.setOnFocusChangeListener((view, hasFocus) -> {
 			if (hasFocus) {
 				focusedSection = section;
@@ -717,6 +724,27 @@ final class CalendarView extends FrameLayout {
 	private void logStage(String stage, long startedAt) {
 		android.util.Log.d("KidoCalendar", stage + " duration="
 				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
+	}
+
+	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		logStage("calendar view attached", creationStartedAt);
+		if (!firstPreDrawLogged) {
+			getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+				@Override
+				public boolean onPreDraw() {
+					if (getViewTreeObserver().isAlive()) {
+						getViewTreeObserver().removeOnPreDrawListener(this);
+					}
+					if (!firstPreDrawLogged) {
+						firstPreDrawLogged = true;
+						logStage("calendar first pre-draw", creationStartedAt);
+					}
+					return true;
+				}
+			});
+		}
 	}
 
 	void intro() { intro(null); }
