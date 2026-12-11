@@ -279,14 +279,16 @@ final class CalendarView extends FrameLayout {
 			super(context);
 			LocalDate today = LocalDate.now();
 			dayText = String.valueOf(today.getDayOfMonth());
-			headerText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 3)
-					+ "  " + MONTH_NAMES[today.getMonthValue() - 1].substring(0, 3);
+			headerText = WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(0, 1)
+					+ WEEKDAY_NAMES[today.getDayOfWeek().getValue() - 1].substring(1, 3).toLowerCase()
+					+ "  " + MONTH_NAMES[today.getMonthValue() - 1].substring(0, 1)
+					+ MONTH_NAMES[today.getMonthValue() - 1].substring(1, 3).toLowerCase();
 			monthKanji = MONTH_KANJI[today.getMonthValue() - 1];
 
 			setFocusable(false);
-			dayPaint = createPaint(Kido.condBold, 184, Kido.GREEN);
+			dayPaint = createPaint(Kido.condBold, 224, Kido.GREEN);
 			dayPaint.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
-			headerPaint = createPaint(Kido.condBold, 32, Kido.AMBER);
+			headerPaint = createPaint(Kido.condBold, 40, Kido.AMBER);
 			kanjiPaint = createPaint(Kido.mincho, 96, Kido.AMBER);
 		}
 
@@ -301,9 +303,9 @@ final class CalendarView extends FrameLayout {
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float centerX = getWidth() / 2f;
-			drawCenteredAtTop(canvas, headerText, headerPaint, centerX, 34);
-			drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 112);
-			drawCenteredAtTop(canvas, monthKanji, kanjiPaint, centerX, 330);
+			drawCenteredAtTop(canvas, headerText, headerPaint, centerX, 26);
+			drawCenteredAtTop(canvas, dayText, dayPaint, centerX, 98);
+			drawCenteredAtTop(canvas, monthKanji, kanjiPaint, centerX, 352);
 		}
 
 		private void drawCenteredAtTop(Canvas canvas, String text, Paint paint, float centerX, float top) {
