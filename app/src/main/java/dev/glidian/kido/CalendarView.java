@@ -28,7 +28,7 @@ import java.util.Map;
 
 /** Three focused calendar instruments: today's date, month grid and historical events. */
 final class CalendarView extends FrameLayout {
-	private static final Map<Integer, JSONObject> MONTH_EVENT_CACHE = new HashMap<>();
+	private static final Map<String, JSONArray> DAY_EVENT_CACHE = new HashMap<>();
 	private static final String[] WEEKDAY_NAMES = {
 			"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
 	};
@@ -690,42 +690,60 @@ final class CalendarView extends FrameLayout {
 		place(this, new RulerView(context, 440), 36, 446, 64, 580);
 	}
 
-	private JSONArray readEvents(Context context, LocalDate date) {
-		int monthNumber = date.getMonthValue();
-		JSONObject month;
-		synchronized (MONTH_EVENT_CACHE) {
-			month = MONTH_EVENT_CACHE.get(monthNumber);
-			if (month == null) {
-				String assetPath = "calendar/" + monthNumber + ".json";
-				StringBuilder json = new StringBuilder();
-				long readStartedAt = SystemClock.elapsedRealtime();
-				try (InputStream input = context.getAssets().open(assetPath);
-						BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-					String line;
-					while ((line = reader.readLine()) != null) json.append(line);
-				} catch (Exception ignored) {
-					logStage("events asset read (" + assetPath + ")", readStartedAt);
-					return null;
-				}
-				logStage("events asset read (" + assetPath + ")", readStartedAt);
+	static void preloadTodayEvents(Context context) {
+		LocalDate today = LocalDate.now();
+		String dayKey = today.format(DateTimeFormatter.ofPattern("MM-dd", Locale.ROOT));
+		long startedAt = SystemClock.elapsedRealtime();
+		loadDayEvents(context, dayKey);
+		android.util.Log.d("KidoCalendar", "today events preload (" + dayKey + ") duration="
+				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
+	}
 
-				long parseStartedAt = SystemClock.elapsedRealtime();
-				try {
-					month = new JSONObject(json.toString());
-					MONTH_EVENT_CACHE.put(monthNumber, month);
-				} catch (Exception ignored) {
-					logStage("events JSON parse", parseStartedAt);
-					return null;
-				}
-				logStage("events JSON parse", parseStartedAt);
-			} else {
-				android.util.Log.d("KidoCalendar", "events month cache hit month=" + monthNumber);
+	private JSONArray readEvents(Context context, LocalDate date) {
+		String dayKey = date.format(DateTimeFormatter.ofPattern("MM-dd", Locale.ROOT));
+		synchronized (DAY_EVENT_CACHE) {
+			JSONArray cached = DAY_EVENT_CACHE.get(dayKey);
+			if (cached != null) {
+				android.util.Log.d("KidoCalendar", "events day cache hit day=" + dayKey);
+				return cached;
 			}
 		}
+		return loadDayEvents(context, dayKey);
+	}
 
-		String dayKey = date.format(DateTimeFormatter.ofPattern("dd", Locale.ROOT));
-		JSONArray events = month.optJSONArray(dayKey);
-		return events;
+	private static JSONArray loadDayEvents(Context context, String dayKey) {
+		synchronized (DAY_EVENT_CACHE) {
+			JSONArray cached = DAY_EVENT_CACHE.get(dayKey);
+			if (cached != null) return cached;
+		}
+
+		String assetPath = "calendar/" + dayKey + ".json";
+		StringBuilder json = new StringBuilder();
+		long readStartedAt = SystemClock.elapsedRealtime();
+		try (InputStream input = context.getAssets().open(assetPath);
+				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
+			String line;
+			while ((line = reader.readLine()) != null) json.append(line);
+		} catch (Exception error) {
+			android.util.Log.w("KidoCalendar", "events asset read failed (" + assetPath + ")", error);
+			return null;
+		}
+		android.util.Log.d("KidoCalendar", "events asset read (" + assetPath + ") duration="
+				+ (SystemClock.elapsedRealtime() - readStartedAt) + "ms");
+
+		long parseStartedAt = SystemClock.elapsedRealtime();
+		try {
+			JSONArray events = new JSONArray(json.toString());
+			synchronized (DAY_EVENT_CACHE) {
+				DAY_EVENT_CACHE.put(dayKey, events);
+			}
+			android.util.Log.d("KidoCalendar", "events JSON parse duration="
+					+ (SystemClock.elapsedRealtime() - parseStartedAt) + "ms");
+			return events;
+		} catch (Exception error) {
+			android.util.Log.w("KidoCalendar", "events JSON parse failed (" + assetPath + ")", error);
+			return null;
+		}
 	}
 
 	private void updateEventTag() {

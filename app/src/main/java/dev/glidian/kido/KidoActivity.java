@@ -118,6 +118,8 @@ public class KidoActivity extends Activity {
     private boolean musicPreparationRequested, musicPreparing, musicReady;
     private boolean timelinePreparationRequested;
     private boolean calendarPreparationRequested;
+    private boolean calendarDataPreloadRequested;
+    private int calendarDataPreloadGeneration;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -346,6 +348,8 @@ public class KidoActivity extends Activity {
         musicReady = false;
         timelinePreparationRequested = false;
         calendarPreparationRequested = false;
+        calendarDataPreloadRequested = false;
+        calendarDataPreloadGeneration++;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -1005,6 +1009,7 @@ public class KidoActivity extends Activity {
         place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
         traceStartupDuration("system view total", systemStartedAt);
+        scheduleCalendarDataPreload();
     }
 
     private void updateMetroStatus() {
@@ -1062,6 +1067,18 @@ public class KidoActivity extends Activity {
             if (timelineView == null) buildTimeline();
             traceStartupDuration("timeline view preloaded after System Settings focus", startedAt);
         });
+    }
+
+    private void scheduleCalendarDataPreload() {
+        if (calendarDataPreloadRequested) return;
+        calendarDataPreloadRequested = true;
+        final int generation = ++calendarDataPreloadGeneration;
+        root.postDelayed(() -> {
+            if (generation != calendarDataPreloadGeneration || isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            CalendarView.preloadTodayEvents(this);
+            traceStartupDuration("calendar day data preloaded after System render", startedAt);
+        }, 48);
     }
 
     private void scheduleCalendarViewPreparation() {
