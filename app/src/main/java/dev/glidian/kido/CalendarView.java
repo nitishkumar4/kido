@@ -48,8 +48,9 @@ final class CalendarView extends FrameLayout {
 	private TextView monthHeading;
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
+	private EventPanelView eventsCanvas;
+	private int eventIndex;
 	private int eventTagColor = Kido.RED;
-	private final java.util.ArrayList<TextView> eventTypeLabels = new java.util.ArrayList<>();
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
 	private OnMonthChangedListener monthChangedListener;
@@ -93,7 +94,14 @@ final class CalendarView extends FrameLayout {
 
 	void setEventTagColor(int color) {
 		eventTagColor = color;
-		for (TextView label : eventTypeLabels) label.setTextColor(color);
+		if (eventsCanvas != null) eventsCanvas.setTagColor(color);
+	}
+
+	boolean nextEvent() {
+		if (todayEvents == null || todayEvents.length() < 2) return false;
+		eventIndex = (eventIndex + 1) % todayEvents.length();
+		if (eventsCanvas != null) eventsCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
+		return true;
 	}
 
 	void setOnMonthChangedListener(OnMonthChangedListener listener) {
@@ -217,37 +225,14 @@ final class CalendarView extends FrameLayout {
 	private void buildEvents(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		eventsPanel = sectionPanel(context, 1030, 452, 780, 500, 2);
-		place(eventsPanel, label("WHAT HAPPENED ON THIS DAY", Kido.condBold, 24, Kido.CREAM, 0.1f),
-				24, 20, 720, 34);
 
-		LocalDate today = LocalDate.now();
 		if (!todayEventsLoaded) {
-			todayEvents = readEvents(context, today);
+			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
 		}
-
-		if (todayEvents == null || todayEvents.length() == 0) {
-			place(eventsPanel, label("NO HISTORICAL RECORD AVAILABLE.", Kido.mono, 22, Kido.DIM),
-					28, 190, 700, 80);
-		} else {
-			JSONObject event = todayEvents.optJSONObject(0);
-			if (event != null) {
-				TextView year = label(String.valueOf(event.optInt("year")), Kido.condBold, 88,
-						Kido.AMBER, 0f);
-				place(eventsPanel, year, 28, 82, 700, 112);
-
-				TextView type = label(event.optString("tag", "FACT").toUpperCase(Locale.ROOT),
-						Kido.mono, 16, eventTagColor, 0.1f);
-				eventTypeLabels.add(type);
-				place(eventsPanel, type, 30, 218, 700, 28);
-
-				TextView message = label(event.optString("title", "Historical event"),
-						Kido.condBold, 30, Kido.CREAM, 0.01f);
-				message.setMaxLines(5);
-				message.setEllipsize(android.text.TextUtils.TruncateAt.END);
-				place(eventsPanel, message, 28, 266, 704, 190);
-			}
-		}
+		eventIndex = 0;
+		eventsCanvas = new EventPanelView(context);
+		place(eventsPanel, eventsCanvas, 0, 0, 780, 500);
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
 
@@ -278,6 +263,7 @@ final class CalendarView extends FrameLayout {
 			if (weekdayCanvas != null) weekdayCanvas.setFocused(panel == weekdayPanel && color == Kido.DARK_TEXT);
 		}
 		if (section == 1 && calendarGrid != null) calendarGrid.setFocused(color == Kido.DARK_TEXT);
+		if (section == 2 && eventsCanvas != null) eventsCanvas.setFocused(color == Kido.DARK_TEXT);
 		for (int i = 0; i < panel.getChildCount(); i++) {
 			View child = panel.getChildAt(i);
 			if (child instanceof TextView) {
@@ -288,6 +274,105 @@ final class CalendarView extends FrameLayout {
 					text.setTextColor(color);
 				}
 			}
+		}
+	}
+
+	private final class EventPanelView extends View {
+		private final Paint headingPaint = createPaint(Kido.condBold, 24, Kido.CREAM);
+		private final Paint yearPaint = createPaint(Kido.condBold, 88, Kido.AMBER);
+		private final Paint tagPaint = createPaint(Kido.mono, 16, eventTagColor);
+		private final Paint messagePaint = createPaint(Kido.condBold, 30, Kido.CREAM);
+		private final String heading = "WHAT HAPPENED ON THIS DAY";
+		private String yearText = "";
+		private String tagText = "";
+		private String[] messageLines = new String[0];
+		private boolean focused;
+
+		EventPanelView(Context context) {
+			super(context);
+			setFocusable(false);
+			setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
+		}
+
+		void setTagColor(int color) {
+			tagPaint.setColor(color);
+			invalidate();
+		}
+
+		void setFocused(boolean value) {
+			if (focused != value) {
+				focused = value;
+				invalidate();
+			}
+		}
+
+		void setEvent(JSONObject event) {
+			if (event == null) {
+				yearText = "";
+				tagText = "";
+				messageLines = new String[]{"NO HISTORICAL RECORD AVAILABLE."};
+			} else {
+				yearText = String.valueOf(event.optInt("year"));
+				tagText = event.optString("tag", "FACT").toUpperCase(Locale.ROOT);
+				messageLines = wrapMessage(event.optString("title", "Historical event"));
+			}
+			invalidate();
+		}
+
+		private String[] wrapMessage(String message) {
+			java.util.ArrayList<String> lines = new java.util.ArrayList<>();
+			StringBuilder line = new StringBuilder();
+			float maxWidth = Kido.px(704);
+			for (String word : message.split("\\s+")) {
+				String candidate = line.length() == 0 ? word : line + " " + word;
+				if (line.length() > 0 && messagePaint.measureText(candidate) > maxWidth) {
+					lines.add(line.toString());
+					line.setLength(0);
+				}
+				if (line.length() > 0) line.append(' ');
+				line.append(word);
+				if (lines.size() == 5) break;
+			}
+			if (line.length() > 0 && lines.size() < 5) lines.add(line.toString());
+			return lines.toArray(new String[0]);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			int headingColor = headingPaint.getColor();
+			int yearColor = yearPaint.getColor();
+			int tagColor = tagPaint.getColor();
+			int messageColor = messagePaint.getColor();
+			if (focused) {
+				headingPaint.setColor(Kido.DARK_TEXT);
+				yearPaint.setColor(Kido.DARK_TEXT);
+				tagPaint.setColor(Kido.DARK_TEXT);
+				messagePaint.setColor(Kido.DARK_TEXT);
+			}
+			canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
+			if (!yearText.isEmpty()) {
+				canvas.drawText(yearText, Kido.px(28), Kido.px(184), yearPaint);
+				canvas.drawText(tagText, Kido.px(30), Kido.px(246), tagPaint);
+			}
+			float baseline = Kido.px(318);
+			float lineHeight = Kido.px(40);
+			for (String line : messageLines) {
+				canvas.drawText(line, Kido.px(28), baseline, messagePaint);
+				baseline += lineHeight;
+			}
+			headingPaint.setColor(headingColor);
+			yearPaint.setColor(yearColor);
+			tagPaint.setColor(tagColor);
+			messagePaint.setColor(messageColor);
+		}
+
+		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
+			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			paint.setTypeface(typeface);
+			paint.setTextSize(Kido.px(size));
+			paint.setColor(color);
+			return paint;
 		}
 	}
 
