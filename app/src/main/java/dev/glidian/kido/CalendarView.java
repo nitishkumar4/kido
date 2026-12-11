@@ -389,9 +389,8 @@ final class CalendarView extends FrameLayout {
 			String value = values[dayInfoIndex];
 			labelPaint.getTextBounds(label, 0, label.length(), labelBounds);
 			valuePaint.getTextBounds(value, 0, value.length(), valueBounds);
-			float verticalOffset = Kido.px(4);
-			float labelBaseline = centerY - (labelBounds.top + labelBounds.bottom) / 2f - verticalOffset;
-			float valueBaseline = centerY - (valueBounds.top + valueBounds.bottom) / 2f - verticalOffset;
+			float labelBaseline = centerY - (labelBounds.top + labelBounds.bottom) / 2f;
+			float valueBaseline = centerY - (valueBounds.top + valueBounds.bottom) / 2f;
 			canvas.drawText(label, Kido.px(28), labelBaseline, labelPaint);
 			valuePaint.setTextAlign(Paint.Align.RIGHT);
 			canvas.drawText(value, getWidth() - Kido.px(28), valueBaseline, valuePaint);
