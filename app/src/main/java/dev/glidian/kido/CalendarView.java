@@ -600,7 +600,6 @@ final class CalendarView extends FrameLayout {
 				yearAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
 					@Override
 					public void onAnimationEnd(android.animation.Animator animation) {
-						previousYearText = "";
 						yearSlideProgress = 1f;
 						yearAnimator = null;
 						invalidate();
