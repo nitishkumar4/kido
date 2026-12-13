@@ -561,7 +561,7 @@ final class CalendarView extends FrameLayout {
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
-			revealedCharacters = headerPanel ? totalCharacters : 0;
+			revealedCharacters = headerPanel || !animationsEnabled ? totalCharacters : 0;
 			invalidate();
 			if (!headerPanel && animationsEnabled) startTypingAnimation();
 		}
