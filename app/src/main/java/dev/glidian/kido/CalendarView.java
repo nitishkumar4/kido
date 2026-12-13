@@ -286,7 +286,7 @@ final class CalendarView extends FrameLayout {
 		yearLabel.setText(eventsHeaderCanvas.yearText);
 		int yearSlotWidth = Math.round(yearLabel.getPaint().measureText("8888"));
 		FrameLayout.LayoutParams yearParams = new FrameLayout.LayoutParams(
-				yearSlotWidth, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL);
+				yearSlotWidth, ViewGroup.LayoutParams.MATCH_PARENT);
 		yearParams.leftMargin = Kido.px(780 - 28) - yearSlotWidth;
 		eventsHeaderPanel.addView(yearLabel, yearParams);
 		logPanel("YEAR_PANEL", yearPanelStartedAt);
