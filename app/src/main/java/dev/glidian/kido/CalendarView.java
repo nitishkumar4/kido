@@ -667,9 +667,7 @@ final class CalendarView extends FrameLayout {
 			if (messageLines.length > 0) {
 				float labelX = Kido.px(28);
 				canvas.drawText("MAGI-01 // MELCHIOR", labelX, Kido.px(40), sourcePaint);
-				float arrowX = labelX;
-				canvas.drawText("▶", arrowX, baseline, messagePaint);
-				float messageX = arrowX + Kido.px(30);
+				float messageX = labelX;
 				int visible = Math.min(messageLines[0].length(), remaining);
 				if (visible > 0) {
 					canvas.drawText(messageLines[0], 0, visible, messageX, baseline, messagePaint);
