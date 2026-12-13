@@ -29,7 +29,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 
 /** Three focused calendar instruments: today's date, month grid and historical events. */
 final class CalendarView extends FrameLayout {
@@ -424,16 +423,15 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private final class DayInfoView extends View {
-		private final Paint labelPaint = createPaint(Kido.mono, 16, Kido.DIM);
+		private final Paint labelPaint = createPaint(Kido.mono, 16, Kido.GREEN);
 		private final Paint valuePaint = createPaint(Kido.condBold, 34, Kido.AMBER);
-		private final Rect labelBounds = new Rect();
-		private final Rect valueBounds = new Rect();
-		private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Path wavePath = new Path();
-		private final float[] waveSamples = new float[13];
-		private final Random waveRandom = new Random();
-		private ValueAnimator waveAnimator;
-		private float waveProgress;
+		private final Paint railPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint framePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint textPaint = createPaint(Kido.mono, 9, Kido.DIM);
+		private final Path hexPath = new Path();
+		private ValueAnimator hudAnimator;
+		private float hudProgress;
 		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
 		private final String[] values;
 
@@ -451,34 +449,37 @@ final class CalendarView extends FrameLayout {
 					weekday,
 					"Q" + quarter
 			};
-			wavePaint.setColor(Kido.withAlpha(Kido.GREEN, 0.45f));
-			wavePaint.setStyle(Paint.Style.STROKE);
-			wavePaint.setStrokeWidth(Kido.px(1));
-			wavePaint.setStrokeCap(Paint.Cap.ROUND);
+			railPaint.setStyle(Paint.Style.STROKE);
+			railPaint.setStrokeWidth(Kido.px(1));
+			railPaint.setStrokeCap(Paint.Cap.SQUARE);
+			framePaint.setStyle(Paint.Style.STROKE);
+			framePaint.setStrokeWidth(Kido.px(1.5f));
+			framePaint.setStrokeCap(Paint.Cap.SQUARE);
+			accentPaint.setStyle(Paint.Style.STROKE);
+			accentPaint.setStrokeWidth(Kido.px(2));
+			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
+			textPaint.setLetterSpacing(0.08f);
 			setFocusable(false);
 		}
 
-		void animateWave() {
-			if (waveAnimator != null) waveAnimator.cancel();
-			for (int i = 0; i < waveSamples.length; i++) {
-				waveSamples[i] = waveRandom.nextFloat() * 2f - 1f;
-			}
-			waveAnimator = ValueAnimator.ofFloat(0f, 1f);
-			waveAnimator.setDuration(480);
-			waveAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
-			waveAnimator.addUpdateListener(animation -> {
-				waveProgress = (float) animation.getAnimatedValue();
+		void animateMagI() {
+			if (hudAnimator != null) hudAnimator.cancel();
+			hudAnimator = ValueAnimator.ofFloat(0f, 1f, 0f);
+			hudAnimator.setDuration(760);
+			hudAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+			hudAnimator.addUpdateListener(animation -> {
+				hudProgress = (float) animation.getAnimatedValue();
 				invalidate();
 			});
-			waveAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+			hudAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
 				@Override
 				public void onAnimationEnd(android.animation.Animator animation) {
-					waveProgress = 0f;
-					waveAnimator = null;
+					hudProgress = 0f;
+					hudAnimator = null;
 					invalidate();
 				}
 			});
-			waveAnimator.start();
+			hudAnimator.start();
 		}
 
 		@Override
@@ -487,51 +488,90 @@ final class CalendarView extends FrameLayout {
 			float centerY = getHeight() / 2f;
 			String label = labels[dayInfoIndex];
 			String value = values[dayInfoIndex];
-			labelPaint.getTextBounds(label, 0, label.length(), labelBounds);
-			valuePaint.getTextBounds(value, 0, value.length(), valueBounds);
 			float labelX = Kido.px(28);
 			float valueX = getWidth() - Kido.px(28);
-			float labelBaseline = centerY - (labelBounds.top + labelBounds.bottom) / 2f;
-			float valueBaseline = centerY - (valueBounds.top + valueBounds.bottom) / 2f;
+			float labelBaseline = centerY - (labelPaint.ascent() + labelPaint.descent()) / 2f;
+			float valueBaseline = centerY - (valuePaint.ascent() + valuePaint.descent()) / 2f;
 			canvas.drawText(label, labelX, labelBaseline, labelPaint);
-
-			float waveStart = labelX + labelPaint.measureText(label) + Kido.px(20);
-			float waveEnd = valueX - valuePaint.measureText(value) - Kido.px(20);
-			if (waveAnimator != null && waveEnd > waveStart) {
-				float envelope = (float) Math.sin(Math.PI * waveProgress);
-				float amplitude = Kido.px(3) * envelope;
-				wavePath.reset();
-				float step = (waveEnd - waveStart) / (waveSamples.length - 1);
-				wavePath.moveTo(waveStart, centerY - waveSamples[0] * amplitude);
-				for (int i = 1; i < waveSamples.length; i++) {
-					float x = waveStart + i * step;
-					float y = centerY - waveSamples[i] * amplitude;
-					float previousX = waveStart + (i - 1) * step;
-					float midX = (previousX + x) / 2f;
-					float previousY = centerY - waveSamples[i - 1] * amplitude;
-					wavePath.quadTo(previousX, previousY, midX, (previousY + y) / 2f);
-				}
-				wavePath.lineTo(waveEnd, centerY - waveSamples[waveSamples.length - 1] * amplitude);
-				wavePaint.setAlpha((int) (110 * envelope));
-				canvas.drawPath(wavePath, wavePaint);
-				wavePaint.setAlpha(255);
-			}
-
 			valuePaint.setTextAlign(Paint.Align.RIGHT);
 			canvas.drawText(value, valueX, valueBaseline, valuePaint);
 			valuePaint.setTextAlign(Paint.Align.LEFT);
+
+			float left = labelX + labelPaint.measureText(label) + Kido.px(18);
+			float right = valueX - valuePaint.measureText(value) - Kido.px(18);
+			float centerX = getWidth() / 2f;
+			if (right - left < Kido.px(80)) return;
+
+			// MAGI data bus: segmented rails feed a compact geometric core, not a waveform.
+			float coreRadius = Kido.px(19);
+			float railY = centerY;
+			railPaint.setColor(Kido.withAlpha(Kido.GREEN, 0.42f));
+			canvas.drawLine(left, railY, centerX - coreRadius - Kido.px(8), railY, railPaint);
+			canvas.drawLine(centerX + coreRadius + Kido.px(8), railY, right, railY, railPaint);
+
+			float tickStart = left + Kido.px(5);
+			for (int i = 0; i < 5; i++) {
+				float x = tickStart + Kido.px(i * 7);
+				canvas.drawLine(x, railY - Kido.px(3), x, railY + Kido.px(3), railPaint);
+			}
+			for (int i = 0; i < 5; i++) {
+				float x = right - Kido.px(5 + i * 7);
+				canvas.drawLine(x, railY - Kido.px(3), x, railY + Kido.px(3), railPaint);
+			}
+
+			float top = centerY - Kido.px(29);
+			float bottom = centerY + Kido.px(29);
+			textPaint.setColor(Kido.withAlpha(Kido.GREEN, 0.7f));
+			textPaint.setTextAlign(Paint.Align.CENTER);
+			canvas.drawText("MAGI // DATA CORE", centerX, top, textPaint);
+			canvas.drawText("SEC-06  /  " + String.format(Locale.ROOT, "%02d", dayInfoIndex + 1),
+					centerX, bottom, textPaint);
+			textPaint.setTextAlign(Paint.Align.LEFT);
+
+			float pulse = hudProgress;
+			float radius = coreRadius + Kido.px(3 + 5 * pulse);
+			framePaint.setColor(Kido.withAlpha(Kido.AMBER, 0.72f));
+			hexPath.reset();
+			for (int i = 0; i < 6; i++) {
+				double angle = Math.toRadians(60 * i - 30 + pulse * 60);
+				float x = centerX + (float) Math.cos(angle) * radius;
+				float y = centerY + (float) Math.sin(angle) * radius * 0.72f;
+				if (i == 0) hexPath.moveTo(x, y);
+				else hexPath.lineTo(x, y);
+			}
+			hexPath.close();
+			canvas.drawPath(hexPath, framePaint);
+
+			float inner = Kido.px(8 + 3 * pulse);
+			accentPaint.setColor(Kido.withAlpha(Kido.GREEN, 0.85f));
+			canvas.drawCircle(centerX, centerY, inner, accentPaint);
+			canvas.drawLine(centerX - inner * 0.55f, centerY,
+					centerX + inner * 0.55f, centerY, accentPaint);
+			canvas.drawLine(centerX, centerY - inner * 0.55f,
+					centerX, centerY + inner * 0.55f, accentPaint);
+
+			if (hudAnimator != null) {
+				float orbit = Kido.px(27);
+				float angle = (float) (Math.PI * 2 * hudProgress - Math.PI / 2);
+				float nodeX = centerX + (float) Math.cos(angle) * orbit;
+				float nodeY = centerY + (float) Math.sin(angle) * orbit * 0.72f;
+				accentPaint.setColor(Kido.AMBER);
+				canvas.drawCircle(nodeX, nodeY, Kido.px(2.5f), accentPaint);
+				framePaint.setColor(Kido.withAlpha(Kido.RED, (int) (150 * hudProgress) / 255f));
+				canvas.drawLine(centerX - Kido.px(3), top - Kido.px(4),
+					centerX + Kido.px(3), top - Kido.px(4), framePaint);
+			}
 		}
 
 		@Override
 		protected void onDetachedFromWindow() {
-			if (waveAnimator != null) {
-				waveAnimator.cancel();
-				waveAnimator = null;
+			if (hudAnimator != null) {
+				hudAnimator.cancel();
+				hudAnimator = null;
 			}
-			waveProgress = 0f;
+			hudProgress = 0f;
 			super.onDetachedFromWindow();
 		}
-
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
 			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -541,7 +581,6 @@ final class CalendarView extends FrameLayout {
 			return paint;
 		}
 	}
-
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
@@ -1051,7 +1090,7 @@ final class CalendarView extends FrameLayout {
 	void nextDayInfo() {
 		dayInfoIndex = (dayInfoIndex + 1) % 4;
 		if (dayInfoCanvas != null) {
-			dayInfoCanvas.animateWave();
+			dayInfoCanvas.animateMagI();
 			dayInfoCanvas.invalidate();
 		}
 	}
