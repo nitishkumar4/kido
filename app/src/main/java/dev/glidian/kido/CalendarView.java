@@ -46,7 +46,7 @@ final class CalendarView extends FrameLayout {
 	};
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsHeaderPanel, eventsInfoPanel;
+	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsHeaderPanel, eventsInfoPanel, eventsFooterPanel;
 	private TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
 	private MonthNameView monthNameCanvas;
@@ -272,10 +272,12 @@ final class CalendarView extends FrameLayout {
 		long yearPanelStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderCanvas = new EventPanelView(context, true);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
+		addInfoPanelCorners(eventsHeaderPanel);
 		logPanel("YEAR_PANEL", yearPanelStartedAt);
 		long infoPanelStartedAt = SystemClock.elapsedRealtime();
 		eventsInfoCanvas = new EventPanelView(context, false);
 		place(eventsInfoPanel, eventsInfoCanvas, 0, 0, 780, 150);
+		addInfoPanelCorners(eventsInfoPanel);
 		logPanel("INFO_PANEL", infoPanelStartedAt);
 		logStage("events section construction (includes cached data lookup)", sectionStartedAt);
 	}
@@ -921,13 +923,54 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
+	private void addInfoPanelCorners(FrameLayout panel) {
+		panel.addView(new InfoPanelCornersView(panel.getContext()),
+				new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+						ViewGroup.LayoutParams.MATCH_PARENT));
+	}
+
+	private final class InfoPanelCornersView extends View {
+		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+		InfoPanelCornersView(Context context) {
+			super(context);
+			setFocusable(false);
+			setClickable(false);
+			cornerPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.48f));
+			cornerPaint.setStyle(Paint.Style.STROKE);
+			cornerPaint.setStrokeWidth(Kido.px(2));
+			cornerPaint.setStrokeCap(Paint.Cap.SQUARE);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float inset = Kido.px(2);
+			float length = Kido.px(18);
+			float left = inset;
+			float top = inset;
+			float right = getWidth() - inset;
+			float bottom = getHeight() - inset;
+
+			canvas.drawLine(left, top, left + length, top, cornerPaint);
+			canvas.drawLine(left, top, left, top + length, cornerPaint);
+			canvas.drawLine(right - length, top, right, top, cornerPaint);
+			canvas.drawLine(right, top, right, top + length, cornerPaint);
+			canvas.drawLine(left, bottom, left + length, bottom, cornerPaint);
+			canvas.drawLine(left, bottom - length, left, bottom, cornerPaint);
+			canvas.drawLine(right - length, bottom, right, bottom, cornerPaint);
+			canvas.drawLine(right, bottom - length, right, bottom, cornerPaint);
+		}
+	}
+
 	private void buildEventsFooterPanel(Context context) {
-		FrameLayout panel = new FrameLayout(context);
-		panel.setFocusable(false);
-		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
-		place(this, panel, 1030, 869, 780, 83);
+		eventsFooterPanel = new FrameLayout(context);
+		eventsFooterPanel.setFocusable(false);
+		eventsFooterPanel.setBackground(outline(Kido.PANEL, Kido.withAlpha(Kido.AMBER, 0.16f)));
+		place(this, eventsFooterPanel, 1030, 869, 780, 83);
 		dayInfoCanvas = new DayInfoView(context);
-		place(panel, dayInfoCanvas, 0, 0, 780, 83);
+		place(eventsFooterPanel, dayInfoCanvas, 0, 0, 780, 83);
+		addInfoPanelCorners(eventsFooterPanel);
 	}
 
 	void nextDayInfo() {
