@@ -1132,12 +1132,25 @@ public class KidoActivity extends Activity {
         board.addView(calendarView, room);
         calendarView.setOnMonthChangedListener(this::updateCalendarPlate);
         calendarView.setOnSectionFocusListener(() -> {
+            long callbackStartedAt = SystemClock.elapsedRealtimeNanos();
+            boolean initial = !calendarPlateInitialized;
+            long hudStartedAt = SystemClock.elapsedRealtimeNanos();
             updateCalendarPlate(calendarView.getDisplayedMonth(), calendarPlateInitialized);
+            long hudDuration = SystemClock.elapsedRealtimeNanos() - hudStartedAt;
             calendarPlateInitialized = true;
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
+            long navigationDuration = 0;
             if (zone != 4) {
                 if (byKey) beeps.section();
+                long navigationStartedAt = SystemClock.elapsedRealtimeNanos();
                 moveTo(4);
+                navigationDuration = SystemClock.elapsedRealtimeNanos() - navigationStartedAt;
+            }
+            if (initial) {
+                android.util.Log.d("KidoCalendar", "[FOCUS] activity callback HUD="
+                        + (hudDuration / 1_000_000f) + "ms navigation="
+                        + (navigationDuration / 1_000_000f) + "ms total="
+                        + ((SystemClock.elapsedRealtimeNanos() - callbackStartedAt) / 1_000_000f) + "ms");
             }
         });
         linkEdges();
