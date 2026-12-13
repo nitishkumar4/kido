@@ -344,7 +344,9 @@ final class CalendarView extends FrameLayout {
 	private final class MonthFocusCornersView extends View {
 		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final float[] intensity = new float[4];
 		private ValueAnimator glowAnimator;
 		private float glowProgress = 1f;
 		private boolean glowForward = true;
@@ -359,9 +361,13 @@ final class CalendarView extends FrameLayout {
 			accentPaint.setColor(Kido.AMBER);
 			accentPaint.setStrokeWidth(Kido.px(2));
 			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
+			haloPaint.setColor(Kido.LIME);
+			haloPaint.setStyle(Paint.Style.STROKE);
+			haloPaint.setStrokeWidth(Kido.px(11));
+			haloPaint.setStrokeCap(Paint.Cap.SQUARE);
 			glowPaint.setColor(Kido.LIME);
 			glowPaint.setStyle(Paint.Style.STROKE);
-			glowPaint.setStrokeWidth(Kido.px(7));
+			glowPaint.setStrokeWidth(Kido.px(4));
 			glowPaint.setStrokeCap(Paint.Cap.SQUARE);
 		}
 
@@ -371,8 +377,8 @@ final class CalendarView extends FrameLayout {
 			glowProgress = 0f;
 			invalidate();
 			glowAnimator = ValueAnimator.ofFloat(0f, 1f);
-			glowAnimator.setDuration(600);
-			glowAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+			glowAnimator.setDuration(2250);
+			glowAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
 			glowAnimator.addUpdateListener(animation -> {
 				glowProgress = (float) animation.getAnimatedValue();
 				invalidate();
@@ -386,12 +392,16 @@ final class CalendarView extends FrameLayout {
 				glowAnimator = null;
 			}
 			glowProgress = 1f;
+			invalidate();
 		}
 
 		private void drawCorner(Canvas canvas, float x1, float y1, float x2, float y2,
-				float x3, float y3, float intensity) {
-			if (intensity > 0f) {
-				glowPaint.setAlpha((int) (105f * intensity));
+				float x3, float y3, float value) {
+			if (value > 0f) {
+				haloPaint.setAlpha((int) (85f * value));
+				glowPaint.setAlpha((int) (235f * value));
+				canvas.drawLine(x1, y1, x2, y2, haloPaint);
+				canvas.drawLine(x2, y2, x3, y3, haloPaint);
 				canvas.drawLine(x1, y1, x2, y2, glowPaint);
 				canvas.drawLine(x2, y2, x3, y3, glowPaint);
 			}
@@ -408,25 +418,34 @@ final class CalendarView extends FrameLayout {
 			float right = getWidth() - inset;
 			float bottom = getHeight() - inset;
 
-			float[] intensity = new float[4];
+			for (int i = 0; i < intensity.length; i++) intensity[i] = 0f;
 			if (glowProgress < 1f) {
-				float position = glowProgress * 3f;
-				int stage = Math.min(2, (int) position);
-				float withinStage = position - stage;
-				float pulse = (float) Math.sin(Math.PI * withinStage);
-				if (glowForward) {
-					if (stage == 0) intensity[0] = pulse;
-					else if (stage == 1) {
-						intensity[1] = pulse;
-						intensity[2] = pulse;
-					} else intensity[3] = pulse;
+				// Each corner gets a visible brighten / hold / fade / pause cycle.
+				final float stageDuration = 750f;
+				final float brighten = 180f;
+				final float holdUntil = 430f;
+				final float fadeUntil = 650f;
+				float elapsed = glowProgress * 2250f;
+				int stage = Math.min(2, (int) (elapsed / stageDuration));
+				float stageTime = elapsed - stage * stageDuration;
+				float value;
+				if (stageTime < brighten) {
+					value = stageTime / brighten;
+				} else if (stageTime < holdUntil) {
+					value = 1f;
+				} else if (stageTime < fadeUntil) {
+					value = 1f - (stageTime - holdUntil) / (fadeUntil - holdUntil);
 				} else {
-					if (stage == 0) intensity[3] = pulse;
-					else if (stage == 1) {
-						intensity[1] = pulse;
-						intensity[2] = pulse;
-					} else intensity[0] = pulse;
+					value = 0f;
 				}
+				int corner;
+				if (glowForward) {
+					corner = stage == 0 ? 0 : stage == 1 ? 1 : 3;
+				} else {
+					corner = stage == 0 ? 3 : stage == 1 ? 1 : 0;
+				}
+				intensity[corner] = value;
+				if (stage == 1) intensity[2] = value;
 			}
 
 			// Corner order: top-left, top-right, bottom-left, bottom-right.
