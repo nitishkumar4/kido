@@ -261,6 +261,9 @@ final class CalendarView extends FrameLayout {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2, false);
 		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 150, 2, false);
+		int infoPanelLine = Kido.withAlpha(Kido.AMBER, 0.16f);
+		eventsHeaderPanel.setBackground(outline(Kido.PANEL, infoPanelLine));
+		eventsInfoPanel.setBackground(outline(Kido.PANEL, infoPanelLine));
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
