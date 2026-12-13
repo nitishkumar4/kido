@@ -160,17 +160,11 @@ final class CalendarView extends FrameLayout {
 
 	void previousMonth() {
 		displayedMonth = displayedMonth.minusMonths(1);
-		if (monthPanel != null && monthPanel.hasFocus() && monthFocusCorners != null) {
-			monthFocusCorners.startGlow(false);
-		}
 		renderMonth();
 	}
 
 	void nextMonth() {
 		displayedMonth = displayedMonth.plusMonths(1);
-		if (monthPanel != null && monthPanel.hasFocus() && monthFocusCorners != null) {
-			monthFocusCorners.startGlow(true);
-		}
 		renderMonth();
 	}
 
@@ -307,7 +301,6 @@ final class CalendarView extends FrameLayout {
 				panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 				if (section == 1) {
 					if (monthFocusCorners != null) {
-						monthFocusCorners.stopGlow();
 						monthFocusCorners.setVisibility(View.GONE);
 					}
 				} else {
@@ -342,157 +335,44 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class MonthFocusCornersView extends View {
-		private final Paint railPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint brightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint dimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint amberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint pulsePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Path perimeter = new Path();
-		private final Path pulsePath = new Path();
-		private final android.graphics.PathMeasure perimeterMeasure =
-				new android.graphics.PathMeasure();
-		private final float[] pulsePoint = new float[2];
-		private final float[] pulseTangent = new float[2];
-		private ValueAnimator scanAnimator;
-		private float scanProgress = -1f;
-		private boolean scanForward = true;
+		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
 		MonthFocusCornersView(Context context) {
 			super(context);
 			setFocusable(false);
-			railPaint.setColor(Kido.withAlpha(Kido.GREEN, 0.55f));
-			railPaint.setStyle(Paint.Style.STROKE);
-			railPaint.setStrokeWidth(Kido.px(1));
-			railPaint.setStrokeCap(Paint.Cap.SQUARE);
-			brightPaint.setColor(Kido.GREEN);
-			brightPaint.setStyle(Paint.Style.STROKE);
-			brightPaint.setStrokeWidth(Kido.px(2));
-			brightPaint.setStrokeCap(Paint.Cap.SQUARE);
-			dimPaint.setColor(Kido.withAlpha(Kido.LIME, 0.22f));
-			dimPaint.setStyle(Paint.Style.STROKE);
-			dimPaint.setStrokeWidth(Kido.px(1));
-			amberPaint.setColor(Kido.AMBER);
-			amberPaint.setStrokeWidth(Kido.px(2));
-			amberPaint.setStrokeCap(Paint.Cap.SQUARE);
-			textPaint.setTypeface(Kido.mono);
-			textPaint.setTextSize(Kido.px(9));
-			textPaint.setColor(Kido.withAlpha(Kido.LIME, 0.58f));
-			pulsePaint.setColor(Kido.LIME);
-			pulsePaint.setStyle(Paint.Style.STROKE);
-			pulsePaint.setStrokeWidth(Kido.px(2));
-			pulsePaint.setStrokeCap(Paint.Cap.SQUARE);
-		}
-
-		void startGlow(boolean forward) {
-			if (scanAnimator != null) scanAnimator.cancel();
-			scanForward = forward;
-			scanProgress = 0f;
-			invalidate();
-			scanAnimator = ValueAnimator.ofFloat(0f, 1f);
-			scanAnimator.setDuration(920);
-			scanAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
-			scanAnimator.addUpdateListener(animation -> {
-				scanProgress = (float) animation.getAnimatedValue();
-				invalidate();
-			});
-			scanAnimator.start();
-		}
-
-		void stopGlow() {
-			if (scanAnimator != null) {
-				scanAnimator.cancel();
-				scanAnimator = null;
-			}
-			scanProgress = -1f;
-			invalidate();
-		}
-
-		private void line(Canvas canvas, float x1, float y1, float x2, float y2, Paint paint) {
-			canvas.drawLine(x1, y1, x2, y2, paint);
-		}
-
-		private void drawCorner(Canvas canvas, float x, float y, float sx, float sy) {
-			float outer = Kido.px(34);
-			float inner = Kido.px(13);
-			float notch = Kido.px(5);
-			line(canvas, x, y + sy * outer, x, y, brightPaint);
-			line(canvas, x, y, x + sx * outer, y, brightPaint);
-			line(canvas, x + sx * notch, y + sy * inner,
-					x + sx * notch, y + sy * notch, railPaint);
-			line(canvas, x + sx * notch, y + sy * notch,
-					x + sx * inner, y + sy * notch, railPaint);
-			line(canvas, x + sx * (outer + Kido.px(5)), y + sy * Kido.px(3),
-					x + sx * (outer + Kido.px(15)), y + sy * Kido.px(3), dimPaint);
-		}
-
-		private void drawPulse(Canvas canvas, float inset, float right, float bottom) {
-			perimeter.reset();
-			perimeter.moveTo(inset, inset);
-			perimeter.lineTo(right, inset);
-			perimeter.lineTo(right, bottom);
-			perimeter.lineTo(inset, bottom);
-			perimeter.close();
-			perimeterMeasure.setPath(perimeter, true);
-			float length = perimeterMeasure.getLength();
-			float distance = (scanForward ? scanProgress : 1f - scanProgress) * length;
-			float tail = Kido.px(46);
-			pulsePath.reset();
-			perimeterMeasure.getSegment(Math.max(0f, distance - tail), distance, pulsePath, true);
-			canvas.drawPath(pulsePath, railPaint);
-			perimeterMeasure.getPosTan(distance, pulsePoint, pulseTangent);
-			float x = pulsePoint[0];
-			float y = pulsePoint[1];
-			canvas.drawCircle(x, y, Kido.px(7), dimPaint);
-			line(canvas, x - Kido.px(5), y, x + Kido.px(5), y, pulsePaint);
-			line(canvas, x, y - Kido.px(5), x, y + Kido.px(5), pulsePaint);
-			line(canvas, x - pulseTangent[1] * Kido.px(9), y + pulseTangent[0] * Kido.px(9),
-					x + pulseTangent[1] * Kido.px(9), y - pulseTangent[0] * Kido.px(9), amberPaint);
+			cornerPaint.setColor(Kido.GREEN);
+			cornerPaint.setStyle(Paint.Style.STROKE);
+			cornerPaint.setStrokeWidth(Kido.px(2));
+			cornerPaint.setStrokeCap(Paint.Cap.SQUARE);
+			accentPaint.setColor(Kido.AMBER);
+			accentPaint.setStrokeWidth(Kido.px(2));
+			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
 		}
 
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float inset = Kido.px(8);
+			float inset = Kido.px(9);
+			float length = Kido.px(30);
+			float tick = Kido.px(6);
 			float right = getWidth() - inset;
 			float bottom = getHeight() - inset;
-			float mid = getWidth() / 2f;
 
-			// Layered perimeter rails and segmented instrumentation.
-			canvas.drawRect(inset + Kido.px(3), inset + Kido.px(3),
-					right - Kido.px(3), bottom - Kido.px(3), dimPaint);
-			drawCorner(canvas, inset, inset, 1, 1);
-			drawCorner(canvas, right, inset, -1, 1);
-			drawCorner(canvas, inset, bottom, 1, -1);
-			drawCorner(canvas, right, bottom, -1, -1);
+			// Technical MAGI-style brackets: green rails with small amber end ticks.
+			canvas.drawLine(inset, inset, inset + length, inset, cornerPaint);
+			canvas.drawLine(inset, inset, inset, inset + length, cornerPaint);
+			canvas.drawLine(right - length, inset, right, inset, cornerPaint);
+			canvas.drawLine(right, inset, right, inset + length, cornerPaint);
+			canvas.drawLine(inset, bottom, inset + length, bottom, cornerPaint);
+			canvas.drawLine(inset, bottom - length, inset, bottom, cornerPaint);
+			canvas.drawLine(right - length, bottom, right, bottom, cornerPaint);
+			canvas.drawLine(right, bottom - length, right, bottom, cornerPaint);
 
-			for (int i = 0; i < 9; i++) {
-				float x = mid - Kido.px(64) + i * Kido.px(16);
-				float h = i == 4 ? Kido.px(9) : Kido.px(4);
-				line(canvas, x, inset, x, inset + h, i == 4 ? amberPaint : railPaint);
-				line(canvas, x, bottom - h, x, bottom, railPaint);
-			}
-			for (int i = 0; i < 5; i++) {
-				float y = inset + Kido.px(70) + i * Kido.px(16);
-				line(canvas, inset, y, inset + Kido.px(i == 2 ? 10 : 5), y,
-						i == 2 ? amberPaint : railPaint);
-				line(canvas, right - Kido.px(5), y, right, y, railPaint);
-			}
-
-			// Small system markings, kept outside the calendar's data area.
-			canvas.drawText("MAGI / 02", inset + Kido.px(43), inset + Kido.px(10), textPaint);
-			textPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("CHRONOS // ACTIVE", right - Kido.px(43),
-					inset + Kido.px(10), textPaint);
-			textPaint.setTextAlign(Paint.Align.LEFT);
-			canvas.drawText("SYNC", inset + Kido.px(43), bottom - Kido.px(2), textPaint);
-			textPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("SECURE ARCHIVE", right - Kido.px(43),
-					bottom - Kido.px(2), textPaint);
-			textPaint.setTextAlign(Paint.Align.LEFT);
-
-			// Directional energy trace travels around the frame, never across the dates.
-			if (scanProgress >= 0f) drawPulse(canvas, inset, right, bottom);
+			canvas.drawLine(inset + length - tick, inset, inset + length, inset, accentPaint);
+			canvas.drawLine(right - length, inset, right - length + tick, inset, accentPaint);
+			canvas.drawLine(inset + length - tick, bottom, inset + length, bottom, accentPaint);
+			canvas.drawLine(right - length, bottom, right - length + tick, bottom, accentPaint);
 		}
 	}
 
