@@ -764,6 +764,7 @@ final class CalendarView extends FrameLayout {
 			LocalDate today = LocalDate.now();
 			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
 			int days = displayedMonth.lengthOfMonth();
+			int previousMonthDays = displayedMonth.minusMonths(1).lengthOfMonth();
 			int rows = 6;
 			float contentHeight = headerHeight + rows * cellHeight;
 			float top = Math.max(0, (getHeight() - contentHeight) / 2f);
@@ -783,19 +784,24 @@ final class CalendarView extends FrameLayout {
 
 			paint.setTypeface(Kido.mono);
 			paint.setTextSize(Kido.px(23));
-			for (int day = 1; day <= days; day++) {
-				int slot = offset + day - 1;
+			for (int slot = 0; slot < 42; slot++) {
+				int day = slot - offset + 1;
+				boolean adjacentMonth = day < 1 || day > days;
+				int displayDay = day < 1 ? previousMonthDays + day
+						: day > days ? day - days : day;
 				int column = slot % 7;
 				int row = slot / 7;
 				boolean weekend = column == 0 || column == 6;
-				boolean isToday = displayedMonth.equals(YearMonth.from(today))
+				boolean isToday = !adjacentMonth
+						&& displayedMonth.equals(YearMonth.from(today))
 						&& day == today.getDayOfMonth();
-				paint.setColor(focused ? Kido.DARK_TEXT
+				paint.setColor(adjacentMonth ? Kido.CREAM : focused ? Kido.DARK_TEXT
 						: isToday ? Kido.LIME : weekend ? Kido.AMBER : Kido.CREAM);
+				paint.setAlpha(adjacentMonth ? 38 : 255);
 				float x = (column + 0.5f) * cellWidth;
 				float baseline = top + headerHeight + (row + 0.5f) * cellHeight
 						- (paint.ascent() + paint.descent()) / 2f;
-				canvas.drawText(String.valueOf(day), x, baseline, paint);
+				canvas.drawText(String.valueOf(displayDay), x, baseline, paint);
 				if (isToday && todayMarkerProgress > 0f) {
 					float centerY = top + headerHeight + (row + 0.5f) * cellHeight;
 					float radiusX = Kido.px(25);
@@ -813,6 +819,7 @@ final class CalendarView extends FrameLayout {
 					canvas.drawPath(todayMarkerPath, todayMarkerPaint);
 				}
 			}
+			paint.setAlpha(255);
 			if (!firstDrawLogged) {
 				firstDrawLogged = true;
 				logGridStage("FIRST_ON_DRAW", drawStartedAt);
