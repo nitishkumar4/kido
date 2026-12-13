@@ -474,7 +474,7 @@ final class CalendarView extends FrameLayout {
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
-		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
+		private final Paint historyPaint = createPaint(Kido.mincho, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint sourcePaint = createPaint(Kido.mono, 15, Kido.GREEN);
 		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD), 30, Kido.LIME);
