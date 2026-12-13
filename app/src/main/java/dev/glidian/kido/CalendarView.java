@@ -344,12 +344,11 @@ final class CalendarView extends FrameLayout {
 	private final class MonthFocusCornersView extends View {
 		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final float[] intensity = new float[4];
-		private ValueAnimator glowAnimator;
-		private float glowProgress = 1f;
-		private boolean glowForward = true;
+		private final Paint scanPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint trailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private ValueAnimator scanAnimator;
+		private float scanProgress = -1f;
+		private boolean scanForward = true;
 
 		MonthFocusCornersView(Context context) {
 			super(context);
@@ -361,52 +360,34 @@ final class CalendarView extends FrameLayout {
 			accentPaint.setColor(Kido.AMBER);
 			accentPaint.setStrokeWidth(Kido.px(2));
 			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
-			haloPaint.setColor(Kido.LIME);
-			haloPaint.setStyle(Paint.Style.STROKE);
-			haloPaint.setStrokeWidth(Kido.px(11));
-			haloPaint.setStrokeCap(Paint.Cap.SQUARE);
-			glowPaint.setColor(Kido.LIME);
-			glowPaint.setStyle(Paint.Style.STROKE);
-			glowPaint.setStrokeWidth(Kido.px(4));
-			glowPaint.setStrokeCap(Paint.Cap.SQUARE);
+			scanPaint.setColor(Kido.LIME);
+			scanPaint.setStrokeWidth(Kido.px(1.5f));
+			trailPaint.setColor(Kido.LIME);
+			trailPaint.setStrokeWidth(Kido.px(1));
 		}
 
 		void startGlow(boolean forward) {
-			if (glowAnimator != null) glowAnimator.cancel();
-			glowForward = forward;
-			glowProgress = 0f;
+			if (scanAnimator != null) scanAnimator.cancel();
+			scanForward = forward;
+			scanProgress = 0f;
 			invalidate();
-			glowAnimator = ValueAnimator.ofFloat(0f, 1f);
-			glowAnimator.setDuration(2250);
-			glowAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
-			glowAnimator.addUpdateListener(animation -> {
-				glowProgress = (float) animation.getAnimatedValue();
+			scanAnimator = ValueAnimator.ofFloat(0f, 1f);
+			scanAnimator.setDuration(620);
+			scanAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
+			scanAnimator.addUpdateListener(animation -> {
+				scanProgress = (float) animation.getAnimatedValue();
 				invalidate();
 			});
-			glowAnimator.start();
+			scanAnimator.start();
 		}
 
 		void stopGlow() {
-			if (glowAnimator != null) {
-				glowAnimator.cancel();
-				glowAnimator = null;
+			if (scanAnimator != null) {
+				scanAnimator.cancel();
+				scanAnimator = null;
 			}
-			glowProgress = 1f;
+			scanProgress = -1f;
 			invalidate();
-		}
-
-		private void drawCorner(Canvas canvas, float x1, float y1, float x2, float y2,
-				float x3, float y3, float value) {
-			if (value > 0f) {
-				haloPaint.setAlpha((int) (85f * value));
-				glowPaint.setAlpha((int) (235f * value));
-				canvas.drawLine(x1, y1, x2, y2, haloPaint);
-				canvas.drawLine(x2, y2, x3, y3, haloPaint);
-				canvas.drawLine(x1, y1, x2, y2, glowPaint);
-				canvas.drawLine(x2, y2, x3, y3, glowPaint);
-			}
-			canvas.drawLine(x1, y1, x2, y2, cornerPaint);
-			canvas.drawLine(x2, y2, x3, y3, cornerPaint);
 		}
 
 		@Override
@@ -418,50 +399,40 @@ final class CalendarView extends FrameLayout {
 			float right = getWidth() - inset;
 			float bottom = getHeight() - inset;
 
-			for (int i = 0; i < intensity.length; i++) intensity[i] = 0f;
-			if (glowProgress < 1f) {
-				// Each corner gets a visible brighten / hold / fade / pause cycle.
-				final float stageDuration = 750f;
-				final float brighten = 180f;
-				final float holdUntil = 430f;
-				final float fadeUntil = 650f;
-				float elapsed = glowProgress * 2250f;
-				int stage = Math.min(2, (int) (elapsed / stageDuration));
-				float stageTime = elapsed - stage * stageDuration;
-				float value;
-				if (stageTime < brighten) {
-					value = stageTime / brighten;
-				} else if (stageTime < holdUntil) {
-					value = 1f;
-				} else if (stageTime < fadeUntil) {
-					value = 1f - (stageTime - holdUntil) / (fadeUntil - holdUntil);
-				} else {
-					value = 0f;
-				}
-				int corner;
-				if (glowForward) {
-					corner = stage == 0 ? 0 : stage == 1 ? 1 : 3;
-				} else {
-					corner = stage == 0 ? 3 : stage == 1 ? 1 : 0;
-				}
-				intensity[corner] = value;
-				if (stage == 1) intensity[2] = value;
-			}
-
-			// Corner order: top-left, top-right, bottom-left, bottom-right.
-			drawCorner(canvas, inset, inset + length, inset, inset, inset + length, inset,
-					intensity[0]);
-			drawCorner(canvas, right - length, inset, right, inset, right, inset + length,
-					intensity[1]);
-			drawCorner(canvas, inset, bottom - length, inset, bottom, inset + length, bottom,
-					intensity[2]);
-			drawCorner(canvas, right - length, bottom, right, bottom, right, bottom - length,
-					intensity[3]);
+			// Static MAGI targeting brackets: the selected instrument stays anchored.
+			canvas.drawLine(inset, inset + length, inset, inset, cornerPaint);
+			canvas.drawLine(inset, inset, inset + length, inset, cornerPaint);
+			canvas.drawLine(right - length, inset, right, inset, cornerPaint);
+			canvas.drawLine(right, inset, right, inset + length, cornerPaint);
+			canvas.drawLine(inset, bottom - length, inset, bottom, cornerPaint);
+			canvas.drawLine(inset, bottom, inset + length, bottom, cornerPaint);
+			canvas.drawLine(right - length, bottom, right, bottom, cornerPaint);
+			canvas.drawLine(right, bottom, right, bottom - length, cornerPaint);
 
 			canvas.drawLine(inset + length - tick, inset, inset + length, inset, accentPaint);
 			canvas.drawLine(right - length, inset, right - length + tick, inset, accentPaint);
 			canvas.drawLine(inset + length - tick, bottom, inset + length, bottom, accentPaint);
 			canvas.drawLine(right - length, bottom, right - length + tick, bottom, accentPaint);
+
+			// A single restrained calibration pass; content itself never moves.
+			if (scanProgress >= 0f) {
+				float travel = Math.max(0f, getWidth() - inset * 2f);
+				float x = scanForward
+						? inset + travel * scanProgress
+						: right - travel * scanProgress;
+				float top = inset + Kido.px(3);
+				float scanBottom = bottom - Kido.px(3);
+				trailPaint.setAlpha(24);
+				canvas.drawLine(x - Kido.px(10), top, x - Kido.px(10), scanBottom, trailPaint);
+				trailPaint.setAlpha(48);
+				canvas.drawLine(x - Kido.px(5), top, x - Kido.px(5), scanBottom, trailPaint);
+				scanPaint.setAlpha(150);
+				canvas.drawLine(x, top, x, scanBottom, scanPaint);
+				accentPaint.setAlpha(190);
+				canvas.drawLine(x - Kido.px(4), top, x + Kido.px(4), top, accentPaint);
+				canvas.drawLine(x - Kido.px(4), scanBottom, x + Kido.px(4), scanBottom, accentPaint);
+				accentPaint.setAlpha(255);
+			}
 		}
 	}
 
