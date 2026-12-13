@@ -555,7 +555,6 @@ final class CalendarView extends FrameLayout {
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
-		private String previousYearText = "";
 		private float yearSlideProgress = 1f;
 		private ValueAnimator yearAnimator;
 		private String tagText = "";
@@ -587,9 +586,8 @@ final class CalendarView extends FrameLayout {
 				yearAnimator = null;
 			}
 			String nextYear = event == null ? "" : String.valueOf(event.optInt("year"));
-			previousYearText = yearText;
-			if (headerPanel && !previousYearText.isEmpty()
-					&& !nextYear.isEmpty() && !nextYear.equals(previousYearText) && animationsEnabled) {
+			if (headerPanel && !yearText.isEmpty()
+					&& !nextYear.isEmpty() && !nextYear.equals(yearText) && animationsEnabled) {
 				yearSlideProgress = 0f;
 				yearAnimator = ValueAnimator.ofFloat(0f, 1f);
 				yearAnimator.setDuration(300);
@@ -610,7 +608,6 @@ final class CalendarView extends FrameLayout {
 				});
 				yearAnimator.start();
 			} else {
-				previousYearText = "";
 				yearSlideProgress = 1f;
 			}
 			yearText = nextYear;
@@ -701,7 +698,7 @@ final class CalendarView extends FrameLayout {
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 					canvas.drawText("歴史", Kido.px(28), yearBaseline, historyPaint);
 					yearPaint.setTextAlign(Paint.Align.CENTER);
-					if (!previousYearText.isEmpty() && yearSlideProgress < 1f) {
+					if (yearSlideProgress < 1f) {
 						int save = canvas.save();
 						canvas.clipRect(yearCenterX - yearSlotWidth / 2f, 0,
 								yearCenterX + yearSlotWidth / 2f, getHeight());
