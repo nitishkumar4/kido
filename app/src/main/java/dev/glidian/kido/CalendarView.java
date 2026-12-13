@@ -543,7 +543,7 @@ final class CalendarView extends FrameLayout {
 				messageLines = new String[]{"NO HISTORICAL RECORD AVAILABLE."};
 			} else {
 				tagText = event.optString("tag", "FACT").toUpperCase(Locale.ROOT);
-				messageLines = wrapMessage(event.optString("title", "Historical event"));
+				messageLines = wrapMessage(event.optString("title", "Historical event").toUpperCase(Locale.ROOT));
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
@@ -661,12 +661,12 @@ final class CalendarView extends FrameLayout {
 				sourcePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.GREEN);
 				messagePaint.setShadowLayer(Kido.px(8), 0, 0, Kido.GREEN);
 			}
-			float baseline = Kido.px(66);
+			float baseline = Kido.px(74);
 			float lineHeight = Kido.px(38);
 			int remaining = revealedCharacters;
 			if (messageLines.length > 0) {
 				float labelX = Kido.px(28);
-				canvas.drawText("MAGI-01 // MELCHIOR", labelX, Kido.px(32), sourcePaint);
+				canvas.drawText("MAGI-01 // MELCHIOR", labelX, Kido.px(40), sourcePaint);
 				float arrowX = labelX;
 				canvas.drawText("▶", arrowX, baseline, messagePaint);
 				float messageX = arrowX + Kido.px(30);
@@ -687,7 +687,7 @@ final class CalendarView extends FrameLayout {
 			}
 			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
 			hintPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("PRESS OK", getWidth() - Kido.px(28), Kido.px(32), hintPaint);
+			canvas.drawText("PRESS OK", getWidth() - Kido.px(28), Kido.px(40), hintPaint);
 			messagePaint.setColor(messageColor);
 			messagePaint.clearShadowLayer();
 			sourcePaint.setColor(sourceColor);
