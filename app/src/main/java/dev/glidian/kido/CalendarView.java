@@ -463,6 +463,13 @@ final class CalendarView extends FrameLayout {
 			valuePaint.setTextAlign(Paint.Align.LEFT);
 		}
 
+		private int darkGreen() {
+			return android.graphics.Color.rgb(
+					(int) (android.graphics.Color.red(Kido.GREEN) * 0.55f),
+					(int) (android.graphics.Color.green(Kido.GREEN) * 0.55f),
+					(int) (android.graphics.Color.blue(Kido.GREEN) * 0.55f));
+		}
+
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
 			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 			paint.setTypeface(typeface);
@@ -477,7 +484,8 @@ final class CalendarView extends FrameLayout {
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
-		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL), 20, Kido.CREAM);
+		private final Paint sourcePaint = createPaint(Kido.mono, 17, darkGreen());
+		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL), 25, Kido.LIME);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
@@ -582,8 +590,8 @@ final class CalendarView extends FrameLayout {
 		private String[] wrapMessage(String message) {
 			java.util.ArrayList<String> lines = new java.util.ArrayList<>();
 			StringBuilder line = new StringBuilder();
-			float maxWidth = Kido.px(680);
-			float firstLineWidth = maxWidth - messagePaint.measureText("MAGI-01 // MELCHIOR") - Kido.px(72);
+			float maxWidth = Kido.px(724);
+			float firstLineWidth = maxWidth - Kido.px(48);
 			for (String word : message.split("\\s+")) {
 				String candidate = line.length() == 0 ? word : line + " " + word;
 				float availableWidth = lines.isEmpty() ? firstLineWidth : maxWidth;
@@ -649,21 +657,23 @@ final class CalendarView extends FrameLayout {
 			}
 
 			int messageColor = messagePaint.getColor();
+			int sourceColor = sourcePaint.getColor();
+			sourcePaint.setColor(focused ? Kido.DARK_TEXT : darkGreen());
 			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
 			if (focused) {
 				messagePaint.clearShadowLayer();
 			} else {
 				messagePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.withAlpha(Kido.LIME, 0.32f));
 			}
-			float baseline = Kido.px(54);
-			float lineHeight = Kido.px(44);
+			float baseline = Kido.px(66);
+			float lineHeight = Kido.px(34);
 			int remaining = revealedCharacters;
 			if (messageLines.length > 0) {
 				float labelX = Kido.px(28);
-				canvas.drawText("MAGI-01 // MELCHIOR", labelX, baseline, messagePaint);
-				float arrowX = labelX + messagePaint.measureText("MAGI-01 // MELCHIOR") + Kido.px(12);
+				canvas.drawText("MAGI-01 // MELCHIOR", labelX, Kido.px(32), sourcePaint);
+				float arrowX = labelX;
 				canvas.drawText("▶", arrowX, baseline, messagePaint);
-				float messageX = arrowX + Kido.px(36);
+				float messageX = arrowX + Kido.px(30);
 				int visible = Math.min(messageLines[0].length(), remaining);
 				if (visible > 0) {
 					canvas.drawText(messageLines[0], 0, visible, messageX, baseline, messagePaint);
@@ -681,9 +691,10 @@ final class CalendarView extends FrameLayout {
 			}
 			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
 			hintPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("PRESS OK", getWidth() - Kido.px(24), getHeight() - Kido.px(20), hintPaint);
+			canvas.drawText("PRESS OK", getWidth() - Kido.px(28), Kido.px(32), hintPaint);
 			messagePaint.setColor(messageColor);
 			messagePaint.clearShadowLayer();
+			sourcePaint.setColor(sourceColor);
 		}
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
