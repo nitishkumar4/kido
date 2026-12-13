@@ -658,7 +658,6 @@ final class CalendarView extends FrameLayout {
 				sourcePaint.clearShadowLayer();
 				messagePaint.clearShadowLayer();
 			} else {
-				sourcePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.GREEN);
 				messagePaint.setShadowLayer(Kido.px(8), 0, 0, Kido.GREEN);
 			}
 			float baseline = Kido.px(66);
