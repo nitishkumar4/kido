@@ -2266,6 +2266,9 @@ public class KidoActivity extends Activity {
                     if (section == 0 && !calendarView.isWeekdayPanelFocused()
 							&& calendarView.nextEvent()) {
 						beeps.tick();
+					} else if (section == 0 && calendarView.isWeekdayPanelFocused()) {
+						calendarView.nextDayInfo();
+						beeps.tick();
 					} else if (section == 1) {
                         calendarView.resetMonth();
                         updateCalendarPlate(calendarView.getDisplayedMonth());
