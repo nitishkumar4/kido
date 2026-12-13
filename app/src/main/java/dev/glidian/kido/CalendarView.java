@@ -263,7 +263,7 @@ final class CalendarView extends FrameLayout {
 		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 245, 2, false);
 		int infoPanelLine = Kido.withAlpha(Kido.AMBER, 0.16f);
 		eventsHeaderPanel.setBackground(outline(Kido.PANEL, infoPanelLine));
-		eventsInfoPanel.setBackground(outline(0xCC061A0D, infoPanelLine));
+		eventsInfoPanel.setBackground(outline(Kido.PANEL, infoPanelLine));
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
