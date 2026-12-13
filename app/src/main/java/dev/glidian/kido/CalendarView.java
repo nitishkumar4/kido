@@ -764,7 +764,7 @@ final class CalendarView extends FrameLayout {
 			LocalDate today = LocalDate.now();
 			int offset = displayedMonth.atDay(1).getDayOfWeek().getValue() % 7;
 			int days = displayedMonth.lengthOfMonth();
-			int rows = (offset + days + 6) / 7;
+			int rows = 6;
 			float contentHeight = headerHeight + rows * cellHeight;
 			float top = Math.max(0, (getHeight() - contentHeight) / 2f);
 
