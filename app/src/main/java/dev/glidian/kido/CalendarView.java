@@ -424,7 +424,7 @@ final class CalendarView extends FrameLayout {
 
 
 	private final class DayInfoView extends View {
-		private final Paint labelPaint = createPaint(Kido.mono, 16, Kido.GREEN);
+		private final Paint labelPaint = createPaint(Kido.mono, 16, Kido.DIM);
 		private final Paint valuePaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
 		private final String[] values;
@@ -442,7 +442,6 @@ final class CalendarView extends FrameLayout {
 					date.getDayOfWeek().name(),
 					"Q" + quarter
 			};
-			labelPaint.setShadowLayer(Kido.px(4), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
 			valuePaint.setShadowLayer(Kido.px(6), 0, 0, Kido.withAlpha(Kido.AMBER, 0.45f));
 			setFocusable(false);
 		}
