@@ -1130,6 +1130,7 @@ public class KidoActivity extends Activity {
         board.addView(calendarView, room);
         calendarView.setOnMonthChangedListener(this::updateCalendarPlate);
         calendarView.setOnSectionFocusListener(() -> {
+            updateCalendarPlate(calendarView.getDisplayedMonth());
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 4) {
                 if (byKey) beeps.section();
