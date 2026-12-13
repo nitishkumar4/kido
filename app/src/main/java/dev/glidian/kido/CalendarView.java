@@ -348,7 +348,7 @@ final class CalendarView extends FrameLayout {
 			if (child instanceof TextView) {
 				TextView text = (TextView) child;
 				if (text == yearLabel) {
-					text.setTextColor(Kido.AMBER);
+					text.setTextColor(color == Kido.DARK_TEXT ? Kido.DARK_TEXT : Kido.AMBER);
 					continue;
 				}
 				if (section == 0 && text.getTextSize() < Kido.px(30)) {
