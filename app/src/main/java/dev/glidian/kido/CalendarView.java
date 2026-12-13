@@ -57,6 +57,7 @@ final class CalendarView extends FrameLayout {
 	private int dayInfoIndex;
 	private MonthFocusCornersView monthFocusCorners;
 	private boolean animationsEnabled;
+	private boolean infoTextInitialized;
 	private int eventIndex;
 	private boolean todayEventsLoaded;
 	private YearMonth displayedMonth = YearMonth.now();
@@ -517,7 +518,7 @@ final class CalendarView extends FrameLayout {
 			super(context);
 			this.headerPanel = headerPanel;
 			setFocusable(false);
-			setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
+			if (headerPanel) setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
 		}
 
 		void setFocused(boolean value) {
@@ -528,6 +529,7 @@ final class CalendarView extends FrameLayout {
 		}
 
 		void setEvent(JSONObject event) {
+			if (!headerPanel && !infoTextInitialized) return;
 			if (typingTask != null) removeCallbacks(typingTask);
 			typingTask = null;
 			if (yearAnimator != null) {
@@ -1139,7 +1141,10 @@ final class CalendarView extends FrameLayout {
 
 	private void startAnimations() {
 		animationsEnabled = true;
-		if (eventsInfoCanvas != null) eventsInfoCanvas.startTypingAnimation();
+		if (eventsInfoCanvas != null && !infoTextInitialized) {
+			infoTextInitialized = true;
+			eventsInfoCanvas.setEvent(todayEvents != null ? todayEvents.optJSONObject(eventIndex) : null);
+		}
 	}
 
 	@Override
