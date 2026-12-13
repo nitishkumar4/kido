@@ -561,6 +561,10 @@ final class CalendarView extends FrameLayout {
 				yearSlideProgress = 1f;
 			}
 			yearText = nextYear;
+			if (headerPanel) {
+				invalidate();
+				return;
+			}
 			if (event == null) {
 				tagText = "";
 				messageLines = new String[]{"NO HISTORICAL RECORD AVAILABLE."};
@@ -570,9 +574,9 @@ final class CalendarView extends FrameLayout {
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
-			revealedCharacters = headerPanel || !animationsEnabled ? totalCharacters : 0;
+			revealedCharacters = !animationsEnabled ? totalCharacters : 0;
 			invalidate();
-			if (!headerPanel && animationsEnabled) startTypingAnimation();
+			if (animationsEnabled) startTypingAnimation();
 		}
 
 		void startTypingAnimation() {
