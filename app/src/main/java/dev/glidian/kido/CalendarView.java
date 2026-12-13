@@ -458,7 +458,8 @@ final class CalendarView extends FrameLayout {
 			accentPaint.setStyle(Paint.Style.STROKE);
 			accentPaint.setStrokeWidth(Kido.px(2));
 			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
-			textPaint.setLetterSpacing(0.08f);
+			labelPaint.setShadowLayer(Kido.px(4), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
+			valuePaint.setShadowLayer(Kido.px(6), 0, 0, Kido.withAlpha(Kido.AMBER, 0.45f));
 			setFocusable(false);
 		}
 
