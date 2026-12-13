@@ -13,7 +13,6 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -54,7 +53,6 @@ final class CalendarView extends FrameLayout {
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
-	private TextView yearLabel;
 	private DayInfoView dayInfoCanvas;
 	private MonthFocusCornersView monthFocusCorners;
 	private int dayInfoIndex;
@@ -275,20 +273,6 @@ final class CalendarView extends FrameLayout {
 		long yearPanelStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderCanvas = new EventPanelView(context, true);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
-		yearLabel = new TextView(context);
-		yearLabel.setSingleLine(true);
-		yearLabel.setIncludeFontPadding(false);
-		yearLabel.setGravity(Gravity.CENTER);
-		yearLabel.setTypeface(Kido.condBold);
-		yearLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(245));
-		yearLabel.setTextColor(Kido.AMBER);
-		yearLabel.setShadowLayer(Kido.px(18), 0, 0, Kido.withAlpha(Kido.AMBER, 0.35f));
-		yearLabel.setText(eventsHeaderCanvas.yearText);
-		int yearSlotWidth = Math.round(yearLabel.getPaint().measureText("8888"));
-		FrameLayout.LayoutParams yearParams = new FrameLayout.LayoutParams(
-				yearSlotWidth, ViewGroup.LayoutParams.MATCH_PARENT);
-		yearParams.leftMargin = Kido.px(780 - 28) - yearSlotWidth;
-		eventsHeaderPanel.addView(yearLabel, yearParams);
 		logPanel("YEAR_PANEL", yearPanelStartedAt);
 		long infoPanelStartedAt = SystemClock.elapsedRealtime();
 		eventsInfoCanvas = new EventPanelView(context, false);
@@ -347,10 +331,6 @@ final class CalendarView extends FrameLayout {
 			View child = panel.getChildAt(i);
 			if (child instanceof TextView) {
 				TextView text = (TextView) child;
-				if (text == yearLabel) {
-					text.setTextColor(color == Kido.DARK_TEXT ? Kido.DARK_TEXT : Kido.AMBER);
-					continue;
-				}
 				if (section == 0 && text.getTextSize() < Kido.px(30)) {
 					text.setTextColor(Kido.withAlpha(Kido.DARK_TEXT, 0.8f));
 				} else {
@@ -575,6 +555,10 @@ final class CalendarView extends FrameLayout {
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
+		private String previousYearText = "";
+		private float yearSlideProgress = 1f;
+		private float yearSlideDirection = -1f;
+		private ValueAnimator yearAnimator;
 		private String tagText = "";
 		private String[] messageLines = new String[0];
 		private int revealedCharacters;
@@ -599,25 +583,44 @@ final class CalendarView extends FrameLayout {
 		void setEvent(JSONObject event) {
 			if (typingTask != null) removeCallbacks(typingTask);
 			typingTask = null;
-			String nextYear = event == null ? "" : String.valueOf(event.optInt("year"));
-			boolean yearChanged = !yearText.isEmpty() && !nextYear.isEmpty()
-					&& !nextYear.equals(yearText);
-			yearText = nextYear;
-			if (headerPanel && yearLabel != null && yearChanged) {
-				yearLabel.animate().cancel();
-				yearLabel.setText(nextYear);
-				if (animationsEnabled) {
-					yearLabel.setAlpha(0f);
-					yearLabel.setTranslationX(-Kido.px(14));
-					yearLabel.animate().alpha(1f).translationX(0)
-							.setDuration(300)
-							.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f))
-							.start();
-				} else {
-					yearLabel.setAlpha(1f);
-					yearLabel.setTranslationX(0f);
-				}
+			if (yearAnimator != null) {
+				yearAnimator.cancel();
+				yearAnimator = null;
 			}
+			String nextYear = event == null ? "" : String.valueOf(event.optInt("year"));
+			previousYearText = yearText;
+			if (headerPanel && !previousYearText.isEmpty()
+					&& !nextYear.isEmpty() && !nextYear.equals(previousYearText) && animationsEnabled) {
+				try {
+					int oldYear = Integer.parseInt(previousYearText);
+					int newYear = Integer.parseInt(nextYear);
+					yearSlideDirection = newYear >= oldYear ? -1f : 1f;
+				} catch (NumberFormatException ignored) {
+					yearSlideDirection = -1f;
+				}
+				yearSlideProgress = 0f;
+				yearAnimator = ValueAnimator.ofFloat(0f, 1f);
+				yearAnimator.setDuration(220);
+				yearAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+				yearAnimator.addUpdateListener(animator -> {
+					yearSlideProgress = (float) animator.getAnimatedValue();
+					invalidate();
+				});
+				yearAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+					@Override
+					public void onAnimationEnd(android.animation.Animator animation) {
+						previousYearText = "";
+						yearSlideProgress = 1f;
+						yearAnimator = null;
+						invalidate();
+					}
+				});
+				yearAnimator.start();
+			} else {
+				previousYearText = "";
+				yearSlideProgress = 1f;
+			}
+			yearText = nextYear;
 			if (event == null) {
 				tagText = "";
 				messageLines = new String[]{"NO HISTORICAL RECORD AVAILABLE."};
@@ -653,7 +656,10 @@ final class CalendarView extends FrameLayout {
 		protected void onDetachedFromWindow() {
 			if (typingTask != null) removeCallbacks(typingTask);
 			typingTask = null;
-			if (yearLabel != null) yearLabel.animate().cancel();
+			if (yearAnimator != null) {
+				yearAnimator.cancel();
+				yearAnimator = null;
+			}
 			super.onDetachedFromWindow();
 		}
 
@@ -697,8 +703,25 @@ final class CalendarView extends FrameLayout {
 				if (!yearText.isEmpty()) {
 					float yearCenter = getHeight() / 2f;
 					float yearBaseline = yearCenter - (yearPaint.ascent() + yearPaint.descent()) / 2f;
+					float yearSlotWidth = yearPaint.measureText("8888");
+					float yearCenterX = getWidth() - Kido.px(28) - yearSlotWidth / 2f;
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 					canvas.drawText("歴史", Kido.px(28), yearBaseline, historyPaint);
+					yearPaint.setTextAlign(Paint.Align.CENTER);
+					if (!previousYearText.isEmpty() && yearSlideProgress < 1f) {
+						int save = canvas.save();
+						canvas.clipRect(yearCenterX - yearSlotWidth / 2f, 0,
+								yearCenterX + yearSlotWidth / 2f, getHeight());
+						float slideDistance = Kido.px(30);
+						float progress = yearSlideProgress;
+						canvas.drawText(previousYearText, yearCenterX,
+								yearBaseline + yearSlideDirection * slideDistance * progress, yearPaint);
+						canvas.drawText(yearText, yearCenterX,
+								yearBaseline - yearSlideDirection * slideDistance * (1f - progress), yearPaint);
+						canvas.restoreToCount(save);
+					} else {
+						canvas.drawText(yearText, yearCenterX, yearBaseline, yearPaint);
+					}
 					yearPaint.setTextAlign(Paint.Align.LEFT);
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
