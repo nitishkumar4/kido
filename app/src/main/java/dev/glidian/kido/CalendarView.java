@@ -388,24 +388,27 @@ final class CalendarView extends FrameLayout {
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float inset = Kido.px(9);
+			float shift = Kido.px(5) * bounceProgress;
 			float length = Kido.px(30) * (1f - 0.22f * bounceProgress);
 			float tick = Kido.px(6);
-			float right = getWidth() - inset;
-			float bottom = getHeight() - inset;
+			float left = inset + shift;
+			float top = inset + shift;
+			float right = getWidth() - inset - shift;
+			float bottom = getHeight() - inset - shift;
 
-			// Technical MAGI-style brackets: green rails with small amber end ticks.
-			canvas.drawLine(inset, inset, inset + length, inset, cornerPaint);
-			canvas.drawLine(inset, inset, inset, inset + length, cornerPaint);
-			canvas.drawLine(right - length, inset, right, inset, cornerPaint);
-			canvas.drawLine(right, inset, right, inset + length, cornerPaint);
-			canvas.drawLine(inset, bottom, inset + length, bottom, cornerPaint);
-			canvas.drawLine(inset, bottom - length, inset, bottom, cornerPaint);
+			// Each complete bracket travels inward, then returns to its resting corner.
+			canvas.drawLine(left, top, left + length, top, cornerPaint);
+			canvas.drawLine(left, top, left, top + length, cornerPaint);
+			canvas.drawLine(right - length, top, right, top, cornerPaint);
+			canvas.drawLine(right, top, right, top + length, cornerPaint);
+			canvas.drawLine(left, bottom, left + length, bottom, cornerPaint);
+			canvas.drawLine(left, bottom - length, left, bottom, cornerPaint);
 			canvas.drawLine(right - length, bottom, right, bottom, cornerPaint);
 			canvas.drawLine(right, bottom - length, right, bottom, cornerPaint);
 
-			canvas.drawLine(inset + length - tick, inset, inset + length, inset, accentPaint);
-			canvas.drawLine(right - length, inset, right - length + tick, inset, accentPaint);
-			canvas.drawLine(inset + length - tick, bottom, inset + length, bottom, accentPaint);
+			canvas.drawLine(left + length - tick, top, left + length, top, accentPaint);
+			canvas.drawLine(right - length, top, right - length + tick, top, accentPaint);
+			canvas.drawLine(left + length - tick, bottom, left + length, bottom, accentPaint);
 			canvas.drawLine(right - length, bottom, right - length + tick, bottom, accentPaint);
 		}
 	}
