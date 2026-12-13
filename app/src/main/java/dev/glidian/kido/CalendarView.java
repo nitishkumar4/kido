@@ -65,6 +65,9 @@ final class CalendarView extends FrameLayout {
 	private int focusedSection = 0;
 	private final long creationStartedAt = SystemClock.elapsedRealtime();
 	private boolean firstPreDrawLogged;
+	private boolean firstDispatchDrawLogged;
+	private boolean initialFocusPending;
+	private long initialFocusRequestedAt = -1L;
 
 	interface OnMonthChangedListener { void onMonthChanged(YearMonth month); }
 	interface OnSectionFocusListener { void onSectionFocused(); }
@@ -120,7 +123,12 @@ final class CalendarView extends FrameLayout {
 	}
 
 	void requestInitialFocus() {
-		if (todayPanel != null) todayPanel.requestFocus();
+		if (todayPanel == null) return;
+		initialFocusRequestedAt = SystemClock.elapsedRealtime();
+		initialFocusPending = true;
+		boolean focused = todayPanel.requestFocus();
+		android.util.Log.d("KidoCalendar", "[FOCUS] requestInitialFocus returned=" + focused
+				+ " duration=" + (SystemClock.elapsedRealtime() - initialFocusRequestedAt) + "ms");
 	}
 
 	boolean hasSectionFocus() {
@@ -296,6 +304,8 @@ final class CalendarView extends FrameLayout {
 		place(this, panel, x, y, width, height);
 		logStage(panelName + " panel creation and attachment", panelStartedAt);
 		if (focusable) panel.setOnFocusChangeListener((view, hasFocus) -> {
+			long focusCallbackStartedAt = SystemClock.elapsedRealtime();
+			boolean initialFocusCallback = hasFocus && initialFocusPending && panel == todayPanel;
 			if (hasFocus) {
 				focusedSection = section;
 				if (section == 1) {
@@ -308,6 +318,12 @@ final class CalendarView extends FrameLayout {
 					setPanelTextColor(panel, Kido.DARK_TEXT, section);
 				}
 				if (sectionFocusListener != null) sectionFocusListener.onSectionFocused();
+				if (initialFocusCallback) {
+					initialFocusPending = false;
+					android.util.Log.d("KidoCalendar", "[FOCUS] initial focus callback duration="
+							+ (SystemClock.elapsedRealtime() - focusCallbackStartedAt) + "ms; sinceRequest="
+							+ (focusCallbackStartedAt - initialFocusRequestedAt) + "ms");
+				}
 			} else {
 				panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 				if (section == 1) {
@@ -1065,6 +1081,21 @@ final class CalendarView extends FrameLayout {
 	private void logStage(String stage, long startedAt) {
 		android.util.Log.d("KidoCalendar", stage + " duration="
 				+ (SystemClock.elapsedRealtime() - startedAt) + "ms");
+	}
+
+	@Override
+	protected void dispatchDraw(Canvas canvas) {
+		long drawStartedAt = SystemClock.elapsedRealtime();
+		super.dispatchDraw(canvas);
+		if (!firstDispatchDrawLogged) {
+			firstDispatchDrawLogged = true;
+			long now = SystemClock.elapsedRealtime();
+			String sinceFocus = initialFocusRequestedAt >= 0
+					? (now - initialFocusRequestedAt) + "ms" : "not-requested";
+			android.util.Log.d("KidoCalendar", "[DRAW] first dispatchDraw duration="
+					+ (now - drawStartedAt) + "ms; sinceCreation=" + (now - creationStartedAt)
+					+ "ms; sinceFocusRequest=" + sinceFocus);
+		}
 	}
 
 	@Override
