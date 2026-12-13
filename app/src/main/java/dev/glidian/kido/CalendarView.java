@@ -1,7 +1,6 @@
 package dev.glidian.kido;
 
 import android.content.Context;
-import android.animation.ValueAnimator;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -12,7 +11,6 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -106,7 +104,7 @@ final class CalendarView extends FrameLayout {
 	boolean nextEvent() {
 		if (todayEvents == null || todayEvents.length() < 2) return false;
 		eventIndex = (eventIndex + 1) % todayEvents.length();
-		if (eventsHeaderCanvas != null) eventsHeaderCanvas.setEvent(todayEvents.optJSONObject(eventIndex), true);
+		if (eventsHeaderCanvas != null) eventsHeaderCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
 		if (eventsInfoCanvas != null) eventsInfoCanvas.setEvent(todayEvents.optJSONObject(eventIndex));
 		return true;
 	}
@@ -437,8 +435,6 @@ final class CalendarView extends FrameLayout {
 		private int totalCharacters;
 		private Runnable typingTask;
 		private boolean focused;
-		private ValueAnimator yearAnimator;
-		private String animatedYearText = "";
 
 		EventPanelView(Context context, boolean headerPanel) {
 			super(context);
@@ -455,13 +451,8 @@ final class CalendarView extends FrameLayout {
 		}
 
 		void setEvent(JSONObject event) {
-			setEvent(event, false);
-		}
-
-		void setEvent(JSONObject event, boolean animateYear) {
 			if (typingTask != null) removeCallbacks(typingTask);
 			typingTask = null;
-			String oldYear = yearText;
 			if (event == null) {
 				yearText = "";
 				tagText = "";
@@ -469,48 +460,13 @@ final class CalendarView extends FrameLayout {
 			} else {
 				yearText = String.valueOf(event.optInt("year"));
 				tagText = event.optString("tag", "FACT").toUpperCase(Locale.ROOT);
-				messageLines = wrapMessage(event.optString("title", "Historical event").toUpperCase(Locale.ROOT));
-			}
-			if (yearAnimator != null) {
-				yearAnimator.cancel();
-				yearAnimator = null;
-			}
-			if (animateYear && !oldYear.isEmpty() && !yearText.isEmpty() && !oldYear.equals(yearText)) {
-				startYearAnimation(oldYear, yearText);
-			} else {
-				animatedYearText = yearText;
+				messageLines = wrapMessage(event.optString("title", "Historical event"));
 			}
 			totalCharacters = 0;
 			for (String line : messageLines) totalCharacters += line.length();
 			revealedCharacters = headerPanel ? totalCharacters : 0;
 			invalidate();
 			if (!headerPanel && animationsEnabled) startTypingAnimation();
-		}
-
-		private void startYearAnimation(String from, String to) {
-			try {
-				int startYear = Integer.parseInt(from);
-				int targetYear = Integer.parseInt(to);
-				animatedYearText = from;
-				yearAnimator = ValueAnimator.ofInt(startYear, targetYear);
-				yearAnimator.setDuration(2000);
-				yearAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
-				yearAnimator.addUpdateListener(animation -> {
-					animatedYearText = String.valueOf(animation.getAnimatedValue());
-					invalidate();
-				});
-				yearAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
-					@Override
-					public void onAnimationEnd(android.animation.Animator animation) {
-						animatedYearText = yearText;
-						yearAnimator = null;
-						invalidate();
-					}
-				});
-				yearAnimator.start();
-			} catch (NumberFormatException ignored) {
-				animatedYearText = to;
-			}
 		}
 
 		void startTypingAnimation() {
@@ -534,10 +490,6 @@ final class CalendarView extends FrameLayout {
 		protected void onDetachedFromWindow() {
 			if (typingTask != null) removeCallbacks(typingTask);
 			typingTask = null;
-			if (yearAnimator != null) {
-				yearAnimator.cancel();
-				yearAnimator = null;
-			}
 			super.onDetachedFromWindow();
 		}
 
@@ -586,8 +538,7 @@ final class CalendarView extends FrameLayout {
 					yearPaint.setTextAlign(Paint.Align.CENTER);
 					float yearSlotWidth = yearPaint.measureText("8888");
 					float yearCenterX = getWidth() - Kido.px(28) - yearSlotWidth / 2f;
-					canvas.drawText(yearAnimator != null ? animatedYearText : yearText,
-							yearCenterX, yearBaseline, yearPaint);
+					canvas.drawText(yearText, yearCenterX, yearBaseline, yearPaint);
 					yearPaint.setTextAlign(Paint.Align.LEFT);
 					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
