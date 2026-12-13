@@ -160,11 +160,17 @@ final class CalendarView extends FrameLayout {
 
 	void previousMonth() {
 		displayedMonth = displayedMonth.minusMonths(1);
+		if (monthPanel != null && monthPanel.hasFocus() && monthFocusCorners != null) {
+			monthFocusCorners.startScan();
+		}
 		renderMonth();
 	}
 
 	void nextMonth() {
 		displayedMonth = displayedMonth.plusMonths(1);
+		if (monthPanel != null && monthPanel.hasFocus() && monthFocusCorners != null) {
+			monthFocusCorners.startScan();
+		}
 		renderMonth();
 	}
 
@@ -291,7 +297,6 @@ final class CalendarView extends FrameLayout {
 					panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 					if (monthFocusCorners != null) {
 						monthFocusCorners.setVisibility(View.VISIBLE);
-						monthFocusCorners.startScan();
 					}
 				} else {
 					panel.setBackground(outline(Kido.ORANGE, Kido.FOCUS_RIM));
@@ -436,8 +441,6 @@ final class CalendarView extends FrameLayout {
 				canvas.drawLine(Math.max(inset, headTwoX - trail), headTwoY,
 					headTwoX, headTwoY, scanPaint);
 			}
-			canvas.drawCircle(headOneX, headOneY, Kido.px(2.5f), scanPaint);
-			canvas.drawCircle(headTwoX, headTwoY, Kido.px(2.5f), scanPaint);
 		}
 	}
 
