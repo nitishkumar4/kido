@@ -46,13 +46,15 @@ final class CalendarView extends FrameLayout {
 	};
 	private final TraceView frame;
 	private final View accent;
-	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsHeaderPanel, eventsInfoPanel;
+	private FrameLayout todayPanel, weekdayPanel, monthPanel, monthNamePanel, eventsHeaderPanel, eventsInfoPanel, eventsFooterPanel;
 	private TodayPanelView weekdayCanvas;
 	private TodayPanelView todayCanvas;
 	private MonthNameView monthNameCanvas;
 	private CalendarGridView calendarGrid;
 	private JSONArray todayEvents;
 	private EventPanelView eventsHeaderCanvas, eventsInfoCanvas;
+	private DayInfoView dayInfoCanvas;
+	private int dayInfoIndex;
 	private MonthFocusCornersView monthFocusCorners;
 	private boolean animationsEnabled;
 	private int eventIndex;
@@ -95,6 +97,7 @@ final class CalendarView extends FrameLayout {
 		buildTodayPanel(context);
 		buildMonth(context);
 		buildEvents(context);
+		buildEventsFooterPanel(context);
 		buildFooter(context);
 		android.util.Log.d("KidoCalendar", "Calendar view creation END duration="
 				+ (SystemClock.elapsedRealtime() - started) + "ms");
@@ -419,6 +422,55 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
+
+	private final class DayInfoView extends View {
+		private final Paint labelPaint = createPaint(Kido.mono, 16, Kido.GREEN);
+		private final Paint valuePaint = createPaint(Kido.condBold, 34, Kido.AMBER);
+		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
+		private final String[] values;
+
+		DayInfoView(Context context) {
+			super(context);
+			LocalDate date = LocalDate.now();
+			int week = date.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
+			int dayOfYear = date.getDayOfYear();
+			int daysInYear = date.lengthOfYear();
+			int quarter = (date.getMonthValue() - 1) / 3 + 1;
+			values = new String[] {
+					String.format(Locale.ROOT, "%02d", week),
+					String.format(Locale.ROOT, "%03d / %03d", dayOfYear, daysInYear),
+					date.getDayOfWeek().name(),
+					"Q" + quarter
+			};
+			labelPaint.setShadowLayer(Kido.px(4), 0, 0, Kido.withAlpha(Kido.GREEN, 0.55f));
+			valuePaint.setShadowLayer(Kido.px(6), 0, 0, Kido.withAlpha(Kido.AMBER, 0.45f));
+			setFocusable(false);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float centerY = getHeight() / 2f;
+			String label = labels[dayInfoIndex];
+			String value = values[dayInfoIndex];
+			float labelX = Kido.px(28);
+			float valueX = getWidth() - Kido.px(28);
+			float labelBaseline = centerY - (labelPaint.ascent() + labelPaint.descent()) / 2f;
+			float valueBaseline = centerY - (valuePaint.ascent() + valuePaint.descent()) / 2f;
+			canvas.drawText(label, labelX, labelBaseline, labelPaint);
+			valuePaint.setTextAlign(Paint.Align.RIGHT);
+			canvas.drawText(value, valueX, valueBaseline, valuePaint);
+			valuePaint.setTextAlign(Paint.Align.LEFT);
+		}
+
+		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
+			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			paint.setTypeface(typeface);
+			paint.setTextSize(Kido.px(size));
+			paint.setColor(color);
+			return paint;
+		}
+	}
 
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
@@ -917,6 +969,20 @@ final class CalendarView extends FrameLayout {
 		}
 	}
 
+
+	private void buildEventsFooterPanel(Context context) {
+		eventsFooterPanel = new FrameLayout(context);
+		eventsFooterPanel.setFocusable(false);
+		eventsFooterPanel.setBackgroundColor(0);
+		place(this, eventsFooterPanel, 1030, 869, 780, 83);
+		dayInfoCanvas = new DayInfoView(context);
+		place(eventsFooterPanel, dayInfoCanvas, 0, 0, 780, 83);
+	}
+
+	void nextDayInfo() {
+		dayInfoIndex = (dayInfoIndex + 1) % 4;
+		if (dayInfoCanvas != null) dayInfoCanvas.invalidate();
+	}
 
 	private void buildFooter(Context context) {
 		place(this, label("◀  系統  SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f),
