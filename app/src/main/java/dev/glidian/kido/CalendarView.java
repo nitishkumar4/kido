@@ -427,6 +427,10 @@ final class CalendarView extends FrameLayout {
 		private final Paint valuePaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Rect labelBounds = new Rect();
 		private final Rect valueBounds = new Rect();
+		private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Path wavePath = new Path();
+		private ValueAnimator waveAnimator;
+		private float waveProgress;
 		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
 		private final String[] values;
 
@@ -444,7 +448,32 @@ final class CalendarView extends FrameLayout {
 					weekday,
 					"Q" + quarter
 			};
+			wavePaint.setColor(Kido.GREEN);
+			wavePaint.setStyle(Paint.Style.STROKE);
+			wavePaint.setStrokeWidth(Kido.px(2));
+			wavePaint.setStrokeCap(Paint.Cap.ROUND);
+			wavePaint.setShadowLayer(Kido.px(4), 0, 0, Kido.GREEN);
 			setFocusable(false);
+		}
+
+		void animateWave() {
+			if (waveAnimator != null) waveAnimator.cancel();
+			waveAnimator = ValueAnimator.ofFloat(0f, 1f);
+			waveAnimator.setDuration(650);
+			waveAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+			waveAnimator.addUpdateListener(animation -> {
+				waveProgress = (float) animation.getAnimatedValue();
+				invalidate();
+			});
+			waveAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+				@Override
+				public void onAnimationEnd(android.animation.Animator animation) {
+					waveProgress = 0f;
+					waveAnimator = null;
+					invalidate();
+				}
+			});
+			waveAnimator.start();
 		}
 
 		@Override
@@ -455,12 +484,44 @@ final class CalendarView extends FrameLayout {
 			String value = values[dayInfoIndex];
 			labelPaint.getTextBounds(label, 0, label.length(), labelBounds);
 			valuePaint.getTextBounds(value, 0, value.length(), valueBounds);
+			float labelX = Kido.px(28);
+			float valueX = getWidth() - Kido.px(28);
 			float labelBaseline = centerY - (labelBounds.top + labelBounds.bottom) / 2f;
 			float valueBaseline = centerY - (valueBounds.top + valueBounds.bottom) / 2f;
-			canvas.drawText(label, Kido.px(28), labelBaseline, labelPaint);
+			canvas.drawText(label, labelX, labelBaseline, labelPaint);
+
+			float waveStart = labelX + labelPaint.measureText(label) + Kido.px(20);
+			float waveEnd = valueX - valuePaint.measureText(value) - Kido.px(20);
+			if (waveEnd > waveStart) {
+				float phase = waveProgress * (float) (Math.PI * 2.0);
+				float envelope = waveAnimator == null ? 0.34f
+						: 0.34f + 0.66f * (float) Math.sin(Math.PI * waveProgress);
+				float amplitude = Kido.px(7) * envelope;
+				wavePath.reset();
+				int samples = 48;
+				for (int i = 0; i <= samples; i++) {
+					float t = i / (float) samples;
+					float x = waveStart + (waveEnd - waveStart) * t;
+					float y = centerY - (float) Math.sin(t * (float) (Math.PI * 4.0) + phase) * amplitude;
+					if (i == 0) wavePath.moveTo(x, y);
+					else wavePath.lineTo(x, y);
+				}
+				canvas.drawPath(wavePath, wavePaint);
+			}
+
 			valuePaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText(value, getWidth() - Kido.px(28), valueBaseline, valuePaint);
+			canvas.drawText(value, valueX, valueBaseline, valuePaint);
 			valuePaint.setTextAlign(Paint.Align.LEFT);
+		}
+
+		@Override
+		protected void onDetachedFromWindow() {
+			if (waveAnimator != null) {
+				waveAnimator.cancel();
+				waveAnimator = null;
+			}
+			waveProgress = 0f;
+			super.onDetachedFromWindow();
 		}
 
 
@@ -981,7 +1042,10 @@ final class CalendarView extends FrameLayout {
 
 	void nextDayInfo() {
 		dayInfoIndex = (dayInfoIndex + 1) % 4;
-		if (dayInfoCanvas != null) dayInfoCanvas.invalidate();
+		if (dayInfoCanvas != null) {
+			dayInfoCanvas.animateWave();
+			dayInfoCanvas.invalidate();
+		}
 	}
 
 	private void buildFooter(Context context) {
