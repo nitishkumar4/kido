@@ -352,6 +352,8 @@ final class CalendarView extends FrameLayout {
 		private final Path pulsePath = new Path();
 		private final android.graphics.PathMeasure perimeterMeasure =
 				new android.graphics.PathMeasure();
+		private final float[] pulsePoint = new float[2];
+		private final float[] pulseTangent = new float[2];
 		private ValueAnimator scanAnimator;
 		private float scanProgress = -1f;
 		private boolean scanForward = true;
@@ -438,16 +440,14 @@ final class CalendarView extends FrameLayout {
 			pulsePath.reset();
 			perimeterMeasure.getSegment(Math.max(0f, distance - tail), distance, pulsePath, true);
 			canvas.drawPath(pulsePath, railPaint);
-			float[] point = new float[2];
-			float[] tangent = new float[2];
-			perimeterMeasure.getPosTan(distance, point, tangent);
-			float x = point[0];
-			float y = point[1];
+			perimeterMeasure.getPosTan(distance, pulsePoint, pulseTangent);
+			float x = pulsePoint[0];
+			float y = pulsePoint[1];
 			canvas.drawCircle(x, y, Kido.px(7), dimPaint);
 			line(canvas, x - Kido.px(5), y, x + Kido.px(5), y, pulsePaint);
 			line(canvas, x, y - Kido.px(5), x, y + Kido.px(5), pulsePaint);
-			line(canvas, x - tangent[1] * Kido.px(9), y + tangent[0] * Kido.px(9),
-					x + tangent[1] * Kido.px(9), y - tangent[0] * Kido.px(9), amberPaint);
+			line(canvas, x - pulseTangent[1] * Kido.px(9), y + pulseTangent[0] * Kido.px(9),
+					x + pulseTangent[1] * Kido.px(9), y - pulseTangent[0] * Kido.px(9), amberPaint);
 		}
 
 		@Override
