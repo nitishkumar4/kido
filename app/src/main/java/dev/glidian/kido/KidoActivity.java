@@ -95,6 +95,15 @@ public class KidoActivity extends Activity {
     private static final int TAB_X = 700, TAB_STEP = 92, TAB_W = 86;
     private static final int NP_W = TAB_STEP * 4 + TAB_W;
     private static final long IDLE_MS = 45_000;
+    private static final String[] CALENDAR_MONTH_KANJI = {
+            "一月", "二月", "三月", "四月", "五月", "六月",
+            "七月", "八月", "九月", "十月", "十一月", "十二月"
+    };
+    private static final int[] CALENDAR_MONTH_COLORS = {
+            0xFF35B8FF, 0xFFFF5CA8, 0xFF22C55E, 0xFFA78BFA,
+            0xFFA3E635, 0xFF22D3EE, 0xFFFB923C, 0xFFF43F5E,
+            0xFF8B5CF6, 0xFFF59E0B, 0xFF60A5FA, 0xFFD946EF
+    };
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long startupStartedAt;
@@ -1922,18 +1931,12 @@ public class KidoActivity extends Activity {
     }
 
     private void updateCalendarPlate(java.time.YearMonth month, boolean animate) {
-        String[] kanji = {"一月", "二月", "三月", "四月", "五月", "六月",
-                "七月", "八月", "九月", "十月", "十一月", "十二月"};
-        int[] colors = {
-                0xFF35B8FF, 0xFFFF5CA8, 0xFF22C55E, 0xFFA78BFA,
-                0xFFA3E635, 0xFF22D3EE, 0xFFFB923C, 0xFFF43F5E,
-                0xFF8B5CF6, 0xFFF59E0B, 0xFF60A5FA, 0xFFD946EF
-        };
         int index = month.getMonthValue() - 1;
         String metadata = String.format(Locale.ROOT, "CYCLE // %02d  PERIOD // %02d",
                 month.getMonthValue(), month.lengthOfMonth());
         String epoch = String.format(Locale.ROOT, "EPOCH // %04d", month.getYear());
-        setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index], animate);
+        setStatus(CALENDAR_MONTH_KANJI[index], month.getMonth().name(), metadata, epoch,
+                CALENDAR_MONTH_COLORS[index], animate);
     }
 
     private void updateTimelineStatus() {
