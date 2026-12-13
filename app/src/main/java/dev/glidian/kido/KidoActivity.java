@@ -2265,11 +2265,11 @@ public class KidoActivity extends Activity {
                     if (section == 0 && calendarView.isWeekdayPanelFocused()) {
                         calendarView.nextDayInfo();
                         beeps.tick();
-                    } else if (section == 0) {
+                    } else if (section == 0 && calendarView.nextEvent()) {
+                        beeps.tick();
+                    } else if (section == 1) {
                         calendarView.resetMonth();
                         updateCalendarPlate(calendarView.getDisplayedMonth());
-                        beeps.tick();
-                    } else if (section == 2 && calendarView.nextEvent()) {
                         beeps.tick();
                     }
                 }
