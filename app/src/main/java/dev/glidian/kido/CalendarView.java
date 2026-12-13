@@ -29,6 +29,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 
 /** Three focused calendar instruments: today's date, month grid and historical events. */
 final class CalendarView extends FrameLayout {
@@ -429,6 +430,8 @@ final class CalendarView extends FrameLayout {
 		private final Rect valueBounds = new Rect();
 		private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Path wavePath = new Path();
+		private final float[] waveSamples = new float[13];
+		private final Random waveRandom = new Random();
 		private ValueAnimator waveAnimator;
 		private float waveProgress;
 		private final String[] labels = {"WEEK", "DAY OF YEAR", "WEEKDAY", "QUARTER"};
@@ -448,18 +451,20 @@ final class CalendarView extends FrameLayout {
 					weekday,
 					"Q" + quarter
 			};
-			wavePaint.setColor(Kido.GREEN);
+			wavePaint.setColor(Kido.withAlpha(Kido.GREEN, 0.45f));
 			wavePaint.setStyle(Paint.Style.STROKE);
-			wavePaint.setStrokeWidth(Kido.px(2));
+			wavePaint.setStrokeWidth(Kido.px(1));
 			wavePaint.setStrokeCap(Paint.Cap.ROUND);
-			wavePaint.setShadowLayer(Kido.px(4), 0, 0, Kido.GREEN);
 			setFocusable(false);
 		}
 
 		void animateWave() {
 			if (waveAnimator != null) waveAnimator.cancel();
+			for (int i = 0; i < waveSamples.length; i++) {
+				waveSamples[i] = waveRandom.nextFloat() * 2f - 1f;
+			}
 			waveAnimator = ValueAnimator.ofFloat(0f, 1f);
-			waveAnimator.setDuration(650);
+			waveAnimator.setDuration(480);
 			waveAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
 			waveAnimator.addUpdateListener(animation -> {
 				waveProgress = (float) animation.getAnimatedValue();
@@ -492,21 +497,24 @@ final class CalendarView extends FrameLayout {
 
 			float waveStart = labelX + labelPaint.measureText(label) + Kido.px(20);
 			float waveEnd = valueX - valuePaint.measureText(value) - Kido.px(20);
-			if (waveEnd > waveStart) {
-				float phase = waveProgress * (float) (Math.PI * 2.0);
-				float envelope = waveAnimator == null ? 0.34f
-						: 0.34f + 0.66f * (float) Math.sin(Math.PI * waveProgress);
-				float amplitude = Kido.px(7) * envelope;
+			if (waveAnimator != null && waveEnd > waveStart) {
+				float envelope = (float) Math.sin(Math.PI * waveProgress);
+				float amplitude = Kido.px(3) * envelope;
 				wavePath.reset();
-				int samples = 48;
-				for (int i = 0; i <= samples; i++) {
-					float t = i / (float) samples;
-					float x = waveStart + (waveEnd - waveStart) * t;
-					float y = centerY - (float) Math.sin(t * (float) (Math.PI * 4.0) + phase) * amplitude;
-					if (i == 0) wavePath.moveTo(x, y);
-					else wavePath.lineTo(x, y);
+				float step = (waveEnd - waveStart) / (waveSamples.length - 1);
+				wavePath.moveTo(waveStart, centerY - waveSamples[0] * amplitude);
+				for (int i = 1; i < waveSamples.length; i++) {
+					float x = waveStart + i * step;
+					float y = centerY - waveSamples[i] * amplitude;
+					float previousX = waveStart + (i - 1) * step;
+					float midX = (previousX + x) / 2f;
+					float previousY = centerY - waveSamples[i - 1] * amplitude;
+					wavePath.quadTo(previousX, previousY, midX, (previousY + y) / 2f);
 				}
+				wavePath.lineTo(waveEnd, centerY - waveSamples[waveSamples.length - 1] * amplitude);
+				wavePaint.setAlpha((int) (110 * envelope));
 				canvas.drawPath(wavePath, wavePaint);
+				wavePaint.setAlpha(255);
 			}
 
 			valuePaint.setTextAlign(Paint.Align.RIGHT);
