@@ -304,8 +304,9 @@ final class CalendarView extends FrameLayout {
 		place(this, panel, x, y, width, height);
 		logStage(panelName + " panel creation and attachment", panelStartedAt);
 		if (focusable) panel.setOnFocusChangeListener((view, hasFocus) -> {
-			long focusCallbackStartedAt = SystemClock.elapsedRealtime();
+			long focusCallbackStartedAt = SystemClock.elapsedRealtimeNanos();
 			boolean initialFocusCallback = hasFocus && initialFocusPending && panel == todayPanel;
+			long styleStartedAt = SystemClock.elapsedRealtimeNanos();
 			if (hasFocus) {
 				focusedSection = section;
 				if (section == 1) {
@@ -317,12 +318,18 @@ final class CalendarView extends FrameLayout {
 					panel.setBackground(outline(Kido.ORANGE, Kido.FOCUS_RIM));
 					setPanelTextColor(panel, Kido.DARK_TEXT, section);
 				}
+				long styleDuration = SystemClock.elapsedRealtimeNanos() - styleStartedAt;
+				long listenerStartedAt = SystemClock.elapsedRealtimeNanos();
 				if (sectionFocusListener != null) sectionFocusListener.onSectionFocused();
+				long listenerDuration = SystemClock.elapsedRealtimeNanos() - listenerStartedAt;
 				if (initialFocusCallback) {
 					initialFocusPending = false;
-					android.util.Log.d("KidoCalendar", "[FOCUS] initial focus callback duration="
-							+ (SystemClock.elapsedRealtime() - focusCallbackStartedAt) + "ms; sinceRequest="
-							+ (focusCallbackStartedAt - initialFocusRequestedAt) + "ms");
+					android.util.Log.d("KidoCalendar", "[FOCUS] initial callback style="
+							+ (styleDuration / 1_000_000f) + "ms listener="
+							+ (listenerDuration / 1_000_000f) + "ms total="
+							+ ((SystemClock.elapsedRealtimeNanos() - focusCallbackStartedAt) / 1_000_000f)
+							+ "ms; sinceRequest="
+							+ ((focusCallbackStartedAt - initialFocusRequestedAt) / 1_000_000f) + "ms");
 				}
 			} else {
 				panel.setBackground(outline(Kido.PANEL, Kido.LINE));
