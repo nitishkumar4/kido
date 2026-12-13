@@ -463,12 +463,6 @@ final class CalendarView extends FrameLayout {
 			valuePaint.setTextAlign(Paint.Align.LEFT);
 		}
 
-		private int darkGreen() {
-			return android.graphics.Color.rgb(
-					(int) (android.graphics.Color.red(Kido.GREEN) * 0.55f),
-					(int) (android.graphics.Color.green(Kido.GREEN) * 0.55f),
-					(int) (android.graphics.Color.blue(Kido.GREEN) * 0.55f));
-		}
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
 			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -695,6 +689,14 @@ final class CalendarView extends FrameLayout {
 			messagePaint.setColor(messageColor);
 			messagePaint.clearShadowLayer();
 			sourcePaint.setColor(sourceColor);
+		}
+
+
+		private int darkGreen() {
+			return android.graphics.Color.rgb(
+					(int) (android.graphics.Color.red(Kido.GREEN) * 0.55f),
+					(int) (android.graphics.Color.green(Kido.GREEN) * 0.55f),
+					(int) (android.graphics.Color.blue(Kido.GREEN) * 0.55f));
 		}
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
