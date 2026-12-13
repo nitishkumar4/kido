@@ -685,7 +685,6 @@ final class CalendarView extends FrameLayout {
 			}
 			Paint hintPaint = createPaint(Kido.mono, 16, focused ? Kido.DARK_TEXT : Kido.DIM);
 			hintPaint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("PRESS OK", getWidth() - Kido.px(28), Kido.px(40), hintPaint);
 			messagePaint.setColor(messageColor);
 			messagePaint.clearShadowLayer();
 			sourcePaint.setColor(sourceColor);
