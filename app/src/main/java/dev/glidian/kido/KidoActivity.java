@@ -221,6 +221,7 @@ public class KidoActivity extends Activity {
 
     private int zone = 0;
     private int plateColor = Kido.RED;
+    private boolean calendarPlateInitialized;
     private View lastFocused;
     private boolean idle;
 
@@ -337,6 +338,7 @@ public class KidoActivity extends Activity {
         root.removeAllViews();
         musicView = null;
         calendarView = null;
+        calendarPlateInitialized = false;
         timelineView = null;
         metroView = null;
         calendarAnchor = null;
@@ -1130,7 +1132,8 @@ public class KidoActivity extends Activity {
         board.addView(calendarView, room);
         calendarView.setOnMonthChangedListener(this::updateCalendarPlate);
         calendarView.setOnSectionFocusListener(() -> {
-            updateCalendarPlate(calendarView.getDisplayedMonth());
+            updateCalendarPlate(calendarView.getDisplayedMonth(), calendarPlateInitialized);
+            calendarPlateInitialized = true;
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 4) {
                 if (byKey) beeps.section();
@@ -1902,6 +1905,10 @@ public class KidoActivity extends Activity {
     }
 
     private void updateCalendarPlate(java.time.YearMonth month) {
+        updateCalendarPlate(month, true);
+    }
+
+    private void updateCalendarPlate(java.time.YearMonth month, boolean animate) {
         String[] kanji = {"一月", "二月", "三月", "四月", "五月", "六月",
                 "七月", "八月", "九月", "十月", "十一月", "十二月"};
         int[] colors = {
@@ -1913,7 +1920,7 @@ public class KidoActivity extends Activity {
         String metadata = String.format(Locale.ROOT, "CYCLE // %02d  PERIOD // %02d",
                 month.getMonthValue(), month.lengthOfMonth());
         String epoch = String.format(Locale.ROOT, "EPOCH // %04d", month.getYear());
-        setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index]);
+        setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index], animate);
     }
 
     private void updateTimelineStatus() {
@@ -1934,27 +1941,54 @@ public class KidoActivity extends Activity {
     }
 
     private void setStatus(String kanji, String en, String left, String right, int color) {
+        setStatus(kanji, en, left, right, color, true);
+    }
+
+    private void setStatus(String kanji, String en, String left, String right, int color, boolean animate) {
         if (!kanji.equals(plateKanji.getText().toString()) || !en.equals(plateEn.getText().toString())) {
+            plateKanji.animate().cancel();
             plateKanji.setText(kanji);
             plateEn.setText(en);
-            plateKanji.setAlpha(0f);
-            plateKanji.setTranslationX(-Kido.px(14));
-            plateKanji.animate().alpha(1f).translationX(0).setDuration(300).setInterpolator(fluid).start();
+            if (animate) {
+                plateKanji.setAlpha(0f);
+                plateKanji.setTranslationX(-Kido.px(14));
+                plateKanji.animate().alpha(1f).translationX(0).setDuration(300).setInterpolator(fluid).start();
+            } else {
+                plateKanji.setAlpha(1f);
+                plateKanji.setTranslationX(0f);
+            }
         }
-        animateStatusText(subLeft, fitStatus(left));
-        animateStatusText(subRight, right);
+        if (animate) {
+            animateStatusText(subLeft, fitStatus(left));
+            animateStatusText(subRight, right);
+        } else {
+            subLeft.animate().cancel();
+            subRight.animate().cancel();
+            subLeft.setText(fitStatus(left));
+            subRight.setText(right);
+            subLeft.setAlpha(1f);
+            subRight.setAlpha(1f);
+            subLeft.setTranslationX(0f);
+            subRight.setTranslationX(0f);
+        }
         subLeft.setTextColor(Kido.CREAM);
         subRight.setTextColor(Kido.DIM);
         if (color == plateColor) return;
-        ValueAnimator anim = ValueAnimator.ofObject(new ArgbEvaluator(), plateColor, color);
-        anim.setDuration(450);
-        anim.addUpdateListener(a -> {
-            int c = (int) a.getAnimatedValue();
-            plateBg.setColor(c);
-            plateHalo.setColor(Kido.withAlpha(c, 0.85f));
-            subBg.setStroke(Kido.px(2), c);
-        });
-        anim.start();
+        if (!animate) {
+            plateBg.setColor(color);
+            plateHalo.setColor(Kido.withAlpha(color, 0.85f));
+            subBg.setStroke(Kido.px(2), color);
+        } else {
+            ValueAnimator anim = ValueAnimator.ofObject(new ArgbEvaluator(), plateColor, color);
+            anim.setDuration(450);
+            anim.addUpdateListener(a -> {
+                int c = (int) a.getAnimatedValue();
+                plateBg.setColor(c);
+                plateHalo.setColor(Kido.withAlpha(c, 0.85f));
+                subBg.setStroke(Kido.px(2), c);
+            });
+            anim.start();
+        }
         plateColor = color;
     }
 
