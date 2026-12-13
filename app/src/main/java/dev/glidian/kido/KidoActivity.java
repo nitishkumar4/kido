@@ -85,9 +85,9 @@ public class KidoActivity extends Activity {
     private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {-1920, 1180}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = 0, METRO_Y = 2260;
+    private static final int METRO_X = -1920, METRO_Y = 0;
     private static final int TIMELINE_X = 1920, TIMELINE_Y = 1180;
-    private static final int CALENDAR_X = 1920, CALENDAR_Y = 2260;
+    private static final int CALENDAR_X = 0, CALENDAR_Y = 2260;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -95,6 +95,15 @@ public class KidoActivity extends Activity {
     private static final int TAB_X = 700, TAB_STEP = 92, TAB_W = 86;
     private static final int NP_W = TAB_STEP * 4 + TAB_W;
     private static final long IDLE_MS = 45_000;
+    private static final String[] CALENDAR_MONTH_KANJI = {
+            "一月", "二月", "三月", "四月", "五月", "六月",
+            "七月", "八月", "九月", "十月", "十一月", "十二月"
+    };
+    private static final int[] CALENDAR_MONTH_COLORS = {
+            0xFF35B8FF, 0xFFFF5CA8, 0xFF22C55E, 0xFFA78BFA,
+            0xFFA3E635, 0xFF22D3EE, 0xFFFB923C, 0xFFF43F5E,
+            0xFF8B5CF6, 0xFFF59E0B, 0xFF60A5FA, 0xFFD946EF
+    };
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long startupStartedAt;
@@ -118,6 +127,8 @@ public class KidoActivity extends Activity {
     private boolean musicPreparationRequested, musicPreparing, musicReady;
     private boolean timelinePreparationRequested;
     private boolean calendarPreparationRequested;
+    private boolean calendarDataPreloadRequested;
+    private int calendarDataPreloadGeneration;
     private int musicBuildIndex, musicBuildGeneration;
     private static final int MUSIC_BUILD_BATCH_SIZE = 10;
     private boolean rebuildPending;
@@ -219,6 +230,7 @@ public class KidoActivity extends Activity {
 
     private int zone = 0;
     private int plateColor = Kido.RED;
+    private boolean calendarPlateInitialized;
     private View lastFocused;
     private boolean idle;
 
@@ -254,6 +266,7 @@ public class KidoActivity extends Activity {
         Kido.loadFonts(this);
         traceStartup("fonts loaded");
         root = new FrameLayout(this);
+        root.setClipChildren(false);
         root.setBackgroundColor(Kido.VOID);
         setContentView(root);
         traceStartup("content view attached");
@@ -334,6 +347,7 @@ public class KidoActivity extends Activity {
         root.removeAllViews();
         musicView = null;
         calendarView = null;
+        calendarPlateInitialized = false;
         timelineView = null;
         metroView = null;
         calendarAnchor = null;
@@ -345,6 +359,8 @@ public class KidoActivity extends Activity {
         musicReady = false;
         timelinePreparationRequested = false;
         calendarPreparationRequested = false;
+        calendarDataPreloadRequested = false;
+        calendarDataPreloadGeneration++;
         musicOpenPending = false;
         musicBuildIndex = 0;
         musicBuildGeneration++;
@@ -367,6 +383,7 @@ public class KidoActivity extends Activity {
         menu = null;
 
         board = new FrameLayout(this);
+        board.setClipChildren(false);
         board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
         List<App> apps = loadApps();
@@ -1003,6 +1020,7 @@ public class KidoActivity extends Activity {
         place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
         traceStartupDuration("system view total", systemStartedAt);
+        scheduleCalendarDataPreload();
     }
 
     private void updateMetroStatus() {
@@ -1043,7 +1061,7 @@ public class KidoActivity extends Activity {
 
     private void ensureCalendarView() {
         if (calendarView == null) buildCalendar();
-        calendarView.requestFocus();
+        calendarView.requestInitialFocus();
     }
 
     private void ensureTimelineView() {
@@ -1060,6 +1078,18 @@ public class KidoActivity extends Activity {
             if (timelineView == null) buildTimeline();
             traceStartupDuration("timeline view preloaded after System Settings focus", startedAt);
         });
+    }
+
+    private void scheduleCalendarDataPreload() {
+        if (calendarDataPreloadRequested) return;
+        calendarDataPreloadRequested = true;
+        final int generation = ++calendarDataPreloadGeneration;
+        root.postDelayed(() -> {
+            if (generation != calendarDataPreloadGeneration || isFinishing() || isDestroyed() || board == null) return;
+            long startedAt = SystemClock.elapsedRealtime();
+            CalendarView.preloadTodayEvents(this);
+            traceStartupDuration("calendar day data preloaded after System render", startedAt);
+        }, 48);
     }
 
     private void scheduleCalendarViewPreparation() {
@@ -1110,14 +1140,26 @@ public class KidoActivity extends Activity {
         room.topMargin = Kido.px(CALENDAR_Y);
         board.addView(calendarView, room);
         calendarView.setOnMonthChangedListener(this::updateCalendarPlate);
-        calendarView.setOnFocusChangeListener((view, hasFocus) -> {
-            if (!hasFocus) return;
-            calendarView.resetMonth();
-            updateCalendarPlate(calendarView.getDisplayedMonth());
+        calendarView.setOnSectionFocusListener(() -> {
+            long callbackStartedAt = SystemClock.elapsedRealtimeNanos();
+            boolean initial = !calendarPlateInitialized;
+            long hudStartedAt = SystemClock.elapsedRealtimeNanos();
+            updateCalendarPlate(calendarView.getDisplayedMonth(), calendarPlateInitialized);
+            long hudDuration = SystemClock.elapsedRealtimeNanos() - hudStartedAt;
+            calendarPlateInitialized = true;
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
+            long navigationDuration = 0;
             if (zone != 4) {
                 if (byKey) beeps.section();
+                long navigationStartedAt = SystemClock.elapsedRealtimeNanos();
                 moveTo(4);
+                navigationDuration = SystemClock.elapsedRealtimeNanos() - navigationStartedAt;
+            }
+            if (initial) {
+                android.util.Log.d("KidoCalendar", "[FOCUS] activity callback HUD="
+                        + (hudDuration / 1_000_000f) + "ms navigation="
+                        + (navigationDuration / 1_000_000f) + "ms total="
+                        + ((SystemClock.elapsedRealtimeNanos() - callbackStartedAt) / 1_000_000f) + "ms");
             }
         });
         linkEdges();
@@ -1165,7 +1207,7 @@ public class KidoActivity extends Activity {
         }
         if (!favViews.isEmpty()) {
             View first = favViews.get(0), last = favViews.get(favViews.size() - 1);
-            first.setNextFocusLeftId(first.getId());
+            first.setNextFocusLeftId(metroId);
             last.setNextFocusRightId(hexViews.isEmpty() ? last.getId() : hexViews.get(0).getId());
         }
         for (HexView h : hexViews) {
@@ -1196,7 +1238,7 @@ public class KidoActivity extends Activity {
         for (int i = 0; i < sysViews.size(); i++) {
             View s = sysViews.get(i);
             if (!favViews.isEmpty()) s.setNextFocusUpId(favViews.get(Math.min(i, favViews.size() - 1)).getId());
-            s.setNextFocusDownId(metroId);
+            s.setNextFocusDownId(calendarId);
         }
         if (!sysViews.isEmpty()) {
             View first = sysViews.get(0);
@@ -1210,11 +1252,11 @@ public class KidoActivity extends Activity {
             timelineTarget.setNextFocusUpId(last.getId());
             timelineTarget.setNextFocusDownId(calendarId);
             timelineTarget.setNextFocusRightId(timelineId);
-            calendarTarget.setNextFocusUpId(timelineId);
+            calendarTarget.setNextFocusUpId(sysViews.isEmpty() ? timelineId : sysViews.get(sysViews.size() - 1).getId());
             calendarTarget.setNextFocusDownId(calendarId);
             calendarTarget.setNextFocusLeftId(metroId);
             calendarTarget.setNextFocusRightId(calendarId);
-            metroTarget.setNextFocusRightId(first.getId());
+            metroTarget.setNextFocusRightId(favViews.isEmpty() ? first.getId() : favViews.get(0).getId());
         }
     }
 
@@ -1885,19 +1927,16 @@ public class KidoActivity extends Activity {
     }
 
     private void updateCalendarPlate(java.time.YearMonth month) {
-        String[] kanji = {"一月", "二月", "三月", "四月", "五月", "六月",
-                "七月", "八月", "九月", "十月", "十一月", "十二月"};
-        int[] colors = {
-                0xFF35B8FF, 0xFFFF5CA8, 0xFF22C55E, 0xFFA78BFA,
-                0xFFA3E635, 0xFF22D3EE, 0xFFFB923C, 0xFFF43F5E,
-                0xFF8B5CF6, 0xFFF59E0B, 0xFF60A5FA, 0xFFD946EF
-        };
+        updateCalendarPlate(month, true);
+    }
+
+    private void updateCalendarPlate(java.time.YearMonth month, boolean animate) {
         int index = month.getMonthValue() - 1;
         String metadata = String.format(Locale.ROOT, "CYCLE // %02d  PERIOD // %02d",
                 month.getMonthValue(), month.lengthOfMonth());
         String epoch = String.format(Locale.ROOT, "EPOCH // %04d", month.getYear());
-        setStatus(kanji[index], month.getMonth().name(), metadata, epoch, colors[index]);
-        if (calendarView != null) calendarView.setEventTagColor(colors[index]);
+        setStatus(CALENDAR_MONTH_KANJI[index], month.getMonth().name(), metadata, epoch,
+                CALENDAR_MONTH_COLORS[index], animate);
     }
 
     private void updateTimelineStatus() {
@@ -1918,27 +1957,54 @@ public class KidoActivity extends Activity {
     }
 
     private void setStatus(String kanji, String en, String left, String right, int color) {
+        setStatus(kanji, en, left, right, color, true);
+    }
+
+    private void setStatus(String kanji, String en, String left, String right, int color, boolean animate) {
         if (!kanji.equals(plateKanji.getText().toString()) || !en.equals(plateEn.getText().toString())) {
+            plateKanji.animate().cancel();
             plateKanji.setText(kanji);
             plateEn.setText(en);
-            plateKanji.setAlpha(0f);
-            plateKanji.setTranslationX(-Kido.px(14));
-            plateKanji.animate().alpha(1f).translationX(0).setDuration(300).setInterpolator(fluid).start();
+            if (animate) {
+                plateKanji.setAlpha(0f);
+                plateKanji.setTranslationX(-Kido.px(14));
+                plateKanji.animate().alpha(1f).translationX(0).setDuration(300).setInterpolator(fluid).start();
+            } else {
+                plateKanji.setAlpha(1f);
+                plateKanji.setTranslationX(0f);
+            }
         }
-        animateStatusText(subLeft, fitStatus(left));
-        animateStatusText(subRight, right);
+        if (animate) {
+            animateStatusText(subLeft, fitStatus(left));
+            animateStatusText(subRight, right);
+        } else {
+            subLeft.animate().cancel();
+            subRight.animate().cancel();
+            subLeft.setText(fitStatus(left));
+            subRight.setText(right);
+            subLeft.setAlpha(1f);
+            subRight.setAlpha(1f);
+            subLeft.setTranslationX(0f);
+            subRight.setTranslationX(0f);
+        }
         subLeft.setTextColor(Kido.CREAM);
         subRight.setTextColor(Kido.DIM);
         if (color == plateColor) return;
-        ValueAnimator anim = ValueAnimator.ofObject(new ArgbEvaluator(), plateColor, color);
-        anim.setDuration(450);
-        anim.addUpdateListener(a -> {
-            int c = (int) a.getAnimatedValue();
-            plateBg.setColor(c);
-            plateHalo.setColor(Kido.withAlpha(c, 0.85f));
-            subBg.setStroke(Kido.px(2), c);
-        });
-        anim.start();
+        if (!animate) {
+            plateBg.setColor(color);
+            plateHalo.setColor(Kido.withAlpha(color, 0.85f));
+            subBg.setStroke(Kido.px(2), color);
+        } else {
+            ValueAnimator anim = ValueAnimator.ofObject(new ArgbEvaluator(), plateColor, color);
+            anim.setDuration(450);
+            anim.addUpdateListener(a -> {
+                int c = (int) a.getAnimatedValue();
+                plateBg.setColor(c);
+                plateHalo.setColor(Kido.withAlpha(c, 0.85f));
+                subBg.setStroke(Kido.px(2), c);
+            });
+            anim.start();
+        }
         plateColor = color;
     }
 
@@ -2118,7 +2184,7 @@ public class KidoActivity extends Activity {
         View current = getCurrentFocus();
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && current != null
                 && sysViews.contains(current)) {
-            if (down && event.getRepeatCount() == 0) ensureMetroView();
+            if (down && event.getRepeatCount() == 0) ensureCalendarView();
             return true;
         }
         if (zone == 6 && metroView != null && current == metroView) {
@@ -2204,27 +2270,41 @@ public class KidoActivity extends Activity {
             }
             if (isArrow(key)) return true;
         }
-        if (zone == 4 && calendarView != null && current == calendarView) {
+        if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
             int key = event.getKeyCode();
+            int section = calendarView.getFocusedSection();
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (up) {
-                    if (rightPressOrigin == calendarView) {
+                    if (section < 2) calendarView.focusNextSection();
+                    else {
                         View target = timelineView != null ? timelineView : timelineAnchor;
                         if (target != null) target.requestFocus();
                     }
-                    rightPressOrigin = null;
                 }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                if (up) ensureMetroView();
+                if (up) {
+                    if (section > 0) calendarView.focusPreviousSection();
+                    else ensureMetroView();
+                }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_BACK) {
-                if (up) ensureTimelineView();
+                if (up && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (section == 0 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
+                if (down && event.getRepeatCount() == 0) {
+                    if (key == KeyEvent.KEYCODE_DPAD_DOWN && !calendarView.isWeekdayPanelFocused()) {
+                        calendarView.focusWeekdayPanel();
+                    } else if (key == KeyEvent.KEYCODE_DPAD_UP && calendarView.isWeekdayPanelFocused()) {
+                        calendarView.focusDatePanel();
+                    }
+                }
+                return true;
+            }
+            if (section == 1 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (down && event.getRepeatCount() == 0) {
                     if (key == KeyEvent.KEYCODE_DPAD_UP) calendarView.previousMonth();
                     else calendarView.nextMonth();
@@ -2233,9 +2313,17 @@ public class KidoActivity extends Activity {
             }
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (down && event.getRepeatCount() == 0) {
-                    calendarView.resetMonth();
-                    updateCalendarPlate(calendarView.getDisplayedMonth());
-                    beeps.tick();
+                    if (section == 0 && !calendarView.isWeekdayPanelFocused()
+							&& calendarView.nextEvent()) {
+						beeps.tick();
+					} else if (section == 0 && calendarView.isWeekdayPanelFocused()) {
+						calendarView.nextDayInfo();
+						beeps.tick();
+					} else if (section == 1) {
+                        calendarView.resetMonth();
+                        updateCalendarPlate(calendarView.getDisplayedMonth());
+                        beeps.tick();
+                    }
                 }
                 return true;
             }
