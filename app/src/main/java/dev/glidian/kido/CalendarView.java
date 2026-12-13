@@ -478,7 +478,7 @@ final class CalendarView extends FrameLayout {
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
-		private final Paint sourcePaint = createPaint(Kido.mono, 17, darkGreen());
+		private final Paint sourcePaint = createPaint(Kido.mono, 15, Kido.GREEN);
 		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD), 30, Kido.LIME);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
@@ -652,12 +652,13 @@ final class CalendarView extends FrameLayout {
 
 			int messageColor = messagePaint.getColor();
 			int sourceColor = sourcePaint.getColor();
-			sourcePaint.setColor(focused ? Kido.DARK_TEXT : darkGreen());
+			sourcePaint.setColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
 			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
 			if (focused) {
 				sourcePaint.clearShadowLayer();
 				messagePaint.clearShadowLayer();
 			} else {
+				sourcePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.GREEN);
 				messagePaint.setShadowLayer(Kido.px(8), 0, 0, Kido.GREEN);
 			}
 			float baseline = Kido.px(66);
@@ -694,12 +695,6 @@ final class CalendarView extends FrameLayout {
 		}
 
 
-		private int darkGreen() {
-			return android.graphics.Color.rgb(
-					(int) (android.graphics.Color.red(Kido.GREEN) * 0.55f),
-					(int) (android.graphics.Color.green(Kido.GREEN) * 0.55f),
-					(int) (android.graphics.Color.blue(Kido.GREEN) * 0.55f));
-		}
 
 		private Paint createPaint(android.graphics.Typeface typeface, int size, int color) {
 			Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
