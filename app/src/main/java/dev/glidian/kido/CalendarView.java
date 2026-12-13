@@ -1,5 +1,7 @@
 package dev.glidian.kido;
 
+import android.animation.ValueAnimator;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -440,7 +442,7 @@ final class CalendarView extends FrameLayout {
 			super(context);
 			this.headerPanel = headerPanel;
 			setFocusable(false);
-			setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null, false);
+			setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
 		}
 
 		void setFocused(boolean value) {
