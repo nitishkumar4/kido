@@ -593,7 +593,8 @@ final class CalendarView extends FrameLayout {
 				yearSlideProgress = 0f;
 				yearAnimator = ValueAnimator.ofFloat(0f, 1f);
 				yearAnimator.setDuration(300);
-				yearAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+				yearAnimator.setInterpolator(
+						new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f));
 				yearAnimator.addUpdateListener(animator -> {
 					yearSlideProgress = (float) animator.getAnimatedValue();
 					invalidate();
@@ -706,8 +707,6 @@ final class CalendarView extends FrameLayout {
 								yearCenterX + yearSlotWidth / 2f, getHeight());
 						float progress = yearSlideProgress;
 						int originalAlpha = yearPaint.getAlpha();
-						yearPaint.setAlpha((int) (originalAlpha * (1f - progress)));
-						canvas.drawText(previousYearText, yearCenterX, yearBaseline, yearPaint);
 						yearPaint.setAlpha((int) (originalAlpha * progress));
 						canvas.drawText(yearText, yearCenterX - Kido.px(14) * (1f - progress),
 								yearBaseline, yearPaint);
