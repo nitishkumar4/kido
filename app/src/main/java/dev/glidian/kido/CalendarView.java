@@ -124,7 +124,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	boolean hasSectionFocus() {
-		return todayPanel != null && (todayPanel.hasFocus() || weekdayPanel.hasFocus() || monthPanel.hasFocus() || eventsHeaderPanel.hasFocus() || eventsInfoPanel.hasFocus());
+		return todayPanel != null && (todayPanel.hasFocus() || weekdayPanel.hasFocus() || monthPanel.hasFocus());
 	}
 
 	boolean isWeekdayPanelFocused() {
@@ -144,7 +144,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	void focusNextSection() {
-		if (focusedSection < 2) focusSection(focusedSection + 1);
+		if (focusedSection < 1) focusSection(focusedSection + 1);
 	}
 
 	int getFocusedSection() {
@@ -152,7 +152,7 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private void focusSection(int section) {
-		View target = section == 0 ? todayPanel : section == 1 ? monthPanel : eventsHeaderPanel;
+		View target = section == 0 ? todayPanel : monthPanel;
 		target.requestFocus();
 	}
 
@@ -259,8 +259,8 @@ final class CalendarView extends FrameLayout {
 
 	private void buildEvents(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
-		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2);
-		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 150, 2);
+		eventsHeaderPanel = sectionPanel(context, "events header", 1030, 452, 780, 245, 2, false);
+		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 150, 2, false);
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
@@ -278,15 +278,19 @@ final class CalendarView extends FrameLayout {
 	}
 
 	private FrameLayout sectionPanel(Context context, String panelName, int x, int y, int width, int height, int section) {
+		return sectionPanel(context, panelName, x, y, width, height, section, true);
+	}
+
+	private FrameLayout sectionPanel(Context context, String panelName, int x, int y, int width, int height, int section, boolean focusable) {
 		long panelStartedAt = SystemClock.elapsedRealtime();
 		FrameLayout panel = new FrameLayout(context);
-		panel.setFocusable(true);
-		panel.setFocusableInTouchMode(true);
+		panel.setFocusable(focusable);
+		panel.setFocusableInTouchMode(focusable);
 		panel.setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 		panel.setBackground(outline(Kido.PANEL, Kido.LINE));
 		place(this, panel, x, y, width, height);
 		logStage(panelName + " panel creation and attachment", panelStartedAt);
-		panel.setOnFocusChangeListener((view, hasFocus) -> {
+		if (focusable) panel.setOnFocusChangeListener((view, hasFocus) -> {
 			if (hasFocus) {
 				focusedSection = section;
 				if (section == 1) {
