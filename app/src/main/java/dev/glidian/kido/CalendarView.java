@@ -159,11 +159,13 @@ final class CalendarView extends FrameLayout {
 	YearMonth getDisplayedMonth() { return displayedMonth; }
 
 	void previousMonth() {
+		if (monthPanel != null && monthPanel.hasFocus() && monthFocusCorners != null) monthFocusCorners.bounce();
 		displayedMonth = displayedMonth.minusMonths(1);
 		renderMonth();
 	}
 
 	void nextMonth() {
+		if (monthPanel != null && monthPanel.hasFocus() && monthFocusCorners != null) monthFocusCorners.bounce();
 		displayedMonth = displayedMonth.plusMonths(1);
 		renderMonth();
 	}
@@ -337,6 +339,8 @@ final class CalendarView extends FrameLayout {
 	private final class MonthFocusCornersView extends View {
 		private final Paint cornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint accentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private ValueAnimator bounceAnimator;
+		private float bounceProgress;
 
 		MonthFocusCornersView(Context context) {
 			super(context);
@@ -350,11 +354,41 @@ final class CalendarView extends FrameLayout {
 			accentPaint.setStrokeCap(Paint.Cap.SQUARE);
 		}
 
+		void bounce() {
+			if (bounceAnimator != null) bounceAnimator.cancel();
+			bounceAnimator = ValueAnimator.ofFloat(0f, 1f, 0f);
+			bounceAnimator.setDuration(220);
+			bounceAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+			bounceAnimator.addUpdateListener(animation -> {
+				bounceProgress = (float) animation.getAnimatedValue();
+				invalidate();
+			});
+			bounceAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+				@Override
+				public void onAnimationEnd(android.animation.Animator animation) {
+					bounceProgress = 0f;
+					bounceAnimator = null;
+					invalidate();
+				}
+			});
+			bounceAnimator.start();
+		}
+
+		@Override
+		protected void onDetachedFromWindow() {
+			if (bounceAnimator != null) {
+				bounceAnimator.cancel();
+				bounceAnimator = null;
+			}
+			bounceProgress = 0f;
+			super.onDetachedFromWindow();
+		}
+
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float inset = Kido.px(9);
-			float length = Kido.px(30);
+			float length = Kido.px(30) * (1f - 0.22f * bounceProgress);
 			float tick = Kido.px(6);
 			float right = getWidth() - inset;
 			float bottom = getHeight() - inset;
