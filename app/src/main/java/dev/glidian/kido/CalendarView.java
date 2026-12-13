@@ -979,7 +979,7 @@ final class CalendarView extends FrameLayout {
 	private void buildEventsFooterPanel(Context context) {
 		eventsFooterPanel = new FrameLayout(context);
 		eventsFooterPanel.setFocusable(false);
-		eventsFooterPanel.setBackgroundColor(Color.TRANSPARENT);
+		eventsFooterPanel.setBackgroundColor(0);
 		place(this, eventsFooterPanel, 1030, 869, 780, 83);
 		dayInfoCanvas = new DayInfoView(context);
 		place(eventsFooterPanel, dayInfoCanvas, 0, 0, 780, 83);
