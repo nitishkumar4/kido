@@ -263,7 +263,7 @@ final class CalendarView extends FrameLayout {
 		eventsInfoPanel = sectionPanel(context, "events information", 1030, 707, 780, 245, 2, false);
 		int infoPanelLine = Kido.withAlpha(Kido.AMBER, 0.16f);
 		eventsHeaderPanel.setBackground(outline(Kido.PANEL, infoPanelLine));
-		eventsInfoPanel.setBackground(outline(Kido.PANEL, infoPanelLine));
+		eventsInfoPanel.setBackground(outline(0xCC061A0D, infoPanelLine));
 		if (!todayEventsLoaded) {
 			todayEvents = readEvents(context, LocalDate.now());
 			todayEventsLoaded = true;
@@ -479,7 +479,7 @@ final class CalendarView extends FrameLayout {
 		private final Paint historyPaint = createPaint(Kido.condBold, 112, Kido.GREEN);
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint sourcePaint = createPaint(Kido.mono, 17, darkGreen());
-		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL), 25, Kido.LIME);
+		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD), 30, Kido.LIME);
 		private final String heading = "WHAT HAPPENED ON THIS DAY";
 		private final boolean headerPanel;
 		private String yearText = "";
@@ -655,12 +655,14 @@ final class CalendarView extends FrameLayout {
 			sourcePaint.setColor(focused ? Kido.DARK_TEXT : darkGreen());
 			messagePaint.setColor(focused ? Kido.DARK_TEXT : Kido.LIME);
 			if (focused) {
+				sourcePaint.clearShadowLayer();
 				messagePaint.clearShadowLayer();
 			} else {
-				messagePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.withAlpha(Kido.LIME, 0.32f));
+				sourcePaint.setShadowLayer(Kido.px(5), 0, 0, Kido.GREEN);
+				messagePaint.setShadowLayer(Kido.px(8), 0, 0, Kido.GREEN);
 			}
 			float baseline = Kido.px(66);
-			float lineHeight = Kido.px(34);
+			float lineHeight = Kido.px(38);
 			int remaining = revealedCharacters;
 			if (messageLines.length > 0) {
 				float labelX = Kido.px(28);
@@ -689,6 +691,7 @@ final class CalendarView extends FrameLayout {
 			messagePaint.setColor(messageColor);
 			messagePaint.clearShadowLayer();
 			sourcePaint.setColor(sourceColor);
+			sourcePaint.clearShadowLayer();
 		}
 
 
