@@ -408,8 +408,14 @@ final class MetroView extends FrameLayout {
 		if (line == null || line.detailsLoaded) return;
 		long start = SystemClock.elapsedRealtime();
 		try {
-			JSONObject root = new JSONObject(readAsset(context, "metro_line_" + line.id + ".json"));
+			long readStart = SystemClock.elapsedRealtimeNanos();
+			String source = readAsset(context, "metro_line_" + line.id + ".json");
+			long readEnd = SystemClock.elapsedRealtimeNanos();
+
+			JSONObject root = new JSONObject(source);
 			JSONArray stations = root.getJSONArray("stations");
+			long parseEnd = SystemClock.elapsedRealtimeNanos();
+
 			for (int i = 0; i < stations.length(); i++) {
 				JSONObject item = stations.optJSONObject(i);
 				if (item == null) continue;
@@ -422,7 +428,12 @@ final class MetroView extends FrameLayout {
 				station.interchangeId = item.optString("interchange_id", "");
 				if (!station.interchangeId.isEmpty()) station.interchange = true;
 			}
+			long fieldsEnd = SystemClock.elapsedRealtimeNanos();
+
 			line.detailsLoaded = true;
+			Log.d(TAG, "details asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
+			Log.d(TAG, "details JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "details station fields=" + ((fieldsEnd - parseEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "details ready line=" + line.id + " stations=" + stations.length()
 					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
