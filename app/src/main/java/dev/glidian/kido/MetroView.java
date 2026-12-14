@@ -104,8 +104,8 @@ final class MetroView extends FrameLayout {
 	private boolean routeFocusMode;
 
 	MetroView(Context context) {
-		long createStart = SystemClock.elapsedRealtime();
 		super(context);
+		long createStart = SystemClock.elapsedRealtime();
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
