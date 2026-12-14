@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.util.Log;
+import android.util.JsonReader;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -22,6 +23,7 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -412,20 +414,64 @@ final class MetroView extends FrameLayout {
 			String source = readAsset(context, "metro_line_" + line.id + ".json");
 			long readEnd = SystemClock.elapsedRealtimeNanos();
 
-			JSONObject root = new JSONObject(source);
-			JSONArray stations = root.getJSONArray("stations");
+			ArrayList<String[]> stationDetails = new ArrayList<>();
+			int stationCount = 0;
+			try (JsonReader reader = new JsonReader(new StringReader(source))) {
+				reader.beginObject();
+				while (reader.hasNext()) {
+					String key = reader.nextName();
+					if (!"stations".equals(key)) {
+						reader.skipValue();
+						continue;
+					}
+					reader.beginArray();
+					while (reader.hasNext()) {
+						reader.beginObject();
+						String number = "";
+						String name = "";
+						String type = "";
+						String interchangeId = "";
+						while (reader.hasNext()) {
+							String field = reader.nextName();
+						if ("station_number".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else number = String.valueOf(reader.nextInt());
+						} else if ("name".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else name = reader.nextString();
+						} else if ("type".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else type = reader.nextString();
+						} else if ("interchange_id".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else interchangeId = reader.nextString();
+						} else {
+							reader.skipValue();
+						}
+						}
+						reader.endObject();
+						stationDetails.add(new String[]{number, name, type, interchangeId});
+						stationCount++;
+					}
+					reader.endArray();
+				}
+				reader.endObject();
+			}
 			long parseEnd = SystemClock.elapsedRealtimeNanos();
 
-			for (int i = 0; i < stations.length(); i++) {
-				JSONObject item = stations.optJSONObject(i);
-				if (item == null) continue;
-				int number = item.optInt("station_number");
+			for (String[] item : stationDetails) {
+				int number;
+				try {
+					number = Integer.parseInt(item[0]);
+				} catch (NumberFormatException ignored) {
+					continue;
+				}
 				if (number <= 0 || number > line.stations.size()) continue;
 				Station station = line.stations.get(number - 1);
 				if (station.number != number) continue;
-				station.name = item.optString("name", "");
-				station.type = item.optString("type", "");
-				station.interchangeId = item.optString("interchange_id", "");
+				station.name = item[1];
+				station.type = item[2];
+				station.interchangeId = item[3];
 				if (!station.interchangeId.isEmpty()) station.interchange = true;
 			}
 			long fieldsEnd = SystemClock.elapsedRealtimeNanos();
@@ -434,7 +480,7 @@ final class MetroView extends FrameLayout {
 			Log.d(TAG, "details asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
 			Log.d(TAG, "details JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "details station fields=" + ((fieldsEnd - parseEnd) / 1_000_000f) + "ms");
-			Log.d(TAG, "details ready line=" + line.id + " stations=" + stations.length()
+			Log.d(TAG, "details ready line=" + line.id + " stations=" + stationCount
 					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
 			// Keep graph coordinates available even if station details cannot be read.
