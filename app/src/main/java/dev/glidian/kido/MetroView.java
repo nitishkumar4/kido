@@ -383,20 +383,36 @@ final class MetroView extends FrameLayout {
 			}
 			long jsonParseEnd = SystemClock.elapsedRealtimeNanos();
 			if (stations == null) throw new IllegalStateException("Missing graph stations");
-			for (int i = 0; i < stations.length(); i++) {
-				String[] values = stations.optString(i).split("-", 4);
-				if (values.length != 4) continue;
-				Line line = null;
-				for (Line candidate : lines) {
-					if (candidate.id.equals(values[0])) {
-						line = candidate;
-						break;
-					}
+			Line[] lineLookup = new Line[5];
+			for (Line line : lines) {
+				switch (line.id) {
+					case "3": lineLookup[0] = line; break;
+					case "1": lineLookup[1] = line; break;
+					case "2": lineLookup[2] = line; break;
+					case "4": lineLookup[3] = line; break;
+					case "4a": lineLookup[4] = line; break;
 				}
+			}
+			for (int i = 0; i < stations.length(); i++) {
+				String value = stations.optString(i);
+				int firstDash = value.indexOf('-');
+				int secondDash = value.indexOf('-', firstDash + 1);
+				int thirdDash = value.indexOf('-', secondDash + 1);
+				if (firstDash <= 0 || secondDash <= firstDash || thirdDash <= secondDash) continue;
+
+				Line line;
+				char lineCode = value.charAt(0);
+				if (lineCode == '3') line = lineLookup[0];
+				else if (lineCode == '1') line = lineLookup[1];
+				else if (lineCode == '2') line = lineLookup[2];
+				else if (lineCode == '4') line = secondDash == 2 && value.charAt(1) == 'a'
+						? lineLookup[4] : lineLookup[3];
+				else continue;
 				if (line == null) continue;
-				int number = Integer.parseInt(values[1]);
-				double latitude = Double.parseDouble(values[2]);
-				double longitude = Double.parseDouble(values[3]);
+
+				int number = Integer.parseInt(value.substring(firstDash + 1, secondDash));
+				double latitude = Double.parseDouble(value.substring(secondDash + 1, thirdDash));
+				double longitude = Double.parseDouble(value.substring(thirdDash + 1));
 				line.stations.add(new Station(number, latitude, longitude));
 			}
 			long stationsEnd = SystemClock.elapsedRealtimeNanos();
