@@ -84,6 +84,17 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
+	private static final class MapLabelData {
+		final String label;
+		final double latitude, longitude;
+
+		MapLabelData(String label, double latitude, double longitude) {
+			this.label = label;
+			this.latitude = latitude;
+			this.longitude = longitude;
+		}
+	}
+
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
 	private static final int AQUA = 0xFF00B8D9;
@@ -504,22 +515,47 @@ final class MetroView extends FrameLayout {
 		long parseEnd = readStart;
 		long labelsEnd = readStart;
 		try (InputStream input = context.getAssets().open("pune_map_labels.json");
-				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
+				BufferedReader buffered = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
 			StringBuilder source = new StringBuilder();
 			String row;
-			while ((row = reader.readLine()) != null) source.append(row);
+			while ((row = buffered.readLine()) != null) source.append(row);
 			readEnd = SystemClock.elapsedRealtimeNanos();
 
-			JSONArray array = new JSONArray(source.toString());
+			ArrayList<MapLabelData> parsedLabels = new ArrayList<>();
+			try (JsonReader reader = new JsonReader(new StringReader(source.toString()))) {
+				reader.beginArray();
+				while (reader.hasNext()) {
+					String name = "";
+					double latitude = 0d;
+					double longitude = 0d;
+					reader.beginObject();
+					while (reader.hasNext()) {
+						String field = reader.nextName();
+						if ("label".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else name = reader.nextString();
+						} else if ("latitude".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else latitude = reader.nextDouble();
+						} else if ("longitude".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else longitude = reader.nextDouble();
+						} else {
+							reader.skipValue();
+						}
+					}
+					reader.endObject();
+					name = name.trim();
+					if (!name.isEmpty()) {
+						parsedLabels.add(new MapLabelData(name, latitude, longitude));
+					}
+				}
+				reader.endArray();
+			}
 			parseEnd = SystemClock.elapsedRealtimeNanos();
 
-			for (int i = 0; i < array.length(); i++) {
-				JSONObject item = array.optJSONObject(i);
-				if (item == null) continue;
-				String name = item.optString("label", "").trim();
-				if (name.isEmpty()) continue;
-				mapLabels.add(new MapLabel(name,
-						item.optDouble("latitude"), item.optDouble("longitude")));
+			for (MapLabelData item : parsedLabels) {
+				mapLabels.add(new MapLabel(item.label, item.latitude, item.longitude));
 			}
 			labelsEnd = SystemClock.elapsedRealtimeNanos();
 		} catch (Exception ignored) {
