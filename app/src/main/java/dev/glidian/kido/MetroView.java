@@ -499,12 +499,20 @@ final class MetroView extends FrameLayout {
 
 	private void loadMapLabels(Context context) {
 		long start = SystemClock.elapsedRealtime();
+		long readStart = SystemClock.elapsedRealtimeNanos();
+		long readEnd = readStart;
+		long parseEnd = readStart;
+		long labelsEnd = readStart;
 		try (InputStream input = context.getAssets().open("pune_map_labels.json");
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
 			StringBuilder source = new StringBuilder();
 			String row;
 			while ((row = reader.readLine()) != null) source.append(row);
+			readEnd = SystemClock.elapsedRealtimeNanos();
+
 			JSONArray array = new JSONArray(source.toString());
+			parseEnd = SystemClock.elapsedRealtimeNanos();
+
 			for (int i = 0; i < array.length(); i++) {
 				JSONObject item = array.optJSONObject(i);
 				if (item == null) continue;
@@ -513,9 +521,18 @@ final class MetroView extends FrameLayout {
 				mapLabels.add(new MapLabel(name,
 						item.optDouble("latitude"), item.optDouble("longitude")));
 			}
+			labelsEnd = SystemClock.elapsedRealtimeNanos();
 		} catch (Exception ignored) {
 			mapLabels.clear();
+			long failureTime = SystemClock.elapsedRealtimeNanos();
+			if (readEnd == readStart) readEnd = failureTime;
+			if (parseEnd == readStart) parseEnd = failureTime;
+			if (labelsEnd == readStart) labelsEnd = failureTime;
 		}
+		if (labelsEnd == readStart) labelsEnd = SystemClock.elapsedRealtimeNanos();
+		Log.d(TAG, "map labels asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels object creation=" + ((labelsEnd - parseEnd) / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels=" + (SystemClock.elapsedRealtime() - start) + "ms");
 	}
 
