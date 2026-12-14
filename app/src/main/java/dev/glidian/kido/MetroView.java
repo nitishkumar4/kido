@@ -84,16 +84,6 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
-	private static final class MapLabelData {
-		final String label;
-		final double latitude, longitude;
-
-		MapLabelData(String label, double latitude, double longitude) {
-			this.label = label;
-			this.latitude = latitude;
-			this.longitude = longitude;
-		}
-	}
 
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
@@ -529,16 +519,10 @@ final class MetroView extends FrameLayout {
 		long readStart = SystemClock.elapsedRealtimeNanos();
 		long readEnd = readStart;
 		long parseEnd = readStart;
-		long labelsEnd = readStart;
-		try (InputStream input = context.getAssets().open("pune_map_labels.json");
-				BufferedReader buffered = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			StringBuilder source = new StringBuilder();
-			String row;
-			while ((row = buffered.readLine()) != null) source.append(row);
+		long objectCreationNanos = 0;
+		try (InputStream input = context.getAssets().open("pune_map_labels.json")) {
 			readEnd = SystemClock.elapsedRealtimeNanos();
-
-			ArrayList<MapLabelData> parsedLabels = new ArrayList<>();
-			try (JsonReader reader = new JsonReader(new StringReader(source.toString()))) {
+			try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
 				reader.beginArray();
 				while (reader.hasNext()) {
 					String name = "";
@@ -563,28 +547,23 @@ final class MetroView extends FrameLayout {
 					reader.endObject();
 					name = name.trim();
 					if (!name.isEmpty()) {
-						parsedLabels.add(new MapLabelData(name, latitude, longitude));
+						long objectStart = SystemClock.elapsedRealtimeNanos();
+						mapLabels.add(new MapLabel(name, latitude, longitude));
+						objectCreationNanos += SystemClock.elapsedRealtimeNanos() - objectStart;
 					}
 				}
 				reader.endArray();
 			}
 			parseEnd = SystemClock.elapsedRealtimeNanos();
-
-			for (MapLabelData item : parsedLabels) {
-				mapLabels.add(new MapLabel(item.label, item.latitude, item.longitude));
-			}
-			labelsEnd = SystemClock.elapsedRealtimeNanos();
 		} catch (Exception ignored) {
 			mapLabels.clear();
-			long failureTime = SystemClock.elapsedRealtimeNanos();
-			if (readEnd == readStart) readEnd = failureTime;
-			if (parseEnd == readStart) parseEnd = failureTime;
-			if (labelsEnd == readStart) labelsEnd = failureTime;
+			parseEnd = SystemClock.elapsedRealtimeNanos();
 		}
-		if (labelsEnd == readStart) labelsEnd = SystemClock.elapsedRealtimeNanos();
 		Log.d(TAG, "map labels asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
-		Log.d(TAG, "map labels object creation=" + ((labelsEnd - parseEnd) / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels object creation=" + (objectCreationNanos / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels stream read + JSON parse="
+				+ ((parseEnd - readStart) / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels=" + (SystemClock.elapsedRealtime() - start) + "ms");
 	}
 
