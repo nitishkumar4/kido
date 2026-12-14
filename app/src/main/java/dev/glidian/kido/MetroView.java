@@ -3,7 +3,6 @@ package dev.glidian.kido;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -32,18 +31,17 @@ final class MetroView extends FrameLayout {
 	private static final String TAG = "KidoMetro";
 	static final class Station {
 		final int number;
-		final String name, type, interchangeId;
+		String name = "", type = "", interchangeId = "";
+		boolean interchange;
 		final double latitude, longitude, xKm, yKm;
 
-		Station(JSONObject json) {
-			number = json.optInt("station_number");
-			name = json.optString("name");
-			type = json.optString("type");
-			interchangeId = json.optString("interchange_id", "");
-			latitude = json.optDouble("latitude");
-			longitude = json.optDouble("longitude");
-			xKm = json.optDouble("x_km");
-			yKm = json.optDouble("y_km");
+		Station(int number, double latitude, double longitude) {
+			this.number = number;
+			this.latitude = latitude;
+			this.longitude = longitude;
+			double longitudeScale = 111.32 * Math.cos(Math.toRadians(18.52833));
+			xKm = (longitude - 73.85609) * longitudeScale;
+			yKm = (latitude - 18.52833) * 111.32;
 		}
 	}
 
@@ -51,10 +49,12 @@ final class MetroView extends FrameLayout {
 		final String id, name, direction, hudKanji, mapKanji, colorName;
 		final int color;
 		final List<Station> stations = new ArrayList<>();
+		final int initialIndex;
 		int selectedIndex;
+		boolean detailsLoaded;
 
 		Line(String id, String name, String direction, String hudKanji,
-				String mapKanji, String colorName, int color) {
+				String mapKanji, String colorName, int color, int initialIndex) {
 			this.id = id;
 			this.name = name;
 			this.direction = direction;
@@ -62,6 +62,7 @@ final class MetroView extends FrameLayout {
 			this.mapKanji = mapKanji;
 			this.colorName = colorName;
 			this.color = color;
+			this.initialIndex = initialIndex;
 		}
 
 		Station selected() {
@@ -110,11 +111,8 @@ final class MetroView extends FrameLayout {
 		setFocusableInTouchMode(true);
 		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 
-		loadLine(context, "metro_line_3.json", 21);
-		loadLine(context, "metro_line_1.json", 14);
-		loadLine(context, "metro_line_2.json", 10);
-		loadLine(context, "metro_line_4.json", 9);
-		loadLine(context, "metro_line_4a.json", 4);
+		loadGraph(context);
+		if (!lines.isEmpty()) loadLineDetails(context, lines.get(0));
 		loadMapLabels(context);
 		long dataReady = SystemClock.elapsedRealtime();
 		int stationCount = 0;
@@ -220,6 +218,7 @@ final class MetroView extends FrameLayout {
 		Station station = current != null ? current.selected() : null;
 		int targetIndex = (focusedLine + (next ? 1 : lines.size() - 1)) % lines.size();
 		Line target = lines.get(targetIndex);
+		loadLineDetails(getContext(), target);
 		if (station != null) {
 			int nearest = 0;
 			double nearestDistance = Double.MAX_VALUE;
@@ -319,33 +318,112 @@ final class MetroView extends FrameLayout {
 		frame.trace(620);
 	}
 
-	private void loadLine(Context context, String asset, int initialIndex) {
-		Line line;
+	private Line createLine(String id) {
+		switch (id) {
+			case "3":
+				return new Line("3", "Line 3", "Maan to District Court",
+						"桃色線", "桃", "PINK", PINK, 21);
+			case "1":
+				return new Line("1", "Line 1", "Bhakti Shakti to Katraj",
+						"紫色線", "紫", "PURPLE", PURPLE, 14);
+			case "2":
+				return new Line("2", "Line 2", "Chandni Chowk to Vitthalwadi",
+						"水色線", "青", "AQUA", AQUA, 10);
+			case "4":
+				return new Line("4", "Line 4", "Khadakwasla to Kharadi",
+						"橙色線", "橙", "ORANGE", ORANGE, 9);
+			case "4a":
+				return new Line("4a", "Line 4A", "Nal Stop to Manik Baug",
+						"黄色線", "黄", "YELLOW", YELLOW, 4);
+			default:
+				return null;
+		}
+	}
+
+	private String readAsset(Context context, String asset) throws Exception {
 		try (InputStream input = context.getAssets().open(asset);
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
 			StringBuilder source = new StringBuilder();
 			String row;
 			while ((row = reader.readLine()) != null) source.append(row);
-			JSONObject root = new JSONObject(source.toString());
-			JSONObject metadata = root.getJSONObject("line");
-			String id = metadata.getString("id");
-			String name = metadata.getString("name");
-			String direction = metadata.optString("direction", "");
-			String hudKanji = metadata.optString("hud_kanji", "路線");
-			String mapKanji = metadata.optString("map_kanji", "");
-			String colorName = metadata.optString("color_name", "");
-			int color = Color.parseColor(metadata.getString("color"));
-			line = new Line(id, name, direction, hudKanji, mapKanji, colorName, color);
-			JSONArray array = root.getJSONArray("stations");
-			for (int i = 0; i < array.length(); i++) {
-				JSONObject station = array.optJSONObject(i);
-				if (station != null) line.stations.add(new Station(station));
-			}
-		} catch (Exception ignored) {
-			line = new Line(asset, "METRO DATA UNAVAILABLE", "", "路線", "", "", WHITE);
+			return source.toString();
 		}
-		line.selectedIndex = Math.min(initialIndex, Math.max(0, line.stations.size() - 1));
-		lines.add(line);
+	}
+
+	private void loadGraph(Context context) {
+		try {
+			for (String id : new String[]{"3", "1", "2", "4", "4a"}) {
+				Line line = createLine(id);
+				if (line != null) lines.add(line);
+			}
+
+			JSONArray graph = new JSONArray(readAsset(context, "graph.json"));
+			for (int i = 0; i < graph.length(); i++) {
+				String[] values = graph.optString(i).split("-", 4);
+				if (values.length != 4) continue;
+				Line line = null;
+				for (Line candidate : lines) {
+					if (candidate.id.equals(values[0])) {
+						line = candidate;
+						break;
+					}
+				}
+				if (line == null) continue;
+				int number = Integer.parseInt(values[1]);
+				double latitude = Double.parseDouble(values[2]);
+				double longitude = Double.parseDouble(values[3]);
+				line.stations.add(new Station(number, latitude, longitude));
+			}
+
+			for (Line line : lines) {
+				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
+			}
+			markGraphInterchanges();
+		} catch (Exception ignored) {
+			lines.clear();
+		}
+	}
+
+	private void markGraphInterchanges() {
+		for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
+			List<Station> stations = lines.get(lineIndex).stations;
+			for (Station station : stations) {
+				for (int otherLine = lineIndex; otherLine < lines.size(); otherLine++) {
+					List<Station> candidates = lines.get(otherLine).stations;
+					for (Station candidate : candidates) {
+						if (station == candidate) continue;
+						if (Math.abs(station.latitude - candidate.latitude) < 0.00001
+								&& Math.abs(station.longitude - candidate.longitude) < 0.00001) {
+							station.interchange = true;
+							candidate.interchange = true;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private void loadLineDetails(Context context, Line line) {
+		if (line == null || line.detailsLoaded) return;
+		try {
+			JSONObject root = new JSONObject(readAsset(context, "metro_line_" + line.id + ".json"));
+			JSONArray stations = root.getJSONArray("stations");
+			for (int i = 0; i < stations.length(); i++) {
+				JSONObject item = stations.optJSONObject(i);
+				if (item == null) continue;
+				int number = item.optInt("station_number");
+				if (number <= 0 || number > line.stations.size()) continue;
+				Station station = line.stations.get(number - 1);
+				if (station.number != number) continue;
+				station.name = item.optString("name", "");
+				station.type = item.optString("type", "");
+				station.interchangeId = item.optString("interchange_id", "");
+				if (!station.interchangeId.isEmpty()) station.interchange = true;
+			}
+			line.detailsLoaded = true;
+		} catch (Exception ignored) {
+			// Keep graph coordinates available even if station details cannot be read.
+		}
 	}
 
 	private void loadMapLabels(Context context) {
@@ -554,7 +632,7 @@ final class MetroView extends FrameLayout {
 						float y = cy - (float) (station.yKm - selected.yKm) * zoom;
 						if (x < plot.left - 20 || x > plot.right + 20 || y < plot.top - 20 || y > plot.bottom + 20) continue;
 						boolean active = activeLine && i == line.selectedIndex;
-						boolean interchange = !station.interchangeId.isEmpty();
+						boolean interchange = station.interchange;
 						paint.setStyle(Paint.Style.FILL);
 						paint.setColor(active ? WHITE : activeLine ? line.color
 								: routeFocusMode ? interchange ? 0x44D8C7E8 : 0x337D7480
