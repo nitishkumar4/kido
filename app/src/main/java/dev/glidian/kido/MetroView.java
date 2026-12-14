@@ -405,7 +405,7 @@ final class MetroView extends FrameLayout {
 				if (lineCode == '3') line = lineLookup[0];
 				else if (lineCode == '1') line = lineLookup[1];
 				else if (lineCode == '2') line = lineLookup[2];
-				else if (lineCode == '4') line = secondDash == 2 && value.charAt(1) == 'a'
+				else if (lineCode == '4') line = firstDash == 2 && value.charAt(1) == 'a'
 						? lineLookup[4] : lineLookup[3];
 				else continue;
 				if (line == null) continue;
