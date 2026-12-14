@@ -350,13 +350,19 @@ final class MetroView extends FrameLayout {
 
 	private void loadGraph(Context context) {
 		long start = SystemClock.elapsedRealtime();
+		long stage = SystemClock.elapsedRealtimeNanos();
 		try {
 			for (String id : new String[]{"3", "1", "2", "4", "4a"}) {
 				Line line = createLine(id);
 				if (line != null) lines.add(line);
 			}
+			long lineSetupEnd = SystemClock.elapsedRealtimeNanos();
 
-			JSONArray graph = new JSONArray(readAsset(context, "graph.json"));
+			String source = readAsset(context, "graph.json");
+			long assetReadEnd = SystemClock.elapsedRealtimeNanos();
+
+			JSONArray graph = new JSONArray(source);
+			long jsonParseEnd = SystemClock.elapsedRealtimeNanos();
 			for (int i = 0; i < graph.length(); i++) {
 				String[] values = graph.optString(i).split("-", 4);
 				if (values.length != 4) continue;
@@ -373,13 +379,24 @@ final class MetroView extends FrameLayout {
 				double longitude = Double.parseDouble(values[3]);
 				line.stations.add(new Station(number, latitude, longitude));
 			}
+			long stationsEnd = SystemClock.elapsedRealtimeNanos();
 
 			for (Line line : lines) {
 				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
 			}
+			long selectionEnd = SystemClock.elapsedRealtimeNanos();
+
 			markGraphInterchanges();
+			long interchangeEnd = SystemClock.elapsedRealtimeNanos();
+
 			int stationCount = 0;
 			for (Line line : lines) stationCount += line.stations.size();
+			Log.d(TAG, "graph line setup=" + ((lineSetupEnd - stage) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph asset read=" + ((assetReadEnd - lineSetupEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph JSON parse=" + ((jsonParseEnd - assetReadEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph station creation=" + ((stationsEnd - jsonParseEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph selection setup=" + ((selectionEnd - stationsEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph interchange scan=" + ((interchangeEnd - selectionEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "graph ready stations=" + stationCount + " duration="
 					+ (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
