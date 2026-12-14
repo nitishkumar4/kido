@@ -114,11 +114,7 @@ final class MetroView extends FrameLayout {
 		loadGraph(context);
 		if (!lines.isEmpty()) loadLineDetails(context, lines.get(0));
 		loadMapLabels(context);
-		long dataReady = SystemClock.elapsedRealtime();
-		int stationCount = 0;
-		for (Line line : lines) stationCount += line.stations.size();
-		Log.d(TAG, "data ready lines=" + lines.size() + " stations=" + stationCount
-				+ " duration=" + (dataReady - createStart) + "ms");
+		long uiStart = SystemClock.elapsedRealtime();
 
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
@@ -185,9 +181,9 @@ final class MetroView extends FrameLayout {
 		addView(detailsOverlay, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
 
 		updateReadout();
-		Log.d(TAG, "view ready duration=" + (SystemClock.elapsedRealtime() - createStart)
-				+ "ms (data=" + (dataReady - createStart) + "ms, ui="
-				+ (SystemClock.elapsedRealtime() - dataReady) + "ms)");
+		long creationEnd = SystemClock.elapsedRealtime();
+		Log.d(TAG, "UI creation=" + (creationEnd - uiStart) + "ms");
+		Log.d(TAG, "total creation=" + (creationEnd - createStart) + "ms");
 	}
 
 	boolean movePrevious() {
@@ -435,6 +431,7 @@ final class MetroView extends FrameLayout {
 	}
 
 	private void loadMapLabels(Context context) {
+		long start = SystemClock.elapsedRealtime();
 		try (InputStream input = context.getAssets().open("pune_map_labels.json");
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
 			StringBuilder source = new StringBuilder();
@@ -452,6 +449,7 @@ final class MetroView extends FrameLayout {
 		} catch (Exception ignored) {
 			mapLabels.clear();
 		}
+		Log.d(TAG, "map labels=" + (SystemClock.elapsedRealtime() - start) + "ms");
 	}
 
 	private String networkSummary() {
