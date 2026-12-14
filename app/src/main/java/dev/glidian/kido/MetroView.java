@@ -351,6 +351,7 @@ final class MetroView extends FrameLayout {
 	}
 
 	private void loadGraph(Context context) {
+		long start = SystemClock.elapsedRealtime();
 		try {
 			for (String id : new String[]{"3", "1", "2", "4", "4a"}) {
 				Line line = createLine(id);
@@ -379,6 +380,10 @@ final class MetroView extends FrameLayout {
 				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
 			}
 			markGraphInterchanges();
+			int stationCount = 0;
+			for (Line line : lines) stationCount += line.stations.size();
+			Log.d(TAG, "graph ready stations=" + stationCount + " duration="
+					+ (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
 			lines.clear();
 		}
@@ -405,6 +410,7 @@ final class MetroView extends FrameLayout {
 
 	private void loadLineDetails(Context context, Line line) {
 		if (line == null || line.detailsLoaded) return;
+		long start = SystemClock.elapsedRealtime();
 		try {
 			JSONObject root = new JSONObject(readAsset(context, "metro_line_" + line.id + ".json"));
 			JSONArray stations = root.getJSONArray("stations");
@@ -421,6 +427,8 @@ final class MetroView extends FrameLayout {
 				if (!station.interchangeId.isEmpty()) station.interchange = true;
 			}
 			line.detailsLoaded = true;
+			Log.d(TAG, "details ready line=" + line.id + " stations=" + stations.length()
+					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
 			// Keep graph coordinates available even if station details cannot be read.
 		}
