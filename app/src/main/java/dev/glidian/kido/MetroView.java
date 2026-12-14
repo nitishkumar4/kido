@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.util.Log;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -27,6 +29,7 @@ import java.util.Locale;
 
 /** Offline, geographically positioned Pune Metro network explorer. */
 final class MetroView extends FrameLayout {
+	private static final String TAG = "KidoMetro";
 	static final class Station {
 		final int number;
 		final String name, type, interchangeId;
@@ -101,6 +104,7 @@ final class MetroView extends FrameLayout {
 	private boolean routeFocusMode;
 
 	MetroView(Context context) {
+		long createStart = SystemClock.elapsedRealtime();
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
@@ -112,6 +116,11 @@ final class MetroView extends FrameLayout {
 		loadLine(context, "metro_line_4.json", 9);
 		loadLine(context, "metro_line_4a.json", 4);
 		loadMapLabels(context);
+		long dataReady = SystemClock.elapsedRealtime();
+		int stationCount = 0;
+		for (Line line : lines) stationCount += line.stations.size();
+		Log.d(TAG, "data ready lines=" + lines.size() + " stations=" + stationCount
+				+ " duration=" + (dataReady - createStart) + "ms");
 
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
@@ -178,6 +187,9 @@ final class MetroView extends FrameLayout {
 		addView(detailsOverlay, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
 
 		updateReadout();
+		Log.d(TAG, "view ready duration=" + (SystemClock.elapsedRealtime() - createStart)
+				+ "ms (data=" + (dataReady - createStart) + "ms, ui="
+				+ (SystemClock.elapsedRealtime() - dataReady) + "ms)");
 	}
 
 	boolean movePrevious() {
