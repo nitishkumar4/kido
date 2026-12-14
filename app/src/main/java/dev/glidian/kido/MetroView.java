@@ -386,9 +386,7 @@ final class MetroView extends FrameLayout {
 				int number = Integer.parseInt(values[1]);
 				double latitude = Double.parseDouble(values[2]);
 				double longitude = Double.parseDouble(values[3]);
-				Station station = new Station(number, latitude, longitude);
-				station.junction = junctions.contains(line.id + "-" + number);
-				line.stations.add(station);
+				line.stations.add(new Station(number, latitude, longitude));
 			}
 			long stationsEnd = SystemClock.elapsedRealtimeNanos();
 
@@ -396,6 +394,12 @@ final class MetroView extends FrameLayout {
 				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
 			}
 			long selectionEnd = SystemClock.elapsedRealtimeNanos();
+
+			for (Line line : lines) {
+				for (Station station : line.stations) {
+					station.junction = junctions.contains(line.id + "-" + station.number);
+				}
+			}
 			long junctionEnd = SystemClock.elapsedRealtimeNanos();
 
 			int stationCount = 0;
