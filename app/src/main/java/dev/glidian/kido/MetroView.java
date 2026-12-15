@@ -32,15 +32,12 @@ final class MetroView extends FrameLayout {
 	static final class Station {
 		final int number;
 		String name = "", type = "", interchangeId = "";
-		final double latitude, longitude, xKm, yKm;
+		final double xKm, yKm;
 
-		Station(int number, double latitude, double longitude) {
+		Station(int number, double xKm, double yKm) {
 			this.number = number;
-			this.latitude = latitude;
-			this.longitude = longitude;
-			double longitudeScale = 111.32 * Math.cos(Math.toRadians(18.52833));
-			xKm = (longitude - 73.85609) * longitudeScale;
-			yKm = (latitude - 18.52833) * 111.32;
+			this.xKm = xKm;
+			this.yKm = yKm;
 		}
 	}
 
@@ -73,21 +70,20 @@ final class MetroView extends FrameLayout {
 	private static final class Junction {
 		final double xKm, yKm;
 
-		Junction(double latitude, double longitude) {
-			double longitudeScale = 111.32 * Math.cos(Math.toRadians(18.52833));
-			xKm = (longitude - 73.85609) * longitudeScale;
-			yKm = (latitude - 18.52833) * 111.32;
+		Junction(double xKm, double yKm) {
+			this.xKm = xKm;
+			this.yKm = yKm;
 		}
 	}
 
 	private static final class MapLabel {
 		final String label;
-		final double latitude, longitude;
+		final double xKm, yKm;
 
-		MapLabel(String label, double latitude, double longitude) {
+		MapLabel(String label, double xKm, double yKm) {
 			this.label = label;
-			this.latitude = latitude;
-			this.longitude = longitude;
+			this.xKm = xKm;
+			this.yKm = yKm;
 		}
 	}
 
@@ -108,7 +104,7 @@ final class MetroView extends FrameLayout {
 	private final TraceView frame;
 	private final View accent;
 	private final LinearLayout stationFooter;
-	private final TextView latitudeTag, longitudeTag, routeEndpoints, controls, neighbor;
+	private final TextView xTag, yTag, routeEndpoints, controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -166,12 +162,12 @@ final class MetroView extends FrameLayout {
 		stationFooter = new LinearLayout(context);
 		stationFooter.setOrientation(LinearLayout.HORIZONTAL);
 		stationFooter.setGravity(Gravity.CENTER_VERTICAL);
-		latitudeTag = createCoordinateTag(context);
-		longitudeTag = createCoordinateTag(context);
-		stationFooter.addView(latitudeTag);
+		xTag = createCoordinateTag(context);
+		yTag = createCoordinateTag(context);
+		stationFooter.addView(xTag);
 		View coordinateGap = gap(8);
 		stationFooter.addView(coordinateGap);
-		stationFooter.addView(longitudeTag);
+		stationFooter.addView(yTag);
 		place(stationFooter, 122, 966, 350, 34);
 
 		controls = label("LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS",
@@ -411,10 +407,10 @@ final class MetroView extends FrameLayout {
 							reader.beginArray();
 							while (reader.hasNext()) {
 								reader.beginArray();
-								double latitude = reader.nextDouble();
-								double longitude = reader.nextDouble();
+								double xKm = reader.nextDouble();
+								double yKm = reader.nextDouble();
 								reader.endArray();
-								junctions.add(new Junction(latitude, longitude));
+								junctions.add(new Junction(xKm, yKm));
 							}
 							reader.endArray();
 							junctionParseNanos += SystemClock.elapsedRealtimeNanos() - junctionStart;
@@ -423,24 +419,24 @@ final class MetroView extends FrameLayout {
 							while (reader.hasNext()) {
 								String value = reader.nextString();
 								int firstDash = value.indexOf('-');
-								int secondDash = value.indexOf('-', firstDash + 1);
-								int thirdDash = value.indexOf('-', secondDash + 1);
-								if (firstDash <= 0 || secondDash <= firstDash || thirdDash <= secondDash) continue;
+								int firstPipe = value.indexOf('|', firstDash + 1);
+								int secondPipe = value.indexOf('|', firstPipe + 1);
+								if (firstDash <= 0 || firstPipe <= firstDash || secondPipe <= firstPipe) continue;
 
 								Line line;
-								char lineCode = value.charAt(0);
-								if (lineCode == '3') line = lineLookup[0];
-								else if (lineCode == '1') line = lineLookup[1];
-								else if (lineCode == '2') line = lineLookup[2];
-								else if (lineCode == '4') line = firstDash == 2 && value.charAt(1) == 'a'
-										? lineLookup[4] : lineLookup[3];
+								String lineId = value.substring(0, firstDash);
+								if ("3".equals(lineId)) line = lineLookup[0];
+								else if ("1".equals(lineId)) line = lineLookup[1];
+								else if ("2".equals(lineId)) line = lineLookup[2];
+								else if ("4".equals(lineId)) line = lineLookup[3];
+								else if ("4a".equals(lineId)) line = lineLookup[4];
 								else continue;
 								if (line == null) continue;
 
-								int number = parseInt(value, firstDash + 1, secondDash);
-								double latitude = parseDouble(value, secondDash + 1, thirdDash);
-								double longitude = parseDouble(value, thirdDash + 1, value.length());
-								line.stations.add(new Station(number, latitude, longitude));
+								int number = parseInt(value, firstDash + 1, firstPipe);
+								double xKm = parseDouble(value, firstPipe + 1, secondPipe);
+								double yKm = parseDouble(value, secondPipe + 1, value.length());
+								line.stations.add(new Station(number, xKm, yKm));
 								stationCount++;
 							}
 							reader.endArray();
@@ -571,20 +567,20 @@ final class MetroView extends FrameLayout {
 				reader.beginArray();
 				while (reader.hasNext()) {
 					String name = "";
-					double latitude = 0d;
-					double longitude = 0d;
+					double xKm = 0d;
+					double yKm = 0d;
 					reader.beginObject();
 					while (reader.hasNext()) {
 						String field = reader.nextName();
 						if ("label".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 							else name = reader.nextString();
-						} else if ("latitude".equals(field)) {
+						} else if ("x_km".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else latitude = reader.nextDouble();
-						} else if ("longitude".equals(field)) {
+							else xKm = reader.nextDouble();
+						} else if ("y_km".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else longitude = reader.nextDouble();
+							else yKm = reader.nextDouble();
 						} else {
 							reader.skipValue();
 						}
@@ -593,7 +589,7 @@ final class MetroView extends FrameLayout {
 					name = name.trim();
 					if (!name.isEmpty()) {
 						long objectStart = SystemClock.elapsedRealtimeNanos();
-						mapLabels.add(new MapLabel(name, latitude, longitude));
+						mapLabels.add(new MapLabel(name, xKm, yKm));
 						objectCreationNanos += SystemClock.elapsedRealtimeNanos() - objectStart;
 					}
 				}
@@ -653,10 +649,10 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
-		latitudeTag.setText(String.format(Locale.ROOT, "%.5f", station.latitude));
-		longitudeTag.setText(String.format(Locale.ROOT, "%.5f", station.longitude));
-		((GradientDrawable) latitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
-		((GradientDrawable) longitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
+		xTag.setText(String.format(Locale.ROOT, "X %.3f KM", station.xKm));
+		yTag.setText(String.format(Locale.ROOT, "Y %.3f KM", station.yKm));
+		((GradientDrawable) xTag.getBackground()).setStroke(Kido.px(1), line.color);
+		((GradientDrawable) yTag.getBackground()).setStroke(Kido.px(1), line.color);
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		String controlHint = detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
@@ -852,9 +848,6 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawMapLabels(Canvas canvas, Station selected, float cx, float cy) {
-			final double originLatitude = 18.52833;
-			final double originLongitude = 73.85609;
-			final double longitudeScale = 111.32 * Math.cos(Math.toRadians(originLatitude));
 			final ArrayList<RectF> occupied = new ArrayList<>();
 
 			paint.setStyle(Paint.Style.FILL);
@@ -865,10 +858,8 @@ final class MetroView extends FrameLayout {
 			paint.setShadowLayer(3, 0, 1, 0xDD000000);
 
 			for (MapLabel label : mapLabels) {
-				double xKm = (label.longitude - originLongitude) * longitudeScale;
-				double yKm = (label.latitude - originLatitude) * 111.32;
-				float x = cx + (float) (xKm - selected.xKm) * zoom;
-				float y = cy - (float) (yKm - selected.yKm) * zoom;
+				float x = cx + (float) (label.xKm - selected.xKm) * zoom;
+				float y = cy - (float) (label.yKm - selected.yKm) * zoom;
 
 				if (x < plot.left + 8 || x > plot.right - 8
 						|| y < plot.top + 18 || y > plot.bottom - 8) continue;
