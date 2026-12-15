@@ -20,7 +20,6 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -338,19 +337,12 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
-	private String readAsset(Context context, String asset) throws Exception {
-		try (InputStream input = context.getAssets().open(asset);
-				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			StringBuilder source = new StringBuilder();
-			String row;
-			while ((row = reader.readLine()) != null) source.append(row);
-			return source.toString();
-		}
-	}
-
 	private void loadGraph(Context context) {
 		long start = SystemClock.elapsedRealtime();
 		long stage = SystemClock.elapsedRealtimeNanos();
+		long readEnd = stage;
+		long parseEnd = stage;
+		long stationCreationNanos = 0;
 		try {
 			for (String id : new String[]{"3", "1", "2", "4", "4a"}) {
 				Line line = createLine(id);
@@ -358,20 +350,6 @@ final class MetroView extends FrameLayout {
 			}
 			long lineSetupEnd = SystemClock.elapsedRealtimeNanos();
 
-			String source = readAsset(context, "graph.json");
-			long assetReadEnd = SystemClock.elapsedRealtimeNanos();
-
-			JSONObject graph = new JSONObject(source);
-			JSONArray junctionArray = graph.optJSONArray("junctions");
-			JSONArray stations = graph.optJSONArray("stations");
-			ArrayList<String> junctions = new ArrayList<>();
-			if (junctionArray != null) {
-				for (int i = 0; i < junctionArray.length(); i++) {
-					junctions.add(junctionArray.optString(i));
-				}
-			}
-			long jsonParseEnd = SystemClock.elapsedRealtimeNanos();
-			if (stations == null) throw new IllegalStateException("Missing graph stations");
 			Line[] lineLookup = new Line[5];
 			for (Line line : lines) {
 				switch (line.id) {
@@ -382,29 +360,55 @@ final class MetroView extends FrameLayout {
 					case "4a": lineLookup[4] = line; break;
 				}
 			}
-			for (int i = 0; i < stations.length(); i++) {
-				String value = stations.optString(i);
-				int firstDash = value.indexOf('-');
-				int secondDash = value.indexOf('-', firstDash + 1);
-				int thirdDash = value.indexOf('-', secondDash + 1);
-				if (firstDash <= 0 || secondDash <= firstDash || thirdDash <= secondDash) continue;
 
-				Line line;
-				char lineCode = value.charAt(0);
-				if (lineCode == '3') line = lineLookup[0];
-				else if (lineCode == '1') line = lineLookup[1];
-				else if (lineCode == '2') line = lineLookup[2];
-				else if (lineCode == '4') line = firstDash == 2 && value.charAt(1) == 'a'
-						? lineLookup[4] : lineLookup[3];
-				else continue;
-				if (line == null) continue;
+			ArrayList<String> junctions = new ArrayList<>();
+			int stationCount = 0;
+			try (InputStream input = context.getAssets().open("graph.json")) {
+				readEnd = SystemClock.elapsedRealtimeNanos();
+				try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
+					reader.beginObject();
+					while (reader.hasNext()) {
+						String key = reader.nextName();
+						if ("junctions".equals(key)) {
+							reader.beginArray();
+							while (reader.hasNext()) junctions.add(reader.nextString());
+							reader.endArray();
+						} else if ("stations".equals(key)) {
+							reader.beginArray();
+							while (reader.hasNext()) {
+								String value = reader.nextString();
+								int firstDash = value.indexOf('-');
+								int secondDash = value.indexOf('-', firstDash + 1);
+								int thirdDash = value.indexOf('-', secondDash + 1);
+								if (firstDash <= 0 || secondDash <= firstDash || thirdDash <= secondDash) continue;
 
-				int number = Integer.parseInt(value.substring(firstDash + 1, secondDash));
-				double latitude = Double.parseDouble(value.substring(secondDash + 1, thirdDash));
-				double longitude = Double.parseDouble(value.substring(thirdDash + 1));
-				line.stations.add(new Station(number, latitude, longitude));
+								Line line;
+								char lineCode = value.charAt(0);
+								if (lineCode == '3') line = lineLookup[0];
+								else if (lineCode == '1') line = lineLookup[1];
+								else if (lineCode == '2') line = lineLookup[2];
+								else if (lineCode == '4') line = firstDash == 2 && value.charAt(1) == 'a'
+										? lineLookup[4] : lineLookup[3];
+								else continue;
+								if (line == null) continue;
+
+								long stationStart = SystemClock.elapsedRealtimeNanos();
+								int number = Integer.parseInt(value.substring(firstDash + 1, secondDash));
+								double latitude = Double.parseDouble(value.substring(secondDash + 1, thirdDash));
+								double longitude = Double.parseDouble(value.substring(thirdDash + 1));
+								line.stations.add(new Station(number, latitude, longitude));
+								stationCreationNanos += SystemClock.elapsedRealtimeNanos() - stationStart;
+								stationCount++;
+							}
+							reader.endArray();
+						} else {
+							reader.skipValue();
+						}
+					}
+					reader.endObject();
+				}
 			}
-			long stationsEnd = SystemClock.elapsedRealtimeNanos();
+			parseEnd = SystemClock.elapsedRealtimeNanos();
 
 			for (Line line : lines) {
 				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
@@ -418,13 +422,14 @@ final class MetroView extends FrameLayout {
 			}
 			long junctionEnd = SystemClock.elapsedRealtimeNanos();
 
-			int stationCount = 0;
-			for (Line line : lines) stationCount += line.stations.size();
+			long graphReadAndParseNanos = parseEnd - readEnd;
+			long graphParseNanos = graphReadAndParseNanos - stationCreationNanos;
 			Log.d(TAG, "graph line setup=" + ((lineSetupEnd - stage) / 1_000_000f) + "ms");
-			Log.d(TAG, "graph asset read=" + ((assetReadEnd - lineSetupEnd) / 1_000_000f) + "ms");
-			Log.d(TAG, "graph JSON parse=" + ((jsonParseEnd - assetReadEnd) / 1_000_000f) + "ms");
-			Log.d(TAG, "graph station creation=" + ((stationsEnd - jsonParseEnd) / 1_000_000f) + "ms");
-			Log.d(TAG, "graph selection setup=" + ((selectionEnd - stationsEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph asset read=" + ((readEnd - lineSetupEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph JSON parse=" + (graphParseNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph station creation=" + (stationCreationNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph stream read + JSON parse=" + (graphReadAndParseNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph selection setup=" + ((selectionEnd - parseEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "graph junction lookup=" + ((junctionEnd - selectionEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "graph ready stations=" + stationCount + " duration="
 					+ (SystemClock.elapsedRealtime() - start) + "ms");
