@@ -124,12 +124,17 @@ final class MetroView extends FrameLayout {
 		loadMapLabels(context);
 		long uiStart = SystemClock.elapsedRealtime();
 
+		long uiStage = SystemClock.elapsedRealtimeNanos();
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+		long mapCanvasNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		frame = new TraceView(context);
 		place(frame, 30, 432, 1840, 608);
+		long frameNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
 				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
@@ -137,7 +142,9 @@ final class MetroView extends FrameLayout {
 		accent.setPivotX(0);
 		accent.setScaleX(1f);
 		place(accent, 30, 344, 1500, 8);
+		long accentNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		LinearLayout title = new LinearLayout(context);
 		title.setOrientation(LinearLayout.HORIZONTAL);
 		title.setGravity(Gravity.BOTTOM);
@@ -157,9 +164,13 @@ final class MetroView extends FrameLayout {
 		TextView networkCount = label(networkSummary(), Kido.mono, 22, Kido.DIM, 0.08f);
 		networkCount.setGravity(Gravity.END);
 		place(networkCount, 1300, 382, 508, 28);
+		long headerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		place(new RulerView(context, 440), 36, 446, 64, 540);
+		long rulerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		stationFooter = new LinearLayout(context);
 		stationFooter.setOrientation(LinearLayout.HORIZONTAL);
 		stationFooter.setGravity(Gravity.CENTER_VERTICAL);
@@ -170,26 +181,45 @@ final class MetroView extends FrameLayout {
 		stationFooter.addView(coordinateGap);
 		stationFooter.addView(yTag);
 		place(stationFooter, 122, 966, 350, 34);
+		long footerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		controls = label("LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS",
 				Kido.mono, 18, Kido.DIM, 0.02f);
 		controls.setSingleLine(false);
 		controls.setGravity(Gravity.CENTER);
 		controls.setLineSpacing(Kido.px(3), 1f);
 		place(controls, 500, 974, 1000, 54);
+		long controlsNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		neighbor = label("系統  SYSTEM  ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
 		neighbor.setGravity(Gravity.END);
 		place(neighbor, 122, 966, 1676, 34);
+		long neighborNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		detailsOverlay = new FrameLayout(context);
 		detailsOverlay.setPivotX(Kido.px(960));
 		detailsOverlay.setPivotY(Kido.px(650));
 		detailsOverlay.setVisibility(View.GONE);
 		addView(detailsOverlay, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+		long detailsOverlayNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		updateReadout();
+		long readoutNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 		long creationEnd = SystemClock.elapsedRealtime();
+		Log.d(TAG, "UI components mapCanvas=" + (mapCanvasNanos / 1_000_000f)
+				+ "ms frame=" + (frameNanos / 1_000_000f)
+				+ "ms accent=" + (accentNanos / 1_000_000f)
+				+ "ms header=" + (headerNanos / 1_000_000f)
+				+ "ms ruler=" + (rulerNanos / 1_000_000f)
+				+ "ms footer=" + (footerNanos / 1_000_000f)
+				+ "ms controls=" + (controlsNanos / 1_000_000f)
+				+ "ms neighbor=" + (neighborNanos / 1_000_000f)
+				+ "ms detailsOverlay=" + (detailsOverlayNanos / 1_000_000f)
+				+ "ms readout=" + (readoutNanos / 1_000_000f) + "ms");
 		Log.d(TAG, "UI creation=" + (creationEnd - uiStart) + "ms");
 		Log.d(TAG, "total creation=" + (creationEnd - createStart) + "ms");
 	}
@@ -447,8 +477,7 @@ final class MetroView extends FrameLayout {
 					}
 					reader.endObject();
 				}
-			}
-			parseEnd = SystemClock.elapsedRealtimeNanos();
+			}			parseEnd = SystemClock.elapsedRealtimeNanos();
 
 			for (Line line : lines) {
 				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
@@ -898,7 +927,6 @@ final class MetroView extends FrameLayout {
 				occupied.add(bounds);
 				canvas.drawText(label.label, x, y, paint);
 			}
-
 			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
