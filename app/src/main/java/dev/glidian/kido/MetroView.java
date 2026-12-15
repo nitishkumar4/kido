@@ -1314,7 +1314,7 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawZoomIndicator(Canvas canvas, float x, float top) {
-			int level = 1 + Math.round((zoom - 48f) / (260f - 48f) * 9f);
+			int level = 1 + Math.round((float) (Math.log(zoom / 48f) / Math.log(1.22f)));
 			level = Math.max(1, Math.min(10, level));
 
 			float cx = x + 17f;
