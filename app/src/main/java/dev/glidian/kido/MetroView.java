@@ -32,7 +32,6 @@ final class MetroView extends FrameLayout {
 	static final class Station {
 		final int number;
 		String name = "", type = "", interchangeId = "";
-		boolean junction;
 		final double latitude, longitude, xKm, yKm;
 
 		Station(int number, double latitude, double longitude) {
@@ -71,6 +70,16 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
+	private static final class Junction {
+		final double xKm, yKm;
+
+		Junction(double latitude, double longitude) {
+			double longitudeScale = 111.32 * Math.cos(Math.toRadians(18.52833));
+			xKm = (longitude - 73.85609) * longitudeScale;
+			yKm = (latitude - 18.52833) * 111.32;
+		}
+	}
+
 	private static final class MapLabel {
 		final String label;
 		final double latitude, longitude;
@@ -93,6 +102,7 @@ final class MetroView extends FrameLayout {
 	private static final int PANEL = 0xE60A080D;
 
 	private final List<Line> lines = new ArrayList<>();
+	private final List<Junction> junctions = new ArrayList<>();
 	private final List<MapLabel> mapLabels = new ArrayList<>();
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
@@ -389,7 +399,6 @@ final class MetroView extends FrameLayout {
 				}
 			}
 
-			ArrayList<String> junctions = new ArrayList<>();
 			int stationCount = 0;
 			try (InputStream input = context.getAssets().open("graph.json")) {
 				readEnd = SystemClock.elapsedRealtimeNanos();
@@ -399,7 +408,13 @@ final class MetroView extends FrameLayout {
 						String key = reader.nextName();
 						if ("junctions".equals(key)) {
 							reader.beginArray();
-							while (reader.hasNext()) junctions.add(reader.nextString());
+							while (reader.hasNext()) {
+								reader.beginArray();
+								double latitude = reader.nextDouble();
+								double longitude = reader.nextDouble();
+								reader.endArray();
+								junctions.add(new Junction(latitude, longitude));
+							}
 							reader.endArray();
 						} else if ("stations".equals(key)) {
 							reader.beginArray();
@@ -441,12 +456,6 @@ final class MetroView extends FrameLayout {
 			}
 			long selectionEnd = SystemClock.elapsedRealtimeNanos();
 
-			for (Line line : lines) {
-				for (Station station : line.stations) {
-					station.junction = junctions.contains(line.id + "-" + station.number);
-				}
-			}
-			long junctionEnd = SystemClock.elapsedRealtimeNanos();
 
 			long graphReadAndParseNanos = parseEnd - readEnd;
 			long graphParseNanos = graphReadAndParseNanos - stationCreationNanos;
@@ -456,7 +465,6 @@ final class MetroView extends FrameLayout {
 			Log.d(TAG, "graph station creation=" + (stationCreationNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "graph stream read + JSON parse=" + (graphReadAndParseNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "graph selection setup=" + ((selectionEnd - parseEnd) / 1_000_000f) + "ms");
-			Log.d(TAG, "graph junction lookup=" + ((junctionEnd - selectionEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "graph ready stations=" + stationCount + " duration="
 					+ (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
@@ -776,27 +784,19 @@ final class MetroView extends FrameLayout {
 						float y = cy - (float) (station.yKm - selected.yKm) * zoom;
 						if (x < plot.left - 20 || x > plot.right + 20 || y < plot.top - 20 || y > plot.bottom + 20) continue;
 						boolean active = activeLine && i == line.selectedIndex;
-						boolean junction = station.junction;
 						paint.setStyle(Paint.Style.FILL);
 						paint.setColor(active ? WHITE : activeLine ? line.color
-								: routeFocusMode ? junction ? 0x44D8C7E8 : 0x337D7480
-								: junction ? 0xFFD8C7E8 : 0x887D7480);
-						canvas.drawCircle(x, y, active ? 11 : junction ? 7 : activeLine ? 6 : 4, paint);
+								: routeFocusMode ? 0x337D7480 : 0x887D7480);
+						canvas.drawCircle(x, y, active ? 11 : activeLine ? 6 : 4, paint);
 						if (active) {
 							paint.setStyle(Paint.Style.STROKE);
 							paint.setStrokeWidth(3);
 							paint.setColor(line.color);
 							canvas.drawCircle(x, y, 19, paint);
 						}
-						if (junction) {
-							paint.setStyle(Paint.Style.FILL);
-							paint.setColor(0xFF08070A);
-							canvas.drawCircle(x, y, 4.5f, paint);
-							paint.setColor(WHITE);
-							canvas.drawCircle(x, y, 2.6f, paint);
-						}
 					}
 				}
+				drawJunctions(canvas, selected, cx, cy);
 				if (routeFocusMode) drawRouteStationNames(canvas, focused(), cx, cy);
 				drawMapLabels(canvas, selected, cx, cy);
 
@@ -815,6 +815,20 @@ final class MetroView extends FrameLayout {
 			drawScale(canvas);
 			if (detailsExpanded) drawStationCallouts(canvas);
 			canvas.restore();
+		}
+
+		private void drawJunctions(Canvas canvas, Station selected, float cx, float cy) {
+			paint.setStyle(Paint.Style.FILL);
+			for (Junction junction : junctions) {
+				float x = cx + (float) (junction.xKm - selected.xKm) * zoom;
+				float y = cy - (float) (junction.yKm - selected.yKm) * zoom;
+				if (x < plot.left - 5 || x > plot.right + 5
+						|| y < plot.top - 5 || y > plot.bottom + 5) continue;
+				paint.setColor(0xFF08070A);
+				canvas.drawCircle(x, y, 4.5f, paint);
+				paint.setColor(WHITE);
+				canvas.drawCircle(x, y, 2.6f, paint);
+			}
 		}
 
 		private void drawMapLabels(Canvas canvas, Station selected, float cx, float cy) {
