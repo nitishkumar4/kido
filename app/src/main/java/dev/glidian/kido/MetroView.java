@@ -107,8 +107,8 @@ final class MetroView extends FrameLayout {
 	private final TextView controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
-	private int zoomLevel = 5;
-	private float zoom = 106.4f;
+	private int zoomLevel = 1;
+	private float zoom = 48f;
 	private boolean detailsExpanded;
 	private boolean routeFocusMode;
 
