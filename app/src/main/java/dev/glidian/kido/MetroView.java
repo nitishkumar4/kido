@@ -1226,42 +1226,20 @@ final class MetroView extends FrameLayout {
 			Line line = focused();
 			if (line == null) return;
 
-			String kanji = line.mapKanji;
-			String route = line.name.toUpperCase(Locale.ROOT);
-			String colorName = line.colorName;
-
 			float x = plot.left + 24;
 			float y = plot.top + 24;
+
 			paint.setStyle(Paint.Style.FILL);
-			paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+			paint.setTypeface(Typeface.DEFAULT);
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(104);
 			paint.setColor(line.color);
-			paint.setShadowLayer(24, 0, 0, (line.color & 0x00FFFFFF) | 0xCC000000);
-			canvas.drawText(kanji, x, y + 104, paint);
-			paint.clearShadowLayer();
-			paint.setColor(WHITE);
-			canvas.drawText(kanji, x, y + 104, paint);
+			canvas.drawText(line.mapKanji, x, y + 104, paint);
 
 			paint.setTypeface(mono);
-			paint.setTextSize(12);
-			paint.setColor(Kido.DIM);
-			canvas.drawText("LINE IDENTIFICATION", x + 112, y + 34, paint);
 			paint.setTextSize(27);
 			paint.setColor(WHITE);
-			canvas.drawText(route, x + 112, y + 70, paint);
-			paint.setTextSize(14);
-			paint.setColor(line.color);
-			canvas.drawText(colorName, x + 112, y + 94, paint);
-
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2);
-			paint.setColor(line.color);
-			canvas.drawLine(x + 112, y + 111, x + 232, y + 111, paint);
-			paint.setStrokeWidth(1);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(x + 112, y + 119, x + 196, y + 119, paint);
-
+			canvas.drawText(line.name.toUpperCase(Locale.ROOT), x + 112, y + 70, paint);
 		}
 
 		private void drawCompass(Canvas canvas) {
