@@ -1314,22 +1314,33 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawZoomIndicator(Canvas canvas, float x, float top) {
-			int level = 2 + Math.round((zoom - 48f) / (260f - 48f) * 8f);
-			level = Math.max(2, Math.min(10, level));
+			int level = 1 + Math.round((zoom - 48f) / (260f - 48f) * 9f);
+			level = Math.max(1, Math.min(10, level));
+
+			float cx = x + 17f;
+			float cy = top + 17f;
+			float radius = 15f;
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2.5f);
+			paint.setStrokeWidth(2f);
 			paint.setStrokeCap(Paint.Cap.ROUND);
+			paint.setColor(Kido.LINE);
+			canvas.drawCircle(cx, cy, radius, paint);
 			paint.setColor(Kido.AMBER);
-			canvas.drawCircle(x + 9f, top + 10f, 7f, paint);
-			canvas.drawLine(x + 14f, top + 15f, x + 20f, top + 21f, paint);
+			canvas.drawCircle(cx, cy, radius - 3f, paint);
+			canvas.drawLine(cx, cy - 10f, cx, cy + 10f, paint);
+			canvas.drawLine(cx - 10f, cy, cx + 10f, cy, paint);
+			canvas.drawLine(cx + 11f, cy + 11f, cx + 22f, cy + 22f, paint);
 
 			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(WHITE);
+			canvas.drawCircle(cx, cy, 3f, paint);
+
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(18);
+			paint.setTextSize(20);
 			paint.setColor(WHITE);
-			canvas.drawText("x" + level, x + 30f, top + 17f, paint);
+			canvas.drawText("x" + level, x + 48f, top + 24f, paint);
 		}
 
 	}
