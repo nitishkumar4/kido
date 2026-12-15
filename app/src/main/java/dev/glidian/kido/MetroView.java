@@ -556,6 +556,9 @@ final class MetroView extends FrameLayout {
 		long readEnd = readStart;
 		long parseEnd = readStart;
 		long objectCreationNanos = 0;
+		long labelReadNanos = 0;
+		long coordinateReadNanos = 0;
+		long traversalNanos = 0;
 		try (InputStream input = context.getAssets().open("pune_map_labels.json")) {
 			readEnd = SystemClock.elapsedRealtimeNanos();
 			try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
@@ -564,23 +567,27 @@ final class MetroView extends FrameLayout {
 					String name = "";
 					double xKm = 0d;
 					double yKm = 0d;
+					long traversalStart = SystemClock.elapsedRealtimeNanos();
 					reader.beginObject();
 					while (reader.hasNext()) {
 						String field = reader.nextName();
 						if ("label".equals(field)) {
+							long fieldStart = SystemClock.elapsedRealtimeNanos();
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 							else name = reader.nextString();
-						} else if ("x_km".equals(field)) {
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else xKm = reader.nextDouble();
-						} else if ("y_km".equals(field)) {
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else yKm = reader.nextDouble();
+							labelReadNanos += SystemClock.elapsedRealtimeNanos() - fieldStart;
+						} else if ("x_km".equals(field) || "y_km".equals(field)) {
+							long fieldStart = SystemClock.elapsedRealtimeNanos();
+							double value = reader.nextDouble();
+							if ("x_km".equals(field)) xKm = value;
+							else yKm = value;
+							coordinateReadNanos += SystemClock.elapsedRealtimeNanos() - fieldStart;
 						} else {
 							reader.skipValue();
 						}
 					}
 					reader.endObject();
+					traversalNanos += SystemClock.elapsedRealtimeNanos() - traversalStart;
 					name = name.trim();
 					if (!name.isEmpty()) {
 						long objectStart = SystemClock.elapsedRealtimeNanos();
@@ -597,6 +604,9 @@ final class MetroView extends FrameLayout {
 		}
 		Log.d(TAG, "map labels asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels label read=" + (labelReadNanos / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels coordinate read=" + (coordinateReadNanos / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels traversal=" + (traversalNanos / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels object creation=" + (objectCreationNanos / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels stream read + JSON parse="
 				+ ((parseEnd - readStart) / 1_000_000f) + "ms");
