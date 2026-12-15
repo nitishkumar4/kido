@@ -107,7 +107,8 @@ final class MetroView extends FrameLayout {
 	private final TextView routeEndpoints, controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
-	private float zoom = 112f;
+	private int zoomLevel = 5;
+	private float zoom = 106.4f;
 	private boolean detailsExpanded;
 	private boolean routeFocusMode;
 
@@ -315,12 +316,14 @@ final class MetroView extends FrameLayout {
 	}
 
 	void zoomIn() {
-		zoom = Math.min(260f, zoom * 1.22f);
+		zoomLevel = Math.min(10, zoomLevel + 1);
+		zoom = Math.min(260f, (float) (48f * Math.pow(1.22f, zoomLevel - 1)));
 		mapCanvas.invalidate();
 	}
 
 	void zoomOut() {
-		zoom = Math.max(48f, zoom / 1.22f);
+		zoomLevel = Math.max(1, zoomLevel - 1);
+		zoom = Math.min(260f, (float) (48f * Math.pow(1.22f, zoomLevel - 1)));
 		mapCanvas.invalidate();
 	}
 
@@ -1314,50 +1317,22 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawZoomIndicator(Canvas canvas, float x, float top) {
-			int level = 1 + Math.round((float) (Math.log(zoom / 48f) / Math.log(1.22f)));
-			level = Math.max(1, Math.min(10, level));
-
-			float cx = x + 20f;
-			float cy = top + 20f;
-			float radius = 17f;
+			float cx = x + 15f;
+			float cy = top + 15f;
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeCap(Paint.Cap.SQUARE);
-			paint.setStrokeWidth(1.5f);
-			paint.setColor(Kido.LINE);
-			canvas.drawCircle(cx, cy, radius + 4f, paint);
+			paint.setStrokeWidth(3f);
+			paint.setStrokeCap(Paint.Cap.ROUND);
 			paint.setColor(Kido.AMBER);
-			paint.setStrokeWidth(2f);
-			canvas.drawCircle(cx, cy, radius, paint);
-
-			// MAGI-style targeting reticle.
-			paint.setColor(Kido.LINE);
-			paint.setStrokeWidth(1.5f);
-			canvas.drawLine(cx - 25f, cy, cx - 12f, cy, paint);
-			canvas.drawLine(cx + 12f, cy, cx + 25f, cy, paint);
-			canvas.drawLine(cx, cy - 25f, cx, cy - 12f, paint);
-			canvas.drawLine(cx, cy + 12f, cx, cy + 25f, paint);
-
-			paint.setColor(Kido.AMBER);
-			canvas.drawLine(cx - 8f, cy, cx - 3f, cy, paint);
-			canvas.drawLine(cx + 3f, cy, cx + 8f, cy, paint);
-			canvas.drawLine(cx, cy - 8f, cx, cy - 3f, paint);
-			canvas.drawLine(cx, cy + 3f, cx, cy + 8f, paint);
-			canvas.drawLine(cx + 13f, cy + 13f, cx + 28f, cy + 28f, paint);
-			canvas.drawLine(cx + 17f, cy + 13f, cx + 28f, cy + 24f, paint);
+			canvas.drawCircle(cx, cy, 12f, paint);
+			canvas.drawLine(cx + 9f, cy + 9f, cx + 21f, cy + 21f, paint);
 
 			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(WHITE);
-			canvas.drawCircle(cx, cy, 2.5f, paint);
-			paint.setColor(Kido.AMBER);
-			canvas.drawCircle(cx, cy - radius - 4f, 2f, paint);
-
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(20);
 			paint.setColor(WHITE);
-			canvas.drawText("x" + level, x + 62f, top + 27f, paint);
+			canvas.drawText("x" + zoomLevel, x + 46f, top + 22f, paint);
 		}
-
 	}
 }
