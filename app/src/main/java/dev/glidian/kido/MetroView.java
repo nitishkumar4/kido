@@ -1236,10 +1236,16 @@ final class MetroView extends FrameLayout {
 			paint.setColor(WHITE);
 			canvas.drawText(line.mapKanji, x, y + 104, paint);
 
-			paint.setTypeface(mono);
-			paint.setTextSize(18);
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(3f);
+			paint.setColor(line.color);
+			canvas.drawLine(x + 112, y + 38, x + 112, y + 90, paint);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTypeface(Typeface.create(mono, Typeface.BOLD));
+			paint.setTextSize(27);
 			paint.setColor(Kido.AMBER);
-			canvas.drawText(line.name.toUpperCase(Locale.ROOT), x, y + 132, paint);
+			canvas.drawText(line.name.toUpperCase(Locale.ROOT), x + 128, y + 72, paint);
 		}
 
 		private void drawCompass(Canvas canvas) {
