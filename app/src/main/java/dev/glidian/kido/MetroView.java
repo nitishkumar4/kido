@@ -498,6 +498,7 @@ final class MetroView extends FrameLayout {
 						reader.beginObject();
 						int number = 0;
 						String name = "";
+						String interchangeId = "";
 						while (reader.hasNext()) {
 							String field = reader.nextName();
 							if ("station_number".equals(field)) {
@@ -506,6 +507,9 @@ final class MetroView extends FrameLayout {
 							} else if ("name".equals(field)) {
 								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 								else name = reader.nextString();
+							} else if ("interchange_id".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else interchangeId = reader.nextString();
 							} else {
 								reader.skipValue();
 							}
@@ -520,14 +524,15 @@ final class MetroView extends FrameLayout {
 							if (station.number == number) {
 								long fieldsStart = SystemClock.elapsedRealtimeNanos();
 								station.name = name;
+								station.interchangeId = interchangeId;
 								stationFieldsNanos += SystemClock.elapsedRealtimeNanos() - fieldsStart;
 							}
 						}
 						stationLookupNanos += SystemClock.elapsedRealtimeNanos() - lookupStart;
 					}
 					reader.endArray();
+					break;
 				}
-				reader.endObject();
 			}
 			parseEnd = SystemClock.elapsedRealtimeNanos();
 
@@ -541,7 +546,7 @@ final class MetroView extends FrameLayout {
 			Log.d(TAG, "details ready line=" + line.id + " stations=" + stationCount
 					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
-			// Keep graph coordinates available even if station details cannot be read.
+			// Keep graph coordinates available even if station names cannot be read.
 		}
 	}
 
@@ -625,7 +630,8 @@ final class MetroView extends FrameLayout {
 				JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
 			reader.beginObject();
 			while (reader.hasNext()) {
-				if (!"stations".equals(reader.nextName())) {
+				String key = reader.nextName();
+				if (!"station_details".equals(key)) {
 					reader.skipValue();
 					continue;
 				}
@@ -639,7 +645,7 @@ final class MetroView extends FrameLayout {
 						if ("station_number".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 							else number = reader.nextInt();
-						} else if ("type".equals(field) && number == selected.number) {
+						} else if ("type".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 							else type = reader.nextString();
 						} else {
@@ -653,10 +659,10 @@ final class MetroView extends FrameLayout {
 					}
 				}
 				reader.endArray();
+				return;
 			}
-			reader.endObject();
 		} catch (Exception ignored) {
-			// Station name and map coordinates remain available if details cannot be read.
+			// Station names and graph coordinates remain available if details cannot be read.
 		}
 	}
 
