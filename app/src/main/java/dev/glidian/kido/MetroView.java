@@ -337,6 +337,34 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
+	private static int parseInt(String value, int start, int end) {
+		int result = 0;
+		for (int i = start; i < end; i++) {
+			result = result * 10 + value.charAt(i) - '0';
+		}
+		return result;
+	}
+
+	private static double parseDouble(String value, int start, int end) {
+		boolean negative = value.charAt(start) == '-';
+		if (negative) start++;
+
+		double result = 0;
+		while (start < end && value.charAt(start) != '.') {
+			result = result * 10 + value.charAt(start++) - '0';
+		}
+
+		if (start < end) {
+			double fraction = 0.1;
+			for (start++; start < end; start++) {
+				result += (value.charAt(start) - '0') * fraction;
+				fraction *= 0.1;
+			}
+		}
+
+		return negative ? -result : result;
+	}
+
 	private void loadGraph(Context context) {
 		long start = SystemClock.elapsedRealtime();
 		long stage = SystemClock.elapsedRealtimeNanos();
@@ -392,12 +420,10 @@ final class MetroView extends FrameLayout {
 								else continue;
 								if (line == null) continue;
 
-								long stationStart = SystemClock.elapsedRealtimeNanos();
-								int number = Integer.parseInt(value.substring(firstDash + 1, secondDash));
-								double latitude = Double.parseDouble(value.substring(secondDash + 1, thirdDash));
-								double longitude = Double.parseDouble(value.substring(thirdDash + 1));
+								int number = parseInt(value, firstDash + 1, secondDash);
+								double latitude = parseDouble(value, secondDash + 1, thirdDash);
+								double longitude = parseDouble(value, thirdDash + 1, value.length());
 								line.stations.add(new Station(number, latitude, longitude));
-								stationCreationNanos += SystemClock.elapsedRealtimeNanos() - stationStart;
 								stationCount++;
 							}
 							reader.endArray();
