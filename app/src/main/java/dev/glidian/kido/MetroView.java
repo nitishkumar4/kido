@@ -743,12 +743,15 @@ final class MetroView extends FrameLayout {
 				Paint textPaint, float letterSpacing) {
 			float spacing = textPaint.getTextSize() * letterSpacing;
 			float width = textPaint.measureText(value) + Math.max(0, value.length() - 1) * spacing;
-			float cursor = textPaint.getTextAlign() == Paint.Align.RIGHT ? x - width : x;
+			Paint.Align alignment = textPaint.getTextAlign();
+			float cursor = alignment == Paint.Align.RIGHT ? x - width : x;
+			textPaint.setTextAlign(Paint.Align.LEFT);
 			for (int i = 0; i < value.length(); i++) {
 				canvas.drawText(value, i, i + 1, cursor, baseline, textPaint);
 				cursor += textPaint.measureText(value, i, i + 1);
 				if (i + 1 < value.length()) cursor += spacing;
 			}
+			textPaint.setTextAlign(alignment);
 			return width;
 		}
 	}
