@@ -1,260 +1,186 @@
 [
   {
     "label": "PUNE AIRPORT",
-    "latitude": 18.5822,
-    "longitude": 73.9197,
     "x_km": 6.714,
     "y_km": 5.997
   },
   {
     "label": "PUNE JUNCTION",
-    "latitude": 18.5289,
-    "longitude": 73.8744,
     "x_km": 1.933,
     "y_km": 0.063
   },
   {
     "label": "SWARGATE",
-    "latitude": 18.5018,
-    "longitude": 73.8636,
     "x_km": 0.793,
     "y_km": -2.953
   },
   {
     "label": "HINJEWADI IT PARK",
-    "latitude": 18.5913,
-    "longitude": 73.7389,
     "x_km": -12.369,
     "y_km": 7.01
   },
   {
     "label": "KHARADI IT PARK",
-    "latitude": 18.5515,
-    "longitude": 73.9348,
     "x_km": 8.308,
     "y_km": 2.579
   },
   {
     "label": "MAGARPATTA CITY",
-    "latitude": 18.5158,
-    "longitude": 73.9272,
     "x_km": 7.506,
     "y_km": -1.395
   },
   {
     "label": "VIMAN NAGAR",
-    "latitude": 18.5679,
-    "longitude": 73.9143,
     "x_km": 6.144,
     "y_km": 4.405
   },
   {
     "label": "PHOENIX MARKETCITY",
-    "latitude": 18.5623,
-    "longitude": 73.9167,
     "x_km": 6.397,
     "y_km": 3.782
   },
   {
     "label": "AMANORA MALL",
-    "latitude": 18.5188,
-    "longitude": 73.9361,
     "x_km": 8.445,
     "y_km": -1.061
   },
   {
     "label": "THE PAVILLION MALL",
-    "latitude": 18.5328,
-    "longitude": 73.8297,
     "x_km": -2.785,
     "y_km": 0.498
   },
   {
     "label": "RUBY HALL CLINIC",
-    "latitude": 18.5336,
-    "longitude": 73.8772,
     "x_km": 2.228,
     "y_km": 0.587
   },
   {
     "label": "DEENANATH HOSPITAL",
-    "latitude": 18.5024,
-    "longitude": 73.8321,
     "x_km": -2.532,
     "y_km": -2.887
   },
   {
     "label": "SHANIWAR WADA",
-    "latitude": 18.5195,
-    "longitude": 73.8553,
     "x_km": -0.083,
     "y_km": -0.983
   },
   {
     "label": "AGA KHAN PALACE",
-    "latitude": 18.5525,
-    "longitude": 73.9015,
     "x_km": 4.793,
     "y_km": 2.691
   },
   {
     "label": "PASHAN LAKE",
-    "latitude": 18.5362,
-    "longitude": 73.7885,
     "x_km": -7.134,
     "y_km": 0.876
   },
   {
     "label": "KHADAKWASLA DAM",
-    "latitude": 18.4422,
-    "longitude": 73.7676,
     "x_km": -9.34,
     "y_km": -9.588
   },
   {
     "label": "PARVATI HILL",
-    "latitude": 18.4969,
-    "longitude": 73.8465,
     "x_km": -1.012,
     "y_km": -3.499
   },
   {
     "label": "KOREGAON PARK",
-    "latitude": 18.5362,
-    "longitude": 73.894,
     "x_km": 4.001,
     "y_km": 0.876
   },
   {
     "label": "FC ROAD",
-    "latitude": 18.5226,
-    "longitude": 73.8415,
     "x_km": -1.54,
     "y_km": -0.638
   },
   {
     "label": "BALEWADI HIGH STREET",
-    "latitude": 18.5764,
-    "longitude": 73.7764,
     "x_km": -8.411,
     "y_km": 5.351
   },
   {
     "label": "PUNE UNIVERSITY",
-    "latitude": 18.5529,
-    "longitude": 73.8246,
     "x_km": -3.324,
     "y_km": 2.735
   },
   {
     "label": "PHOENIX MILLENNIUM MALL",
-    "latitude": 18.6003,
-    "longitude": 73.7564,
     "x_km": -10.522,
     "y_km": 8.012
   },
   {
     "label": "SEASONS MALL",
-    "latitude": 18.5199,
-    "longitude": 73.9313,
     "x_km": 7.938,
     "y_km": -0.938
   },
   {
     "label": "NEXUS WESTEND MALL",
-    "latitude": 18.5617,
-    "longitude": 73.8072,
     "x_km": -5.16,
     "y_km": 3.715
   },
   {
     "label": "ELPRO CITY SQUARE",
-    "latitude": 18.6285,
-    "longitude": 73.7844,
     "x_km": -7.567,
     "y_km": 11.151
   },
   {
     "label": "KUMAR PACIFIC MALL",
-    "latitude": 18.5014,
-    "longitude": 73.8722,
     "x_km": 1.7,
     "y_km": -2.998
   },
   {
     "label": "JEHANGIR HOSPITAL",
-    "latitude": 18.5303,
-    "longitude": 73.8767,
     "x_km": 2.175,
     "y_km": 0.219
   },
   {
     "label": "SAHYADRI HOSPITAL",
-    "latitude": 18.5116,
-    "longitude": 73.8336,
     "x_km": -2.374,
     "y_km": -1.862
   },
   {
     "label": "ADITYA BIRLA HOSPITAL",
-    "latitude": 18.6259,
-    "longitude": 73.775,
     "x_km": -8.559,
     "y_km": 10.861
   },
   {
     "label": "MANIPAL HOSPITAL",
-    "latitude": 18.5535,
-    "longitude": 73.9438,
     "x_km": 9.258,
     "y_km": 2.802
   },
   {
     "label": "SANCHETI HOSPITAL",
-    "latitude": 18.5306,
-    "longitude": 73.8521,
     "x_km": -0.421,
     "y_km": 0.253
   },
   {
     "label": "NOBLE HOSPITAL",
-    "latitude": 18.505,
-    "longitude": 73.9272,
     "x_km": 7.506,
     "y_km": -2.597
   },
   {
     "label": "BHARATI HOSPITAL",
-    "latitude": 18.4573,
-    "longitude": 73.8576,
     "x_km": 0.159,
     "y_km": -7.907
   },
   {
     "label": "DAGDUSHETH HALWAI",
-    "latitude": 18.5164,
-    "longitude": 73.8561,
     "x_km": 0.001,
     "y_km": -1.328
   },
   {
     "label": "SINHAGAD FORT",
-    "latitude": 18.3663,
-    "longitude": 73.7559,
     "x_km": -10.575,
     "y_km": -18.037
   },
   {
     "label": "KATRAJ ZOO",
-    "latitude": 18.4575,
-    "longitude": 73.8588,
     "x_km": 0.286,
     "y_km": -7.885
   },
   {
     "label": "CAMP / MG ROAD",
-    "latitude": 18.5137,
-    "longitude": 73.879,
     "x_km": 2.418,
     "y_km": -1.629
   }
