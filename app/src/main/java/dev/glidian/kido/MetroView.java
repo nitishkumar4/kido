@@ -460,22 +460,22 @@ final class MetroView extends FrameLayout {
 						String interchangeId = "";
 						while (reader.hasNext()) {
 							String field = reader.nextName();
-						if ("station_number".equals(field)) {
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else number = reader.nextInt();
-						} else if ("name".equals(field)) {
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else name = reader.nextString();
-						} else if ("type".equals(field)) {
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else type = reader.nextString();
-						} else if ("interchange_id".equals(field)) {
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else interchangeId = reader.nextString();
-						} else {
-							reader.skipValue();
-						}
-						}
+							if ("station_number".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else number = reader.nextInt();
+							} else if ("name".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else name = reader.nextString();
+							} else if ("type".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else type = reader.nextString();
+							} else if ("interchange_id".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else interchangeId = reader.nextString();
+							} else {
+								reader.skipValue();
+							}
+							}
 						reader.endObject();
 						stationCount++;
 
