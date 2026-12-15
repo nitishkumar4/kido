@@ -10,11 +10,9 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.util.JsonReader;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -145,53 +143,10 @@ final class MetroView extends FrameLayout {
 		long accentNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
-		LinearLayout title = new LinearLayout(context);
-		title.setOrientation(LinearLayout.HORIZONTAL);
-		title.setGravity(Gravity.BOTTOM);
-		long titleContainerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		title.addView(label("路線", Kido.mincho, 46, Kido.AMBER, 0));
-		long titleKanjiNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		title.addView(gap(18));
-		long titleGapOneNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		title.addView(label("METRO NAVIGATOR", Kido.condBold, 30, Kido.INK, 0.14f));
-		long titleTextNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		title.addView(gap(14));
-		long titleGapTwoNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		title.addView(label("SEC-03", Kido.mono, 22, Kido.DIM, 0));
-		long titleCodeNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		place(title, 120, 360, -1, 58);
-		long titlePlaceNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		uiStage = SystemClock.elapsedRealtimeNanos();
 		String networkSummary = networkSummary();
-		long networkSummaryNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		TextView networkCount = label(networkSummary, Kido.mono, 22, Kido.DIM, 0.08f);
-		networkCount.setGravity(Gravity.END);
-		long networkLabelNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		place(networkCount, 1300, 382, 508, 28);
-		long networkPlaceNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		long headerNanos = titleContainerNanos + titleKanjiNanos + titleGapOneNanos
-				+ titleTextNanos + titleGapTwoNanos + titleCodeNanos + titlePlaceNanos
-				+ networkSummaryNanos
-				+ networkLabelNanos + networkPlaceNanos;
+		HeaderView header = new HeaderView(context, networkSummary);
+		place(header, 120, 360, 1688, 58);
+		long headerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
 		place(new RulerView(context, 440), 36, 446, 64, 540);
@@ -227,18 +182,8 @@ final class MetroView extends FrameLayout {
 		Log.d(TAG, "UI components mapCanvas=" + (mapCanvasNanos / 1_000_000f)
 				+ "ms frame=" + (frameNanos / 1_000_000f)
 				+ "ms accent=" + (accentNanos / 1_000_000f)
-				+ "ms header=" + (headerNanos / 1_000_000f)
-				+ "ms headerParts titleContainer=" + (titleContainerNanos / 1_000_000f)
-				+ "ms kanji=" + (titleKanjiNanos / 1_000_000f)
-				+ "ms gap1=" + (titleGapOneNanos / 1_000_000f)
-				+ "ms titleText=" + (titleTextNanos / 1_000_000f)
-				+ "ms gap2=" + (titleGapTwoNanos / 1_000_000f)
-				+ "ms titleCode=" + (titleCodeNanos / 1_000_000f)
-				+ "ms titlePlace=" + (titlePlaceNanos / 1_000_000f)
-				+ "ms networkSummary=" + (networkSummaryNanos / 1_000_000f)
-				+ "ms networkLabel=" + (networkLabelNanos / 1_000_000f)
-				+ "ms networkPlace=" + (networkPlaceNanos / 1_000_000f)
-				+ "ms ruler=" + (rulerNanos / 1_000_000f)
+				+ "ms headerView=" + (headerNanos / 1_000_000f) + "ms"
+				+ " ruler=" + (rulerNanos / 1_000_000f)
 				+ "ms controls=" + (controlsNanos / 1_000_000f)
 				+ "ms neighbor=" + (neighborNanos / 1_000_000f)
 				+ "ms detailsOverlay=" + (detailsOverlayNanos / 1_000_000f)
@@ -754,6 +699,65 @@ final class MetroView extends FrameLayout {
 		params.leftMargin = Kido.px(x);
 		params.topMargin = Kido.px(y);
 		addView(view, params);
+	}
+
+	private final class HeaderView extends View {
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final String networkSummary;
+
+		HeaderView(Context context, String networkSummary) {
+			super(context);
+			this.networkSummary = networkSummary;
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			canvas.save();
+			canvas.scale(getWidth() / 1688f, getHeight() / 58f);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTextAlign(Paint.Align.LEFT);
+
+			paint.setTypeface(Kido.mincho);
+			paint.setTextSize(46);
+			paint.setColor(Kido.AMBER);
+			Paint.FontMetrics kanjiMetrics = paint.getFontMetrics();
+			float baseline = 58f - kanjiMetrics.descent;
+			canvas.drawText("路線", 0, baseline, paint);
+			float x = paint.measureText("路線") + 18f;
+
+			paint.setTypeface(Kido.condBold);
+			paint.setTextSize(30);
+			paint.setColor(Kido.INK);
+			x += drawSpacedText(canvas, "METRO NAVIGATOR", x, baseline, paint, 0.14f);
+			x += 14f;
+
+			paint.setTypeface(Kido.mono);
+			paint.setTextSize(22);
+			paint.setColor(Kido.DIM);
+			drawSpacedText(canvas, "SEC-03", x, baseline, paint, 0f);
+
+			paint.setTextAlign(Paint.Align.RIGHT);
+			float networkBaseline = 22f - paint.getFontMetrics().ascent;
+			drawSpacedText(canvas, networkSummary, 1688f, networkBaseline, paint, 0.08f);
+
+			canvas.restore();
+		}
+
+		private float drawSpacedText(Canvas canvas, String value, float x, float baseline,
+				Paint textPaint, float letterSpacing) {
+			float spacing = textPaint.getTextSize() * letterSpacing;
+			float width = textPaint.measureText(value) + Math.max(0, value.length() - 1) * spacing;
+			float cursor = textPaint.getTextAlign() == Paint.Align.RIGHT ? x - width : x;
+			for (int i = 0; i < value.length(); i++) {
+				String character = value.substring(i, i + 1);
+				canvas.drawText(character, cursor, baseline, textPaint);
+				cursor += textPaint.measureText(character);
+				if (i + 1 < value.length()) cursor += spacing;
+			}
+			return width;
+		}
 	}
 
 	private final class MapCanvas extends View {
