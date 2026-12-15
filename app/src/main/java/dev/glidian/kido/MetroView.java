@@ -771,6 +771,7 @@ final class MetroView extends FrameLayout {
 		private final RectF plot = new RectF();
 		private final Typeface mono = Typeface.create("monospace", Typeface.NORMAL);
 		private boolean junctionDrawLogged;
+		private boolean cornerOverlayDrawLogged;
 
 		MapCanvas(Context context) {
 			super(context);
@@ -886,9 +887,28 @@ final class MetroView extends FrameLayout {
 				}
 			}
 
+			long overlayStart = cornerOverlayDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			drawLineIdentity(canvas);
+			long lineIdentityNanos = cornerOverlayDrawLogged ? 0
+					: SystemClock.elapsedRealtimeNanos() - overlayStart;
+
+			overlayStart = cornerOverlayDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			drawCompass(canvas);
+			long compassNanos = cornerOverlayDrawLogged ? 0
+					: SystemClock.elapsedRealtimeNanos() - overlayStart;
+
+			overlayStart = cornerOverlayDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			drawScale(canvas);
+			long scaleNanos = cornerOverlayDrawLogged ? 0
+					: SystemClock.elapsedRealtimeNanos() - overlayStart;
+
+			if (!cornerOverlayDrawLogged) {
+				cornerOverlayDrawLogged = true;
+				Log.d(TAG, "corner overlays first frame lineIdentity="
+						+ (lineIdentityNanos / 1_000_000f)
+						+ "ms compass=" + (compassNanos / 1_000_000f)
+						+ "ms scale+zoom=" + (scaleNanos / 1_000_000f) + "ms");
+			}
 			if (detailsExpanded) drawStationCallouts(canvas);
 			canvas.restore();
 		}
