@@ -1314,24 +1314,22 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawZoomIndicator(Canvas canvas, float x, float top) {
-			float width = 180f;
-			float barY = top + 18f;
-			float normalized = (zoom - 48f) / (260f - 48f);
-			float fill = width * Math.max(0f, Math.min(1f, normalized));
+			int level = 2 + Math.round((zoom - 48f) / (260f - 48f) * 8f);
+			level = Math.max(2, Math.min(10, level));
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(3f);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(x, barY, x + width, barY, paint);
+			paint.setStrokeWidth(2.5f);
+			paint.setStrokeCap(Paint.Cap.ROUND);
 			paint.setColor(Kido.AMBER);
-			canvas.drawLine(x, barY, x + fill, barY, paint);
+			canvas.drawCircle(x + 9f, top + 10f, 7f, paint);
+			canvas.drawLine(x + 14f, top + 15f, x + 20f, top + 21f, paint);
 
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(14);
-			paint.setColor(Kido.AMBER);
-			canvas.drawText("ZOOM " + (int) zoom, x, top + 10f, paint);
+			paint.setTextSize(18);
+			paint.setColor(WHITE);
+			canvas.drawText("x" + level, x + 30f, top + 17f, paint);
 		}
 
 	}
