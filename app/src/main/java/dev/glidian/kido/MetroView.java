@@ -498,8 +498,6 @@ final class MetroView extends FrameLayout {
 						reader.beginObject();
 						int number = 0;
 						String name = "";
-						String type = "";
-						String interchangeId = "";
 						while (reader.hasNext()) {
 							String field = reader.nextName();
 							if ("station_number".equals(field)) {
@@ -508,12 +506,6 @@ final class MetroView extends FrameLayout {
 							} else if ("name".equals(field)) {
 								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 								else name = reader.nextString();
-							} else if ("type".equals(field)) {
-								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-								else type = reader.nextString();
-							} else if ("interchange_id".equals(field)) {
-								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-								else interchangeId = reader.nextString();
 							} else {
 								reader.skipValue();
 							}
@@ -528,8 +520,6 @@ final class MetroView extends FrameLayout {
 							if (station.number == number) {
 								long fieldsStart = SystemClock.elapsedRealtimeNanos();
 								station.name = name;
-								station.type = type;
-								station.interchangeId = interchangeId;
 								stationFieldsNanos += SystemClock.elapsedRealtimeNanos() - fieldsStart;
 							}
 						}
@@ -625,7 +615,49 @@ final class MetroView extends FrameLayout {
 
 	private void showDetails() {
 		detailsOverlay.setVisibility(View.GONE);
+		loadSelectedStationType(getContext(), focused(), getSelectedStation());
 		mapCanvas.revealStationType();
+	}
+
+	private void loadSelectedStationType(Context context, Line line, Station selected) {
+		if (line == null || selected == null) return;
+		try (InputStream input = context.getAssets().open("metro_line_" + line.id + ".json");
+				JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
+			reader.beginObject();
+			while (reader.hasNext()) {
+				if (!"stations".equals(reader.nextName())) {
+					reader.skipValue();
+					continue;
+				}
+				reader.beginArray();
+				while (reader.hasNext()) {
+					reader.beginObject();
+					int number = 0;
+					String type = "";
+					while (reader.hasNext()) {
+						String field = reader.nextName();
+						if ("station_number".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else number = reader.nextInt();
+						} else if ("type".equals(field) && number == selected.number) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else type = reader.nextString();
+						} else {
+							reader.skipValue();
+						}
+					}
+					reader.endObject();
+					if (number == selected.number) {
+						selected.type = type;
+						return;
+					}
+				}
+				reader.endArray();
+			}
+			reader.endObject();
+		} catch (Exception ignored) {
+			// Station name and map coordinates remain available if details cannot be read.
+		}
 	}
 
 	private void hideDetails() {
