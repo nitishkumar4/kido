@@ -687,12 +687,6 @@ final class MetroView extends FrameLayout {
 		return view;
 	}
 
-	private View gap(int width) {
-		View view = new View(getContext());
-		view.setLayoutParams(new LinearLayout.LayoutParams(Kido.px(width), 1));
-		return view;
-	}
-
 	private void place(View view, int x, int y, int width, int height) {
 		FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
 				width < 0 ? width : Kido.px(width), height < 0 ? height : Kido.px(height));
@@ -751,9 +745,8 @@ final class MetroView extends FrameLayout {
 			float width = textPaint.measureText(value) + Math.max(0, value.length() - 1) * spacing;
 			float cursor = textPaint.getTextAlign() == Paint.Align.RIGHT ? x - width : x;
 			for (int i = 0; i < value.length(); i++) {
-				String character = value.substring(i, i + 1);
-				canvas.drawText(character, cursor, baseline, textPaint);
-				cursor += textPaint.measureText(character);
+				canvas.drawText(value, i, i + 1, cursor, baseline, textPaint);
+				cursor += textPaint.measureText(value, i, i + 1);
 				if (i + 1 < value.length()) cursor += spacing;
 			}
 			return width;
