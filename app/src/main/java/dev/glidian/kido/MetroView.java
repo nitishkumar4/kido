@@ -96,7 +96,7 @@ final class MetroView extends FrameLayout {
 	private static final int YELLOW = 0xFFFFD400;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
-	private static final int PANEL = 0xE60A080D;
+	private static final int PANEL = Kido.PANEL;
 
 	private final List<Line> lines = new ArrayList<>();
 	private final List<Junction> junctions = new ArrayList<>();
