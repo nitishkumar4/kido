@@ -1332,7 +1332,8 @@ final class MetroView extends FrameLayout {
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(20);
 			paint.setColor(Kido.AMBER);
-			canvas.drawText("x" + zoomLevel, x + 46f, top + 22f, paint);
+			float textY = cy - (paint.ascent() + paint.descent()) / 2f;
+			canvas.drawText("x" + zoomLevel, x + 50f, textY, paint);
 		}
 	}
 }
