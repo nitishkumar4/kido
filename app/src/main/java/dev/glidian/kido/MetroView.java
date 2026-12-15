@@ -104,8 +104,7 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final LinearLayout stationFooter;
-	private final TextView xTag, yTag, routeEndpoints, controls, neighbor;
+	private final TextView routeEndpoints, controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private float zoom = 112f;
@@ -208,19 +207,6 @@ final class MetroView extends FrameLayout {
 		long rulerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
-		stationFooter = new LinearLayout(context);
-		stationFooter.setOrientation(LinearLayout.HORIZONTAL);
-		stationFooter.setGravity(Gravity.CENTER_VERTICAL);
-		xTag = createCoordinateTag(context);
-		yTag = createCoordinateTag(context);
-		stationFooter.addView(xTag);
-		View coordinateGap = gap(8);
-		stationFooter.addView(coordinateGap);
-		stationFooter.addView(yTag);
-		place(stationFooter, 122, 966, 350, 34);
-		long footerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
 		controls = label("LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS",
 				Kido.mono, 18, Kido.DIM, 0.02f);
 		controls.setSingleLine(false);
@@ -264,7 +250,6 @@ final class MetroView extends FrameLayout {
 				+ "ms networkLabel=" + (networkLabelNanos / 1_000_000f)
 				+ "ms networkPlace=" + (networkPlaceNanos / 1_000_000f)
 				+ "ms ruler=" + (rulerNanos / 1_000_000f)
-				+ "ms footer=" + (footerNanos / 1_000_000f)
 				+ "ms controls=" + (controlsNanos / 1_000_000f)
 				+ "ms neighbor=" + (neighborNanos / 1_000_000f)
 				+ "ms detailsOverlay=" + (detailsOverlayNanos / 1_000_000f)
@@ -747,10 +732,6 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
-		xTag.setText(String.format(Locale.ROOT, "X %.3f KM", station.xKm));
-		yTag.setText(String.format(Locale.ROOT, "Y %.3f KM", station.yKm));
-		((GradientDrawable) xTag.getBackground()).setStroke(Kido.px(1), line.color);
-		((GradientDrawable) yTag.getBackground()).setStroke(Kido.px(1), line.color);
 		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		String controlHint = detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
@@ -758,19 +739,6 @@ final class MetroView extends FrameLayout {
 						? "ROUTE FOCUS // LONG OK TO EXIT   LEFT/RIGHT // STATION"
 						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // INFO";
 		controls.setText(routeFocusMode ? controlHint : controlHint + "\nLONG OK // ROUTE FOCUS");
-	}
-
-	private TextView createCoordinateTag(Context context) {
-		TextView tag = label("", Kido.mono, 18, Kido.CREAM, 0.04f);
-		tag.setSingleLine(true);
-		tag.setGravity(Gravity.CENTER);
-		tag.setPadding(Kido.px(9), Kido.px(4), Kido.px(9), Kido.px(4));
-		GradientDrawable background = new GradientDrawable();
-		background.setColor(0xCC0A080D);
-		background.setCornerRadius(Kido.px(2));
-		background.setStroke(Kido.px(1), Kido.LINE);
-		tag.setBackground(background);
-		return tag;
 	}
 
 	private TextView label(String value, Typeface face, int size, int color, float spacing) {
