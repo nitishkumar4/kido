@@ -400,6 +400,7 @@ final class MetroView extends FrameLayout {
 			}
 
 			int stationCount = 0;
+		long junctionParseNanos = 0;
 			try (InputStream input = context.getAssets().open("graph.json")) {
 				readEnd = SystemClock.elapsedRealtimeNanos();
 				try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
@@ -407,6 +408,7 @@ final class MetroView extends FrameLayout {
 					while (reader.hasNext()) {
 						String key = reader.nextName();
 						if ("junctions".equals(key)) {
+							long junctionStart = SystemClock.elapsedRealtimeNanos();
 							reader.beginArray();
 							while (reader.hasNext()) {
 								reader.beginArray();
@@ -416,6 +418,7 @@ final class MetroView extends FrameLayout {
 								junctions.add(new Junction(latitude, longitude));
 							}
 							reader.endArray();
+							junctionParseNanos += SystemClock.elapsedRealtimeNanos() - junctionStart;
 						} else if ("stations".equals(key)) {
 							reader.beginArray();
 							while (reader.hasNext()) {
@@ -464,6 +467,8 @@ final class MetroView extends FrameLayout {
 			Log.d(TAG, "graph JSON parse=" + (graphParseNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "graph station creation=" + (stationCreationNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "graph stream read + JSON parse=" + (graphReadAndParseNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph junction coordinates count=" + junctions.size() + " parse="
+					+ (junctionParseNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "graph selection setup=" + ((selectionEnd - parseEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "graph ready stations=" + stationCount + " duration="
 					+ (SystemClock.elapsedRealtime() - start) + "ms");
@@ -694,6 +699,7 @@ final class MetroView extends FrameLayout {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final RectF plot = new RectF();
 		private final Typeface mono = Typeface.create("monospace", Typeface.NORMAL);
+		private boolean junctionDrawLogged;
 
 		MapCanvas(Context context) {
 			super(context);
@@ -818,6 +824,7 @@ final class MetroView extends FrameLayout {
 		}
 
 		private void drawJunctions(Canvas canvas, Station selected, float cx, float cy) {
+			long drawStart = junctionDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			paint.setStyle(Paint.Style.FILL);
 			for (Junction junction : junctions) {
 				float x = cx + (float) (junction.xKm - selected.xKm) * zoom;
@@ -825,9 +832,14 @@ final class MetroView extends FrameLayout {
 				if (x < plot.left - 5 || x > plot.right + 5
 						|| y < plot.top - 5 || y > plot.bottom + 5) continue;
 				paint.setColor(0xFF08070A);
-				canvas.drawCircle(x, y, 4.5f, paint);
+				canvas.drawCircle(x, y, 7f, paint);
 				paint.setColor(WHITE);
-				canvas.drawCircle(x, y, 2.6f, paint);
+				canvas.drawCircle(x, y, 4.2f, paint);
+			}
+			if (!junctionDrawLogged) {
+				junctionDrawLogged = true;
+				Log.d(TAG, "junction overlay draw (first frame)="
+						+ ((SystemClock.elapsedRealtimeNanos() - drawStart) / 1_000_000f) + "ms");
 			}
 		}
 
