@@ -384,8 +384,15 @@ public class KidoActivity extends Activity {
 
         board = new FrameLayout(this);
         board.setClipChildren(false);
-        board.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
         root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3340)));
+
+        // The Metro room sits one screen left of the board origin, so extend the tiled backdrop
+        // across that negative-X area as one continuous layer.
+        View boardBackdrop = new View(this);
+        boardBackdrop.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
+        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(10380), Kido.px(3340));
+        backdropRoom.leftMargin = Kido.px(-1920);
+        board.addView(boardBackdrop, 0, backdropRoom);
         List<App> apps = loadApps();
         channelCount = apps.size();
         traceStartup("apps discovered: " + channelCount);

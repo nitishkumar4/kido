@@ -3,16 +3,17 @@ package dev.glidian.kido;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.SystemClock;
+import android.util.Log;
+import android.util.JsonReader;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -27,20 +28,16 @@ import java.util.Locale;
 
 /** Offline, geographically positioned Pune Metro network explorer. */
 final class MetroView extends FrameLayout {
+	private static final String TAG = "KidoMetro";
 	static final class Station {
 		final int number;
-		final String name, type, interchangeId;
-		final double latitude, longitude, xKm, yKm;
+		String name = "", type = "", interchangeId = "";
+		final double xKm, yKm;
 
-		Station(JSONObject json) {
-			number = json.optInt("station_number");
-			name = json.optString("name");
-			type = json.optString("type");
-			interchangeId = json.optString("interchange_id", "");
-			latitude = json.optDouble("latitude");
-			longitude = json.optDouble("longitude");
-			xKm = json.optDouble("x_km");
-			yKm = json.optDouble("y_km");
+		Station(int number, double xKm, double yKm) {
+			this.number = number;
+			this.xKm = xKm;
+			this.yKm = yKm;
 		}
 	}
 
@@ -48,10 +45,12 @@ final class MetroView extends FrameLayout {
 		final String id, name, direction, hudKanji, mapKanji, colorName;
 		final int color;
 		final List<Station> stations = new ArrayList<>();
+		final int initialIndex;
 		int selectedIndex;
+		boolean detailsLoaded;
 
 		Line(String id, String name, String direction, String hudKanji,
-				String mapKanji, String colorName, int color) {
+				String mapKanji, String colorName, int color, int initialIndex) {
 			this.id = id;
 			this.name = name;
 			this.direction = direction;
@@ -59,6 +58,7 @@ final class MetroView extends FrameLayout {
 			this.mapKanji = mapKanji;
 			this.colorName = colorName;
 			this.color = color;
+			this.initialIndex = initialIndex;
 		}
 
 		Station selected() {
@@ -67,16 +67,26 @@ final class MetroView extends FrameLayout {
 		}
 	}
 
-	private static final class MapLabel {
-		final String label;
-		final double latitude, longitude;
+	private static final class Junction {
+		final double xKm, yKm;
 
-		MapLabel(String label, double latitude, double longitude) {
-			this.label = label;
-			this.latitude = latitude;
-			this.longitude = longitude;
+		Junction(double xKm, double yKm) {
+			this.xKm = xKm;
+			this.yKm = yKm;
 		}
 	}
+
+	private static final class MapLabel {
+		final String label;
+		final double xKm, yKm;
+
+		MapLabel(String label, double xKm, double yKm) {
+			this.label = label;
+			this.xKm = xKm;
+			this.yKm = yKm;
+		}
+	}
+
 
 	private static final int PINK = 0xFFE91E8F;
 	private static final int PURPLE = 0xFF9B5DE5;
@@ -85,40 +95,45 @@ final class MetroView extends FrameLayout {
 	private static final int YELLOW = 0xFFFFD400;
 	private static final int WHITE = 0xFFF4F0F4;
 	private static final int MUTED = 0xFF827783;
-	private static final int PANEL = 0xE60A080D;
+	private static final int PANEL = Kido.PANEL;
 
 	private final List<Line> lines = new ArrayList<>();
+	private final List<Junction> junctions = new ArrayList<>();
 	private final List<MapLabel> mapLabels = new ArrayList<>();
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final LinearLayout stationFooter;
-	private final TextView latitudeTag, longitudeTag, routeEndpoints, controls, neighbor;
+	private final TextView controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
-	private float zoom = 112f;
+	private int zoomLevel = 1;
+	private float zoom = 48f;
 	private boolean detailsExpanded;
 	private boolean routeFocusMode;
 
 	MetroView(Context context) {
 		super(context);
+		long createStart = SystemClock.elapsedRealtime();
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setDescendantFocusability(FOCUS_BLOCK_DESCENDANTS);
 
-		loadLine(context, "metro_line_3.json", 21);
-		loadLine(context, "metro_line_1.json", 14);
-		loadLine(context, "metro_line_2.json", 10);
-		loadLine(context, "metro_line_4.json", 9);
-		loadLine(context, "metro_line_4a.json", 4);
+		loadGraph(context);
+		if (!lines.isEmpty()) loadLineDetails(context, lines.get(0));
 		loadMapLabels(context);
+		long uiStart = SystemClock.elapsedRealtime();
 
+		long uiStage = SystemClock.elapsedRealtimeNanos();
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+		long mapCanvasNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		frame = new TraceView(context);
 		place(frame, 30, 432, 1840, 608);
+		long frameNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		accent = new View(context);
 		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
 				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
@@ -126,58 +141,56 @@ final class MetroView extends FrameLayout {
 		accent.setPivotX(0);
 		accent.setScaleX(1f);
 		place(accent, 30, 344, 1500, 8);
+		long accentNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
-		LinearLayout title = new LinearLayout(context);
-		title.setOrientation(LinearLayout.HORIZONTAL);
-		title.setGravity(Gravity.BOTTOM);
-		title.addView(label("路線", Kido.mincho, 46, Kido.AMBER, 0));
-		title.addView(gap(18));
-		title.addView(label("METRO NAVIGATOR", Kido.condBold, 30, Kido.INK, 0.14f));
-		title.addView(gap(14));
-		title.addView(label("SEC-03", Kido.mono, 22, Kido.DIM, 0));
-		place(title, 120, 360, -1, 58);
+		uiStage = SystemClock.elapsedRealtimeNanos();
+		String networkSummary = networkSummary();
+		HeaderView header = new HeaderView(context, networkSummary);
+		place(header, 120, 360, 1688, 58);
+		long headerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
-		routeEndpoints = label("", Kido.mono, 22, Kido.DIM, 0.08f);
-		routeEndpoints.setGravity(Gravity.CENTER);
-		routeEndpoints.setSingleLine(true);
-		routeEndpoints.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(routeEndpoints, 620, 382, 660, 28);
-
-		TextView networkCount = label(networkSummary(), Kido.mono, 22, Kido.DIM, 0.08f);
-		networkCount.setGravity(Gravity.END);
-		place(networkCount, 1300, 382, 508, 28);
-
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		place(new RulerView(context, 440), 36, 446, 64, 540);
+		long rulerNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
-		stationFooter = new LinearLayout(context);
-		stationFooter.setOrientation(LinearLayout.HORIZONTAL);
-		stationFooter.setGravity(Gravity.CENTER_VERTICAL);
-		latitudeTag = createCoordinateTag(context);
-		longitudeTag = createCoordinateTag(context);
-		stationFooter.addView(latitudeTag);
-		View coordinateGap = gap(8);
-		stationFooter.addView(coordinateGap);
-		stationFooter.addView(longitudeTag);
-		place(stationFooter, 122, 966, 350, 34);
-
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		controls = label("LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // DETAILS",
 				Kido.mono, 18, Kido.DIM, 0.02f);
 		controls.setSingleLine(false);
 		controls.setGravity(Gravity.CENTER);
 		controls.setLineSpacing(Kido.px(3), 1f);
 		place(controls, 500, 974, 1000, 54);
+		long controlsNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		neighbor = label("系統  SYSTEM  ▶", Kido.condBold, 26, Kido.DIM, 0.14f);
 		neighbor.setGravity(Gravity.END);
 		place(neighbor, 122, 966, 1676, 34);
+		long neighborNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		detailsOverlay = new FrameLayout(context);
 		detailsOverlay.setPivotX(Kido.px(960));
 		detailsOverlay.setPivotY(Kido.px(650));
 		detailsOverlay.setVisibility(View.GONE);
 		addView(detailsOverlay, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+		long detailsOverlayNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
+		uiStage = SystemClock.elapsedRealtimeNanos();
 		updateReadout();
+		long readoutNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
+		long creationEnd = SystemClock.elapsedRealtime();
+		Log.d(TAG, "UI components mapCanvas=" + (mapCanvasNanos / 1_000_000f)
+				+ "ms frame=" + (frameNanos / 1_000_000f)
+				+ "ms accent=" + (accentNanos / 1_000_000f)
+				+ "ms headerView=" + (headerNanos / 1_000_000f) + "ms"
+				+ " ruler=" + (rulerNanos / 1_000_000f)
+				+ "ms controls=" + (controlsNanos / 1_000_000f)
+				+ "ms neighbor=" + (neighborNanos / 1_000_000f)
+				+ "ms detailsOverlay=" + (detailsOverlayNanos / 1_000_000f)
+				+ "ms readout=" + (readoutNanos / 1_000_000f) + "ms");
+		Log.d(TAG, "UI creation=" + (creationEnd - uiStart) + "ms");
+		Log.d(TAG, "total creation=" + (creationEnd - createStart) + "ms");
 	}
 
 	boolean movePrevious() {
@@ -208,6 +221,7 @@ final class MetroView extends FrameLayout {
 		Station station = current != null ? current.selected() : null;
 		int targetIndex = (focusedLine + (next ? 1 : lines.size() - 1)) % lines.size();
 		Line target = lines.get(targetIndex);
+		loadLineDetails(getContext(), target);
 		if (station != null) {
 			int nearest = 0;
 			double nearestDistance = Double.MAX_VALUE;
@@ -236,12 +250,14 @@ final class MetroView extends FrameLayout {
 	}
 
 	void zoomIn() {
-		zoom = Math.min(260f, zoom * 1.22f);
+		zoomLevel = Math.min(10, zoomLevel + 1);
+		zoom = Math.min(260f, (float) (48f * Math.pow(1.22f, zoomLevel - 1)));
 		mapCanvas.invalidate();
 	}
 
 	void zoomOut() {
-		zoom = Math.max(48f, zoom / 1.22f);
+		zoomLevel = Math.max(1, zoomLevel - 1);
+		zoom = Math.min(260f, (float) (48f * Math.pow(1.22f, zoomLevel - 1)));
 		mapCanvas.invalidate();
 	}
 
@@ -307,53 +323,266 @@ final class MetroView extends FrameLayout {
 		frame.trace(620);
 	}
 
-	private void loadLine(Context context, String asset, int initialIndex) {
-		Line line;
-		try (InputStream input = context.getAssets().open(asset);
-				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			StringBuilder source = new StringBuilder();
-			String row;
-			while ((row = reader.readLine()) != null) source.append(row);
-			JSONObject root = new JSONObject(source.toString());
-			JSONObject metadata = root.getJSONObject("line");
-			String id = metadata.getString("id");
-			String name = metadata.getString("name");
-			String direction = metadata.optString("direction", "");
-			String hudKanji = metadata.optString("hud_kanji", "路線");
-			String mapKanji = metadata.optString("map_kanji", "");
-			String colorName = metadata.optString("color_name", "");
-			int color = Color.parseColor(metadata.getString("color"));
-			line = new Line(id, name, direction, hudKanji, mapKanji, colorName, color);
-			JSONArray array = root.getJSONArray("stations");
-			for (int i = 0; i < array.length(); i++) {
-				JSONObject station = array.optJSONObject(i);
-				if (station != null) line.stations.add(new Station(station));
-			}
-		} catch (Exception ignored) {
-			line = new Line(asset, "METRO DATA UNAVAILABLE", "", "路線", "", "", WHITE);
+	private Line createLine(String id) {
+		switch (id) {
+			case "3":
+				return new Line("3", "Line 3", "Maan to District Court",
+						"桃色線", "桃", "PINK", PINK, 21);
+			case "1":
+				return new Line("1", "Line 1", "Bhakti Shakti to Katraj",
+						"紫色線", "紫", "PURPLE", PURPLE, 14);
+			case "2":
+				return new Line("2", "Line 2", "Chandni Chowk to Vitthalwadi",
+						"水色線", "青", "AQUA", AQUA, 10);
+			case "4":
+				return new Line("4", "Line 4", "Khadakwasla to Kharadi",
+						"橙色線", "橙", "ORANGE", ORANGE, 9);
+			case "4a":
+				return new Line("4a", "Line 4A", "Nal Stop to Manik Baug",
+						"黄色線", "黄", "YELLOW", YELLOW, 4);
+			default:
+				return null;
 		}
-		line.selectedIndex = Math.min(initialIndex, Math.max(0, line.stations.size() - 1));
-		lines.add(line);
+	}
+
+	private static int parseInt(String value, int start, int end) {
+		int result = 0;
+		for (int i = start; i < end; i++) {
+			result = result * 10 + value.charAt(i) - '0';
+		}
+		return result;
+	}
+
+	private static double parseDouble(String value, int start, int end) {
+		boolean negative = value.charAt(start) == '-';
+		if (negative) start++;
+
+		double result = 0;
+		while (start < end && value.charAt(start) != '.') {
+			result = result * 10 + value.charAt(start++) - '0';
+		}
+
+		if (start < end) {
+			double fraction = 0.1;
+			for (start++; start < end; start++) {
+				result += (value.charAt(start) - '0') * fraction;
+				fraction *= 0.1;
+			}
+		}
+
+		return negative ? -result : result;
+	}
+
+	private void loadGraph(Context context) {
+		long start = SystemClock.elapsedRealtime();
+		long stage = SystemClock.elapsedRealtimeNanos();
+		long readEnd = stage;
+		long parseEnd = stage;
+		long stationCreationNanos = 0;
+		try {
+			for (String id : new String[]{"3", "1", "2", "4", "4a"}) {
+				Line line = createLine(id);
+				if (line != null) lines.add(line);
+			}
+			long lineSetupEnd = SystemClock.elapsedRealtimeNanos();
+
+			Line[] lineLookup = new Line[5];
+			for (Line line : lines) {
+				switch (line.id) {
+					case "3": lineLookup[0] = line; break;
+					case "1": lineLookup[1] = line; break;
+					case "2": lineLookup[2] = line; break;
+					case "4": lineLookup[3] = line; break;
+					case "4a": lineLookup[4] = line; break;
+				}
+			}
+			int stationCount = 0;
+		long junctionParseNanos = 0;
+			try (InputStream input = context.getAssets().open("graph.json")) {
+				readEnd = SystemClock.elapsedRealtimeNanos();
+				try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
+					reader.beginObject();
+					while (reader.hasNext()) {
+						String key = reader.nextName();
+						if ("junctions".equals(key)) {
+							long junctionStart = SystemClock.elapsedRealtimeNanos();
+							reader.beginArray();
+							while (reader.hasNext()) {
+								reader.beginArray();
+								double xKm = reader.nextDouble();
+								double yKm = reader.nextDouble();
+								reader.endArray();
+								junctions.add(new Junction(xKm, yKm));
+							}
+							reader.endArray();
+							junctionParseNanos += SystemClock.elapsedRealtimeNanos() - junctionStart;
+						} else if ("stations".equals(key)) {
+							reader.beginArray();
+							while (reader.hasNext()) {
+								String value = reader.nextString();
+								int firstDash = value.indexOf('-');
+								int firstPipe = value.indexOf('|', firstDash + 1);
+								int secondPipe = value.indexOf('|', firstPipe + 1);
+								if (firstDash <= 0 || firstPipe <= firstDash || secondPipe <= firstPipe) continue;
+
+								Line line;
+								String lineId = value.substring(0, firstDash);
+								if ("3".equals(lineId)) line = lineLookup[0];
+								else if ("1".equals(lineId)) line = lineLookup[1];
+								else if ("2".equals(lineId)) line = lineLookup[2];
+								else if ("4".equals(lineId)) line = lineLookup[3];
+								else if ("4a".equals(lineId)) line = lineLookup[4];
+								else continue;
+								if (line == null) continue;
+
+								int number = parseInt(value, firstDash + 1, firstPipe);
+								double xKm = parseDouble(value, firstPipe + 1, secondPipe);
+								double yKm = parseDouble(value, secondPipe + 1, value.length());
+								line.stations.add(new Station(number, xKm, yKm));
+								stationCount++;
+							}
+							reader.endArray();
+						} else {
+							reader.skipValue();
+						}
+					}
+					reader.endObject();
+				}
+			}			parseEnd = SystemClock.elapsedRealtimeNanos();
+
+			for (Line line : lines) {
+				line.selectedIndex = Math.min(line.initialIndex, Math.max(0, line.stations.size() - 1));
+			}
+			long selectionEnd = SystemClock.elapsedRealtimeNanos();
+
+
+			long graphReadAndParseNanos = parseEnd - readEnd;
+			long graphParseNanos = graphReadAndParseNanos - stationCreationNanos;
+			Log.d(TAG, "graph line setup=" + ((lineSetupEnd - stage) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph asset read=" + ((readEnd - lineSetupEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph JSON parse=" + (graphParseNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph station creation=" + (stationCreationNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph stream read + JSON parse=" + (graphReadAndParseNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph junction coordinates count=" + junctions.size() + " parse="
+					+ (junctionParseNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "graph selection setup=" + ((selectionEnd - parseEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "graph ready stations=" + stationCount + " duration="
+					+ (SystemClock.elapsedRealtime() - start) + "ms");
+		} catch (Exception ignored) {
+			lines.clear();
+		}
+	}
+
+	private void loadLineDetails(Context context, Line line) {
+		if (line == null || line.detailsLoaded) return;
+		long start = SystemClock.elapsedRealtime();
+		long readStart = SystemClock.elapsedRealtimeNanos();
+		long readEnd = readStart;
+		long parseEnd = readStart;
+		long stationJsonReadNanos = 0;
+		long stationLookupNanos = 0;
+		long stationFieldsNanos = 0;
+		int stationCount = 0;
+		try (InputStream input = context.getAssets().open("metro_line_" + line.id + ".json")) {
+			readEnd = SystemClock.elapsedRealtimeNanos();
+			try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
+				reader.beginObject();
+				while (reader.hasNext()) {
+					String key = reader.nextName();
+					if (!"stations".equals(key)) {
+						reader.skipValue();
+						continue;
+					}
+					reader.beginArray();
+					while (reader.hasNext()) {
+						long jsonReadStart = SystemClock.elapsedRealtimeNanos();
+						reader.beginObject();
+						int number = 0;
+						String name = "";
+						String interchangeId = "";
+						while (reader.hasNext()) {
+							String field = reader.nextName();
+							if ("station_number".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else number = reader.nextInt();
+							} else if ("name".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else name = reader.nextString();
+							} else if ("interchange_id".equals(field)) {
+								if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+								else interchangeId = reader.nextString();
+							} else {
+								reader.skipValue();
+							}
+						}
+						reader.endObject();
+						stationJsonReadNanos += SystemClock.elapsedRealtimeNanos() - jsonReadStart;
+						stationCount++;
+
+						long lookupStart = SystemClock.elapsedRealtimeNanos();
+						if (number > 0 && number <= line.stations.size()) {
+							Station station = line.stations.get(number - 1);
+							if (station.number == number) {
+								long fieldsStart = SystemClock.elapsedRealtimeNanos();
+								station.name = name;
+								station.interchangeId = interchangeId;
+								stationFieldsNanos += SystemClock.elapsedRealtimeNanos() - fieldsStart;
+							}
+						}
+						stationLookupNanos += SystemClock.elapsedRealtimeNanos() - lookupStart;
+					}
+					reader.endArray();
+					break;
+				}
+			}
+			parseEnd = SystemClock.elapsedRealtimeNanos();
+
+			line.detailsLoaded = true;
+			Log.d(TAG, "details asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
+			Log.d(TAG, "details JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "details stream read + JSON parse=" + ((parseEnd - readStart) / 1_000_000f) + "ms");
+			Log.d(TAG, "details station JSON read=" + (stationJsonReadNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "details station lookup=" + (stationLookupNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "details station fields=" + (stationFieldsNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "details ready line=" + line.id + " stations=" + stationCount
+					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
+		} catch (Exception ignored) {
+			// Keep graph coordinates available even if station names cannot be read.
+		}
 	}
 
 	private void loadMapLabels(Context context) {
-		try (InputStream input = context.getAssets().open("pune_map_labels.json");
-				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			StringBuilder source = new StringBuilder();
-			String row;
-			while ((row = reader.readLine()) != null) source.append(row);
-			JSONArray array = new JSONArray(source.toString());
-			for (int i = 0; i < array.length(); i++) {
-				JSONObject item = array.optJSONObject(i);
-				if (item == null) continue;
-				String name = item.optString("label", "").trim();
-				if (name.isEmpty()) continue;
-				mapLabels.add(new MapLabel(name,
-						item.optDouble("latitude"), item.optDouble("longitude")));
+		long totalStart = SystemClock.elapsedRealtimeNanos();
+		long assetOpenEnd = totalStart;
+		long parseEnd = totalStart;
+		int labelCount = 0;
+		try (InputStream input = context.getAssets().open("pune_map_labels.txt")) {
+			assetOpenEnd = SystemClock.elapsedRealtimeNanos();
+			try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
+				String record;
+				while ((record = reader.readLine()) != null) {
+					int firstPipe = record.indexOf('|');
+					int secondPipe = record.indexOf('|', firstPipe + 1);
+					if (firstPipe <= 0 || secondPipe <= firstPipe) continue;
+
+					String name = record.substring(0, firstPipe);
+					if (name.isEmpty()) continue;
+					double xKm = parseDouble(record, firstPipe + 1, secondPipe);
+					double yKm = parseDouble(record, secondPipe + 1, record.length());
+					mapLabels.add(new MapLabel(name, xKm, yKm));
+					labelCount++;
+				}
 			}
+			parseEnd = SystemClock.elapsedRealtimeNanos();
 		} catch (Exception ignored) {
 			mapLabels.clear();
+			parseEnd = SystemClock.elapsedRealtimeNanos();
 		}
+		long totalEnd = SystemClock.elapsedRealtimeNanos();
+		Log.d(TAG, "map labels TOTAL=" + ((totalEnd - totalStart) / 1_000_000f) + "ms");
+		Log.d(TAG, "map labels asset open=" + ((assetOpenEnd - totalStart) / 1_000_000f) + "ms"
+				+ " text read + parse=" + ((parseEnd - assetOpenEnd) / 1_000_000f) + "ms"
+				+ " records=" + labelCount);
 	}
 
 	private String networkSummary() {
@@ -373,7 +602,50 @@ final class MetroView extends FrameLayout {
 
 	private void showDetails() {
 		detailsOverlay.setVisibility(View.GONE);
+		loadSelectedStationType(getContext(), focused(), getSelectedStation());
 		mapCanvas.revealStationType();
+	}
+
+	private void loadSelectedStationType(Context context, Line line, Station selected) {
+		if (line == null || selected == null) return;
+		try (InputStream input = context.getAssets().open("metro_line_" + line.id + ".json");
+				JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
+			reader.beginObject();
+			while (reader.hasNext()) {
+				String key = reader.nextName();
+				if (!"station_details".equals(key)) {
+					reader.skipValue();
+					continue;
+				}
+				reader.beginArray();
+				while (reader.hasNext()) {
+					reader.beginObject();
+					int number = 0;
+					String type = "";
+					while (reader.hasNext()) {
+						String field = reader.nextName();
+						if ("station_number".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else number = reader.nextInt();
+						} else if ("type".equals(field)) {
+							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
+							else type = reader.nextString();
+						} else {
+							reader.skipValue();
+						}
+					}
+					reader.endObject();
+					if (number == selected.number) {
+						selected.type = type;
+						return;
+					}
+				}
+				reader.endArray();
+				return;
+			}
+		} catch (Exception ignored) {
+			// Station names and graph coordinates remain available if details cannot be read.
+		}
 	}
 
 	private void hideDetails() {
@@ -397,30 +669,12 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
-		latitudeTag.setText(String.format(Locale.ROOT, "%.5f", station.latitude));
-		longitudeTag.setText(String.format(Locale.ROOT, "%.5f", station.longitude));
-		((GradientDrawable) latitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
-		((GradientDrawable) longitudeTag.getBackground()).setStroke(Kido.px(1), line.color);
-		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		String controlHint = detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: routeFocusMode
 						? "ROUTE FOCUS // LONG OK TO EXIT   LEFT/RIGHT // STATION"
 						: "LEFT/RIGHT // STATION   UP/DOWN // LINE   CH +/- // ZOOM   OK // INFO";
 		controls.setText(routeFocusMode ? controlHint : controlHint + "\nLONG OK // ROUTE FOCUS");
-	}
-
-	private TextView createCoordinateTag(Context context) {
-		TextView tag = label("", Kido.mono, 18, Kido.CREAM, 0.04f);
-		tag.setSingleLine(true);
-		tag.setGravity(Gravity.CENTER);
-		tag.setPadding(Kido.px(9), Kido.px(4), Kido.px(9), Kido.px(4));
-		GradientDrawable background = new GradientDrawable();
-		background.setColor(0xCC0A080D);
-		background.setCornerRadius(Kido.px(2));
-		background.setStroke(Kido.px(1), Kido.LINE);
-		tag.setBackground(background);
-		return tag;
 	}
 
 	private TextView label(String value, Typeface face, int size, int color, float spacing) {
@@ -434,12 +688,6 @@ final class MetroView extends FrameLayout {
 		return view;
 	}
 
-	private View gap(int width) {
-		View view = new View(getContext());
-		view.setLayoutParams(new LinearLayout.LayoutParams(Kido.px(width), 1));
-		return view;
-	}
-
 	private void place(View view, int x, int y, int width, int height) {
 		FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
 				width < 0 ? width : Kido.px(width), height < 0 ? height : Kido.px(height));
@@ -448,10 +696,73 @@ final class MetroView extends FrameLayout {
 		addView(view, params);
 	}
 
+	private final class HeaderView extends View {
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final String networkSummary;
+
+		HeaderView(Context context, String networkSummary) {
+			super(context);
+			this.networkSummary = networkSummary;
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			canvas.save();
+			canvas.scale(getWidth() / 1688f, getHeight() / 58f);
+
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTextAlign(Paint.Align.LEFT);
+
+			paint.setTypeface(Kido.mincho);
+			paint.setTextSize(46);
+			paint.setColor(Kido.AMBER);
+			Paint.FontMetrics kanjiMetrics = paint.getFontMetrics();
+			float baseline = 58f - kanjiMetrics.descent;
+			canvas.drawText("路線", 0, baseline, paint);
+			float x = paint.measureText("路線") + 18f;
+
+			paint.setTypeface(Kido.condBold);
+			paint.setTextSize(30);
+			paint.setColor(Kido.INK);
+			x += drawSpacedText(canvas, "METRO NAVIGATOR", x, baseline, paint, 0.14f);
+			x += 14f;
+
+			paint.setTypeface(Kido.mono);
+			paint.setTextSize(22);
+			paint.setColor(Kido.DIM);
+			drawSpacedText(canvas, "SEC-03", x, baseline, paint, 0f);
+
+			paint.setTextAlign(Paint.Align.RIGHT);
+			float networkBaseline = 22f - paint.getFontMetrics().ascent;
+			drawSpacedText(canvas, networkSummary, 1688f, networkBaseline, paint, 0.08f);
+
+			canvas.restore();
+		}
+
+		private float drawSpacedText(Canvas canvas, String value, float x, float baseline,
+				Paint textPaint, float letterSpacing) {
+			float spacing = textPaint.getTextSize() * letterSpacing;
+			float width = textPaint.measureText(value) + Math.max(0, value.length() - 1) * spacing;
+			Paint.Align alignment = textPaint.getTextAlign();
+			float cursor = alignment == Paint.Align.RIGHT ? x - width : x;
+			textPaint.setTextAlign(Paint.Align.LEFT);
+			for (int i = 0; i < value.length(); i++) {
+				canvas.drawText(value, i, i + 1, cursor, baseline, textPaint);
+				cursor += textPaint.measureText(value, i, i + 1);
+				if (i + 1 < value.length()) cursor += spacing;
+			}
+			textPaint.setTextAlign(alignment);
+			return width;
+		}
+	}
+
 	private final class MapCanvas extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final RectF plot = new RectF();
 		private final Typeface mono = Typeface.create("monospace", Typeface.NORMAL);
+		private boolean junctionDrawLogged;
+		private boolean cornerOverlayDrawLogged;
 
 		MapCanvas(Context context) {
 			super(context);
@@ -542,20 +853,18 @@ final class MetroView extends FrameLayout {
 						float y = cy - (float) (station.yKm - selected.yKm) * zoom;
 						if (x < plot.left - 20 || x > plot.right + 20 || y < plot.top - 20 || y > plot.bottom + 20) continue;
 						boolean active = activeLine && i == line.selectedIndex;
-						boolean interchange = !station.interchangeId.isEmpty();
 						paint.setStyle(Paint.Style.FILL);
 						paint.setColor(active ? WHITE : activeLine ? line.color
-								: routeFocusMode ? interchange ? 0x44D8C7E8 : 0x337D7480
-								: interchange ? 0xFFD8C7E8 : 0x887D7480);
-						canvas.drawCircle(x, y, active ? 11 : interchange ? 7 : activeLine ? 6 : 4, paint);
+								: routeFocusMode ? 0x337D7480 : 0x887D7480);
+						canvas.drawCircle(x, y, active ? 11 : activeLine ? 6 : 4, paint);
 						if (active) {
 							paint.setStyle(Paint.Style.STROKE);
 							paint.setStrokeWidth(3);
-							paint.setColor(line.color);
-							canvas.drawCircle(x, y, 19, paint);
+							paint.setColor(line.color);							canvas.drawCircle(x, y, 19, paint);
 						}
 					}
 				}
+				drawJunctions(canvas, selected, cx, cy);
 				if (routeFocusMode) drawRouteStationNames(canvas, focused(), cx, cy);
 				drawMapLabels(canvas, selected, cx, cy);
 
@@ -569,17 +878,53 @@ final class MetroView extends FrameLayout {
 				}
 			}
 
+			long overlayStart = cornerOverlayDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			drawLineIdentity(canvas);
+			long lineIdentityNanos = cornerOverlayDrawLogged ? 0
+					: SystemClock.elapsedRealtimeNanos() - overlayStart;
+
+			overlayStart = cornerOverlayDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			drawCompass(canvas);
+			long compassNanos = cornerOverlayDrawLogged ? 0
+					: SystemClock.elapsedRealtimeNanos() - overlayStart;
+
+			overlayStart = cornerOverlayDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
 			drawScale(canvas);
+			long scaleNanos = cornerOverlayDrawLogged ? 0
+					: SystemClock.elapsedRealtimeNanos() - overlayStart;
+
+			if (!cornerOverlayDrawLogged) {
+				cornerOverlayDrawLogged = true;
+				Log.d(TAG, "corner overlays first frame lineIdentity="
+						+ (lineIdentityNanos / 1_000_000f)
+						+ "ms compass=" + (compassNanos / 1_000_000f)
+						+ "ms scale+zoom=" + (scaleNanos / 1_000_000f) + "ms");
+			}
 			if (detailsExpanded) drawStationCallouts(canvas);
 			canvas.restore();
 		}
 
+		private void drawJunctions(Canvas canvas, Station selected, float cx, float cy) {
+			long drawStart = junctionDrawLogged ? 0 : SystemClock.elapsedRealtimeNanos();
+			paint.setStyle(Paint.Style.FILL);
+			for (Junction junction : junctions) {
+				float x = cx + (float) (junction.xKm - selected.xKm) * zoom;
+				float y = cy - (float) (junction.yKm - selected.yKm) * zoom;
+				if (x < plot.left - 5 || x > plot.right + 5
+						|| y < plot.top - 5 || y > plot.bottom + 5) continue;
+				paint.setColor(0xFF08070A);
+				canvas.drawCircle(x, y, 7f, paint);
+				paint.setColor(WHITE);
+				canvas.drawCircle(x, y, 4.2f, paint);
+			}
+			if (!junctionDrawLogged) {
+				junctionDrawLogged = true;
+				Log.d(TAG, "junction overlay draw (first frame)="
+						+ ((SystemClock.elapsedRealtimeNanos() - drawStart) / 1_000_000f) + "ms");
+			}
+		}
+
 		private void drawMapLabels(Canvas canvas, Station selected, float cx, float cy) {
-			final double originLatitude = 18.52833;
-			final double originLongitude = 73.85609;
-			final double longitudeScale = 111.32 * Math.cos(Math.toRadians(originLatitude));
 			final ArrayList<RectF> occupied = new ArrayList<>();
 
 			paint.setStyle(Paint.Style.FILL);
@@ -590,10 +935,8 @@ final class MetroView extends FrameLayout {
 			paint.setShadowLayer(3, 0, 1, 0xDD000000);
 
 			for (MapLabel label : mapLabels) {
-				double xKm = (label.longitude - originLongitude) * longitudeScale;
-				double yKm = (label.latitude - originLatitude) * 111.32;
-				float x = cx + (float) (xKm - selected.xKm) * zoom;
-				float y = cy - (float) (yKm - selected.yKm) * zoom;
+				float x = cx + (float) (label.xKm - selected.xKm) * zoom;
+				float y = cy - (float) (label.yKm - selected.yKm) * zoom;
 
 				if (x < plot.left + 8 || x > plot.right - 8
 						|| y < plot.top + 18 || y > plot.bottom - 8) continue;
@@ -612,7 +955,6 @@ final class MetroView extends FrameLayout {
 				occupied.add(bounds);
 				canvas.drawText(label.label, x, y, paint);
 			}
-
 			paint.clearShadowLayer();
 			paint.setTextAlign(Paint.Align.LEFT);
 		}
@@ -872,42 +1214,26 @@ final class MetroView extends FrameLayout {
 			Line line = focused();
 			if (line == null) return;
 
-			String kanji = line.mapKanji;
-			String route = line.name.toUpperCase(Locale.ROOT);
-			String colorName = line.colorName;
-
 			float x = plot.left + 24;
 			float y = plot.top + 24;
+
 			paint.setStyle(Paint.Style.FILL);
-			paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+			paint.setTypeface(Typeface.DEFAULT);
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(104);
-			paint.setColor(line.color);
-			paint.setShadowLayer(24, 0, 0, (line.color & 0x00FFFFFF) | 0xCC000000);
-			canvas.drawText(kanji, x, y + 104, paint);
-			paint.clearShadowLayer();
 			paint.setColor(WHITE);
-			canvas.drawText(kanji, x, y + 104, paint);
-
-			paint.setTypeface(mono);
-			paint.setTextSize(12);
-			paint.setColor(Kido.DIM);
-			canvas.drawText("LINE IDENTIFICATION", x + 112, y + 34, paint);
-			paint.setTextSize(27);
-			paint.setColor(WHITE);
-			canvas.drawText(route, x + 112, y + 70, paint);
-			paint.setTextSize(14);
-			paint.setColor(line.color);
-			canvas.drawText(colorName, x + 112, y + 94, paint);
+			canvas.drawText(line.mapKanji, x, y + 104, paint);
 
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(2);
+			paint.setStrokeWidth(3f);
 			paint.setColor(line.color);
-			canvas.drawLine(x + 112, y + 111, x + 232, y + 111, paint);
-			paint.setStrokeWidth(1);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(x + 112, y + 119, x + 196, y + 119, paint);
+			canvas.drawLine(x + 112, y + 38, x + 112, y + 90, paint);
 
+			paint.setStyle(Paint.Style.FILL);
+			paint.setTypeface(Typeface.create(mono, Typeface.BOLD));
+			paint.setTextSize(27);
+			paint.setColor(Kido.AMBER);
+			canvas.drawText(line.name.toUpperCase(Locale.ROOT), x + 128, y + 72, paint);
 		}
 
 		private void drawCompass(Canvas canvas) {
@@ -931,7 +1257,6 @@ final class MetroView extends FrameLayout {
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(Kido.AMBER);
 			canvas.drawPath(needle, paint);
-
 			paint.setColor(WHITE);
 			canvas.drawCircle(cx, cy, 3, paint);
 			paint.setTypeface(mono);
@@ -946,100 +1271,41 @@ final class MetroView extends FrameLayout {
 			float length = zoom;
 			float x = plot.right - length - 36;
 			float y = plot.bottom - 34;
-			float left = x - 18;
-			float right = x + length + 18;
-			float top = y - 48;
-			float bottom = y + 17;
 
-			// Minimal MAGI-style corner marks, with no backing panel.
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(1.2f);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(left, top, left + 18, top, paint);
-			canvas.drawLine(left, top, left, top + 12, paint);
-			canvas.drawLine(right - 18, bottom, right, bottom, paint);
-			canvas.drawLine(right, bottom - 12, right, bottom, paint);
-
-			// One kilometre is exactly one zoom-unit span on the map.
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeCap(Paint.Cap.SQUARE);
-			paint.setStrokeWidth(5);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(x, y, x + length, y, paint);
-			paint.setStrokeWidth(2.5f);
+			paint.setStrokeWidth(2f);
 			paint.setColor(Kido.AMBER);
 			canvas.drawLine(x, y, x + length, y, paint);
-			paint.setStrokeWidth(2);
-			canvas.drawLine(x, y - 8, x, y + 8, paint);
-			canvas.drawLine(x + length, y - 8, x + length, y + 8, paint);
-			paint.setColor(Kido.ORANGE);
-			canvas.drawLine(x + length / 2f, y - 4, x + length / 2f, y + 4, paint);
 
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.CENTER);
-			paint.setTextSize(17);
-			paint.setColor(Kido.AMBER);
-			canvas.drawText("1.00 KM", x + length / 2f, y - 17, paint);
+			paint.setTextSize(16);
+			canvas.drawText("1 KM", x + length / 2f, y - 12, paint);
 			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(11);
-			paint.setColor(Kido.DIM);
-			canvas.drawText("RANGE / METRIC", left + 5, y + 31, paint);
 
-			drawZoomIndicator(canvas, plot.left + 24, y - 42);
+			drawZoomIndicator(canvas, plot.left + 24, y - 24);
 		}
 
 		private void drawZoomIndicator(Canvas canvas, float x, float top) {
-			float width = 224;
-			float barY = top + 37;
-			float normalized = (zoom - 48f) / (260f - 48f);
-			float fill = width * Math.max(0f, Math.min(1f, normalized));
+			float cx = x + 15f;
+			float cy = top + 15f;
 
-			// Open-corner instrument frame, matching the scale's MAGI treatment.
 			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(1.2f);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(x, top, x + 14, top, paint);
-			canvas.drawLine(x, top, x, top + 10, paint);
-			canvas.drawLine(x + width + 82, top + 46, x + width + 96, top + 46, paint);
-			canvas.drawLine(x + width + 96, top + 36, x + width + 96, top + 46, paint);
+			paint.setStrokeWidth(3f);
+			paint.setStrokeCap(Paint.Cap.ROUND);
+			paint.setColor(Kido.AMBER);
+			canvas.drawCircle(cx, cy, 12f, paint);
+			canvas.drawLine(cx + 9f, cy + 9f, cx + 21f, cy + 21f, paint);
 
 			paint.setStyle(Paint.Style.FILL);
 			paint.setTypeface(mono);
 			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(12);
-			paint.setColor(Kido.DIM);
-			canvas.drawText("ZOOM LEVEL", x + 2, top + 13, paint);
-
-			paint.setTextSize(18);
+			paint.setTextSize(20);
 			paint.setColor(Kido.AMBER);
-			canvas.drawText(String.format(Locale.ROOT, "%.0f PX/KM", zoom), x + 104, top + 15, paint);
-
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(3);
-			paint.setColor(Kido.LINE);
-			canvas.drawLine(x + 2, barY, x + width, barY, paint);
-			paint.setStrokeWidth(3.5f);
-			paint.setColor(Kido.AMBER);
-			canvas.drawLine(x + 2, barY, x + 2 + fill, barY, paint);
-
-			paint.setStrokeWidth(1);
-			paint.setColor(Kido.DIM);
-			for (int i = 0; i <= 8; i++) {
-				float tickX = x + 2 + width * i / 8f;
-				float tickHeight = i % 2 == 0 ? 7 : 4;
-				canvas.drawLine(tickX, barY - tickHeight, tickX, barY + tickHeight, paint);
-			}
-
-			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(Kido.ORANGE);
-			canvas.drawCircle(x + 2 + fill, barY, 4, paint);
-			paint.setColor(Kido.DIM);
-			paint.setTextSize(9);
-			canvas.drawText("MIN", x + 2, top + 51, paint);
-			paint.setTextAlign(Paint.Align.RIGHT);
-			canvas.drawText("MAX", x + width, top + 51, paint);
-			paint.setTextAlign(Paint.Align.LEFT);
+			float textY = cy - (paint.ascent() + paint.descent()) / 2f;
+			canvas.drawText("x" + zoomLevel, x + 50f, textY, paint);
 		}
 	}
 }
