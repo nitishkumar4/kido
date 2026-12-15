@@ -23,7 +23,6 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -437,14 +436,14 @@ final class MetroView extends FrameLayout {
 	private void loadLineDetails(Context context, Line line) {
 		if (line == null || line.detailsLoaded) return;
 		long start = SystemClock.elapsedRealtime();
-		try {
-			long readStart = SystemClock.elapsedRealtimeNanos();
-			String source = readAsset(context, "metro_line_" + line.id + ".json");
-			long readEnd = SystemClock.elapsedRealtimeNanos();
-
-			ArrayList<String[]> stationDetails = new ArrayList<>();
-			int stationCount = 0;
-			try (JsonReader reader = new JsonReader(new StringReader(source))) {
+		long readStart = SystemClock.elapsedRealtimeNanos();
+		long readEnd = readStart;
+		long parseEnd = readStart;
+		long stationFieldsNanos = 0;
+		int stationCount = 0;
+		try (InputStream input = context.getAssets().open("metro_line_" + line.id + ".json")) {
+			readEnd = SystemClock.elapsedRealtimeNanos();
+			try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
 				reader.beginObject();
 				while (reader.hasNext()) {
 					String key = reader.nextName();
@@ -455,7 +454,7 @@ final class MetroView extends FrameLayout {
 					reader.beginArray();
 					while (reader.hasNext()) {
 						reader.beginObject();
-						String number = "";
+						int number = 0;
 						String name = "";
 						String type = "";
 						String interchangeId = "";
@@ -463,7 +462,7 @@ final class MetroView extends FrameLayout {
 							String field = reader.nextName();
 						if ("station_number".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else number = String.valueOf(reader.nextInt());
+							else number = reader.nextInt();
 						} else if ("name".equals(field)) {
 							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
 							else name = reader.nextString();
@@ -478,35 +477,28 @@ final class MetroView extends FrameLayout {
 						}
 						}
 						reader.endObject();
-						stationDetails.add(new String[]{number, name, type, interchangeId});
 						stationCount++;
+
+						if (number <= 0 || number > line.stations.size()) continue;
+						Station station = line.stations.get(number - 1);
+						if (station.number != number) continue;
+						long fieldsStart = SystemClock.elapsedRealtimeNanos();
+						station.name = name;
+						station.type = type;
+						station.interchangeId = interchangeId;
+						stationFieldsNanos += SystemClock.elapsedRealtimeNanos() - fieldsStart;
 					}
 					reader.endArray();
 				}
 				reader.endObject();
 			}
-			long parseEnd = SystemClock.elapsedRealtimeNanos();
-
-			for (String[] item : stationDetails) {
-				int number;
-				try {
-					number = Integer.parseInt(item[0]);
-				} catch (NumberFormatException ignored) {
-					continue;
-				}
-				if (number <= 0 || number > line.stations.size()) continue;
-				Station station = line.stations.get(number - 1);
-				if (station.number != number) continue;
-				station.name = item[1];
-				station.type = item[2];
-				station.interchangeId = item[3];
-			}
-			long fieldsEnd = SystemClock.elapsedRealtimeNanos();
+			parseEnd = SystemClock.elapsedRealtimeNanos();
 
 			line.detailsLoaded = true;
 			Log.d(TAG, "details asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
 			Log.d(TAG, "details JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
-			Log.d(TAG, "details station fields=" + ((fieldsEnd - parseEnd) / 1_000_000f) + "ms");
+			Log.d(TAG, "details stream read + JSON parse=" + ((parseEnd - readStart) / 1_000_000f) + "ms");
+			Log.d(TAG, "details station fields=" + (stationFieldsNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "details ready line=" + line.id + " stations=" + stationCount
 					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
 		} catch (Exception ignored) {
