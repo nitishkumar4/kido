@@ -20,6 +20,7 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -554,51 +555,23 @@ final class MetroView extends FrameLayout {
 		long totalStart = SystemClock.elapsedRealtimeNanos();
 		long assetOpenEnd = totalStart;
 		long parseEnd = totalStart;
-		long fieldNameReadNanos = 0;
-		long labelValueReadNanos = 0;
-		long coordinateValueReadNanos = 0;
-		long recordOverheadNanos = 0;
-		long objectCreationNanos = 0;
-		try (InputStream input = context.getAssets().open("pune_map_labels.json")) {
+		int labelCount = 0;
+		try (InputStream input = context.getAssets().open("pune_map_labels.txt")) {
 			assetOpenEnd = SystemClock.elapsedRealtimeNanos();
-			try (JsonReader reader = new JsonReader(new InputStreamReader(input, "UTF-8"))) {
-				reader.beginArray();
-				while (reader.hasNext()) {
-					String name = "";
-					double xKm = 0d;
-					double yKm = 0d;
-					long recordStart = SystemClock.elapsedRealtimeNanos();
-					reader.beginObject();
-					while (reader.hasNext()) {
-						long fieldNameStart = SystemClock.elapsedRealtimeNanos();
-						String field = reader.nextName();
-						fieldNameReadNanos += SystemClock.elapsedRealtimeNanos() - fieldNameStart;
-						if ("label".equals(field)) {
-							long valueStart = SystemClock.elapsedRealtimeNanos();
-							if (reader.peek() == android.util.JsonToken.NULL) reader.nextNull();
-							else name = reader.nextString();
-							labelValueReadNanos += SystemClock.elapsedRealtimeNanos() - valueStart;
-						} else if ("x_km".equals(field) || "y_km".equals(field)) {
-							long valueStart = SystemClock.elapsedRealtimeNanos();
-							double value = reader.nextDouble();
-							if ("x_km".equals(field)) xKm = value;
-							else yKm = value;
-							coordinateValueReadNanos += SystemClock.elapsedRealtimeNanos() - valueStart;
-						} else {
-							reader.skipValue();
-						}
-					}
-					reader.endObject();
-					long recordElapsed = SystemClock.elapsedRealtimeNanos() - recordStart;
-					recordOverheadNanos += recordElapsed;
-					name = name.trim();
-					if (!name.isEmpty()) {
-						long objectStart = SystemClock.elapsedRealtimeNanos();
-						mapLabels.add(new MapLabel(name, xKm, yKm));
-						objectCreationNanos += SystemClock.elapsedRealtimeNanos() - objectStart;
-					}
+			try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
+				String record;
+				while ((record = reader.readLine()) != null) {
+					int firstPipe = record.indexOf('|');
+					int secondPipe = record.indexOf('|', firstPipe + 1);
+					if (firstPipe <= 0 || secondPipe <= firstPipe) continue;
+
+					String name = record.substring(0, firstPipe);
+					if (name.isEmpty()) continue;
+					double xKm = parseDouble(record, firstPipe + 1, secondPipe);
+					double yKm = parseDouble(record, secondPipe + 1, record.length());
+					mapLabels.add(new MapLabel(name, xKm, yKm));
+					labelCount++;
 				}
-				reader.endArray();
 			}
 			parseEnd = SystemClock.elapsedRealtimeNanos();
 		} catch (Exception ignored) {
@@ -606,17 +579,10 @@ final class MetroView extends FrameLayout {
 			parseEnd = SystemClock.elapsedRealtimeNanos();
 		}
 		long totalEnd = SystemClock.elapsedRealtimeNanos();
-		long parseNanos = parseEnd - assetOpenEnd;
-		long fieldValueNanos = fieldNameReadNanos + labelValueReadNanos + coordinateValueReadNanos;
-		long measuredRecordNanos = Math.max(0, recordOverheadNanos - fieldValueNanos);
 		Log.d(TAG, "map labels TOTAL=" + ((totalEnd - totalStart) / 1_000_000f) + "ms");
 		Log.d(TAG, "map labels asset open=" + ((assetOpenEnd - totalStart) / 1_000_000f) + "ms"
-				+ " JSON parse=" + (parseNanos / 1_000_000f) + "ms");
-		Log.d(TAG, "map labels field names=" + (fieldNameReadNanos / 1_000_000f) + "ms"
-				+ " label values=" + (labelValueReadNanos / 1_000_000f) + "ms"
-				+ " coordinate values=" + (coordinateValueReadNanos / 1_000_000f) + "ms");
-		Log.d(TAG, "map labels record overhead=" + (measuredRecordNanos / 1_000_000f) + "ms"
-				+ " object creation=" + (objectCreationNanos / 1_000_000f) + "ms");
+				+ " text read + parse=" + ((parseEnd - assetOpenEnd) / 1_000_000f) + "ms"
+				+ " records=" + labelCount);
 	}
 
 	private String networkSummary() {
