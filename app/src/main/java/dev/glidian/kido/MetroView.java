@@ -104,7 +104,7 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final TextView routeEndpoints, controls, neighbor;
+	private final TextView controls, neighbor;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private int zoomLevel = 5;
@@ -175,16 +175,6 @@ final class MetroView extends FrameLayout {
 		long titlePlaceNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
-		routeEndpoints = label("", Kido.mono, 22, Kido.DIM, 0.08f);
-		routeEndpoints.setGravity(Gravity.CENTER);
-		routeEndpoints.setSingleLine(true);
-		routeEndpoints.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		long endpointsSetupNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
-		uiStage = SystemClock.elapsedRealtimeNanos();
-		place(routeEndpoints, 620, 382, 660, 28);
-		long endpointsPlaceNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
-
 		uiStage = SystemClock.elapsedRealtimeNanos();
 		String networkSummary = networkSummary();
 		long networkSummaryNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
@@ -200,7 +190,7 @@ final class MetroView extends FrameLayout {
 
 		long headerNanos = titleContainerNanos + titleKanjiNanos + titleGapOneNanos
 				+ titleTextNanos + titleGapTwoNanos + titleCodeNanos + titlePlaceNanos
-				+ endpointsSetupNanos + endpointsPlaceNanos + networkSummaryNanos
+				+ networkSummaryNanos
 				+ networkLabelNanos + networkPlaceNanos;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
@@ -245,8 +235,6 @@ final class MetroView extends FrameLayout {
 				+ "ms gap2=" + (titleGapTwoNanos / 1_000_000f)
 				+ "ms titleCode=" + (titleCodeNanos / 1_000_000f)
 				+ "ms titlePlace=" + (titlePlaceNanos / 1_000_000f)
-				+ "ms endpointsSetup=" + (endpointsSetupNanos / 1_000_000f)
-				+ "ms endpointsPlace=" + (endpointsPlaceNanos / 1_000_000f)
 				+ "ms networkSummary=" + (networkSummaryNanos / 1_000_000f)
 				+ "ms networkLabel=" + (networkLabelNanos / 1_000_000f)
 				+ "ms networkPlace=" + (networkPlaceNanos / 1_000_000f)
@@ -735,7 +723,6 @@ final class MetroView extends FrameLayout {
 		if (station == null || line == null) {
 			return;
 		}
-		routeEndpoints.setText(line.direction.toUpperCase(Locale.ROOT).replace(" TO ", "  >  "));
 		String controlHint = detailsExpanded
 				? "OK // BACK  CLOSE STATION DATA"
 				: routeFocusMode
