@@ -398,7 +398,6 @@ final class MetroView extends FrameLayout {
 					case "4a": lineLookup[4] = line; break;
 				}
 			}
-
 			int stationCount = 0;
 		long junctionParseNanos = 0;
 			try (InputStream input = context.getAssets().open("graph.json")) {
@@ -483,6 +482,8 @@ final class MetroView extends FrameLayout {
 		long readStart = SystemClock.elapsedRealtimeNanos();
 		long readEnd = readStart;
 		long parseEnd = readStart;
+		long stationJsonReadNanos = 0;
+		long stationLookupNanos = 0;
 		long stationFieldsNanos = 0;
 		int stationCount = 0;
 		try (InputStream input = context.getAssets().open("metro_line_" + line.id + ".json")) {
@@ -497,6 +498,7 @@ final class MetroView extends FrameLayout {
 					}
 					reader.beginArray();
 					while (reader.hasNext()) {
+						long jsonReadStart = SystemClock.elapsedRealtimeNanos();
 						reader.beginObject();
 						int number = 0;
 						String name = "";
@@ -519,18 +521,23 @@ final class MetroView extends FrameLayout {
 							} else {
 								reader.skipValue();
 							}
-							}
+						}
 						reader.endObject();
+						stationJsonReadNanos += SystemClock.elapsedRealtimeNanos() - jsonReadStart;
 						stationCount++;
 
-						if (number <= 0 || number > line.stations.size()) continue;
-						Station station = line.stations.get(number - 1);
-						if (station.number != number) continue;
-						long fieldsStart = SystemClock.elapsedRealtimeNanos();
-						station.name = name;
-						station.type = type;
-						station.interchangeId = interchangeId;
-						stationFieldsNanos += SystemClock.elapsedRealtimeNanos() - fieldsStart;
+						long lookupStart = SystemClock.elapsedRealtimeNanos();
+						if (number > 0 && number <= line.stations.size()) {
+							Station station = line.stations.get(number - 1);
+							if (station.number == number) {
+								long fieldsStart = SystemClock.elapsedRealtimeNanos();
+								station.name = name;
+								station.type = type;
+								station.interchangeId = interchangeId;
+								stationFieldsNanos += SystemClock.elapsedRealtimeNanos() - fieldsStart;
+							}
+						}
+						stationLookupNanos += SystemClock.elapsedRealtimeNanos() - lookupStart;
 					}
 					reader.endArray();
 				}
@@ -542,6 +549,8 @@ final class MetroView extends FrameLayout {
 			Log.d(TAG, "details asset read=" + ((readEnd - readStart) / 1_000_000f) + "ms");
 			Log.d(TAG, "details JSON parse=" + ((parseEnd - readEnd) / 1_000_000f) + "ms");
 			Log.d(TAG, "details stream read + JSON parse=" + ((parseEnd - readStart) / 1_000_000f) + "ms");
+			Log.d(TAG, "details station JSON read=" + (stationJsonReadNanos / 1_000_000f) + "ms");
+			Log.d(TAG, "details station lookup=" + (stationLookupNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "details station fields=" + (stationFieldsNanos / 1_000_000f) + "ms");
 			Log.d(TAG, "details ready line=" + line.id + " stations=" + stationCount
 					+ " duration=" + (SystemClock.elapsedRealtime() - start) + "ms");
@@ -797,8 +806,7 @@ final class MetroView extends FrameLayout {
 						if (active) {
 							paint.setStyle(Paint.Style.STROKE);
 							paint.setStrokeWidth(3);
-							paint.setColor(line.color);
-							canvas.drawCircle(x, y, 19, paint);
+							paint.setColor(line.color);							canvas.drawCircle(x, y, 19, paint);
 						}
 					}
 				}
@@ -1198,7 +1206,6 @@ final class MetroView extends FrameLayout {
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(Kido.AMBER);
 			canvas.drawPath(needle, paint);
-
 			paint.setColor(WHITE);
 			canvas.drawCircle(cx, cy, 3, paint);
 			paint.setTypeface(mono);
