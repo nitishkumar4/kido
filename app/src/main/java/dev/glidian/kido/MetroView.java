@@ -1218,7 +1218,7 @@ final class MetroView extends FrameLayout {
 			float y = plot.top + 24;
 
 			paint.setStyle(Paint.Style.FILL);
-			paint.setTypeface(Typeface.DEFAULT);
+			paint.setTypeface(Kido.mincho);
 			paint.setTextAlign(Paint.Align.LEFT);
 			paint.setTextSize(104);
 			paint.setColor(WHITE);
