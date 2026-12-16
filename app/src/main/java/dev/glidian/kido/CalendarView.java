@@ -281,6 +281,11 @@ final class CalendarView extends FrameLayout {
 		long yearPanelStartedAt = SystemClock.elapsedRealtime();
 		eventsHeaderCanvas = new EventPanelView(context, true);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
+		TextView historyLabel = label("歴史", Kido.mincho, 112, Kido.GREEN);
+		historyLabel.setGravity(Gravity.CENTER_VERTICAL);
+		historyLabel.setSingleLine(true);
+		place(eventsHeaderPanel, historyLabel, 28, 0, -2, 245);
+		eventsHeaderCanvas.setHistoryLabel(historyLabel);
 		addInfoPanelCorners(eventsHeaderPanel);
 		logPanel("YEAR_PANEL", yearPanelStartedAt);
 		long infoPanelStartedAt = SystemClock.elapsedRealtime();
@@ -498,7 +503,7 @@ final class CalendarView extends FrameLayout {
 	private final class EventPanelView extends View {
 		private final Paint headingPaint = createPaint(Kido.mono, 18, Kido.DIM);
 		private final Paint yearPaint = createPaint(Kido.condBold, 245, Kido.AMBER);
-		private final Paint historyPaint = createPaint(Kido.mincho, 112, Kido.GREEN);
+		private TextView historyLabel;
 		private final Paint tagPaint = createPaint(Kido.condBold, 34, Kido.AMBER);
 		private final Paint sourcePaint = createPaint(Kido.mono, 15, Kido.GREEN);
 		private final Paint messagePaint = createPaint(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD), 30, Kido.LIME);
@@ -521,9 +526,18 @@ final class CalendarView extends FrameLayout {
 			if (headerPanel) setEvent(todayEvents != null ? todayEvents.optJSONObject(0) : null);
 		}
 
+		void setHistoryLabel(TextView label) {
+			historyLabel = label;
+			historyLabel.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
+			historyLabel.setVisibility(yearText.isEmpty() ? View.GONE : View.VISIBLE);
+		}
+
 		void setFocused(boolean value) {
 			if (focused != value) {
 				focused = value;
+				if (historyLabel != null) {
+					historyLabel.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
+				}
 				invalidate();
 			}
 		}
@@ -562,6 +576,9 @@ final class CalendarView extends FrameLayout {
 			}
 			yearText = nextYear;
 			if (headerPanel) {
+				if (historyLabel != null) {
+					historyLabel.setVisibility(yearText.isEmpty() ? View.GONE : View.VISIBLE);
+				}
 				invalidate();
 				return;
 			}
@@ -634,13 +651,10 @@ final class CalendarView extends FrameLayout {
 			if (headerPanel) {
 				int headingColor = headingPaint.getColor();
 				int yearColor = yearPaint.getColor();
-				int historyColor = historyPaint.getColor();
 				int tagColor = tagPaint.getColor();
 				if (focused) {
 					headingPaint.setColor(Kido.DARK_TEXT);
 					yearPaint.setColor(Kido.DARK_TEXT);
-					historyPaint.setColor(Kido.DARK_TEXT);
-					historyPaint.clearShadowLayer();
 					tagPaint.setColor(Kido.DARK_TEXT);
 				}
 				canvas.drawText(heading, Kido.px(24), Kido.px(54), headingPaint);
@@ -649,8 +663,6 @@ final class CalendarView extends FrameLayout {
 					float yearBaseline = yearCenter - (yearPaint.ascent() + yearPaint.descent()) / 2f;
 					float yearSlotWidth = yearPaint.measureText("8888");
 					float yearCenterX = getWidth() - Kido.px(28) - yearSlotWidth / 2f;
-					historyPaint.setTextAlign(Paint.Align.LEFT);
-					canvas.drawText("歴史", Kido.px(28), yearBaseline, historyPaint);
 					yearPaint.setTextAlign(Paint.Align.CENTER);
 					if (yearSlideProgress < 1f) {
 						int save = canvas.save();
@@ -667,12 +679,9 @@ final class CalendarView extends FrameLayout {
 						canvas.drawText(yearText, yearCenterX, yearBaseline, yearPaint);
 					}
 					yearPaint.setTextAlign(Paint.Align.LEFT);
-					historyPaint.setTextAlign(Paint.Align.LEFT);
 				}
 				headingPaint.setColor(headingColor);
 				yearPaint.setColor(yearColor);
-				historyPaint.setColor(historyColor);
-				historyPaint.clearShadowLayer();
 				tagPaint.setColor(tagColor);
 				return;
 			}
