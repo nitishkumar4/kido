@@ -103,7 +103,7 @@ final class MetroView extends FrameLayout {
 	private final MapCanvas mapCanvas;
 	private final TraceView frame;
 	private final View accent;
-	private final TextView controls, neighbor;
+	private final TextView controls, neighbor, mapKanji;
 	private final FrameLayout detailsOverlay;
 	private int focusedLine;
 	private int zoomLevel = 1;
@@ -126,6 +126,8 @@ final class MetroView extends FrameLayout {
 		long uiStage = SystemClock.elapsedRealtimeNanos();
 		mapCanvas = new MapCanvas(context);
 		addView(mapCanvas, new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080)));
+		mapKanji = label(focused().mapKanji, Kido.mincho, 104, WHITE, 0);
+		place(mapKanji, 136, 476, -2, -2);
 		long mapCanvasNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
@@ -243,6 +245,7 @@ final class MetroView extends FrameLayout {
 			target.selectedIndex = nearest;
 		}
 		focusedLine = targetIndex;
+		mapKanji.setText(target.mapKanji);
 		detailsExpanded = false;
 		hideDetailsImmediately();
 		updateReadout();
@@ -1218,11 +1221,7 @@ final class MetroView extends FrameLayout {
 			float y = plot.top + 24;
 
 			paint.setStyle(Paint.Style.FILL);
-			paint.setTypeface(Kido.mincho);
 			paint.setTextAlign(Paint.Align.LEFT);
-			paint.setTextSize(104);
-			paint.setColor(WHITE);
-			canvas.drawText(line.mapKanji, x, y + 104, paint);
 
 			paint.setStyle(Paint.Style.STROKE);
 			paint.setStrokeWidth(3f);
