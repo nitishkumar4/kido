@@ -282,7 +282,7 @@ final class CalendarView extends FrameLayout {
 		eventsHeaderCanvas = new EventPanelView(context, true);
 		place(eventsHeaderPanel, eventsHeaderCanvas, 0, 0, 780, 245);
 		TextView historyLabel = label("歴史", Kido.mincho, 104, Kido.GREEN, 0);
-		place(eventsHeaderPanel, historyLabel, 26, 6, 470, -1);
+		place(eventsHeaderPanel, historyLabel, 26, 6, 470, -2);
 		eventsHeaderCanvas.setHistoryLabel(historyLabel);
 		addInfoPanelCorners(eventsHeaderPanel);
 		logPanel("YEAR_PANEL", yearPanelStartedAt);
