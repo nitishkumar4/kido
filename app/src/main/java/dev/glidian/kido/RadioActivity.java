@@ -168,7 +168,16 @@ public class RadioActivity extends Activity {
         place(root,add,870,680,180,200);
 
         nowPanel=new FrameLayout(this);
+        nowPanel.setFocusable(true); nowPanel.setClickable(true);
         GradientDrawable nowBg=panel(false); nowPanel.setBackground(nowBg);
+        nowPanel.setOnFocusChangeListener((v,has)->{
+            nowBg.setColor(has?AMBER:PANEL);
+            nowBg.setStroke(Kido.px(has?3:2),has?Kido.FOCUS_RIM:0x665B4A2A);
+            nowName.setTextColor(has?0xFF17120A:CREAM);
+            nowState.setTextColor(has?0xFF4C3B20:DIM);
+            nowHint.setTextColor(has?0xFF4C3B20:DIM);
+        });
+        nowPanel.setOnClickListener(v -> togglePlayback());
         View accent=new View(this); accent.setBackgroundColor(GREEN);
         place(nowPanel,accent,0,0,6,150);
         TextView tag=text("放送",Kido.mincho,20,0xFF17120A);
@@ -194,6 +203,14 @@ public class RadioActivity extends Activity {
         ((TextView)v[0]).setText(s.name.isEmpty()?"EMPTY SLOT":" "+s.name.toUpperCase(Locale.ROOT));
         ((TextView)v[1]).setText(s.url);
         ((TextView)v[2]).setText(s.url.isEmpty()?"OK  //  ADD URL":"OK  //  PLAY     MENU  //  EDIT");
+    }
+
+    private void togglePlayback() {
+        if (playingUrl.isEmpty()) return;
+        Intent command=new Intent(this,RadioPlaybackService.class).setAction(
+                playbackState.equals("PLAYING")?RadioPlaybackService.ACTION_PAUSE:RadioPlaybackService.ACTION_PLAY)
+                .putExtra(RadioPlaybackService.EXTRA_NAME,playingName).putExtra(RadioPlaybackService.EXTRA_URL,playingUrl);
+        if(Build.VERSION.SDK_INT>=26) startForegroundService(command); else startService(command);
     }
 
     private void refreshNowPlaying() {
@@ -229,8 +246,9 @@ public class RadioActivity extends Activity {
                     } else saveStation(index,n,u);
                 }).setNegativeButton("CANCEL",null)
                 .setNeutralButton(stations.get(index).url.isEmpty()?null:"REMOVE",(d,w)->{
+                    String oldUrl=stations.get(index).url;
                     saveStation(index,"","");
-                    if(playingUrl.equals(stations.get(index).url))
+                    if(playingUrl.equals(oldUrl))
                         startService(new Intent(this,RadioPlaybackService.class).setAction(RadioPlaybackService.ACTION_STOP));
                 }).create();
         dialog.getWindow();
@@ -269,9 +287,7 @@ public class RadioActivity extends Activity {
                 return true;
             }
             if((k==KeyEvent.KEYCODE_DPAD_CENTER||k==KeyEvent.KEYCODE_ENTER) && getCurrentFocus()==nowPanel) {
-                startService(new Intent(this,RadioPlaybackService.class).setAction(
-                        playbackState.equals("PLAYING")?RadioPlaybackService.ACTION_PAUSE:RadioPlaybackService.ACTION_PLAY)
-                        .putExtra(RadioPlaybackService.EXTRA_NAME,playingName).putExtra(RadioPlaybackService.EXTRA_URL,playingUrl));
+                togglePlayback();
                 return true;
             }
         }
