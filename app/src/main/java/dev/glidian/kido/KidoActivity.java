@@ -920,6 +920,7 @@ public class KidoActivity extends Activity {
         inputCount = entries.size();
         entries.add(new String[]{"WI-FI", "", str(R.string.wifi_home), str(R.string.wifi_network), null});
         entries.add(new String[]{str(R.string.settings), "", str(R.string.settings_system), str(R.string.settings_config), null});
+        entries.add(new String[]{"RADIO", "", "INTERNET STREAMS", "FIVE STATIONS", null});
         traceStartup("system entries prepared: " + entries.size() + " cards, " + inputCount + " HDMI");
 
         stageStartedAt = SystemClock.elapsedRealtime();
@@ -935,9 +936,9 @@ public class KidoActivity extends Activity {
             long cardStartedAt = SystemClock.elapsedRealtime();
             String[] e = entries.get(i);
             boolean isInput = i < inputCount;
-            String jp = isInput ? "入力" : i == inputCount ? "無線" : "設定";
-            String kanji = isInput ? "入力" : i == inputCount ? "通信" : "設定";
-            String en = str(isInput ? R.string.input : i == inputCount ? R.string.wireless : R.string.settings);
+            String jp = isInput ? "入力" : i == inputCount ? "無線" : i == inputCount + 1 ? "設定" : "放送";
+            String kanji = isInput ? "入力" : i == inputCount ? "通信" : i == inputCount + 1 ? "設定" : "放送";
+            String en = isInput ? str(R.string.input) : i == inputCount ? str(R.string.wireless) : i == inputCount + 1 ? str(R.string.settings) : "RADIO";
             FrameLayout box = new FrameLayout(this);
             box.setFocusable(true);
             box.setClickable(true);
@@ -973,7 +974,7 @@ public class KidoActivity extends Activity {
                 inputPortViews.put(inputId, ml);
                 inputStatus.put(inputId, status);
             }
-            if (i == n - 1) box.setOnLongClickListener(v -> {
+            if (i == inputCount + 1) box.setOnLongClickListener(v -> {
                 settingsMenu(v);
                 return true;
             });
@@ -981,7 +982,8 @@ public class KidoActivity extends Activity {
             box.setOnClickListener(v -> {
                 if (inputId != null) openInput(inputId, e[0]);
                 else if (idx == inputCount) openSystem(Settings.ACTION_WIFI_SETTINGS, "無線", str(R.string.opening_wifi));
-                else openSystem(Settings.ACTION_SETTINGS, "設定", str(R.string.opening_settings));
+                else if (idx == inputCount + 1) openSystem(Settings.ACTION_SETTINGS, "設定", str(R.string.opening_settings));
+                else startActivity(new Intent(KidoActivity.this, RadioActivity.class));
             });
             box.setOnFocusChangeListener((v, has) -> {
                 bg.setColor(has ? Kido.GREEN : Kido.PANEL);
@@ -1023,7 +1025,7 @@ public class KidoActivity extends Activity {
         strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
         place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
-        TextView audioHint = text("▼ 音楽  AUDIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);        audioHint.setGravity(Gravity.END);
+        TextView audioHint = text("▼ 放送  RADIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);        audioHint.setGravity(Gravity.END);
         place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
         traceStartupDuration("system view total", systemStartedAt);
