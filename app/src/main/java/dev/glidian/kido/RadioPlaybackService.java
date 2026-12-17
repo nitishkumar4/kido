@@ -73,8 +73,8 @@ public class RadioPlaybackService extends Service {
                 Log.d(TAG, "Ignoring duplicate play request while stream is buffering");
                 return;
             }
-            if (player.getPlaybackState() == Player.STATE_READY && !player.getPlayWhenReady()) {
-                player.play();
+            if (player.getPlaybackState() == Player.STATE_READY) {
+                if (!player.getPlayWhenReady()) player.play();
                 return;
             }
             if (player.isPlaying()) return;
