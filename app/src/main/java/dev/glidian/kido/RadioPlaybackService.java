@@ -26,6 +26,7 @@ public class RadioPlaybackService extends Service {
     private static final String CHANNEL = "kido_radio";
     private static final String TAG = "KidoRadio";
     private MediaPlayer player;
+    private boolean prepared;
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
@@ -52,10 +53,20 @@ public class RadioPlaybackService extends Service {
     private void play(String name, String url) {
         if (name == null || url == null || url.trim().isEmpty()) return;
         if (player != null && url.equals(stationUrl)) {
-            if (!player.isPlaying()) {
-                player.start();
-                state = "PLAYING";
-                publish();
+            // isPlaying() is false while prepareAsync() is still running.
+            // Calling start() in that state causes MediaPlayer error -38.
+            if (!prepared) {
+                Log.d(TAG, "Ignoring duplicate play request while stream is preparing");
+                return;
+            }
+            if (state.equals("PAUSED")) {
+                try {
+                    player.start();
+                    state = "PLAYING";
+                    publish();
+                } catch (IllegalStateException e) {
+                    Log.e(TAG, "Unable to resume prepared stream", e);
+                }
             }
             return;
         }
@@ -72,6 +83,8 @@ public class RadioPlaybackService extends Service {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
             player.setOnPreparedListener(mp -> {
+                if (player != mp) return;
+                prepared = true;
                 Log.i(TAG, "Stream prepared");
                 mp.start();
                 state = "PLAYING";
@@ -79,12 +92,14 @@ public class RadioPlaybackService extends Service {
             });
             player.setOnInfoListener((mp, what, extra) -> {
                 Log.d(TAG, "Player info: what=" + what + ", extra=" + extra);
+                if (player != mp) return true;
                 if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) state = "BUFFERING";
-                else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) state = "PLAYING";
+                else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END && prepared) state = "PLAYING";
                 publish();
                 return true;
             });
             player.setOnErrorListener((mp, what, extra) -> {
+                if (player != mp) return true;
                 Log.e(TAG, "Playback error: what=" + what + ", extra=" + extra
                         + ", station=" + stationName + ", url=" + stationUrl);
                 state = "ERROR";
@@ -106,9 +121,14 @@ public class RadioPlaybackService extends Service {
     }
 
     private void pause() {
-        if (player != null && player.isPlaying()) player.pause();
-        state = "PAUSED";
-        publish();
+        if (player == null || !prepared) return;
+        try {
+            if (player.isPlaying()) player.pause();
+            state = "PAUSED";
+            publish();
+        } catch (IllegalStateException e) {
+            Log.e(TAG, "Unable to pause stream", e);
+        }
     }
 
     private void stopPlayback() {
@@ -122,6 +142,7 @@ public class RadioPlaybackService extends Service {
     }
 
     private void releasePlayer() {
+        prepared = false;
         if (player != null) {
             try { player.reset(); } catch (RuntimeException ignored) {}
             player.release();
