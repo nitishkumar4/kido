@@ -10,6 +10,7 @@ import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
+import android.util.Log;
 
 import java.io.IOException;
 
@@ -23,6 +24,7 @@ public class RadioPlaybackService extends Service {
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
     private static final String CHANNEL = "kido_radio";
+    private static final String TAG = "KidoRadio";
     private MediaPlayer player;
     private String stationName = "";
     private String stationUrl = "";
@@ -62,23 +64,29 @@ public class RadioPlaybackService extends Service {
         stationUrl = url;
         state = "BUFFERING";
         publish();
+        Log.i(TAG, "Starting stream: " + stationName + " (" + stationUrl + ")");
         try {
+            startForeground(41, notification());
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
             player.setOnPreparedListener(mp -> {
+                Log.i(TAG, "Stream prepared");
                 mp.start();
                 state = "PLAYING";
                 publish();
             });
             player.setOnInfoListener((mp, what, extra) -> {
+                Log.d(TAG, "Player info: what=" + what + ", extra=" + extra);
                 if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) state = "BUFFERING";
                 else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) state = "PLAYING";
                 publish();
                 return true;
             });
             player.setOnErrorListener((mp, what, extra) -> {
+                Log.e(TAG, "Playback error: what=" + what + ", extra=" + extra
+                        + ", station=" + stationName + ", url=" + stationUrl);
                 state = "ERROR";
                 publish();
                 releasePlayer();
@@ -86,9 +94,10 @@ public class RadioPlaybackService extends Service {
                 return true;
             });
             player.setDataSource(url);
-            startForeground(41, notification());
+            Log.d(TAG, "Data source configured; preparing asynchronously");
             player.prepareAsync();
         } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Unable to prepare stream: " + stationName + " (" + stationUrl + ")", e);
             state = "ERROR";
             publish();
             releasePlayer();
