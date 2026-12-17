@@ -129,6 +129,7 @@ public class RadioActivity extends Activity {
                 if (stations.get(index).url.isEmpty()) editStation(index);
                 else playStation(index);
             });
+            card.setOnLongClickListener(v -> { editStation(index); return true; });
             card.setOnFocusChangeListener((v,has)->{
                 bg.setColor(has?AMBER:PANEL);
                 bg.setStroke(Kido.px(has?3:2),has?Kido.FOCUS_RIM:Kido.withAlpha(AMBER,0.35f));
@@ -239,22 +240,21 @@ public class RadioActivity extends Activity {
         url.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         url.setText(stations.get(index).url);
         fields.addView(name); fields.addView(url);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("ADD RADIO STATION")
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle("ADD RADIO STATION")
                 .setView(fields).setPositiveButton("SAVE",(d,w)->{
                     String n=name.getText().toString().trim(), u=url.getText().toString().trim();
                     if(n.isEmpty()||!(u.startsWith("http://")||u.startsWith("https://"))){
                         new AlertDialog.Builder(this).setMessage("Enter a station name and a valid HTTP/HTTPS stream URL.")
                                 .setPositiveButton("OK",null).show();
                     } else saveStation(index,n,u);
-                }).setNegativeButton("CANCEL",null)
-                .setNeutralButton(stations.get(index).url.isEmpty()?null:"REMOVE",(d,w)->{
-                    String oldUrl=stations.get(index).url;
-                    saveStation(index,"","");
-                    if(playingUrl.equals(oldUrl))
-                        startService(new Intent(this,RadioPlaybackService.class).setAction(RadioPlaybackService.ACTION_STOP));
-                }).create();
-        dialog.getWindow();
-        dialog.show();
+                }).setNegativeButton("CANCEL",null);
+        if(!stations.get(index).url.isEmpty()) builder.setNeutralButton("REMOVE",(d,w)->{
+            String oldUrl=stations.get(index).url;
+            saveStation(index,"","");
+            if(playingUrl.equals(oldUrl))
+                startService(new Intent(this,RadioPlaybackService.class).setAction(RadioPlaybackService.ACTION_STOP));
+        });
+        builder.show();
     }
 
     private void requestFocus() {
