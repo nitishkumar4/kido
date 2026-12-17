@@ -6,16 +6,15 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
 
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.PlaybackException;
-import androidx.media3.common.Player;
-import androidx.media3.exoplayer.ExoPlayer;
+import java.io.IOException;
 
 /** Owns radio playback independently of the Radio screen and the local Music player. */
 public class RadioPlaybackService extends Service {
@@ -33,11 +32,13 @@ public class RadioPlaybackService extends Service {
     private static final long PREPARE_TIMEOUT_MS = 30000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private ExoPlayer player;
+    private MediaPlayer player;
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
-    private boolean hasReachedReady;
+    private boolean prepared;
+    private boolean playRequested;
+    private boolean started;
     private Runnable prepareTimeout;
 
     @Override public void onCreate() {
@@ -52,6 +53,7 @@ public class RadioPlaybackService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) return START_NOT_STICKY;
+
         String action = intent.getAction();
         if (ACTION_PLAY.equals(action)) {
             play(intent.getStringExtra(EXTRA_NAME), intent.getStringExtra(EXTRA_URL));
@@ -61,6 +63,7 @@ public class RadioPlaybackService extends Service {
             stopPlayback();
         } else if (ACTION_QUERY.equals(action)) {
             publish();
+            if (player == null) stopSelf(startId);
         }
         return START_NOT_STICKY;
     }
@@ -68,77 +71,82 @@ public class RadioPlaybackService extends Service {
     private void play(String name, String url) {
         if (name == null || url == null || url.trim().isEmpty()) return;
 
-        if (player != null && url.equals(stationUrl) && !state.equals("ERROR")) {
-            if (player.getPlaybackState() == Player.STATE_BUFFERING) {
-                Log.d(TAG, "Ignoring duplicate play request while stream is buffering");
+        if (player != null && url.equals(stationUrl)) {
+            if (!prepared) {
+                playRequested = true;
+                Log.d(TAG, "Ignoring duplicate play request while stream is preparing");
                 return;
             }
-            if (player.getPlaybackState() == Player.STATE_READY) {
-                if (!player.getPlayWhenReady()) player.play();
-                return;
+            if (!playRequested || state.equals("PAUSED")) {
+                playRequested = true;
+                startIfReady(player);
             }
-            if (player.isPlaying()) return;
+            return;
         }
 
         releasePlayer();
         stationName = name;
         stationUrl = url;
         state = "BUFFERING";
-        hasReachedReady = false;
-        Log.i(TAG, "Starting ExoPlayer stream: " + stationName + " (" + stationUrl + ")");
+        playRequested = true;
+        Log.i(TAG, "Starting native stream: " + stationName + " (" + stationUrl + ")");
         startForeground(NOTIFICATION_ID, notification());
         publish();
 
         try {
-            ExoPlayer newPlayer = new ExoPlayer.Builder(this).build();
+            MediaPlayer newPlayer = new MediaPlayer();
             player = newPlayer;
-            newPlayer.addListener(new Player.Listener() {
-                @Override public void onPlaybackStateChanged(int playbackState) {
-                    if (player != newPlayer) return;
-                    if (playbackState == Player.STATE_BUFFERING) {
-                        state = "BUFFERING";
-                        if (!hasReachedReady) armPrepareTimeout();
-                    } else if (playbackState == Player.STATE_READY) {
-                        hasReachedReady = true;
-                        cancelPrepareTimeout();
-                        state = player.isPlaying() ? "PLAYING"
-                                : player.getPlayWhenReady() ? "BUFFERING" : "PAUSED";
-                        Log.i(TAG, "Stream ready; playWhenReady=" + player.getPlayWhenReady());
-                    } else if (playbackState == Player.STATE_ENDED) {
-                        state = "ERROR";
-                        Log.e(TAG, "Live stream ended unexpectedly");
-                    }
+            newPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            newPlayer.setOnPreparedListener(mp -> {
+                if (player != mp) return;
+                prepared = true;
+                cancelPrepareTimeout();
+                Log.i(TAG, "Native stream prepared");
+                startIfReady(mp);
+                if (!playRequested) {
+                    state = "PAUSED";
                     publish();
-                }
-
-                @Override public void onIsPlayingChanged(boolean isPlaying) {
-                    if (player != newPlayer) return;
-                    if (isPlaying) state = "PLAYING";
-                    else if (player.getPlaybackState() == Player.STATE_READY
-                            && !player.getPlayWhenReady()) state = "PAUSED";
-                    publish();
-                }
-
-                @Override public void onPlayerError(PlaybackException error) {
-                    if (player != newPlayer) return;
-                    cancelPrepareTimeout();
-                    state = "ERROR";
-                    Log.e(TAG, "ExoPlayer error: code=" + error.errorCode
-                            + ", name=" + error.getErrorCodeName()
-                            + ", station=" + stationName + ", url=" + stationUrl, error);
-                    publish();
-                    releasePlayer();
-                    stopForeground(false);
                 }
             });
+            newPlayer.setOnInfoListener((mp, what, extra) -> {
+                if (player != mp) return true;
+                Log.d(TAG, "Player info: what=" + what + ", extra=" + extra);
+                if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
+                    state = "BUFFERING";
+                } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
+                    state = started && mp.isPlaying() ? "PLAYING" : "BUFFERING";
+                }
+                publish();
+                return true;
+            });
+            newPlayer.setOnCompletionListener(mp -> {
+                if (player != mp) return;
+                Log.w(TAG, "Radio stream ended: " + stationName);
+                state = "ERROR";
+                publish();
+                releasePlayer();
+                stopForeground(false);
+            });
+            newPlayer.setOnErrorListener((mp, what, extra) -> {
+                if (player != mp) return true;
+                Log.e(TAG, "Native playback error: what=" + what + ", extra=" + extra
+                        + ", station=" + stationName + ", url=" + stationUrl);
+                state = "ERROR";
+                publish();
+                releasePlayer();
+                stopForeground(false);
+                return true;
+            });
 
-            newPlayer.setMediaItem(MediaItem.fromUri(url));
-            newPlayer.setPlayWhenReady(true);
-            newPlayer.prepare();
-            armPrepareTimeout();
-        } catch (RuntimeException e) {
-            cancelPrepareTimeout();
-            Log.e(TAG, "Unable to start ExoPlayer stream: " + stationUrl, e);
+            newPlayer.setDataSource(url);
+            Log.d(TAG, "Data source configured; preparing asynchronously");
+            armPrepareTimeout(newPlayer);
+            newPlayer.prepareAsync();
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Unable to prepare native stream: " + stationUrl, e);
             state = "ERROR";
             publish();
             releasePlayer();
@@ -146,18 +154,48 @@ public class RadioPlaybackService extends Service {
         }
     }
 
-    private void armPrepareTimeout() {
+    private void startIfReady(MediaPlayer target) {
+        if (player != target || !prepared || !playRequested || started) return;
+        try {
+            target.start();
+            started = true;
+            state = "PLAYING";
+            Log.i(TAG, "Native stream started");
+            publish();
+        } catch (IllegalStateException e) {
+            Log.e(TAG, "Unable to start prepared stream", e);
+            state = "ERROR";
+            publish();
+            releasePlayer();
+            stopForeground(false);
+        }
+    }
+
+    private void pause() {
+        if (player == null) return;
+        playRequested = false;
+        if (prepared && started) {
+            try {
+                player.pause();
+            } catch (IllegalStateException e) {
+                Log.e(TAG, "Unable to pause stream", e);
+            }
+        }
+        started = false;
+        state = "PAUSED";
+        publish();
+    }
+
+    private void armPrepareTimeout(MediaPlayer target) {
         cancelPrepareTimeout();
         prepareTimeout = () -> {
-            if (!hasReachedReady && player != null
-                    && player.getPlaybackState() == Player.STATE_BUFFERING) {
-                Log.e(TAG, "Stream preparation timed out after "
-                        + (PREPARE_TIMEOUT_MS / 1000) + "s: " + stationUrl);
-                state = "ERROR";
-                publish();
-                releasePlayer();
-                stopForeground(false);
-            }
+            if (player != target || prepared) return;
+            Log.e(TAG, "Stream preparation timed out after "
+                    + (PREPARE_TIMEOUT_MS / 1000) + "s: " + stationUrl);
+            state = "ERROR";
+            publish();
+            releasePlayer();
+            stopForeground(false);
         };
         handler.postDelayed(prepareTimeout, PREPARE_TIMEOUT_MS);
     }
@@ -167,11 +205,6 @@ public class RadioPlaybackService extends Service {
             handler.removeCallbacks(prepareTimeout);
             prepareTimeout = null;
         }
-    }
-
-    private void pause() {
-        if (player == null || player.getPlaybackState() != Player.STATE_READY) return;
-        player.pause();
     }
 
     private void stopPlayback() {
@@ -186,9 +219,16 @@ public class RadioPlaybackService extends Service {
 
     private void releasePlayer() {
         cancelPrepareTimeout();
-        if (player != null) {
-            player.release();
-            player = null;
+        MediaPlayer oldPlayer = player;
+        player = null;
+        prepared = false;
+        playRequested = false;
+        started = false;
+        if (oldPlayer != null) {
+            try {
+                oldPlayer.reset();
+            } catch (RuntimeException ignored) {}
+            oldPlayer.release();
         }
     }
 
