@@ -67,6 +67,7 @@ public class RadioActivity extends Activity {
         else registerReceiver(stateReceiver, filter);
         receiverRegistered = true;
         requestFocus();
+        startService(new Intent(this,RadioPlaybackService.class).setAction(RadioPlaybackService.ACTION_QUERY));
     }
 
     @Override protected void onDestroy() {
@@ -178,6 +179,7 @@ public class RadioActivity extends Activity {
             nowHint.setTextColor(has?0xFF4C3B20:DIM);
         });
         nowPanel.setOnClickListener(v -> togglePlayback());
+        nowPanel.setOnKeyListener((v,key,event)->false);
         View accent=new View(this); accent.setBackgroundColor(GREEN);
         place(nowPanel,accent,0,0,6,150);
         TextView tag=text("放送",Kido.mincho,20,0xFF17120A);
@@ -191,7 +193,7 @@ public class RadioActivity extends Activity {
         place(nowPanel,nowName,18,48,850,42);
         nowHint=text("SELECT A CHANNEL  //  OK: PLAY / PAUSE",Kido.mono,17,DIM);
         place(nowPanel,nowHint,18,100,850,30);
-        place(root,nowPanel,990,690,900,150);
+        place(root,nowPanel,1060,690,830,150);
         TextView footer=text("KIDŌ  //  RADIO SYSTEM                                      BACK  ·  RETURN TO MAIN",Kido.mono,16,DIM);
         place(root,footer,118,1000,-1,30);
         root.setFocusableInTouchMode(true);
