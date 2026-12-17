@@ -18,6 +18,7 @@ public class RadioPlaybackService extends Service {
     public static final String ACTION_PLAY = "dev.glidian.kido.radio.PLAY";
     public static final String ACTION_PAUSE = "dev.glidian.kido.radio.PAUSE";
     public static final String ACTION_STOP = "dev.glidian.kido.radio.STOP";
+    public static final String ACTION_QUERY = "dev.glidian.kido.radio.QUERY";
     public static final String ACTION_STATE = "dev.glidian.kido.radio.STATE";
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
@@ -42,6 +43,7 @@ public class RadioPlaybackService extends Service {
         if (ACTION_PLAY.equals(action)) play(intent.getStringExtra(EXTRA_NAME), intent.getStringExtra(EXTRA_URL));
         else if (ACTION_PAUSE.equals(action)) pause();
         else if (ACTION_STOP.equals(action)) stopPlayback();
+        else if (ACTION_QUERY.equals(action)) publish();
         return START_STICKY;
     }
 
