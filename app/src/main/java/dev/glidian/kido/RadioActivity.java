@@ -57,7 +57,6 @@ public class RadioActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         loadStations();
@@ -194,7 +193,7 @@ public class RadioActivity extends Activity {
         place(nowPanel,nowName,18,48,850,42);
         nowHint=text("SELECT A CHANNEL  //  OK: PLAY / PAUSE",Kido.mono,17,DIM);
         place(nowPanel,nowHint,18,100,850,30);
-        place(root,nowPanel,1060,690,830,150);
+        place(root,nowPanel,1050,690,850,150);
         TextView footer=text("KIDŌ  //  RADIO SYSTEM                                      BACK  ·  RETURN TO MAIN",Kido.mono,16,DIM);
         place(root,footer,118,1000,-1,30);
         root.setFocusableInTouchMode(true);
