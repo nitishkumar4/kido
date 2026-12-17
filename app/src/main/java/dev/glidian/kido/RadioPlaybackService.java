@@ -115,9 +115,10 @@ public class RadioPlaybackService extends Service {
                 if (player != mp) return true;
                 Log.d(TAG, "Player info: what=" + what + ", extra=" + extra);
                 if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
-                    state = "BUFFERING";
+                    state = playRequested ? "BUFFERING" : "PAUSED";
                 } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
-                    state = started && mp.isPlaying() ? "PLAYING" : "BUFFERING";
+                    state = !playRequested ? "PAUSED"
+                            : started && mp.isPlaying() ? "PLAYING" : "BUFFERING";
                 }
                 publish();
                 return true;
