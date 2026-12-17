@@ -12,9 +12,12 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.net.Uri;
 import android.util.Log;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Owns radio playback independently of the Radio screen and the local Music player. */
 public class RadioPlaybackService extends Service {
@@ -142,8 +145,10 @@ public class RadioPlaybackService extends Service {
                 return true;
             });
 
-            newPlayer.setDataSource(url);
-            Log.d(TAG, "Data source configured; preparing asynchronously");
+            Map<String, String> requestHeaders = new HashMap<>();
+            requestHeaders.put("Icy-MetaData", "0");
+            newPlayer.setDataSource(this, Uri.parse(url), requestHeaders);
+            Log.d(TAG, "Data source configured (ICY metadata disabled); preparing asynchronously");
             armPrepareTimeout(newPlayer);
             newPlayer.prepareAsync();
         } catch (IOException | RuntimeException e) {
