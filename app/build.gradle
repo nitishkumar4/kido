@@ -2,10 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-dependencies {
-    implementation 'androidx.media3:media3-exoplayer:1.4.1'
-}
-
 android {
     namespace 'dev.glidian.kido'
     compileSdk 34
