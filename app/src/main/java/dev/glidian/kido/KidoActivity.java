@@ -163,6 +163,8 @@ public class KidoActivity extends Activity {
     private float wifiLevel = 1f;
     private String wifiRate = "";
     private final TraceView[] zoneFrames = new TraceView[3];
+    private TraceView radioFrame;
+    private View radioAccent;
     private final View[] zoneAccents = new View[3];
     private final TextView[] zoneTags = new TextView[3];
     private final String[] zoneTagFormat = new String[3];
@@ -624,35 +626,44 @@ public class KidoActivity extends Activity {
         lp.leftMargin = Kido.px(ZONES[index][0]);
         lp.topMargin = Kido.px(ZONES[index][1]);
         board.addView(z, lp);
+        int sector = index + 1 + (index >= 2 ? 1 : 0);
+        addSectionChrome(z, ZONES[index][1], ZONE_KANJI[index], str(ZONE_TITLES[index]), sector, index);
+        return z;
+    }
 
-        // Console bezel: a thin frame with a green-to-orange accent along the top.
+    /** Shared section frame, accent, ruler and heading used by the standard zones and Radio. */
+    private void addSectionChrome(FrameLayout target, int boardY, String kanji,
+            String titleText, int sector, int zoneIndex) {
         TraceView frame = new TraceView(this);
-        // The frame starts below the section title (kanji and name), so the title never sits on its top line.
-        place(z, frame, 30, 432, 1840, 608);
-        zoneFrames[index] = frame;
+        place(target, frame, 30, 432, 1840, 608);
         View accent = new View(this);
         accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f), Kido.withAlpha(Kido.RED, 0.55f)}));
         accent.setPivotX(0);
-        place(z, accent, 30, 344, 1500, 8);
-        zoneAccents[index] = accent;
-        if (index != 1) {
-            GlowView g = new GlowView(this, Kido.px(44), false);
-            g.setAlpha(0f);
-            place(z, g, 0, 0, 10, 10);
-            zoneGlow[index] = g;
+        place(target, accent, 30, 344, 1500, 8);
+        place(target, new RulerView(this, boardY + 440), 36, 446, 64, 580);
+
+        if (zoneIndex >= 0) {
+            zoneFrames[zoneIndex] = frame;
+            zoneAccents[zoneIndex] = accent;
+            if (zoneIndex != 1) {
+                GlowView g = new GlowView(this, Kido.px(44), false);
+                g.setAlpha(0f);
+                place(target, g, 0, 0, 10, 10);
+                zoneGlow[zoneIndex] = g;
+            }
+        } else {
+            radioFrame = frame;
+            radioAccent = accent;
         }
-        place(z, new RulerView(this, ZONES[index][1] + 440), 36, 446, 64, 580);
 
         LinearLayout title = row();
-        title.addView(text(ZONE_KANJI[index], Kido.mincho, 46, Kido.AMBER, 0));
+        title.addView(text(kanji, Kido.mincho, 46, Kido.AMBER, 0));
         title.addView(gap(18));
-        title.addView(text(str(ZONE_TITLES[index]), Kido.condBold, 30, Kido.INK, 0.14f));
+        title.addView(text(titleText, Kido.condBold, 30, Kido.INK, 0.14f));
         title.addView(gap(14));
-        int sector = index + 1 + (index >= 2 ? 1 : 0);
         title.addView(text(String.format(Locale.ROOT, "SEC-%02d", sector), Kido.mono, 22, Kido.DIM, 0));
-        place(z, title, 120, 360, -1, -1);
-        return z;
+        place(target, title, 120, 360, -1, -1);
     }
 
     private void buildMain(FrameLayout z, List<App> favs) {
@@ -1193,6 +1204,7 @@ public class KidoActivity extends Activity {
         radioAnchor = null;
         radioView = new RadioView(this);
         radioView.setId(anchorId);
+        addSectionChrome(radioView, RADIO_Y, "放送", "RADIO", 8, -1);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(RADIO_X);
         room.topMargin = Kido.px(RADIO_Y);
@@ -1926,7 +1938,14 @@ public class KidoActivity extends Activity {
             if (metroView != null) metroView.intro();
             return;
         }
-        if (z == 7) return;
+        if (z == 7) {
+            if (radioFrame != null) radioFrame.trace(620);
+            if (radioAccent != null) {
+                radioAccent.setScaleX(0f);
+                radioAccent.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
+            }
+            return;
+        }
         if (z == 5) {
             if (timelineView != null) timelineView.intro(this::scheduleCalendarViewPreparation);
             return;
