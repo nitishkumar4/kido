@@ -436,7 +436,7 @@ public final class RadioView extends FrameLayout {
 		private void startAnimation() {
 			if (animator != null && animator.isRunning()) return;
 			animator = ValueAnimator.ofInt(0, 8);
-			animator.setDuration(9000);
+			animator.setDuration(900);
 			animator.setRepeatCount(ValueAnimator.INFINITE);
 			animator.setInterpolator(new android.view.animation.LinearInterpolator());
 			animator.addUpdateListener(value -> {
