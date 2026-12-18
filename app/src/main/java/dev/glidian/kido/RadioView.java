@@ -28,6 +28,7 @@ public final class RadioView extends FrameLayout {
 	private static final int CREAM = Kido.CREAM;
 	private static final int DIM = Kido.DIM;
 	private static final int GREEN = Kido.GREEN;
+	private static final int MAX_ARTIST_LENGTH = 24;
 
 	interface StatusListener {
 		void onStatus(String kanji, String english, String left, String right, int color);
@@ -157,9 +158,7 @@ public final class RadioView extends FrameLayout {
 		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
 		infoName = text("", Kido.mono, 25, Kido.INK);
 		infoName.setSingleLine(true);
-		infoName.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-		infoName.setMarqueeRepeatLimit(-1);
-		infoName.setSelected(true);
+		infoName.setEllipsize(TextUtils.TruncateAt.END);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
 		strip.addView(infoState);
@@ -343,8 +342,12 @@ public final class RadioView extends FrameLayout {
 		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
 		appendInfoPart(message, "   ARTIST ", Kido.DIM);
-		appendInfoPart(message, (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
-				.toUpperCase(Locale.ROOT), Kido.CREAM);
+		String artistText = (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
+				.toUpperCase(Locale.ROOT);
+		if (artistText.length() > MAX_ARTIST_LENGTH) {
+			artistText = artistText.substring(0, MAX_ARTIST_LENGTH - 3).trim() + "...";
+		}
+		appendInfoPart(message, artistText, Kido.CREAM);
 		infoName.setText(message);
 		infoState.setText("OK ");
 		infoDetail.setText("SWITCH CHANNEL");
