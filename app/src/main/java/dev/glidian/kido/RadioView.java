@@ -110,15 +110,7 @@ public final class RadioView extends FrameLayout {
 			place(slot, name, 22, 142, width - 44, 44);
 			slotNames[i] = name;
 
-			TextView url = text("", Kido.mono, 15, DIM);
-			url.setSingleLine(true);
-			url.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-			place(slot, url, 22, 198, width - 44, 30);
-
-			TextView action = text("", Kido.mono, 17, GREEN);
-			place(slot, action, 22, 258, width - 44, 30);
-
-			slot.setTag(new TextView[]{number, url, action});
+			slot.setTag(number);
 			slot.setOnClickListener(v -> activateSlot(index));
 			slot.setOnKeyListener((v, key, event) -> {
 				if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN
@@ -140,8 +132,6 @@ public final class RadioView extends FrameLayout {
 				number.setTextColor(focused ? 0xFF021A0A : GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
-				url.setTextColor(focused ? 0xFF31513A : DIM);
-				action.setTextColor(focused ? 0xFF021A0A : GREEN);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -186,15 +176,6 @@ public final class RadioView extends FrameLayout {
 		infoParams.leftMargin = Kido.px(122);
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
-
-		TextView previousHint = text("◀ 事象  CALENDAR", Kido.condBold, 26, Kido.DIM);
-		previousHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.14f));
-		place(this, previousHint, 122, 966, -1, 34);
-		TextView controlHint = text("OK  PLAY / PAUSE       MENU  EDIT STATION",
-				Kido.mono, 20, Kido.DIM);
-		controlHint.setGravity(Gravity.CENTER_HORIZONTAL);
-		controlHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.08f));
-		place(this, controlHint, 560, 970, 800, 34);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
@@ -246,13 +227,10 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
-		TextView[] labels = (TextView[]) slots[index].getTag();
 		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
 				: station.name.toUpperCase(Locale.ROOT));
 		slotMarks[index].setText(station.isEmpty() ? "+" :
 				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
-		labels[1].setText(station.isEmpty() ? "NO STREAM CONFIGURED" : station.url);
-		labels[2].setText(station.isEmpty() ? "OK  //  ADD STATION" : "OK  //  PLAY / PAUSE");
 	}
 
 	private void activateSlot(int index) {
