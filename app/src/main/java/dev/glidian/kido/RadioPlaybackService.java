@@ -85,10 +85,11 @@ public class RadioPlaybackService extends Service {
         startForeground(NOTIFICATION_ID, notification());
         publish();
 
+        final NativeRadioPlayer[] playerRef = new NativeRadioPlayer[1];
         NativeRadioPlayer newPlayer = new NativeRadioPlayer(url, new NativeRadioPlayer.Listener() {
             @Override public void onReady() {
                 handler.post(() -> {
-                    if (player != newPlayer) return;
+                    if (player != playerRef[0]) return;
                     prepared = true;
                     cancelPrepareTimeout();
                     state = playRequested ? "PLAYING" : "PAUSED";
@@ -99,7 +100,7 @@ public class RadioPlaybackService extends Service {
 
             @Override public void onError(String message, Throwable error) {
                 handler.post(() -> {
-                    if (player != newPlayer) return;
+                    if (player != playerRef[0]) return;
                     Log.e(TAG, "Platform-native playback error: " + message, error);
                     state = "ERROR";
                     publish();
@@ -108,6 +109,7 @@ public class RadioPlaybackService extends Service {
                 });
             }
         });
+        playerRef[0] = newPlayer;
         player = newPlayer;
         armPrepareTimeout(newPlayer);
         newPlayer.start();
