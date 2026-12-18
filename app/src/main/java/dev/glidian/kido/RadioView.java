@@ -89,6 +89,7 @@ public final class RadioView extends FrameLayout {
 		for (int i = 0; i < 5; i++) {
 			final int index = i;
 			FrameLayout slot = new FrameLayout(context);
+			slot.setId(View.generateViewId());
 			slot.setFocusable(true);
 			slot.setClickable(true);
 			GradientDrawable background = panel(false);
