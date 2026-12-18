@@ -6,18 +6,11 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
-import android.media.AudioAttributes;
-import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.net.Uri;
 import android.util.Log;
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 /** Owns radio playback independently of the Radio screen and the local Music player. */
 public class RadioPlaybackService extends Service {
@@ -35,13 +28,12 @@ public class RadioPlaybackService extends Service {
     private static final long PREPARE_TIMEOUT_MS = 30000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private MediaPlayer player;
+    private NativeRadioPlayer player;
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
     private boolean prepared;
     private boolean playRequested;
-    private boolean started;
     private Runnable prepareTimeout;
 
     @Override public void onCreate() {
@@ -75,14 +67,11 @@ public class RadioPlaybackService extends Service {
         if (name == null || url == null || url.trim().isEmpty()) return;
 
         if (player != null && url.equals(stationUrl)) {
-            if (!prepared) {
+            if (!playRequested) {
                 playRequested = true;
-                Log.d(TAG, "Ignoring duplicate play request while stream is preparing");
-                return;
-            }
-            if (!playRequested || state.equals("PAUSED")) {
-                playRequested = true;
-                startIfReady(player);
+                player.resume();
+                state = prepared ? "PLAYING" : "BUFFERING";
+                publish();
             }
             return;
         }
@@ -92,107 +81,47 @@ public class RadioPlaybackService extends Service {
         stationUrl = url;
         state = "BUFFERING";
         playRequested = true;
-        Log.i(TAG, "Starting native stream: " + stationName + " (" + stationUrl + ")");
+        Log.i(TAG, "Starting platform-native stream: " + stationName + " (" + stationUrl + ")");
         startForeground(NOTIFICATION_ID, notification());
         publish();
 
-        try {
-            MediaPlayer newPlayer = new MediaPlayer();
-            player = newPlayer;
-            newPlayer.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build());
-            newPlayer.setOnPreparedListener(mp -> {
-                if (player != mp) return;
-                prepared = true;
-                cancelPrepareTimeout();
-                Log.i(TAG, "Native stream prepared");
-                startIfReady(mp);
-                if (!playRequested) {
-                    state = "PAUSED";
+        NativeRadioPlayer newPlayer = new NativeRadioPlayer(url, new NativeRadioPlayer.Listener() {
+            @Override public void onReady() {
+                handler.post(() -> {
+                    if (player != newPlayer) return;
+                    prepared = true;
+                    cancelPrepareTimeout();
+                    state = playRequested ? "PLAYING" : "PAUSED";
+                    Log.i(TAG, "Platform-native stream ready");
                     publish();
-                }
-            });
-            newPlayer.setOnInfoListener((mp, what, extra) -> {
-                if (player != mp) return true;
-                Log.d(TAG, "Player info: what=" + what + ", extra=" + extra);
-                if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
-                    state = playRequested ? "BUFFERING" : "PAUSED";
-                } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
-                    state = !playRequested ? "PAUSED"
-                            : started && mp.isPlaying() ? "PLAYING" : "BUFFERING";
-                }
-                publish();
-                return true;
-            });
-            newPlayer.setOnCompletionListener(mp -> {
-                if (player != mp) return;
-                Log.w(TAG, "Radio stream ended: " + stationName);
-                state = "ERROR";
-                publish();
-                releasePlayer();
-                stopForeground(false);
-            });
-            newPlayer.setOnErrorListener((mp, what, extra) -> {
-                if (player != mp) return true;
-                Log.e(TAG, "Native playback error: what=" + what + ", extra=" + extra
-                        + ", station=" + stationName + ", url=" + stationUrl);
-                state = "ERROR";
-                publish();
-                releasePlayer();
-                stopForeground(false);
-                return true;
-            });
+                });
+            }
 
-            Map<String, String> requestHeaders = new HashMap<>();
-            requestHeaders.put("Icy-MetaData", "0");
-            newPlayer.setDataSource(this, Uri.parse(url), requestHeaders);
-            Log.d(TAG, "Data source configured (ICY metadata disabled); preparing asynchronously");
-            armPrepareTimeout(newPlayer);
-            newPlayer.prepareAsync();
-        } catch (IOException | RuntimeException e) {
-            Log.e(TAG, "Unable to prepare native stream: " + stationUrl, e);
-            state = "ERROR";
-            publish();
-            releasePlayer();
-            stopForeground(false);
-        }
-    }
-
-    private void startIfReady(MediaPlayer target) {
-        if (player != target || !prepared || !playRequested || started) return;
-        try {
-            target.start();
-            started = true;
-            state = "PLAYING";
-            Log.i(TAG, "Native stream started");
-            publish();
-        } catch (IllegalStateException e) {
-            Log.e(TAG, "Unable to start prepared stream", e);
-            state = "ERROR";
-            publish();
-            releasePlayer();
-            stopForeground(false);
-        }
+            @Override public void onError(String message, Throwable error) {
+                handler.post(() -> {
+                    if (player != newPlayer) return;
+                    Log.e(TAG, "Platform-native playback error: " + message, error);
+                    state = "ERROR";
+                    publish();
+                    releasePlayer();
+                    stopForeground(false);
+                });
+            }
+        });
+        player = newPlayer;
+        armPrepareTimeout(newPlayer);
+        newPlayer.start();
     }
 
     private void pause() {
         if (player == null) return;
         playRequested = false;
-        if (prepared && started) {
-            try {
-                player.pause();
-            } catch (IllegalStateException e) {
-                Log.e(TAG, "Unable to pause stream", e);
-            }
-        }
-        started = false;
+        player.pause();
         state = "PAUSED";
         publish();
     }
 
-    private void armPrepareTimeout(MediaPlayer target) {
+    private void armPrepareTimeout(NativeRadioPlayer target) {
         cancelPrepareTimeout();
         prepareTimeout = () -> {
             if (player != target || prepared) return;
@@ -225,17 +154,11 @@ public class RadioPlaybackService extends Service {
 
     private void releasePlayer() {
         cancelPrepareTimeout();
-        MediaPlayer oldPlayer = player;
+        NativeRadioPlayer oldPlayer = player;
         player = null;
         prepared = false;
         playRequested = false;
-        started = false;
-        if (oldPlayer != null) {
-            try {
-                oldPlayer.reset();
-            } catch (RuntimeException ignored) {}
-            oldPlayer.release();
-        }
+        if (oldPlayer != null) oldPlayer.stop();
     }
 
     private Notification notification() {
