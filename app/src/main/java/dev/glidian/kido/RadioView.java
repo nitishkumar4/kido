@@ -31,7 +31,6 @@ public final class RadioView extends FrameLayout {
 	private static final int PANEL = Kido.PANEL;
 	private static final int CREAM = Kido.CREAM;
 	private static final int DIM = Kido.DIM;
-	private static final int GREEN = Kido.GREEN;
 	private static final int MAX_ARTIST_LENGTH = 24;
 
 	interface StatusListener {
@@ -104,7 +103,7 @@ public final class RadioView extends FrameLayout {
 			slot.setBackground(background);
 
 			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
-					Kido.condBold, 66, GREEN);
+					Kido.condBold, 66, Kido.GREEN);
 			place(slot, number, 22, 18, 100, 76);
 
 			TextView mark = text("", Kido.mincho, 64, Kido.AMBER);
@@ -154,7 +153,7 @@ public final class RadioView extends FrameLayout {
 				background.setStroke(Kido.px(focused ? 3 : 2),
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
 				int foreground = focused ? 0xFF021A0A : CREAM;
-				number.setTextColor(focused ? 0xFF021A0A : GREEN);
+				number.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
