@@ -60,6 +60,7 @@ public final class RadioView extends FrameLayout {
 	private final BufferingGlyphView[] bufferingMarks = new BufferingGlyphView[5];
 	private final TextView[] slotBottomLeft = new TextView[5];
 	private final TextView[] slotBottomRight = new TextView[5];
+	private final RadioGlyphView[] slotRadioIcons = new RadioGlyphView[5];
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
@@ -129,6 +130,7 @@ public final class RadioView extends FrameLayout {
 			slotNames[i] = name;
 
 			RadioGlyphView radioIcon = new RadioGlyphView(context);
+			slotRadioIcons[i] = radioIcon;
 			place(slot, radioIcon, 24, 158, width - 48, 114);
 
 			TextView bottomLeft = text("", Kido.mono, 21, DIM);
@@ -163,7 +165,7 @@ public final class RadioView extends FrameLayout {
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
-				radioIcon.setColor(focused ? 0xFF021A0A : Kido.AMBER);
+				radioIcon.setColor(focused ? 0xFF021A0A : isPlayingStation(index) ? Kido.ORANGE : Kido.AMBER);
 				bottomLeft.setTextColor(focused ? 0xFF021A0A : DIM);
 				bottomRight.setTextColor(focused ? 0xFF021A0A : DIM);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
@@ -268,8 +270,16 @@ public final class RadioView extends FrameLayout {
 		}
 	}
 
+	private boolean isPlayingStation(int index) {
+		Station station = stations.get(index);
+		return !station.isEmpty() && playingUrl.equals(station.url)
+				&& playbackState.equals("PLAYING");
+	}
+
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
+		slotRadioIcons[index].setColor(slots[index].hasFocus() ? 0xFF021A0A
+				: isPlayingStation(index) ? Kido.ORANGE : Kido.AMBER);
 		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
 				: station.name.toUpperCase(Locale.ROOT));
 		boolean buffering = !station.isEmpty() && playingUrl.equals(station.url)
