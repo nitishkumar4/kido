@@ -1322,17 +1322,12 @@ public class KidoActivity extends Activity {
                 for (int i = 0; i < 8; i++) {
                     View slot = radioView.getSlot(i);
                     if (slot == null) continue;
-                    int col = i % 2;
-                    int row = (i % 4) / 2;
-                    int left = col == 1 ? radioView.getSlot(i - 1).getId()
-                            : (i == 0 || i == 2 ? calendarId : slot.getId());
-                    int right = col == 0 ? radioView.getSlot(i + 1).getId()
-                            : (i == 1 ? radioView.getSlot(4).getId()
-                            : i == 3 ? radioView.getSlot(6).getId() : slot.getId());
-                    int up = row == 1 ? radioView.getSlot(i - 2).getId() : slot.getId();
-                    int down = row == 0 ? radioView.getSlot(i + 2).getId() : slot.getId();
-                    if (i == 4) left = radioView.getSlot(1).getId();
-                    if (i == 6) left = radioView.getSlot(3).getId();
+                    boolean rightColumn = i >= 4;
+                    int row = i % 4;
+                    int left = rightColumn ? radioView.getSlot(row).getId() : calendarId;
+                    int right = rightColumn ? slot.getId() : radioView.getSlot(i + 4).getId();
+                    int up = row > 0 ? radioView.getSlot(i - 1).getId() : slot.getId();
+                    int down = row < 3 ? radioView.getSlot(i + 1).getId() : slot.getId();
                     slot.setNextFocusLeftId(left);
                     slot.setNextFocusRightId(right);
                     slot.setNextFocusUpId(up);
@@ -2380,7 +2375,8 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT
-                    && (current == radioView.getFirstSlot() || current == radioView.getSlot(2))) {
+                    && (current == radioView.getSlot(0) || current == radioView.getSlot(1)
+                    || current == radioView.getSlot(2) || current == radioView.getSlot(3))) {
                 if (down) {
                     if (event.getRepeatCount() == 0) {
                         radioLeftStartedOnFirstSlot = true;
