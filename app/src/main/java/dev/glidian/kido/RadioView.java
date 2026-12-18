@@ -50,7 +50,9 @@ public final class RadioView extends FrameLayout {
 
 	private final List<Station> stations = new ArrayList<>(8);
 	private final FrameLayout[] slots = new FrameLayout[8];
-	private final TextView[] slotMarks = new TextView[5];
+	private final TextView[] slotMarks = new TextView[8];
+	private final ImageView centerArt;
+	private final TextView centerName;
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
