@@ -18,16 +18,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Five fixed radio station slots, rendered as a normal Kido board page. */
+/** Eight radio station slots surrounding a central now-playing panel. */
 public final class RadioView extends FrameLayout {
 	private static final int PANEL = Kido.PANEL;
 	private static final int CREAM = Kido.CREAM;
@@ -52,9 +47,9 @@ public final class RadioView extends FrameLayout {
 		}
 	}
 
-	private final List<Station> stations = new ArrayList<>(5);
-	private final FrameLayout[] slots = new FrameLayout[5];
-	private final TextView[] slotNames = new TextView[5];
+	private final List<Station> stations = new ArrayList<>(8);
+	private final FrameLayout[] slots = new FrameLayout[8];
+	private final TextView[] slotNames = new TextView[8];
 	private final TextView[] slotMarks = new TextView[5];
 	private final TextView infoName;
 	private final TextView infoState;
@@ -86,13 +81,14 @@ public final class RadioView extends FrameLayout {
 		setClipChildren(false);
 		setClipToPadding(false);
 		loadStations();
-		String albumArt = loadAlbumArt(context);
-
-		int left = 122;
+		int panelWidth = 231;
+		int panelHeight = 156;
+		int panelGap = 18;
+		int leftX = 122;
+		int centerX = 626;
+		int rightX = 1294;
 		int top = 452;
-		int width = 316;
-		int gap = 24;
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 8; i++) {
 			final int index = i;
 			FrameLayout slot = new FrameLayout(context);
 			slot.setId(View.generateViewId());
@@ -102,28 +98,14 @@ public final class RadioView extends FrameLayout {
 			slot.setBackground(background);
 
 			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
-					Kido.condBold, 66, GREEN);
-			place(slot, number, 22, 20, 100, 76);
+					Kido.condBold, 62, GREEN);
+			place(slot, number, 18, 36, 104, 78);
 
-			TextView mark = text("", Kido.mincho, 76, Kido.AMBER);
+			TextView mark = text("▶", Kido.mincho, 64, Kido.AMBER);
 			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, width - 112, 14, 86, 92);
+			place(slot, mark, panelWidth - 86, 34, 66, 78);
 			slotMarks[i] = mark;
 
-			TextView artwork = text(albumArt, Kido.mono, 6, Kido.LIME);
-			artwork.setGravity(Gravity.CENTER);
-			artwork.setLineSpacing(0, 0.78f);
-			artwork.setTextScaleX(0.62f);
-			artwork.setMaxLines(36);
-			place(slot, artwork, 18, 82, width - 36, 190);
-
-			TextView name = text("", Kido.condBold, 22, CREAM);
-			name.setSingleLine(true);
-			name.setEllipsize(TextUtils.TruncateAt.END);
-			place(slot, name, 22, 284, width - 44, 30);
-			slotNames[i] = name;
-
-			slot.setTag(number);
 			slot.setOnClickListener(v -> activateSlot(index));
 			slot.setOnKeyListener((v, key, event) -> {
 				if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN
@@ -141,13 +123,10 @@ public final class RadioView extends FrameLayout {
 				background.setColor(focused ? Kido.GREEN : PANEL);
 				background.setStroke(Kido.px(focused ? 3 : 2),
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
-				int foreground = focused ? 0xFF021A0A : CREAM;
 				number.setTextColor(focused ? 0xFF021A0A : GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
-				name.setTextColor(foreground);
-				artwork.setTextColor(focused ? 0xFF000000 : Kido.LIME);
-				v.animate().translationY(focused ? -Kido.px(12) : 0)
-						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
+				v.animate().translationY(focused ? -Kido.px(8) : 0)
+						.setDuration(220).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
 				if (focused) {
 					selected = index;
@@ -155,14 +134,35 @@ public final class RadioView extends FrameLayout {
 					if (sectionFocusListener != null) sectionFocusListener.run();
 				}
 			});
+
+			int column = i % 2;
+			int row = (i % 4) / 2;
+			int x = i < 4 ? leftX : rightX;
 			FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-					Kido.px(width), Kido.px(330));
-			params.leftMargin = Kido.px(left + i * (width + gap));
-			params.topMargin = Kido.px(top);
+					Kido.px(panelWidth), Kido.px(panelHeight));
+			params.leftMargin = Kido.px(x + column * (panelWidth + panelGap));
+			params.topMargin = Kido.px(top + row * (panelHeight + panelGap));
 			addView(slot, params);
 			slots[i] = slot;
 			updateSlot(i);
 		}
+
+		FrameLayout center = new FrameLayout(context);
+		center.setBackground(panel(false));
+		FrameLayout.LayoutParams centerParams = new FrameLayout.LayoutParams(
+				Kido.px(644), Kido.px(330));
+		centerParams.leftMargin = Kido.px(centerX);
+		centerParams.topMargin = Kido.px(top);
+		addView(center, centerParams);
+
+		centerArt = text("", Kido.mono, 20, Kido.DIM);
+		centerArt.setGravity(Gravity.CENTER);
+		place(center, centerArt, 20, 20, 604, 258);
+		centerName = text("RADIO NETWORK", Kido.condBold, 28, CREAM);
+		centerName.setGravity(Gravity.CENTER);
+		centerName.setSingleLine(true);
+		centerName.setEllipsize(TextUtils.TruncateAt.END);
+		place(center, centerName, 24, 286, 596, 30);
 
 		LinearLayout strip = new LinearLayout(context);
 		strip.setOrientation(LinearLayout.HORIZONTAL);
@@ -233,7 +233,7 @@ public final class RadioView extends FrameLayout {
 	private void loadStations() {
 		android.content.SharedPreferences prefs = getContext()
 				.getSharedPreferences("kido_radio", Context.MODE_PRIVATE);
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 8; i++) {
 			stations.add(new Station(prefs.getString("name_" + i, ""),
 					prefs.getString("url_" + i, "")));
 		}
@@ -241,10 +241,11 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
-		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
-				: station.name.toUpperCase(Locale.ROOT));
-		slotMarks[index].setText(station.isEmpty() ? "+" :
-				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
+		slotMarks[index].setText(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶");
+		if (index == selected && centerName != null) {
+			centerName.setText(station.isEmpty() ? "UNCONFIGURED CHANNEL"
+					: station.name.toUpperCase(Locale.ROOT));
+		}
 	}
 
 	private void activateSlot(int index) {
@@ -335,7 +336,7 @@ public final class RadioView extends FrameLayout {
 
 	private void refreshInfo() {
 		if (infoName == null) return;
-		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
+		Station station = stations.get(Math.max(0, Math.min(selected, 7)));
 		String artist = "";
 		String title = songTitle;
 		int separator = songTitle.indexOf(" - ");
@@ -360,9 +361,13 @@ public final class RadioView extends FrameLayout {
 		appendInfoPart(message, (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
 				.toUpperCase(Locale.ROOT), Kido.CREAM);
 		infoName.setText(message);
+		if (centerName != null) {
+			centerName.setText(station.isEmpty() ? "UNCONFIGURED CHANNEL"
+					: station.name.toUpperCase(Locale.ROOT));
+		}
 		infoState.setText("OK ");
 		infoDetail.setText("SWITCH CHANNEL");
-		for (int i = 0; i < 5; i++) updateSlot(i);
+		for (int i = 0; i < 8; i++) updateSlot(i);
 		if (statusListener != null) {
 			String left = station.isEmpty() ? "NO CHANNEL CONFIGURED"
 					: "FM " + String.format(Locale.ROOT, "%02d", selected + 1);
@@ -376,22 +381,6 @@ public final class RadioView extends FrameLayout {
 		target.append(value);
 		target.setSpan(new android.text.style.ForegroundColorSpan(color), start, target.length(),
 				android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-	}
-
-	private static String loadAlbumArt(Context context) {
-		StringBuilder artwork = new StringBuilder(3000);
-		try (InputStream input = context.getAssets().open("radio_skull.txt");
-				BufferedReader reader = new BufferedReader(
-						new InputStreamReader(input, StandardCharsets.UTF_8))) {
-			String line;
-			while ((line = reader.readLine()) != null) {
-				if (artwork.length() > 0) artwork.append('\n');
-				artwork.append(line);
-			}
-		} catch (IOException ignored) {
-			return "";
-		}
-		return artwork.toString();
 	}
 
 	private static String value(String text) {
