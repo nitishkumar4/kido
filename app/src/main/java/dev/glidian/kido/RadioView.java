@@ -1,13 +1,18 @@
 package dev.glidian.kido;
 
+import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Handler;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -21,13 +26,14 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 /** Five fixed radio station slots, rendered as a normal Kido board page. */
 public final class RadioView extends FrameLayout {
 	private static final int PANEL = Kido.PANEL;
 	private static final int CREAM = Kido.CREAM;
 	private static final int DIM = Kido.DIM;
-	private static final int GREEN = Kido.GREEN;
+	private static final int MAX_ARTIST_LENGTH = 50;
 
 	interface StatusListener {
 		void onStatus(String kanji, String english, String left, String right, int color);
@@ -51,9 +57,17 @@ public final class RadioView extends FrameLayout {
 	private final FrameLayout[] slots = new FrameLayout[5];
 	private final TextView[] slotNames = new TextView[5];
 	private final TextView[] slotMarks = new TextView[5];
+	private final BufferingGlyphView[] bufferingMarks = new BufferingGlyphView[5];
+	private final TextView[] slotBottomLeft = new TextView[5];
+	private final TextView[] slotBottomRight = new TextView[5];
+	private final RadioGlyphView[] slotRadioIcons = new RadioGlyphView[5];
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
+	private final Handler meterHandler = new Handler();
+	private final Random meterRandom = new Random();
+	private final PillsView leftMeter;
+	private final PillsView rightMeter;
 	private StatusListener statusListener;
 	private Runnable sectionFocusListener;
 	private int selected = 0;
@@ -96,19 +110,37 @@ public final class RadioView extends FrameLayout {
 			slot.setBackground(background);
 
 			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
-					Kido.condBold, 66, GREEN);
-			place(slot, number, 22, 20, 100, 76);
+					Kido.condBold, 66, Kido.GREEN);
+			place(slot, number, 22, 18, 100, 76);
 
-			TextView mark = text("", Kido.mincho, 76, Kido.AMBER);
+			TextView mark = text("", Kido.mincho, 64, Kido.AMBER);
 			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, width - 112, 14, 86, 92);
+			place(slot, mark, width - 96, 8, 80, 88);
 			slotMarks[i] = mark;
 
-			TextView name = text("", Kido.condBold, 27, CREAM);
+			BufferingGlyphView bufferingMark = new BufferingGlyphView(context);
+			bufferingMark.setVisibility(View.GONE);
+			place(slot, bufferingMark, width - 96, 8, 80, 88);
+			bufferingMarks[i] = bufferingMark;
+
+			TextView name = text("", Kido.condBold, 30, CREAM);
 			name.setSingleLine(true);
 			name.setEllipsize(TextUtils.TruncateAt.END);
-			place(slot, name, 22, 142, width - 44, 44);
+			place(slot, name, 24, 90, width - 48, 42);
 			slotNames[i] = name;
+
+			RadioGlyphView radioIcon = new RadioGlyphView(context);
+			slotRadioIcons[i] = radioIcon;
+			place(slot, radioIcon, 24, 158, width - 48, 114);
+
+			TextView bottomLeft = text("", Kido.mono, 21, DIM);
+			place(slot, bottomLeft, 24, 288, width / 2 - 36, 24);
+			slotBottomLeft[i] = bottomLeft;
+
+			TextView bottomRight = text("", Kido.mono, 21, DIM);
+			bottomRight.setGravity(Gravity.END);
+			place(slot, bottomRight, width / 2, 288, width / 2 - 24, 24);
+			slotBottomRight[i] = bottomRight;
 
 			slot.setTag(number);
 			slot.setOnClickListener(v -> activateSlot(index));
@@ -129,9 +161,13 @@ public final class RadioView extends FrameLayout {
 				background.setStroke(Kido.px(focused ? 3 : 2),
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
 				int foreground = focused ? 0xFF021A0A : CREAM;
-				number.setTextColor(focused ? 0xFF021A0A : GREEN);
+				number.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
+				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
+				radioIcon.setColor(focused ? 0xFF021A0A : isPlayingStation(index) ? Kido.RED : Kido.AMBER);
+				bottomLeft.setTextColor(focused ? 0xFF021A0A : DIM);
+				bottomRight.setTextColor(focused ? 0xFF021A0A : DIM);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -157,9 +193,7 @@ public final class RadioView extends FrameLayout {
 		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
 		infoName = text("", Kido.mono, 25, Kido.INK);
 		infoName.setSingleLine(true);
-		infoName.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-		infoName.setMarqueeRepeatLimit(-1);
-		infoName.setSelected(true);
+		infoName.setEllipsize(TextUtils.TruncateAt.END);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
 		strip.addView(infoState);
@@ -176,6 +210,17 @@ public final class RadioView extends FrameLayout {
 		infoParams.leftMargin = Kido.px(122);
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
+
+		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.DIM);
+		calendarHint.setLetterSpacing(0.14f);
+		place(this, calendarHint, 122, 944, 400, 40);
+
+		leftMeter = new PillsView(context, 9);
+		leftMeter.setScaleX(-1f);
+		place(this, leftMeter, 500, 952, 440, 24);
+
+		rightMeter = new PillsView(context, 9);
+		place(this, rightMeter, 960, 952, 440, 24);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
@@ -225,12 +270,27 @@ public final class RadioView extends FrameLayout {
 		}
 	}
 
+	private boolean isPlayingStation(int index) {
+		Station station = stations.get(index);
+		return !station.isEmpty() && playingUrl.equals(station.url)
+				&& playbackState.equals("PLAYING");
+	}
+
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
+		slotRadioIcons[index].setColor(slots[index].hasFocus() ? 0xFF021A0A
+				: isPlayingStation(index) ? Kido.RED : Kido.AMBER);
 		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
 				: station.name.toUpperCase(Locale.ROOT));
+		boolean buffering = !station.isEmpty() && playingUrl.equals(station.url)
+				&& playbackState.equals("BUFFERING");
+		slotMarks[index].setVisibility(buffering ? View.GONE : View.VISIBLE);
+		bufferingMarks[index].setVisibility(buffering ? View.VISIBLE : View.GONE);
 		slotMarks[index].setText(station.isEmpty() ? "+" :
 				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
+		slotBottomLeft[index].setText(station.isEmpty() ? "UNASSIGNED" : "FM " +
+				String.format(Locale.ROOT, "%02d", index + 1));
+		slotBottomRight[index].setText(station.isEmpty() ? "SETUP" : "STREAM");
 	}
 
 	private void activateSlot(int index) {
@@ -319,6 +379,21 @@ public final class RadioView extends FrameLayout {
 		builder.show();
 	}
 
+	private final Runnable meterTick = new Runnable() {
+		@Override
+		public void run() {
+			if (!"PLAYING".equals(playbackState) || !isAttachedToWindow()) {
+				leftMeter.setLevel(0f);
+				rightMeter.setLevel(0f);
+				return;
+			}
+			float level = 0.35f + meterRandom.nextFloat() * 0.6f;
+			leftMeter.setLevel(level);
+			rightMeter.setLevel(level);
+			meterHandler.postDelayed(this, 160);
+		}
+	};
+
 	private void refreshInfo() {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
@@ -343,12 +418,22 @@ public final class RadioView extends FrameLayout {
 		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
 		appendInfoPart(message, "   ARTIST ", Kido.DIM);
-		appendInfoPart(message, (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
-				.toUpperCase(Locale.ROOT), Kido.CREAM);
+		String artistText = (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
+				.toUpperCase(Locale.ROOT);
+		if (artistText.length() > MAX_ARTIST_LENGTH) {
+			artistText = artistText.substring(0, MAX_ARTIST_LENGTH).trim() + "..";
+		}
+		appendInfoPart(message, artistText, Kido.CREAM);
 		infoName.setText(message);
 		infoState.setText("OK ");
 		infoDetail.setText("SWITCH CHANNEL");
 		for (int i = 0; i < 5; i++) updateSlot(i);
+		meterHandler.removeCallbacks(meterTick);
+		if ("PLAYING".equals(playbackState)) meterHandler.post(meterTick);
+		else {
+			leftMeter.setLevel(0f);
+			rightMeter.setLevel(0f);
+		}
 		if (statusListener != null) {
 			String left = station.isEmpty() ? "NO CHANNEL CONFIGURED"
 					: "FM " + String.format(Locale.ROOT, "%02d", selected + 1);
@@ -366,6 +451,140 @@ public final class RadioView extends FrameLayout {
 
 	private static String value(String text) {
 		return text == null ? "" : text;
+	}
+
+	/** Large search glyph with a subtle circular drift while this station buffers. */
+	private static final class BufferingGlyphView extends View {
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private int color = Kido.AMBER;
+		private float angle;
+		private int lastFrame = -1;
+		private ValueAnimator animator;
+
+		BufferingGlyphView(Context context) {
+			super(context);
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(Kido.px(3));
+			paint.setStrokeCap(Paint.Cap.ROUND);
+		}
+
+		void setColor(int value) {
+			color = value;
+			invalidate();
+		}
+
+		@Override
+		protected void onVisibilityChanged(View changedView, int visibility) {
+			super.onVisibilityChanged(changedView, visibility);
+			if (visibility == VISIBLE && isShown()) {
+				startAnimation();
+			} else {
+				stopAnimation();
+			}
+		}
+
+		private void startAnimation() {
+			if (animator != null && animator.isRunning()) return;
+			animator = ValueAnimator.ofFloat(0f, 360f);
+			animator.setDuration(900);
+			animator.setRepeatCount(ValueAnimator.INFINITE);
+			animator.setInterpolator(new android.view.animation.LinearInterpolator());
+			animator.addUpdateListener(value -> {
+				int frame = Math.min(10, (int) (value.getAnimatedFraction() * 11));
+				if (frame == lastFrame) return;
+				lastFrame = frame;
+				angle = frame * (360f / 11f);
+				invalidate();
+			});
+			animator.start();
+		}
+
+		private void stopAnimation() {
+			if (animator != null) {
+				animator.cancel();
+				animator = null;
+			}
+			angle = 0f;
+			lastFrame = -1;
+			invalidate();
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float cx = getWidth() / 2f;
+			float cy = getHeight() / 2f;
+			float drift = Kido.px(5);
+			double radians = Math.toRadians(angle);
+			float x = cx + (float) Math.cos(radians) * drift;
+			float y = cy + (float) Math.sin(radians) * drift;
+
+			paint.setColor(color);
+			paint.setAlpha(255);
+			float lens = Kido.px(13);
+			canvas.drawCircle(x - Kido.px(2), y - Kido.px(3), lens, paint);
+			canvas.drawLine(x + lens * 0.68f, y + lens * 0.68f,
+					x + Kido.px(22), y + Kido.px(22), paint);
+		}
+
+		@Override
+		protected void onDetachedFromWindow() {
+			stopAnimation();
+			super.onDetachedFromWindow();
+		}
+	}
+
+	/** Minimal line-art radio, drawn on the same 200x110 grid as the System panel icons. */
+	private static final class RadioGlyphView extends View {
+		private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Path path = new Path();
+
+		RadioGlyphView(Context context) {
+			super(context);
+			stroke.setStyle(Paint.Style.STROKE);
+			stroke.setStrokeWidth(4);
+			stroke.setStrokeJoin(Paint.Join.ROUND);
+			setColor(Kido.AMBER);
+		}
+
+		void setColor(int color) {
+			stroke.setColor(color);
+			fill.setColor(color);
+			invalidate();
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			float scale = Math.min(getWidth() / 200f, getHeight() / 110f);
+			canvas.save();
+			canvas.translate((getWidth() - 200 * scale) / 2f,
+					(getHeight() - 110 * scale) / 2f);
+			canvas.scale(scale, scale);
+
+			path.reset();
+			path.moveTo(48, 34);
+			path.lineTo(152, 34);
+			path.lineTo(164, 48);
+			path.lineTo(164, 96);
+			path.lineTo(36, 96);
+			path.lineTo(36, 48);
+			path.close();
+			canvas.drawPath(path, stroke);
+
+			path.reset();
+			path.moveTo(72, 32);
+			path.lineTo(104, 8);
+			path.lineTo(148, 8);
+			canvas.drawPath(path, stroke);
+
+			canvas.drawCircle(76, 65, 19, stroke);
+			canvas.drawCircle(76, 65, 5, fill);
+			canvas.drawRoundRect(112, 53, 150, 59, 2, 2, fill);
+			canvas.drawRoundRect(112, 67, 150, 73, 2, 2, fill);
+			canvas.drawCircle(148, 84, 3, fill);
+			canvas.restore();
+		}
 	}
 
 	private GradientDrawable panel(boolean focused) {
@@ -397,7 +616,14 @@ public final class RadioView extends FrameLayout {
 	}
 
 	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		if ("PLAYING".equals(playbackState)) meterHandler.post(meterTick);
+	}
+
+	@Override
 	protected void onDetachedFromWindow() {
+		meterHandler.removeCallbacks(meterTick);
 		if (receiverRegistered) {
 			try {
 				getContext().unregisterReceiver(stateReceiver);

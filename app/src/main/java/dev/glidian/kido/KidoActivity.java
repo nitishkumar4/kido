@@ -1208,7 +1208,7 @@ public class KidoActivity extends Activity {
         radioAnchor = null;
         radioView = new RadioView(this);
         radioView.setId(anchorId);
-        addSectionChrome(radioView, RADIO_Y, "放送", "RADIO", 8, -1);
+        addSectionChrome(radioView, RADIO_Y, "放送", "FREQUENCY MODULATOR", 8, -1);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(RADIO_X);
         room.topMargin = Kido.px(RADIO_Y);
@@ -1949,8 +1949,10 @@ public class KidoActivity extends Activity {
         if (z == 7) {
             if (radioFrame != null) radioFrame.trace(620);
             if (radioAccent != null) {
-                radioAccent.setScaleX(0f);
-                radioAccent.animate().scaleX(1f).setDuration(560).setInterpolator(snap).start();
+                radioAccent.animate().cancel();
+                radioAccent.clearAnimation();
+                radioAccent.setScaleX(1f);
+                radioAccent.setAlpha(1f);
             }
             return;
         }
