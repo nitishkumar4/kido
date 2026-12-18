@@ -110,7 +110,7 @@ public final class RadioView extends FrameLayout {
 			place(slot, mark, width - 112, 14, 86, 92);
 			slotMarks[i] = mark;
 
-			TextView artwork = text(albumArt, Kido.mono, 6, 0xFFB8C7C5);
+			TextView artwork = text(albumArt, Kido.mono, 6, Kido.LIME);
 			artwork.setGravity(Gravity.CENTER);
 			artwork.setLineSpacing(0, 0.78f);
 			artwork.setTextScaleX(0.62f);
@@ -145,6 +145,7 @@ public final class RadioView extends FrameLayout {
 				number.setTextColor(focused ? 0xFF021A0A : GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
+				artwork.setTextColor(focused ? 0xFF000000 : Kido.LIME);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
