@@ -607,6 +607,12 @@ public final class RadioView extends FrameLayout {
 	}
 
 	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		if ("PLAYING".equals(playbackState)) meterHandler.post(meterTick);
+	}
+
+	@Override
 	protected void onDetachedFromWindow() {
 		if (receiverRegistered) {
 			try {
