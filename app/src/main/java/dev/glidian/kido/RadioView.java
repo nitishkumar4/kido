@@ -230,8 +230,9 @@ public final class RadioView extends FrameLayout {
 		labelsParams.leftMargin = Kido.px(8);
 		calendarInfo.addView(calendarLabels, labelsParams);
 		FrameLayout.LayoutParams calendarParams = new FrameLayout.LayoutParams(
-				Kido.px(430), Kido.px(40), Gravity.LEFT | Gravity.CENTER_VERTICAL);
-		calendarParams.leftMargin = Kido.px(28);
+				Kido.px(430), Kido.px(40));
+		calendarParams.leftMargin = Kido.px(150);
+		calendarParams.topMargin = Kido.px(928);
 		addView(calendarInfo, calendarParams);
 
 		LinearLayout hints = new LinearLayout(context);
