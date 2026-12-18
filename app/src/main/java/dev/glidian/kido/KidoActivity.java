@@ -1948,7 +1948,12 @@ public class KidoActivity extends Activity {
         }
         if (z == 7) {
             if (radioFrame != null) radioFrame.trace(620);
-            if (radioAccent != null) radioAccent.setScaleX(1f);
+            if (radioAccent != null) {
+                radioAccent.animate().cancel();
+                radioAccent.clearAnimation();
+                radioAccent.setScaleX(1f);
+                radioAccent.setAlpha(1f);
+            }
             return;
         }
         if (z == 5) {
