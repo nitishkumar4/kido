@@ -1198,8 +1198,7 @@ public class KidoActivity extends Activity {
         room.topMargin = Kido.px(RADIO_Y);
         board.addView(radioView, room);
         radioView.setStatusListener(this::setStatus);
-        radioView.setOnFocusChangeListener((view, hasFocus) -> {
-            if (!hasFocus) return;
+        radioView.setOnSectionFocusListener(() -> {
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 7) {
                 if (byKey) beeps.section();
@@ -1298,11 +1297,21 @@ public class KidoActivity extends Activity {
             calendarTarget.setNextFocusDownId(calendarId);
             calendarTarget.setNextFocusLeftId(metroId);
             calendarTarget.setNextFocusRightId(radioId);
-            View radioTarget = radioView != null ? radioView : radioAnchor;
+            View radioTarget = radioView != null ? radioView.getFirstSlot() : radioAnchor;
             radioTarget.setNextFocusLeftId(calendarId);
-            radioTarget.setNextFocusRightId(radioId);
-            radioTarget.setNextFocusUpId(radioId);
-            radioTarget.setNextFocusDownId(radioId);
+            radioTarget.setNextFocusRightId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
+            radioTarget.setNextFocusUpId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
+            radioTarget.setNextFocusDownId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
+            if (radioView != null) {
+                for (int i = 0; i < 5; i++) {
+                    View slot = radioView.getChildAt(i);
+                    if (slot == null || slot == radioView.getChildAt(5)) continue;
+                    slot.setNextFocusLeftId(i == 0 ? calendarId : radioView.getChildAt(i - 1).getId());
+                    slot.setNextFocusRightId(i == 4 ? slot.getId() : radioView.getChildAt(i + 1).getId());
+                    slot.setNextFocusUpId(slot.getId());
+                    slot.setNextFocusDownId(slot.getId());
+                }
+            }
             metroTarget.setNextFocusRightId(favViews.isEmpty() ? first.getId() : favViews.get(0).getId());
         }
     }
@@ -2326,6 +2335,10 @@ public class KidoActivity extends Activity {
                 return true;
             }
             if (isArrow(key)) return true;
+        }
+        if (zone == 7 && radioView != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (up) ensureCalendarView();
+            return true;
         }
         if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
             int key = event.getKeyCode();
