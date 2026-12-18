@@ -347,11 +347,16 @@ public final class RadioView extends FrameLayout {
 		String artist = "";
 		String title = songTitle;
 		int separator = songTitle.indexOf(" - ");
+		int separatorLength = 3;
 		if (separator < 0) separator = songTitle.indexOf(" – ");
 		if (separator < 0) separator = songTitle.indexOf(" — ");
+		if (separator < 0) {
+			separator = songTitle.indexOf('-');
+			separatorLength = 1;
+		}
 		if (separator > 0) {
 			artist = songTitle.substring(0, separator).trim();
-			title = songTitle.substring(separator + 3).trim();
+			title = songTitle.substring(separator + separatorLength).trim();
 		}
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
 		appendInfoPart(message, "FM ", Kido.DIM);
