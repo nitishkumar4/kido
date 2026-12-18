@@ -1328,7 +1328,7 @@ public class KidoActivity extends Activity {
                             : (i == 0 || i == 2 ? calendarId : slot.getId());
                     int right = col == 0 ? radioView.getSlot(i + 1).getId()
                             : (i == 1 ? radioView.getSlot(4).getId()
-                            : i == 3 ? radioView.getSlot(7).getId() : slot.getId());
+                            : i == 3 ? radioView.getSlot(6).getId() : slot.getId());
                     int up = row == 1 ? radioView.getSlot(i - 2).getId() : slot.getId();
                     int down = row == 0 ? radioView.getSlot(i + 2).getId() : slot.getId();
                     if (i == 4) left = radioView.getSlot(1).getId();
@@ -2379,7 +2379,8 @@ public class KidoActivity extends Activity {
                 if (up) ensureCalendarView();
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT && current == radioView.getFirstSlot()) {
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT
+                    && (current == radioView.getFirstSlot() || current == radioView.getSlot(2))) {
                 if (down) {
                     if (event.getRepeatCount() == 0) {
                         radioLeftStartedOnFirstSlot = true;
