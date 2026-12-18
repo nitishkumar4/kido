@@ -1324,14 +1324,15 @@ public class KidoActivity extends Activity {
                     if (slot == null) continue;
                     int col = i % 2;
                     int row = (i % 4) / 2;
-                    int left = col == 1 ? i - 1 : (i == 0 || i == 2 ? calendarId : radioView.getSlot(i - 1).getId());
-                    int right = col == 0 ? i + 1 : (i == 1 ? radioView.getSlot(4).getId()
+                    int left = col == 1 ? radioView.getSlot(i - 1).getId()
+                            : (i == 0 || i == 2 ? calendarId : slot.getId());
+                    int right = col == 0 ? radioView.getSlot(i + 1).getId()
+                            : (i == 1 ? radioView.getSlot(4).getId()
                             : i == 3 ? radioView.getSlot(7).getId() : slot.getId());
-                    int up = row == 1 ? i - 2 : slot.getId();
-                    int down = row == 0 ? i + 2 : slot.getId();
+                    int up = row == 1 ? radioView.getSlot(i - 2).getId() : slot.getId();
+                    int down = row == 0 ? radioView.getSlot(i + 2).getId() : slot.getId();
                     if (i == 4) left = radioView.getSlot(1).getId();
                     if (i == 6) left = radioView.getSlot(3).getId();
-                    if (i == 5 || i == 7) right = slot.getId();
                     slot.setNextFocusLeftId(left);
                     slot.setNextFocusRightId(right);
                     slot.setNextFocusUpId(up);
