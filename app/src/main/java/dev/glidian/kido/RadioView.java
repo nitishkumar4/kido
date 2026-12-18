@@ -165,7 +165,7 @@ public final class RadioView extends FrameLayout {
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
-				radioIcon.setColor(focused ? 0xFF021A0A : isPlayingStation(index) ? Kido.ORANGE : Kido.AMBER);
+				radioIcon.setColor(focused ? 0xFF021A0A : isPlayingStation(index) ? Kido.RED : Kido.AMBER);
 				bottomLeft.setTextColor(focused ? 0xFF021A0A : DIM);
 				bottomRight.setTextColor(focused ? 0xFF021A0A : DIM);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
@@ -279,7 +279,7 @@ public final class RadioView extends FrameLayout {
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
 		slotRadioIcons[index].setColor(slots[index].hasFocus() ? 0xFF021A0A
-				: isPlayingStation(index) ? Kido.ORANGE : Kido.AMBER);
+				: isPlayingStation(index) ? Kido.RED : Kido.AMBER);
 		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
 				: station.name.toUpperCase(Locale.ROOT));
 		boolean buffering = !station.isEmpty() && playingUrl.equals(station.url)
