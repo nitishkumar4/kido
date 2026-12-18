@@ -353,7 +353,7 @@ public final class RadioView extends FrameLayout {
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
 			String left = source.isEmpty() ? "NO SOURCE CONFIGURED" : source.toUpperCase(Locale.ROOT);
-			String right = state;
+			String right = playbackState.toUpperCase(Locale.ROOT);
 			statusListener.onStatus("放送", "RADIO NETWORK", left, right, Kido.GREEN);
 		}
 	}
