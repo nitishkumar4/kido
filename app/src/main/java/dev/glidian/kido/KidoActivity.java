@@ -2335,9 +2335,16 @@ public class KidoActivity extends Activity {
             }
             if (isArrow(key)) return true;
         }
-        if (zone == 7 && radioView != null && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-            if (up) ensureCalendarView();
-            return true;
+        if (zone == 7 && radioView != null) {
+            int key = event.getKeyCode();
+            if (key == KeyEvent.KEYCODE_BACK) {
+                if (up) ensureCalendarView();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT && current == radioView.getFirstSlot()) {
+                if (up) ensureCalendarView();
+                return true;
+            }
         }
         if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
             int key = event.getKeyCode();
