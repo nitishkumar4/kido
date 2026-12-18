@@ -542,7 +542,7 @@ public final class RadioView extends FrameLayout {
 			}
 			receiverRegistered = false;
 		}
-		for (ObjectAnimator animation : bufferingAnimations) {
+		for (ValueAnimator animation : bufferingAnimations) {
 			if (animation != null) animation.cancel();
 		}
 		super.onDetachedFromWindow();
