@@ -370,7 +370,7 @@ public final class RadioView extends FrameLayout {
 	private GradientDrawable panel(boolean focused) {
 		GradientDrawable drawable = new GradientDrawable();
 		drawable.setColor(focused ? Kido.GREEN : PANEL);
-		drawable.setCornerRadius(Kido.px(2));
+		drawable.setCornerRadius(0);
 		drawable.setStroke(Kido.px(focused ? 3 : 2),
 				focused ? Kido.FOCUS_RIM : Kido.LINE);
 		return drawable;
