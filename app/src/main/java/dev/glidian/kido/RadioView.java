@@ -165,7 +165,9 @@ public final class RadioView extends FrameLayout {
 		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
 		infoName = text("", Kido.mono, 25, Kido.INK);
 		infoName.setSingleLine(true);
-		infoName.setEllipsize(TextUtils.TruncateAt.END);
+		infoName.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+		infoName.setMarqueeRepeatLimit(-1);
+		infoName.setSelected(true);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
 		strip.addView(infoState);
@@ -334,32 +336,19 @@ public final class RadioView extends FrameLayout {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
 		boolean active = !playingUrl.isEmpty();
-		String name = active ? playingName : station.name;
-		String state = playbackState.equals("PLAYING") ? "PLAYING"
-				: playbackState.equals("BUFFERING") ? "BUFFERING"
-				: playbackState.equals("PAUSED") ? "PAUSED"
-				: playbackState.equals("ERROR") ? "STREAM ERROR" : "STANDBY";
+		String source = station.url;
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "MAGI ", Kido.DIM);
-		appendInfoPart(message, "MELCHIOR", Kido.CREAM);
-		appendInfoPart(message, "   SOURCE ", Kido.DIM);
-		appendInfoPart(message, name.isEmpty() ? "NO STATION SELECTED" : name.toUpperCase(Locale.ROOT),
-				name.isEmpty() ? Kido.AMBER : Kido.CREAM);
-		appendInfoPart(message, "   SLOT ", Kido.DIM);
+		appendInfoPart(message, "SLOT ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
-		appendInfoPart(message, "   DECODER ", Kido.DIM);
-		appendInfoPart(message, "BALTHASAR / AAC", Kido.GREEN);
-		appendInfoPart(message, "   AUDIO ", Kido.DIM);
-		appendInfoPart(message, "CASPER / PCM", Kido.GREEN);
-		appendInfoPart(message, "   STATUS ", Kido.DIM);
-		appendInfoPart(message, state, playbackState.equals("ERROR") ? Kido.AMBER
-				: playbackState.equals("PLAYING") ? Kido.GREEN : Kido.CREAM);
+		appendInfoPart(message, "   SOURCE: ", Kido.DIM);
+		appendInfoPart(message, source.isEmpty() ? "NO SOURCE CONFIGURED"
+				: source.toUpperCase(Locale.ROOT), source.isEmpty() ? Kido.AMBER : Kido.GREEN);
 		infoName.setText(message);
 		infoState.setText("OK ");
 		infoDetail.setText("SWITCH STATION");
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
-			String left = name.isEmpty() ? "NO STATION SELECTED" : name.toUpperCase(Locale.ROOT);
+			String left = source.isEmpty() ? "NO SOURCE CONFIGURED" : source.toUpperCase(Locale.ROOT);
 			String right = state;
 			statusListener.onStatus("放送", "RADIO NETWORK", left, right, Kido.GREEN);
 		}
