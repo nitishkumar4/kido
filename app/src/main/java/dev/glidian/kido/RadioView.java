@@ -249,7 +249,8 @@ public final class RadioView extends FrameLayout {
 		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
 				: station.name.toUpperCase(Locale.ROOT));
 		slotMarks[index].setText(station.isEmpty() ? "+" :
-				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
+				(playingUrl.equals(station.url) && playbackState.equals("BUFFERING") ? "◌"
+						: (playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶")));
 		slotBottomLeft[index].setText(station.isEmpty() ? "UNASSIGNED" : "FM " +
 				String.format(Locale.ROOT, "%02d", index + 1));
 		slotBottomRight[index].setText(station.isEmpty() ? "SETUP" : "STREAM");
