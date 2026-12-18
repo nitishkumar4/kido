@@ -12,6 +12,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Handler;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -25,6 +26,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 /** Five fixed radio station slots, rendered as a normal Kido board page. */
 public final class RadioView extends FrameLayout {
@@ -61,6 +63,10 @@ public final class RadioView extends FrameLayout {
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
+	private final Handler meterHandler = new Handler();
+	private final Random meterRandom = new Random();
+	private final PillsView leftMeter;
+	private final PillsView rightMeter;
 	private StatusListener statusListener;
 	private Runnable sectionFocusListener;
 	private int selected = 0;
@@ -207,29 +213,12 @@ public final class RadioView extends FrameLayout {
 		calendarHint.setLetterSpacing(0.14f);
 		place(this, calendarHint, 122, 928, 400, 40);
 
-		LinearLayout hints = new LinearLayout(context);
-		hints.setOrientation(LinearLayout.HORIZONTAL);
-		hints.setGravity(Gravity.CENTER);
-		TextView selectHint = text("OK  TUNE", Kido.mono, 21, Kido.DIM);
-		TextView editHint = text("MENU  EDIT STATION", Kido.mono, 21, Kido.DIM);
-		TextView backHint = text("BACK  RETURN", Kido.mono, 21, Kido.DIM);
-		LinearLayout.LayoutParams hintItemParams = new LinearLayout.LayoutParams(-2, -2);
-		hints.addView(selectHint, hintItemParams);
-		LinearLayout.LayoutParams editParams = new LinearLayout.LayoutParams(-2, -2);
-		editParams.leftMargin = Kido.px(64);
-		hints.addView(editHint, editParams);
-		LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(-2, -2);
-		backParams.leftMargin = Kido.px(64);
-		hints.addView(backHint, backParams);
+		leftMeter = new PillsView(context, 9);
+		leftMeter.setScaleX(-1f);
+		place(this, leftMeter, 500, 936, 440, 24);
 
-		FrameLayout.LayoutParams hintParams = new FrameLayout.LayoutParams(
-				Kido.px(1000), Kido.px(40));
-		hintParams.leftMargin = Kido.px(500);
-		hintParams.topMargin = Kido.px(928);
-		FrameLayout hintLayer = new FrameLayout(context);
-		hintLayer.addView(hints, new FrameLayout.LayoutParams(
-				-2, -1, Gravity.CENTER));
-		addView(hintLayer, hintParams);
+		rightMeter = new PillsView(context, 9);
+		place(this, rightMeter, 960, 936, 440, 24);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
@@ -380,6 +369,21 @@ public final class RadioView extends FrameLayout {
 		builder.show();
 	}
 
+	private final Runnable meterTick = new Runnable() {
+		@Override
+		public void run() {
+			if (!"PLAYING".equals(playbackState) || !isAttachedToWindow()) {
+				leftMeter.setLevel(0f);
+				rightMeter.setLevel(0f);
+				return;
+			}
+			float level = 0.35f + meterRandom.nextFloat() * 0.6f;
+			leftMeter.setLevel(level);
+			rightMeter.setLevel(level);
+			meterHandler.postDelayed(this, 160);
+		}
+	};
+
 	private void refreshInfo() {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
@@ -414,6 +418,12 @@ public final class RadioView extends FrameLayout {
 		infoState.setText("OK ");
 		infoDetail.setText("SWITCH CHANNEL");
 		for (int i = 0; i < 5; i++) updateSlot(i);
+		meterHandler.removeCallbacks(meterTick);
+		if ("PLAYING".equals(playbackState)) meterHandler.post(meterTick);
+		else {
+			leftMeter.setLevel(0f);
+			rightMeter.setLevel(0f);
+		}
 		if (statusListener != null) {
 			String left = station.isEmpty() ? "NO CHANNEL CONFIGURED"
 					: "FM " + String.format(Locale.ROOT, "%02d", selected + 1);
@@ -509,6 +519,7 @@ public final class RadioView extends FrameLayout {
 
 		@Override
 		protected void onDetachedFromWindow() {
+		meterHandler.removeCallbacks(meterTick);
 			stopAnimation();
 			super.onDetachedFromWindow();
 		}
