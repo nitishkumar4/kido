@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Typeface;
+import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
@@ -57,6 +58,7 @@ public final class RadioView extends FrameLayout {
 	private final TextView[] slotMarks = new TextView[8];
 	private final TextView centerArt;
 	private final TextView centerName;
+	private final MusicDotsView musicDots;
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
@@ -77,6 +79,7 @@ public final class RadioView extends FrameLayout {
 			playbackState = value(intent.getStringExtra("state"));
 			songTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TITLE));
 			if (playbackState.isEmpty()) playbackState = "STOPPED";
+			if (musicDots != null) musicDots.setRunning(playbackState.equals("PLAYING"));
 			refreshInfo();
 		}
 	};
@@ -167,7 +170,9 @@ public final class RadioView extends FrameLayout {
 		centerArt.setLineSpacing(0, 0.78f);
 		centerArt.setTextScaleX(0.82f);
 		centerArt.setMaxLines(36);
-		place(center, centerArt, 20, 8, 604, 270);
+		place(center, centerArt, 20, 8, 604, 250);
+		musicDots = new MusicDotsView(context);
+		place(center, musicDots, 242, 258, 160, 28);
 		centerName = text("RADIO NETWORK", Kido.condBold, 28, CREAM);
 		centerName.setGravity(Gravity.CENTER);
 		centerName.setSingleLine(true);
@@ -212,6 +217,7 @@ public final class RadioView extends FrameLayout {
 		Intent query = new Intent(context, RadioPlaybackService.class)
 				.setAction(RadioPlaybackService.ACTION_QUERY);
 		context.startService(query);
+		musicDots.setRunning(playbackState.equals("PLAYING"));
 		refreshInfo();
 	}
 
@@ -254,6 +260,45 @@ public final class RadioView extends FrameLayout {
 			return "";
 		}
 		return artwork.toString();
+	}
+
+
+	private static final class MusicDotsView extends View {
+		private static final int[] COLORS = {
+				Kido.GREEN, Kido.LIME, Kido.CREAM, Kido.AMBER, Kido.WARN
+		};
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private boolean running;
+
+		MusicDotsView(Context context) {
+			super(context);
+			setWillNotDraw(false);
+		}
+
+		void setRunning(boolean active) {
+			if (running == active) return;
+			running = active;
+			invalidate();
+		}
+
+		@Override
+		protected void onDraw(android.graphics.Canvas canvas) {
+			super.onDraw(canvas);
+			float radius = Kido.px(6);
+			float centerY = getHeight() * 0.5f;
+			float amplitude = Kido.px(8);
+			float step = getWidth() / 5f;
+			long time = android.os.SystemClock.uptimeMillis();
+			for (int i = 0; i < 5; i++) {
+				float offset = running
+						? (float) Math.sin(time / 150.0 + i * 1.15) * amplitude
+						: 0f;
+				paint.setColor(COLORS[i]);
+				paint.setStyle(Paint.Style.FILL);
+				canvas.drawCircle(step * (i + 0.5f), centerY + offset, radius, paint);
+			}
+			if (running) postInvalidateDelayed(48);
+		}
 	}
 
 	private void loadStations() {
@@ -444,6 +489,7 @@ public final class RadioView extends FrameLayout {
 
 	@Override
 	protected void onDetachedFromWindow() {
+		if (musicDots != null) musicDots.setRunning(false);
 		if (receiverRegistered) {
 			try {
 				getContext().unregisterReceiver(stateReceiver);
