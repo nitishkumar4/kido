@@ -1240,7 +1240,6 @@ public class KidoActivity extends Activity {
         int timelineId = timelineView != null ? timelineView.getId() : timelineAnchor.getId();
         int metroId = metroView != null ? metroView.getId() : metroAnchor.getId();
         int radioId = radioView != null ? radioView.getId() : radioAnchor.getId();
-        int radioId = radioView != null ? radioView.getId() : radioAnchor.getId();
         for (int i = 0; i < favViews.size(); i++) {
             View f = favViews.get(i);
             f.setNextFocusUpId(f.getId());
