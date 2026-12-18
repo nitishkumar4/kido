@@ -6,6 +6,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
@@ -104,6 +107,9 @@ public final class RadioView extends FrameLayout {
 			mark.setGravity(Gravity.CENTER);
 			place(slot, mark, width - 112, 14, 86, 92);
 			slotMarks[i] = mark;
+
+			RadioGlyphView radioIcon = new RadioGlyphView(context);
+			place(slot, radioIcon, 24, 194, width - 48, 114);
 
 			TextView name = text("", Kido.condBold, 27, CREAM);
 			name.setSingleLine(true);
@@ -369,6 +375,54 @@ public final class RadioView extends FrameLayout {
 
 	private static String value(String text) {
 		return text == null ? "" : text;
+	}
+
+	/** Minimal line-art radio, drawn on the same 200x110 grid as the System panel icons. */
+	private static final class RadioGlyphView extends View {
+		private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Path path = new Path();
+
+		RadioGlyphView(Context context) {
+			super(context);
+			stroke.setColor(Kido.AMBER);
+			stroke.setStyle(Paint.Style.STROKE);
+			stroke.setStrokeWidth(4);
+			stroke.setStrokeJoin(Paint.Join.ROUND);
+			fill.setColor(Kido.AMBER);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			float scale = Math.min(getWidth() / 200f, getHeight() / 110f);
+			canvas.save();
+			canvas.translate((getWidth() - 200 * scale) / 2f,
+					(getHeight() - 110 * scale) / 2f);
+			canvas.scale(scale, scale);
+
+			path.reset();
+			path.moveTo(48, 34);
+			path.lineTo(152, 34);
+			path.lineTo(164, 48);
+			path.lineTo(164, 96);
+			path.lineTo(36, 96);
+			path.lineTo(36, 48);
+			path.close();
+			canvas.drawPath(path, stroke);
+
+			path.reset();
+			path.moveTo(72, 32);
+			path.lineTo(104, 8);
+			path.lineTo(148, 8);
+			canvas.drawPath(path, stroke);
+
+			canvas.drawCircle(76, 65, 19, stroke);
+			canvas.drawCircle(76, 65, 5, fill);
+			canvas.drawRoundRect(112, 53, 150, 59, 2, 2, fill);
+			canvas.drawRoundRect(112, 67, 150, 73, 2, 2, fill);
+			canvas.drawCircle(148, 84, 3, fill);
+			canvas.restore();
+		}
 	}
 
 	private GradientDrawable panel(boolean focused) {
