@@ -384,7 +384,7 @@ public final class RadioView extends FrameLayout {
 						new InputStreamReader(input, StandardCharsets.UTF_8))) {
 			String line;
 			while ((line = reader.readLine()) != null) {
-				if (artwork.length() > 0) artwork.append('\\n');
+				if (artwork.length() > 0) artwork.append('\n');
 				artwork.append(line);
 			}
 		} catch (IOException ignored) {
