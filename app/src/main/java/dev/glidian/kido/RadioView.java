@@ -24,10 +24,10 @@ import java.util.Locale;
 
 /** Five fixed radio station slots, rendered as a normal Kido board page. */
 public final class RadioView extends FrameLayout {
-	private static final int PANEL = 0xFF101314;
-	private static final int CREAM = 0xFFF2E9D8;
-	private static final int DIM = 0xFF8B887F;
-	private static final int GREEN = 0xFF70D68A;
+	private static final int PANEL = Kido.PANEL;
+	private static final int CREAM = Kido.CREAM;
+	private static final int DIM = Kido.DIM;
+	private static final int GREEN = Kido.GREEN;
 
 	interface StatusListener {
 		void onStatus(String kanji, String english, String left, String right, int color);
@@ -82,8 +82,8 @@ public final class RadioView extends FrameLayout {
 		loadStations();
 
 		int left = 122;
-		int top = 438;
-		int width = 310;
+		int top = 452;
+		int width = 316;
 		int gap = 24;
 		for (int i = 0; i < 5; i++) {
 			final int index = i;
@@ -141,8 +141,9 @@ public final class RadioView extends FrameLayout {
 				name.setTextColor(foreground);
 				url.setTextColor(focused ? 0xFF31513A : DIM);
 				action.setTextColor(focused ? 0xFF021A0A : GREEN);
-				v.animate().translationY(focused ? -Kido.px(10) : 0)
-						.setDuration(180).start();
+				v.animate().translationY(focused ? -Kido.px(12) : 0)
+						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
+								0.77f, 0f, 0.18f, 1f)).start();
 				if (focused) {
 					selected = index;
 					refreshInfo();
@@ -158,30 +159,30 @@ public final class RadioView extends FrameLayout {
 			updateSlot(i);
 		}
 
+		LinearLayout strip = new LinearLayout(context);
+		strip.setOrientation(LinearLayout.HORIZONTAL);
+		strip.setGravity(Gravity.CENTER_VERTICAL);
+		strip.setBackground(panel(false));
+		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
 		infoBar = new FrameLayout(context);
-		infoBar.setBackground(panel(false));
-		View accent = new View(context);
-		accent.setBackgroundColor(GREEN);
-		place(infoBar, accent, 0, 0, 6, 112);
-		TextView tag = text("放送", Kido.mincho, 22, 0xFF17120A);
-		tag.setBackgroundColor(GREEN);
-		tag.setPadding(Kido.px(7), Kido.px(3), Kido.px(7), Kido.px(3));
-		place(infoBar, tag, 20, 13, 76, 32);
-		infoState = text("STANDBY", Kido.mono, 18, DIM);
-		infoState.setGravity(Gravity.END);
-		place(infoBar, infoState, 1510, 15, 250, 30);
-		infoName = text("SELECT A STATION", Kido.condBold, 30, CREAM);
-		place(infoBar, infoName, 20, 52, 1200, 38);
+		infoName = text("SELECT A STATION", Kido.mono, 25, Kido.INK);
+		infoName.setSingleLine(true);
+		infoName.setEllipsize(TextUtils.TruncateAt.END);
+		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoDetail = text("OK  //  PLAY OR PAUSE       MENU  //  EDIT STATION",
-				Kido.mono, 17, DIM);
+				Kido.mono, 21, Kido.DIM);
 		infoDetail.setSingleLine(true);
 		infoDetail.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-		place(infoBar, infoDetail, 20, 91, 1700, 26);
+		strip.addView(infoDetail, new LinearLayout.LayoutParams(0, -2, 1.5f));
+		strip.addView(text("STATE ", Kido.mono, 21, Kido.DIM));
+		infoState = text("STANDBY", Kido.mono, 21, Kido.INK);
+		infoState.setGravity(Gravity.END);
+		strip.addView(infoState);
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
-				Kido.px(1676), Kido.px(126));
+				Kido.px(1676), Kido.px(74));
 		infoParams.leftMargin = Kido.px(122);
-		infoParams.topMargin = Kido.px(810);
-		addView(infoBar, infoParams);
+		infoParams.topMargin = Kido.px(830);
+		addView(strip, infoParams);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
