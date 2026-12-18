@@ -60,6 +60,7 @@ public final class RadioView extends FrameLayout {
 	private String playingName = "";
 	private String playingUrl = "";
 	private String playbackState = "STOPPED";
+	private String songTitle = "";
 	private boolean receiverRegistered;
 
 	private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
@@ -68,6 +69,7 @@ public final class RadioView extends FrameLayout {
 			playingName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_NAME));
 			playingUrl = value(intent.getStringExtra(RadioPlaybackService.EXTRA_URL));
 			playbackState = value(intent.getStringExtra("state"));
+			songTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TITLE));
 			if (playbackState.isEmpty()) playbackState = "STOPPED";
 			refreshInfo();
 		}
@@ -108,15 +110,7 @@ public final class RadioView extends FrameLayout {
 			place(slot, name, 22, 142, width - 44, 44);
 			slotNames[i] = name;
 
-			TextView url = text("", Kido.mono, 15, DIM);
-			url.setSingleLine(true);
-			url.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-			place(slot, url, 22, 198, width - 44, 30);
-
-			TextView action = text("", Kido.mono, 17, GREEN);
-			place(slot, action, 22, 258, width - 44, 30);
-
-			slot.setTag(new TextView[]{number, url, action});
+			slot.setTag(number);
 			slot.setOnClickListener(v -> activateSlot(index));
 			slot.setOnKeyListener((v, key, event) -> {
 				if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN
@@ -138,8 +132,6 @@ public final class RadioView extends FrameLayout {
 				number.setTextColor(focused ? 0xFF021A0A : GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
-				url.setTextColor(focused ? 0xFF31513A : DIM);
-				action.setTextColor(focused ? 0xFF021A0A : GREEN);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -171,9 +163,12 @@ public final class RadioView extends FrameLayout {
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
 		strip.addView(infoState);
-		infoDetail = text("SWITCH STATION", Kido.mono, 25, Kido.INK);
+		infoDetail = text("SWITCH CHANNEL", Kido.mono, 25, Kido.INK);
 		infoDetail.setSingleLine(true);
 		infoDetail.setGravity(Gravity.END);
+		infoDetail.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+		infoDetail.setMarqueeRepeatLimit(-1);
+		infoDetail.setSelected(true);
 		strip.addView(infoDetail);
 
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
@@ -181,15 +176,6 @@ public final class RadioView extends FrameLayout {
 		infoParams.leftMargin = Kido.px(122);
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
-
-		TextView previousHint = text("◀ 事象  CALENDAR", Kido.condBold, 26, Kido.DIM);
-		previousHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.14f));
-		place(this, previousHint, 122, 966, -1, 34);
-		TextView controlHint = text("OK  PLAY / PAUSE       MENU  EDIT STATION",
-				Kido.mono, 20, Kido.DIM);
-		controlHint.setGravity(Gravity.CENTER_HORIZONTAL);
-		controlHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.08f));
-		place(this, controlHint, 560, 970, 800, 34);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
@@ -241,13 +227,10 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
-		TextView[] labels = (TextView[]) slots[index].getTag();
 		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
 				: station.name.toUpperCase(Locale.ROOT));
 		slotMarks[index].setText(station.isEmpty() ? "+" :
 				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
-		labels[1].setText(station.isEmpty() ? "NO STREAM CONFIGURED" : station.url);
-		labels[2].setText(station.isEmpty() ? "OK  //  ADD STATION" : "OK  //  PLAY / PAUSE");
 	}
 
 	private void activateSlot(int index) {
@@ -339,20 +322,36 @@ public final class RadioView extends FrameLayout {
 	private void refreshInfo() {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
-		boolean active = !playingUrl.isEmpty();
-		String source = station.url;
+		String artist = "";
+		String title = songTitle;
+		int separator = songTitle.indexOf(" - ");
+		int separatorLength = 3;
+		if (separator < 0) separator = songTitle.indexOf(" – ");
+		if (separator < 0) separator = songTitle.indexOf(" — ");
+		if (separator < 0) {
+			separator = songTitle.indexOf('-');
+			separatorLength = 1;
+		}
+		if (separator > 0) {
+			artist = songTitle.substring(0, separator).trim();
+			title = songTitle.substring(separator + separatorLength).trim();
+		}
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "SLOT ", Kido.DIM);
+		appendInfoPart(message, "FM ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
-		appendInfoPart(message, "   SOURCE: ", Kido.DIM);
-		appendInfoPart(message, source.isEmpty() ? "NO SOURCE CONFIGURED"
-				: source.toUpperCase(Locale.ROOT), source.isEmpty() ? Kido.AMBER : Kido.GREEN);
+		appendInfoPart(message, "   TRACK ", Kido.DIM);
+		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
+				.toUpperCase(Locale.ROOT), Kido.GREEN);
+		appendInfoPart(message, "   ARTIST ", Kido.DIM);
+		appendInfoPart(message, (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
+				.toUpperCase(Locale.ROOT), Kido.CREAM);
 		infoName.setText(message);
 		infoState.setText("OK ");
-		infoDetail.setText("SWITCH STATION");
+		infoDetail.setText("SWITCH CHANNEL");
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
-			String left = source.isEmpty() ? "NO SOURCE CONFIGURED" : source.toUpperCase(Locale.ROOT);
+			String left = station.isEmpty() ? "NO CHANNEL CONFIGURED"
+					: "FM " + String.format(Locale.ROOT, "%02d", selected + 1);
 			String right = playbackState.toUpperCase(Locale.ROOT);
 			statusListener.onStatus("放送", "RADIO NETWORK", left, right, Kido.GREEN);
 		}

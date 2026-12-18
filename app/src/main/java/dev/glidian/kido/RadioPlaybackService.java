@@ -21,6 +21,7 @@ public class RadioPlaybackService extends Service {
     public static final String ACTION_STATE = "dev.glidian.kido.radio.STATE";
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
+    public static final String EXTRA_TITLE = "song_title";
 
     private static final String CHANNEL = "kido_radio";
     private static final String TAG = "KidoRadio";
@@ -29,6 +30,8 @@ public class RadioPlaybackService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private NativeRadioPlayer player;
+    private IcyMetadataReader metadataReader;
+    private String songTitle = "";
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
@@ -77,6 +80,7 @@ public class RadioPlaybackService extends Service {
         }
 
         releasePlayer();
+        songTitle = "";
         stationName = name;
         stationUrl = url;
         state = "BUFFERING";
@@ -111,6 +115,12 @@ public class RadioPlaybackService extends Service {
         });
         playerRef[0] = newPlayer;
         player = newPlayer;
+        metadataReader = new IcyMetadataReader(url, title -> handler.post(() -> {
+            if (player != playerRef[0] || title.equals(songTitle)) return;
+            songTitle = title;
+            publish();
+        }));
+        metadataReader.start();
         armPrepareTimeout(newPlayer);
         newPlayer.start();
     }
@@ -149,6 +159,7 @@ public class RadioPlaybackService extends Service {
         state = "STOPPED";
         stationName = "";
         stationUrl = "";
+        songTitle = "";
         publish();
         stopForeground(true);
         stopSelf();
@@ -158,6 +169,9 @@ public class RadioPlaybackService extends Service {
         cancelPrepareTimeout();
         NativeRadioPlayer oldPlayer = player;
         player = null;
+        IcyMetadataReader oldMetadataReader = metadataReader;
+        metadataReader = null;
+        if (oldMetadataReader != null) oldMetadataReader.stop();
         prepared = false;
         playRequested = false;
         if (oldPlayer != null) oldPlayer.stop();
@@ -170,7 +184,7 @@ public class RadioPlaybackService extends Service {
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle("KIDŌ RADIO")
-                .setContentText(stationName)
+                .setContentText(songTitle.isEmpty() ? stationName : songTitle)
                 .setContentIntent(content)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -182,6 +196,7 @@ public class RadioPlaybackService extends Service {
         update.putExtra(EXTRA_NAME, stationName);
         update.putExtra(EXTRA_URL, stationUrl);
         update.putExtra("state", state);
+        update.putExtra(EXTRA_TITLE, songTitle);
         sendBroadcast(update);
         if (player != null) {
             try {
