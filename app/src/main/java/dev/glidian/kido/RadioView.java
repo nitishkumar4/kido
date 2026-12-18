@@ -105,9 +105,9 @@ public final class RadioView extends FrameLayout {
 					Kido.condBold, 66, GREEN);
 			place(slot, number, 22, 18, 100, 76);
 
-			TextView mark = text("", Kido.mincho, 76, Kido.AMBER);
+			TextView mark = text("", Kido.mincho, 64, Kido.AMBER);
 			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, width - 112, 14, 86, 76);
+			place(slot, mark, width - 96, 8, 80, 88);
 			slotMarks[i] = mark;
 
 			TextView name = text("", Kido.condBold, 30, CREAM);
