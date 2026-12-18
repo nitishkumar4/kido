@@ -2351,7 +2351,7 @@ public class KidoActivity extends Activity {
             int section = calendarView.getFocusedSection();
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (up) {
-                    if (section < 2) calendarView.focusNextSection();
+                    if (section < 1) calendarView.focusNextSection();
                     else ensureRadioView();
                 }
                 return true;
