@@ -55,6 +55,8 @@ public final class RadioView extends FrameLayout {
 	private final FrameLayout[] slots = new FrameLayout[5];
 	private final TextView[] slotNames = new TextView[5];
 	private final TextView[] slotMarks = new TextView[5];
+	private final TextView[] slotBottomLeft = new TextView[5];
+	private final TextView[] slotBottomRight = new TextView[5];
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
@@ -101,21 +103,30 @@ public final class RadioView extends FrameLayout {
 
 			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
 					Kido.condBold, 66, GREEN);
-			place(slot, number, 22, 20, 100, 76);
+			place(slot, number, 22, 18, 100, 76);
 
 			TextView mark = text("", Kido.mincho, 76, Kido.AMBER);
 			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, width - 112, 14, 86, 92);
+			place(slot, mark, width - 112, 14, 86, 76);
 			slotMarks[i] = mark;
 
-			RadioGlyphView radioIcon = new RadioGlyphView(context);
-			place(slot, radioIcon, 24, 194, width - 48, 114);
-
-			TextView name = text("", Kido.condBold, 27, CREAM);
+			TextView name = text("", Kido.condBold, 30, CREAM);
 			name.setSingleLine(true);
 			name.setEllipsize(TextUtils.TruncateAt.END);
-			place(slot, name, 22, 142, width - 44, 44);
+			place(slot, name, 24, 90, width - 48, 42);
 			slotNames[i] = name;
+
+			RadioGlyphView radioIcon = new RadioGlyphView(context);
+			place(slot, radioIcon, 24, 158, width - 48, 114);
+
+			TextView bottomLeft = text("", Kido.mono, 21, DIM);
+			place(slot, bottomLeft, 24, 288, width / 2 - 36, 24);
+			slotBottomLeft[i] = bottomLeft;
+
+			TextView bottomRight = text("", Kido.mono, 21, DIM);
+			bottomRight.setGravity(Gravity.END);
+			place(slot, bottomRight, width / 2, 288, width / 2 - 24, 24);
+			slotBottomRight[i] = bottomRight;
 
 			slot.setTag(number);
 			slot.setOnClickListener(v -> activateSlot(index));
@@ -140,6 +151,8 @@ public final class RadioView extends FrameLayout {
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
 				radioIcon.setColor(focused ? 0xFF021A0A : Kido.AMBER);
+				bottomLeft.setTextColor(focused ? 0xFF021A0A : DIM);
+				bottomRight.setTextColor(focused ? 0xFF021A0A : DIM);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -237,6 +250,9 @@ public final class RadioView extends FrameLayout {
 				: station.name.toUpperCase(Locale.ROOT));
 		slotMarks[index].setText(station.isEmpty() ? "+" :
 				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
+		slotBottomLeft[index].setText(station.isEmpty() ? "UNASSIGNED" : "FM " +
+				String.format(Locale.ROOT, "%02d", index + 1));
+		slotBottomRight[index].setText(station.isEmpty() ? "SETUP" : "STREAM");
 	}
 
 	private void activateSlot(int index) {
