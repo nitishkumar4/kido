@@ -164,7 +164,7 @@ public class RadioPlaybackService extends Service {
     }
 
     private Notification notification() {
-        Intent open = new Intent(this, RadioActivity.class);
+        Intent open = new Intent(this, KidoActivity.class);
         PendingIntent content = PendingIntent.getActivity(this, 1, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
