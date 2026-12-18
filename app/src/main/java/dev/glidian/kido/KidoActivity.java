@@ -1865,7 +1865,10 @@ public class KidoActivity extends Activity {
         if (z == 7) {
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(RADIO_X)).translationY(-Kido.px(RADIO_Y))
-                    .setDuration(620).setInterpolator(fluid).withEndAction(onPanEnd).start();
+                    .setDuration(620).setInterpolator(fluid).withEndAction(() -> {
+                        intro(7);
+                        if (onPanEnd != null) onPanEnd.run();
+                    }).start();
             showTabs(7);
             footerZone.setText("SEC-08 // RADIO NETWORK");
             log("SEC-08 // RADIO NETWORK");
