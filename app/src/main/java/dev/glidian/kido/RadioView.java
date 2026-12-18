@@ -340,10 +340,10 @@ public final class RadioView extends FrameLayout {
 		appendInfoPart(message, "FM ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
 		appendInfoPart(message, "   TRACK ", Kido.DIM);
-		appendInfoPart(message, (title.isEmpty() ? "UNKNOWN" : title)
+		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
 		appendInfoPart(message, "   ARTIST ", Kido.DIM);
-		appendInfoPart(message, (artist.isEmpty() ? "UNKNOWN" : artist)
+		appendInfoPart(message, (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
 				.toUpperCase(Locale.ROOT), Kido.CREAM);
 		infoName.setText(message);
 		infoState.setText("OK ");
