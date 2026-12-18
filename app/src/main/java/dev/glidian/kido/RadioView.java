@@ -50,10 +50,7 @@ public final class RadioView extends FrameLayout {
 	private final List<Station> stations = new ArrayList<>(5);
 	private final FrameLayout[] slots = new FrameLayout[5];
 	private final TextView[] slotNames = new TextView[5];
-	private final TextView[] slotMarks = new TextView[5];
-	private final TextView infoName;
-	private final TextView infoState;
-	private final TextView infoDetail;
+	private final TextView[] slotArt = new TextView[5];
 	private StatusListener statusListener;
 	private Runnable sectionFocusListener;
 	private int selected = 0;
@@ -97,26 +94,18 @@ public final class RadioView extends FrameLayout {
 					Kido.condBold, 66, GREEN);
 			place(slot, number, 22, 20, 100, 76);
 
-			TextView mark = text("", Kido.mincho, 76, Kido.AMBER);
-			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, width - 112, 14, 86, 92);
-			slotMarks[i] = mark;
+			TextView art = text("", Kido.mono, 17, Kido.AMBER);
+			art.setGravity(Gravity.CENTER);
+			art.setLineSpacing(0, 1f);
+			place(slot, art, 18, 78, width - 36, 190);
+			slotArt[i] = art;
 
 			TextView name = text("", Kido.condBold, 27, CREAM);
 			name.setSingleLine(true);
 			name.setEllipsize(TextUtils.TruncateAt.END);
-			place(slot, name, 22, 142, width - 44, 44);
+			name.setGravity(Gravity.CENTER);
+			place(slot, name, 22, 278, width - 44, 34);
 			slotNames[i] = name;
-
-			TextView url = text("", Kido.mono, 15, DIM);
-			url.setSingleLine(true);
-			url.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-			place(slot, url, 22, 198, width - 44, 30);
-
-			TextView action = text("", Kido.mono, 17, GREEN);
-			place(slot, action, 22, 258, width - 44, 30);
-
-			slot.setTag(new TextView[]{number, url, action});
 			slot.setOnClickListener(v -> activateSlot(index));
 			slot.setOnKeyListener((v, key, event) -> {
 				if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN
@@ -136,10 +125,8 @@ public final class RadioView extends FrameLayout {
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
 				int foreground = focused ? 0xFF021A0A : CREAM;
 				number.setTextColor(focused ? 0xFF021A0A : GREEN);
-				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
+				art.setTextColor(focused ? 0xFF31513A : Kido.AMBER);
 				name.setTextColor(foreground);
-				url.setTextColor(focused ? 0xFF31513A : DIM);
-				action.setTextColor(focused ? 0xFF021A0A : GREEN);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -157,39 +144,6 @@ public final class RadioView extends FrameLayout {
 			slots[i] = slot;
 			updateSlot(i);
 		}
-
-		LinearLayout strip = new LinearLayout(context);
-		strip.setOrientation(LinearLayout.HORIZONTAL);
-		strip.setGravity(Gravity.CENTER_VERTICAL);
-		strip.setBackground(panel(false));
-		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
-		infoName = text("", Kido.mono, 25, Kido.INK);
-		infoName.setSingleLine(true);
-		infoName.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-		infoName.setMarqueeRepeatLimit(-1);
-		infoName.setSelected(true);
-		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
-		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
-		strip.addView(infoState);
-		infoDetail = text("SWITCH STATION", Kido.mono, 25, Kido.INK);
-		infoDetail.setSingleLine(true);
-		infoDetail.setGravity(Gravity.END);
-		strip.addView(infoDetail);
-
-		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
-				Kido.px(1676), Kido.px(74));
-		infoParams.leftMargin = Kido.px(122);
-		infoParams.topMargin = Kido.px(830);
-		addView(strip, infoParams);
-
-		TextView previousHint = text("◀ 事象  CALENDAR", Kido.condBold, 26, Kido.DIM);
-		previousHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.14f));
-		place(this, previousHint, 122, 966, -1, 34);
-		TextView controlHint = text("OK  PLAY / PAUSE       MENU  EDIT STATION",
-				Kido.mono, 20, Kido.DIM);
-		controlHint.setGravity(Gravity.CENTER_HORIZONTAL);
-		controlHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.08f));
-		place(this, controlHint, 560, 970, 800, 34);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
@@ -241,13 +195,38 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
-		TextView[] labels = (TextView[]) slots[index].getTag();
-		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
+		slotNames[index].setText(station.isEmpty() ? "ADD STATION"
 				: station.name.toUpperCase(Locale.ROOT));
-		slotMarks[index].setText(station.isEmpty() ? "+" :
-				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
-		labels[1].setText(station.isEmpty() ? "NO STREAM CONFIGURED" : station.url);
-		labels[2].setText(station.isEmpty() ? "OK  //  ADD STATION" : "OK  //  PLAY / PAUSE");
+		slotArt[index].setText(asciiArt(index, station.name, station.isEmpty()));
+	}
+
+	private String asciiArt(int index, String title, boolean empty) {
+		String[] shape = {
+				"        .------.       ",
+				"      .'  .::.  '.     ",
+				"     /  .:####:.  \\    ",
+				"    |  :##....##:  |   ",
+				"    |  :##....##:  |   ",
+				"     \\  '::::'  /     ",
+				"      '.      .'       ",
+				"        '----'         "
+		};
+		String glyphs = empty ? " .:+*" : " .:-=+*#%@";
+		int seed = (title == null ? 0 : title.hashCode()) ^ (index * 7919);
+		StringBuilder art = new StringBuilder();
+		for (int row = 0; row < shape.length; row++) {
+			if (row > 0) art.append('\n');
+			for (int col = 0; col < shape[row].length(); col++) {
+				char c = shape[row].charAt(col);
+				if (c == '#') {
+					int pick = Math.abs(seed + row * 17 + col * 31) % glyphs.length();
+					art.append(glyphs.charAt(pick));
+				} else {
+					art.append(c);
+				}
+			}
+		}
+		return art.toString();
 	}
 
 	private void activateSlot(int index) {
@@ -337,32 +316,14 @@ public final class RadioView extends FrameLayout {
 	}
 
 	private void refreshInfo() {
-		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
-		boolean active = !playingUrl.isEmpty();
-		String source = station.url;
-		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "SLOT ", Kido.DIM);
-		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
-		appendInfoPart(message, "   SOURCE: ", Kido.DIM);
-		appendInfoPart(message, source.isEmpty() ? "NO SOURCE CONFIGURED"
-				: source.toUpperCase(Locale.ROOT), source.isEmpty() ? Kido.AMBER : Kido.GREEN);
-		infoName.setText(message);
-		infoState.setText("OK ");
-		infoDetail.setText("SWITCH STATION");
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
-			String left = source.isEmpty() ? "NO SOURCE CONFIGURED" : source.toUpperCase(Locale.ROOT);
+			String left = station.url.isEmpty() ? "NO STATION SELECTED"
+					: station.name.toUpperCase(Locale.ROOT);
 			String right = playbackState.toUpperCase(Locale.ROOT);
 			statusListener.onStatus("放送", "RADIO NETWORK", left, right, Kido.GREEN);
 		}
-	}
-
-	private void appendInfoPart(android.text.SpannableStringBuilder target, String value, int color) {
-		int start = target.length();
-		target.append(value);
-		target.setSpan(new android.text.style.ForegroundColorSpan(color), start, target.length(),
-				android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 	}
 
 	private static String value(String text) {
