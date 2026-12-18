@@ -204,6 +204,28 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
+		LinearLayout hints = new LinearLayout(context);
+		hints.setOrientation(LinearLayout.HORIZONTAL);
+		hints.setGravity(Gravity.CENTER_VERTICAL);
+		hints.setPadding(Kido.px(28), 0, Kido.px(28), 0);
+
+		TextView selectHint = text("OK  TUNE", Kido.mono, 21, Kido.DIM);
+		hints.addView(selectHint, new LinearLayout.LayoutParams(0, -2, 1f));
+
+		TextView editHint = text("MENU  EDIT STATION", Kido.mono, 21, Kido.DIM);
+		editHint.setGravity(Gravity.CENTER);
+		hints.addView(editHint, new LinearLayout.LayoutParams(0, -2, 1f));
+
+		TextView backHint = text("BACK  RETURN", Kido.mono, 21, Kido.DIM);
+		backHint.setGravity(Gravity.END);
+		hints.addView(backHint, new LinearLayout.LayoutParams(0, -2, 1f));
+
+		FrameLayout.LayoutParams hintParams = new FrameLayout.LayoutParams(
+				Kido.px(1676), Kido.px(40));
+		hintParams.leftMargin = Kido.px(122);
+		hintParams.topMargin = Kido.px(928);
+		addView(hints, hintParams);
+
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
 		if (Build.VERSION.SDK_INT >= 33) {
