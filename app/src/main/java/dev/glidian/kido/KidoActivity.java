@@ -1324,8 +1324,6 @@ public class KidoActivity extends Activity {
                     if (slot == null) continue;
                     int col = i % 2;
                     int row = (i % 4) / 2;
-                    int groupBase = i < 4 ? 0 : 4;
-                    int oppositeBase = i < 4 ? 4 : 0;
                     int left = col == 1 ? i - 1 : (i == 0 || i == 2 ? calendarId : radioView.getSlot(i - 1).getId());
                     int right = col == 0 ? i + 1 : (i == 1 ? radioView.getSlot(4).getId()
                             : i == 3 ? radioView.getSlot(7).getId() : slot.getId());
