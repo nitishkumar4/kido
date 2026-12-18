@@ -1347,8 +1347,8 @@ public class KidoActivity extends Activity {
         buildNowPlaying(hud);
 
         // Five-column, three-row map: MAIN / APPS, CTRL / EVENT / SEQN, AUDIO.
-        int[] tabRows = {1, 2, 0, 0, 1, 1, 1};
-        int[] tabColumns = {4, 2, 2, 3, 2, 3, 1};
+        int[] tabRows = {1, 2, 0, 0, 1, 1, 1, 2};
+        int[] tabColumns = {4, 2, 2, 3, 2, 3, 1, 3};
         for (int i = 0; i < 8; i++) {
             int x = TAB_X + tabColumns[i] * TAB_STEP;
             int y = 204 + tabRows[i] * 44;
