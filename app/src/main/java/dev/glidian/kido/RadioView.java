@@ -57,6 +57,7 @@ public final class RadioView extends FrameLayout {
 	private final TextView infoState;
 	private final TextView infoDetail;
 	private StatusListener statusListener;
+	private Runnable sectionFocusListener;
 	private int selected = 0;
 	private String playingName = "";
 	private String playingUrl = "";
@@ -119,6 +120,14 @@ public final class RadioView extends FrameLayout {
 
 			slot.setTag(new TextView[]{number, url, action});
 			slot.setOnClickListener(v -> activateSlot(index));
+			slot.setOnKeyListener((v, key, event) -> {
+				if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN
+						&& event.getRepeatCount() == 0) {
+					editStation(index);
+					return true;
+				}
+				return false;
+			});
 			slot.setOnLongClickListener(v -> {
 				editStation(index);
 				return true;
@@ -138,6 +147,7 @@ public final class RadioView extends FrameLayout {
 				if (focused) {
 					selected = index;
 					refreshInfo();
+					if (sectionFocusListener != null) sectionFocusListener.run();
 				}
 			});
 			FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
@@ -189,6 +199,14 @@ public final class RadioView extends FrameLayout {
 	void setStatusListener(StatusListener listener) {
 		statusListener = listener;
 		refreshInfo();
+	}
+
+	void setOnSectionFocusListener(Runnable listener) {
+		sectionFocusListener = listener;
+	}
+
+	View getFirstSlot() {
+		return slots[0];
 	}
 
 	void requestInitialFocus() {
