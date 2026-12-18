@@ -9,7 +9,7 @@ import android.graphics.Typeface;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.view.animation.LinearInterpolator;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
