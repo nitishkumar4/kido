@@ -15,10 +15,14 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -51,7 +55,7 @@ public final class RadioView extends FrameLayout {
 	private final List<Station> stations = new ArrayList<>(8);
 	private final FrameLayout[] slots = new FrameLayout[8];
 	private final TextView[] slotMarks = new TextView[8];
-	private final ImageView centerArt;
+	private final TextView centerArt;
 	private final TextView centerName;
 	private final TextView infoName;
 	private final TextView infoState;
@@ -157,9 +161,13 @@ public final class RadioView extends FrameLayout {
 		centerParams.topMargin = Kido.px(top);
 		addView(center, centerParams);
 
-		centerArt = new ImageView(context);
-		centerArt.setScaleType(ImageView.ScaleType.FIT_CENTER);
-		place(center, centerArt, 20, 20, 604, 258);
+		centerArt = text(loadAlbumArt(context), Kido.mono, 7, Kido.LIME);
+		centerArt.setGravity(Gravity.CENTER);
+		centerArt.setIncludeFontPadding(false);
+		centerArt.setLineSpacing(0, 0.78f);
+		centerArt.setTextScaleX(0.82f);
+		centerArt.setMaxLines(36);
+		place(center, centerArt, 20, 8, 604, 270);
 		centerName = text("RADIO NETWORK", Kido.condBold, 28, CREAM);
 		centerName.setGravity(Gravity.CENTER);
 		centerName.setSingleLine(true);
@@ -230,6 +238,22 @@ public final class RadioView extends FrameLayout {
 
 	void focusFirst() {
 		slots[0].requestFocus();
+	}
+
+	private String loadAlbumArt(Context context) {
+		StringBuilder artwork = new StringBuilder();
+		try (InputStream input = context.getAssets().open("radio_skull.txt");
+				BufferedReader reader = new BufferedReader(
+						new InputStreamReader(input, StandardCharsets.UTF_8))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				if (artwork.length() > 0) artwork.append('\n');
+				artwork.append(line);
+			}
+		} catch (IOException ignored) {
+			return "";
+		}
+		return artwork.toString();
 	}
 
 	private void loadStations() {
