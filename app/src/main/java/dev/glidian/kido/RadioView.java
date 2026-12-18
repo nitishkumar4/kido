@@ -411,6 +411,7 @@ public final class RadioView extends FrameLayout {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private int color = Kido.AMBER;
 		private float angle;
+		private int lastFrame = -1;
 		private ValueAnimator animator;
 
 		BufferingGlyphView(Context context) {
@@ -442,7 +443,10 @@ public final class RadioView extends FrameLayout {
 			animator.setRepeatCount(ValueAnimator.INFINITE);
 			animator.setInterpolator(new android.view.animation.LinearInterpolator());
 			animator.addUpdateListener(value -> {
-				angle = (float) value.getAnimatedValue();
+				int frame = Math.min(10, (int) (value.getAnimatedFraction() * 11));
+				if (frame == lastFrame) return;
+				lastFrame = frame;
+				angle = frame * (360f / 11f);
 				invalidate();
 			});
 			animator.start();
@@ -454,6 +458,7 @@ public final class RadioView extends FrameLayout {
 				animator = null;
 			}
 			angle = 0f;
+			lastFrame = -1;
 			invalidate();
 		}
 
