@@ -1322,12 +1322,13 @@ public class KidoActivity extends Activity {
                 for (int i = 0; i < 8; i++) {
                     View slot = radioView.getSlot(i);
                     if (slot == null) continue;
-                    boolean rightColumn = i >= 4;
-                    int row = i % 4;
-                    int left = rightColumn ? radioView.getSlot(row).getId() : calendarId;
-                    int right = rightColumn ? slot.getId() : radioView.getSlot(i + 4).getId();
-                    int up = row > 0 ? radioView.getSlot(i - 1).getId() : slot.getId();
-                    int down = row < 3 ? radioView.getSlot(i + 1).getId() : slot.getId();
+                    boolean rightGroup = i >= 4;
+                    int position = i % 4;
+                    int row = position / 2;
+                    int left = rightGroup ? radioView.getSlot(position).getId() : calendarId;
+                    int right = rightGroup ? slot.getId() : radioView.getSlot(position + 4).getId();
+                    int up = row > 0 ? radioView.getSlot(i - 2).getId() : slot.getId();
+                    int down = row == 0 ? radioView.getSlot(i + 2).getId() : slot.getId();
                     slot.setNextFocusLeftId(left);
                     slot.setNextFocusRightId(right);
                     slot.setNextFocusUpId(up);
