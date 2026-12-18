@@ -33,7 +33,7 @@ public final class RadioView extends FrameLayout {
 	private static final int PANEL = Kido.PANEL;
 	private static final int CREAM = Kido.CREAM;
 	private static final int DIM = Kido.DIM;
-	private static final int MAX_ARTIST_LENGTH = 24;
+	private static final int MAX_ARTIST_LENGTH = 50;
 
 	interface StatusListener {
 		void onStatus(String kanji, String english, String left, String right, int color);
@@ -411,7 +411,7 @@ public final class RadioView extends FrameLayout {
 		String artistText = (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
 				.toUpperCase(Locale.ROOT);
 		if (artistText.length() > MAX_ARTIST_LENGTH) {
-			artistText = artistText.substring(0, MAX_ARTIST_LENGTH - 3).trim() + "...";
+			artistText = artistText.substring(0, MAX_ARTIST_LENGTH).trim() + "..";
 		}
 		appendInfoPart(message, artistText, Kido.CREAM);
 		infoName.setText(message);
