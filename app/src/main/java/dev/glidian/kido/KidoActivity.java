@@ -1296,7 +1296,7 @@ public class KidoActivity extends Activity {
             calendarTarget.setNextFocusUpId(sysViews.isEmpty() ? timelineId : sysViews.get(sysViews.size() - 1).getId());
             calendarTarget.setNextFocusDownId(calendarId);
             calendarTarget.setNextFocusLeftId(metroId);
-            calendarTarget.setNextFocusRightId(radioId);
+            calendarTarget.setNextFocusRightId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
             View radioTarget = radioView != null ? radioView.getFirstSlot() : radioAnchor;
             radioTarget.setNextFocusLeftId(calendarId);
             radioTarget.setNextFocusRightId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
