@@ -51,7 +51,6 @@ public final class RadioView extends FrameLayout {
 	private final FrameLayout[] slots = new FrameLayout[5];
 	private final TextView[] slotNames = new TextView[5];
 	private final TextView[] slotMarks = new TextView[5];
-	private final FrameLayout infoBar;
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
@@ -164,18 +163,17 @@ public final class RadioView extends FrameLayout {
 		strip.setGravity(Gravity.CENTER_VERTICAL);
 		strip.setBackground(panel(false));
 		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
-		infoBar = new FrameLayout(context);
 		infoName = text("SELECT A STATION", Kido.mono, 25, Kido.INK);
 		infoName.setSingleLine(true);
 		infoName.setEllipsize(TextUtils.TruncateAt.END);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoDetail = text("OK  //  PLAY OR PAUSE       MENU  //  EDIT STATION",
-				Kido.mono, 21, Kido.DIM);
+				Kido.mono, 25, Kido.DIM);
 		infoDetail.setSingleLine(true);
 		infoDetail.setEllipsize(TextUtils.TruncateAt.MIDDLE);
 		strip.addView(infoDetail, new LinearLayout.LayoutParams(0, -2, 1.5f));
 		strip.addView(text("STATE ", Kido.mono, 21, Kido.DIM));
-		infoState = text("STANDBY", Kido.mono, 21, Kido.INK);
+		infoState = text("STANDBY", Kido.mono, 25, Kido.INK);
 		infoState.setGravity(Gravity.END);
 		strip.addView(infoState);
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
