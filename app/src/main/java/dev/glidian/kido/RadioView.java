@@ -51,7 +51,6 @@ public final class RadioView extends FrameLayout {
 	private final FrameLayout[] slots = new FrameLayout[5];
 	private final TextView[] slotNames = new TextView[5];
 	private final TextView[] slotMarks = new TextView[5];
-	private final GradientDrawable[] slotBackgrounds = new GradientDrawable[5];
 	private final FrameLayout infoBar;
 	private final TextView infoName;
 	private final TextView infoState;
@@ -94,7 +93,6 @@ public final class RadioView extends FrameLayout {
 			slot.setClickable(true);
 			GradientDrawable background = panel(false);
 			slot.setBackground(background);
-			slotBackgrounds[i] = background;
 
 			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
 					Kido.condBold, 66, GREEN);
@@ -176,6 +174,8 @@ public final class RadioView extends FrameLayout {
 		place(infoBar, infoName, 20, 52, 1200, 38);
 		infoDetail = text("OK  //  PLAY OR PAUSE       MENU  //  EDIT STATION",
 				Kido.mono, 17, DIM);
+		infoDetail.setSingleLine(true);
+		infoDetail.setEllipsize(TextUtils.TruncateAt.MIDDLE);
 		place(infoBar, infoDetail, 20, 91, 1700, 26);
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
 				Kido.px(1676), Kido.px(126));
@@ -335,8 +335,8 @@ public final class RadioView extends FrameLayout {
 				: playbackState.equals("PAUSED") ? "PAUSED"
 				: playbackState.equals("ERROR") ? "STREAM ERROR" : "STANDBY";
 		infoState.setText(state);
-		infoDetail.setText(active ? station.url.equals(playingUrl) ? "OK  //  PAUSE PLAYBACK"
-				: "SELECTED SLOT  //  OK TO CONNECT" : "OK  //  PLAY OR PAUSE       MENU  //  EDIT STATION");
+		infoDetail.setText(active ? "STREAM  //  " + playingUrl
+				: "OK  //  PLAY OR PAUSE       MENU  //  EDIT STATION");
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
 			String left = name.isEmpty() ? "NO STATION SELECTED" : name.toUpperCase(Locale.ROOT);
