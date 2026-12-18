@@ -337,12 +337,12 @@ public final class RadioView extends FrameLayout {
 			title = songTitle.substring(separator + separatorLength).trim();
 		}
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "MAGI // FM ", Kido.DIM);
+		appendInfoPart(message, "MAGI  FM ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
 		appendInfoPart(message, "   TITLE: ", Kido.DIM);
 		appendInfoPart(message, (title.isEmpty() ? "NO TITLE DATA" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
-		appendInfoPart(message, "   // ARTIST: ", Kido.DIM);
+		appendInfoPart(message, "   ARTIST: ", Kido.DIM);
 		appendInfoPart(message, (artist.isEmpty() ? "UNKNOWN ARTIST" : artist)
 				.toUpperCase(Locale.ROOT), Kido.CREAM);
 		infoName.setText(message);
