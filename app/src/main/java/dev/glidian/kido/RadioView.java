@@ -15,6 +15,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -49,7 +50,6 @@ public final class RadioView extends FrameLayout {
 
 	private final List<Station> stations = new ArrayList<>(8);
 	private final FrameLayout[] slots = new FrameLayout[8];
-	private final TextView[] slotNames = new TextView[8];
 	private final TextView[] slotMarks = new TextView[5];
 	private final TextView infoName;
 	private final TextView infoState;
@@ -155,8 +155,8 @@ public final class RadioView extends FrameLayout {
 		centerParams.topMargin = Kido.px(top);
 		addView(center, centerParams);
 
-		centerArt = text("", Kido.mono, 20, Kido.DIM);
-		centerArt.setGravity(Gravity.CENTER);
+		centerArt = new ImageView(context);
+		centerArt.setScaleType(ImageView.ScaleType.FIT_CENTER);
 		place(center, centerArt, 20, 20, 604, 258);
 		centerName = text("RADIO NETWORK", Kido.condBold, 28, CREAM);
 		centerName.setGravity(Gravity.CENTER);
