@@ -355,6 +355,8 @@ public class KidoActivity extends Activity {
         timelineView = null;
         metroView = null;
         radioView = null;
+        radioFrame = null;
+        radioAccent = null;
         radioAnchor = null;
         calendarAnchor = null;
         timelineAnchor = null;
