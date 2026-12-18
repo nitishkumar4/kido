@@ -18,6 +18,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -81,6 +86,7 @@ public final class RadioView extends FrameLayout {
 		setClipChildren(false);
 		setClipToPadding(false);
 		loadStations();
+		String albumArt = loadAlbumArt(context);
 
 		int left = 122;
 		int top = 452;
@@ -104,10 +110,17 @@ public final class RadioView extends FrameLayout {
 			place(slot, mark, width - 112, 14, 86, 92);
 			slotMarks[i] = mark;
 
-			TextView name = text("", Kido.condBold, 27, CREAM);
+			TextView artwork = text(albumArt, Kido.mono, 6, 0xFFB8C7C5);
+			artwork.setGravity(Gravity.CENTER);
+			artwork.setLineSpacing(0, 0.78f);
+			artwork.setTextScaleX(0.88f);
+			artwork.setMaxLines(36);
+			place(slot, artwork, 18, 82, width - 36, 190);
+
+			TextView name = text("", Kido.condBold, 22, CREAM);
 			name.setSingleLine(true);
 			name.setEllipsize(TextUtils.TruncateAt.END);
-			place(slot, name, 22, 142, width - 44, 44);
+			place(slot, name, 22, 284, width - 44, 30);
 			slotNames[i] = name;
 
 			slot.setTag(number);
@@ -362,6 +375,22 @@ public final class RadioView extends FrameLayout {
 		target.append(value);
 		target.setSpan(new android.text.style.ForegroundColorSpan(color), start, target.length(),
 				android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+	}
+
+	private static String loadAlbumArt(Context context) {
+		StringBuilder artwork = new StringBuilder(3000);
+		try (InputStream input = context.getAssets().open("radio_skull.txt");
+				BufferedReader reader = new BufferedReader(
+						new InputStreamReader(input, StandardCharsets.UTF_8))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				if (artwork.length() > 0) artwork.append('\\n');
+				artwork.append(line);
+			}
+		} catch (IOException ignored) {
+			return "";
+		}
+		return artwork.toString();
 	}
 
 	private static String value(String text) {
