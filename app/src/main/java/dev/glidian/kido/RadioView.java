@@ -9,8 +9,6 @@ import android.graphics.Typeface;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.animation.ObjectAnimator;
-import android.view.animation.LinearInterpolator;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
@@ -58,7 +56,6 @@ public final class RadioView extends FrameLayout {
 	private final TextView[] slotNames = new TextView[5];
 	private final TextView[] slotMarks = new TextView[5];
 	private final BufferingGlyphView[] bufferingMarks = new BufferingGlyphView[5];
-	private final ObjectAnimator[] bufferingAnimations = new ObjectAnimator[5];
 	private final TextView[] slotBottomLeft = new TextView[5];
 	private final TextView[] slotBottomRight = new TextView[5];
 	private final TextView infoName;
@@ -118,10 +115,6 @@ public final class RadioView extends FrameLayout {
 			bufferingMark.setVisibility(View.GONE);
 			place(slot, bufferingMark, width - 96, 8, 80, 88);
 			bufferingMarks[i] = bufferingMark;
-			bufferingAnimations[i] = ObjectAnimator.ofFloat(bufferingMark, View.ROTATION, 0f, 360f);
-			bufferingAnimations[i].setDuration(900);
-			bufferingAnimations[i].setRepeatCount(ObjectAnimator.INFINITE);
-			bufferingAnimations[i].setInterpolator(new LinearInterpolator());
 
 			TextView name = text("", Kido.condBold, 30, CREAM);
 			name.setSingleLine(true);
@@ -266,12 +259,6 @@ public final class RadioView extends FrameLayout {
 				&& playbackState.equals("BUFFERING");
 		slotMarks[index].setVisibility(buffering ? View.GONE : View.VISIBLE);
 		bufferingMarks[index].setVisibility(buffering ? View.VISIBLE : View.GONE);
-		if (buffering) {
-			if (!bufferingAnimations[index].isStarted()) bufferingAnimations[index].start();
-		} else if (bufferingAnimations[index].isStarted()) {
-			bufferingAnimations[index].cancel();
-			bufferingMarks[index].setRotation(0f);
-		}
 		slotMarks[index].setText(station.isEmpty() ? "+" :
 				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
 		slotBottomLeft[index].setText(station.isEmpty() ? "UNASSIGNED" : "FM " +
@@ -418,7 +405,7 @@ public final class RadioView extends FrameLayout {
 		return text == null ? "" : text;
 	}
 
-	/** Eight-dot rotating indicator, active only while this station buffers. */
+	/** Static eight-dot indicator, visible only while this station buffers. */
 	private static final class BufferingGlyphView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private int color = Kido.AMBER;
@@ -445,7 +432,7 @@ public final class RadioView extends FrameLayout {
 				float x = cx + (float) Math.cos(angle) * radius;
 				float y = cy + (float) Math.sin(angle) * radius;
 				paint.setColor(color);
-				paint.setAlpha(70 + i * 25);
+				paint.setAlpha(255);
 				canvas.drawCircle(x, y, dotRadius, paint);
 			}
 			paint.setAlpha(255);
@@ -541,9 +528,6 @@ public final class RadioView extends FrameLayout {
 			} catch (IllegalArgumentException ignored) {
 			}
 			receiverRegistered = false;
-		}
-		for (ObjectAnimator animation : bufferingAnimations) {
-			if (animation != null) animation.cancel();
 		}
 		super.onDetachedFromWindow();
 	}
