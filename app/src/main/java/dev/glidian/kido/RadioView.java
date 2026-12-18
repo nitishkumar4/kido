@@ -211,14 +211,14 @@ public final class RadioView extends FrameLayout {
 
 		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.DIM);
 		calendarHint.setLetterSpacing(0.14f);
-		place(this, calendarHint, 122, 928, 400, 40);
+		place(this, calendarHint, 122, 944, 400, 40);
 
 		leftMeter = new PillsView(context, 9);
 		leftMeter.setScaleX(-1f);
-		place(this, leftMeter, 500, 936, 440, 24);
+		place(this, leftMeter, 500, 952, 440, 24);
 
 		rightMeter = new PillsView(context, 9);
-		place(this, rightMeter, 960, 936, 440, 24);
+		place(this, rightMeter, 960, 952, 440, 24);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
