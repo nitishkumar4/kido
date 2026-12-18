@@ -113,7 +113,7 @@ public final class RadioView extends FrameLayout {
 			TextView artwork = text(albumArt, Kido.mono, 6, 0xFFB8C7C5);
 			artwork.setGravity(Gravity.CENTER);
 			artwork.setLineSpacing(0, 0.78f);
-			artwork.setTextScaleX(0.88f);
+			artwork.setTextScaleX(0.62f);
 			artwork.setMaxLines(36);
 			place(slot, artwork, 18, 82, width - 36, 190);
 
