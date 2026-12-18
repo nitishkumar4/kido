@@ -204,27 +204,59 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
+		LinearLayout calendarInfo = new LinearLayout(context);
+		calendarInfo.setOrientation(LinearLayout.HORIZONTAL);
+		calendarInfo.setGravity(Gravity.CENTER_VERTICAL);
+		CalendarGlyphView calendarGlyph = new CalendarGlyphView(context);
+		calendarInfo.addView(calendarGlyph, new LinearLayout.LayoutParams(
+				Kido.px(30), Kido.px(30)));
+		TextView calendarKanji = text("暦", Kido.mincho, 30, Kido.AMBER);
+		calendarKanji.setGravity(Gravity.CENTER);
+		LinearLayout.LayoutParams kanjiParams = new LinearLayout.LayoutParams(
+				Kido.px(38), Kido.px(36));
+		kanjiParams.leftMargin = Kido.px(10);
+		calendarInfo.addView(calendarKanji, kanjiParams);
+		LinearLayout calendarLabels = new LinearLayout(context);
+		calendarLabels.setOrientation(LinearLayout.VERTICAL);
+		calendarLabels.setGravity(Gravity.CENTER_VERTICAL);
+		TextView calendarTitle = text("CALENDAR", Kido.condBold, 20, Kido.INK);
+		TextView calendarDate = text(java.time.LocalDate.now().format(
+				java.time.format.DateTimeFormatter.ofPattern("EEE  dd MMM", Locale.ROOT))
+				.toUpperCase(Locale.ROOT), Kido.mono, 16, Kido.DIM);
+		calendarLabels.addView(calendarTitle);
+		calendarLabels.addView(calendarDate);
+		LinearLayout.LayoutParams labelsParams = new LinearLayout.LayoutParams(
+				-2, Kido.px(38));
+		labelsParams.leftMargin = Kido.px(8);
+		calendarInfo.addView(calendarLabels, labelsParams);
+		FrameLayout.LayoutParams calendarParams = new FrameLayout.LayoutParams(
+				Kido.px(430), Kido.px(40), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+		calendarParams.leftMargin = Kido.px(28);
+		addView(calendarInfo, calendarParams);
+
 		LinearLayout hints = new LinearLayout(context);
 		hints.setOrientation(LinearLayout.HORIZONTAL);
-		hints.setGravity(Gravity.CENTER_VERTICAL);
-		hints.setPadding(Kido.px(28), 0, Kido.px(28), 0);
-
+		hints.setGravity(Gravity.CENTER);
 		TextView selectHint = text("OK  TUNE", Kido.mono, 21, Kido.DIM);
-		hints.addView(selectHint, new LinearLayout.LayoutParams(0, -2, 1f));
-
 		TextView editHint = text("MENU  EDIT STATION", Kido.mono, 21, Kido.DIM);
-		editHint.setGravity(Gravity.CENTER);
-		hints.addView(editHint, new LinearLayout.LayoutParams(0, -2, 1f));
-
 		TextView backHint = text("BACK  RETURN", Kido.mono, 21, Kido.DIM);
-		backHint.setGravity(Gravity.END);
-		hints.addView(backHint, new LinearLayout.LayoutParams(0, -2, 1f));
+		LinearLayout.LayoutParams hintItemParams = new LinearLayout.LayoutParams(-2, -2);
+		hints.addView(selectHint, hintItemParams);
+		LinearLayout.LayoutParams editParams = new LinearLayout.LayoutParams(-2, -2);
+		editParams.leftMargin = Kido.px(64);
+		hints.addView(editHint, editParams);
+		LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(-2, -2);
+		backParams.leftMargin = Kido.px(64);
+		hints.addView(backHint, backParams);
 
 		FrameLayout.LayoutParams hintParams = new FrameLayout.LayoutParams(
 				Kido.px(1676), Kido.px(40));
 		hintParams.leftMargin = Kido.px(122);
 		hintParams.topMargin = Kido.px(928);
-		addView(hints, hintParams);
+		FrameLayout hintLayer = new FrameLayout(context);
+		hintLayer.addView(hints, new FrameLayout.LayoutParams(
+				-2, -1, Gravity.CENTER));
+		addView(hintLayer, hintParams);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
@@ -426,6 +458,37 @@ public final class RadioView extends FrameLayout {
 
 	private static String value(String text) {
 		return text == null ? "" : text;
+	}
+
+	/** Compact calendar mark used by the shared page footer. */
+	private static final class CalendarGlyphView extends View {
+		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+		CalendarGlyphView(Context context) {
+			super(context);
+			paint.setColor(Kido.DIM);
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(Kido.px(1.8f));
+			paint.setStrokeJoin(Paint.Join.ROUND);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			super.onDraw(canvas);
+			float sx = getWidth() / 30f;
+			float sy = getHeight() / 30f;
+			canvas.save();
+			canvas.scale(sx, sy);
+			canvas.drawRect(3, 6, 27, 27, paint);
+			canvas.drawLine(3, 11, 27, 11, paint);
+			canvas.drawLine(9, 3, 9, 9, paint);
+			canvas.drawLine(21, 3, 21, 9, paint);
+			paint.setStyle(Paint.Style.FILL);
+			canvas.drawRect(8, 15, 11, 18, paint);
+			canvas.drawRect(14, 15, 17, 18, paint);
+			canvas.drawRect(20, 15, 23, 18, paint);
+			canvas.restore();
+		}
 	}
 
 	/** Large search glyph with a subtle circular drift while this station buffers. */
