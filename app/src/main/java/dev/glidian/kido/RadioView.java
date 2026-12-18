@@ -218,6 +218,10 @@ public final class RadioView extends FrameLayout {
 		return slots[0];
 	}
 
+	View getSlot(int index) {
+		return index >= 0 && index < slots.length ? slots[index] : null;
+	}
+
 	void requestInitialFocus() {
 		if (slots[selected] != null) slots[selected].requestFocus();
 	}
