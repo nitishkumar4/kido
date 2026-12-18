@@ -159,34 +159,25 @@ public final class RadioView extends FrameLayout {
 		}
 
 		LinearLayout strip = new LinearLayout(context);
-		strip.setOrientation(LinearLayout.VERTICAL);
+		strip.setOrientation(LinearLayout.HORIZONTAL);
 		strip.setGravity(Gravity.CENTER_VERTICAL);
 		strip.setBackground(panel(false));
-		strip.setPadding(Kido.px(28), Kido.px(8), Kido.px(28), Kido.px(8));
-
-		LinearLayout primary = new LinearLayout(context);
-		primary.setOrientation(LinearLayout.HORIZONTAL);
-		primary.setGravity(Gravity.CENTER_VERTICAL);
-		infoName = text("MELCHIOR // SELECT A STATION", Kido.mono, 25, Kido.INK);
+		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
+		infoName = text("", Kido.mono, 25, Kido.INK);
 		infoName.setSingleLine(true);
 		infoName.setEllipsize(TextUtils.TruncateAt.END);
-		primary.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
-		primary.addView(text("MAGI NETWORK  /  ", Kido.mono, 19, Kido.DIM));
-		infoState = text("STANDBY", Kido.mono, 25, Kido.INK);
-		infoState.setGravity(Gravity.END);
-		primary.addView(infoState);
-		strip.addView(primary, new LinearLayout.LayoutParams(-1, 0, 1f));
-
-		infoDetail = text("BALTHASAR // NATIVE DECODER     CASPER // AUDIO OUTPUT",
-				Kido.mono, 17, Kido.DIM);
+		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
+		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
+		strip.addView(infoState);
+		infoDetail = text("SWITCH STATION", Kido.mono, 25, Kido.INK);
 		infoDetail.setSingleLine(true);
-		infoDetail.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-		strip.addView(infoDetail, new LinearLayout.LayoutParams(-1, 0, 1f));
+		infoDetail.setGravity(Gravity.END);
+		strip.addView(infoDetail);
 
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
-				Kido.px(1676), Kido.px(94));
+				Kido.px(1676), Kido.px(74));
 		infoParams.leftMargin = Kido.px(122);
-		infoParams.topMargin = Kido.px(810);
+		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
 		TextView previousHint = text("◀ 事象  CALENDAR", Kido.condBold, 26, Kido.DIM);
@@ -344,23 +335,41 @@ public final class RadioView extends FrameLayout {
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
 		boolean active = !playingUrl.isEmpty();
 		String name = active ? playingName : station.name;
-		infoName.setText(name.isEmpty() ? "SELECT A STATION" : name.toUpperCase(Locale.ROOT));
-		String state = playbackState.equals("PLAYING") ? "SYNCHRONIZED"
-				: playbackState.equals("BUFFERING") ? "ANALYZING"
+		String state = playbackState.equals("PLAYING") ? "PLAYING"
+				: playbackState.equals("BUFFERING") ? "BUFFERING"
 				: playbackState.equals("PAUSED") ? "PAUSED"
-				: playbackState.equals("ERROR") ? "FAULT" : "STANDBY";
-		infoState.setText(state);
-		String source = active ? playingUrl : station.url;
-		String sourceInfo = source.isEmpty() ? "MELCHIOR // NO SOURCE ASSIGNED"
-				: "MELCHIOR // " + source;
-		infoDetail.setText(sourceInfo + "     BALTHASAR // NATIVE DECODE"
-				+ "     CASPER // PCM AUDIO");
+				: playbackState.equals("ERROR") ? "STREAM ERROR" : "STANDBY";
+		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
+		appendInfoPart(message, "MAGI ", Kido.DIM);
+		appendInfoPart(message, "MELCHIOR", Kido.CREAM);
+		appendInfoPart(message, "   SOURCE ", Kido.DIM);
+		appendInfoPart(message, name.isEmpty() ? "NO STATION SELECTED" : name.toUpperCase(Locale.ROOT),
+				name.isEmpty() ? Kido.AMBER : Kido.CREAM);
+		appendInfoPart(message, "   SLOT ", Kido.DIM);
+		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
+		appendInfoPart(message, "   DECODER ", Kido.DIM);
+		appendInfoPart(message, "BALTHASAR / AAC", Kido.GREEN);
+		appendInfoPart(message, "   AUDIO ", Kido.DIM);
+		appendInfoPart(message, "CASPER / PCM", Kido.GREEN);
+		appendInfoPart(message, "   STATUS ", Kido.DIM);
+		appendInfoPart(message, state, playbackState.equals("ERROR") ? Kido.AMBER
+				: playbackState.equals("PLAYING") ? Kido.GREEN : Kido.CREAM);
+		infoName.setText(message);
+		infoState.setText("OK ");
+		infoDetail.setText("SWITCH STATION");
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
 			String left = name.isEmpty() ? "NO STATION SELECTED" : name.toUpperCase(Locale.ROOT);
 			String right = state;
 			statusListener.onStatus("放送", "RADIO NETWORK", left, right, Kido.GREEN);
 		}
+	}
+
+	private void appendInfoPart(android.text.SpannableStringBuilder target, String value, int color) {
+		int start = target.length();
+		target.append(value);
+		target.setSpan(new android.text.style.ForegroundColorSpan(color), start, target.length(),
+				android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 	}
 
 	private static String value(String text) {
