@@ -1,5 +1,6 @@
 package dev.glidian.kido;
 
+import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -405,10 +406,12 @@ public final class RadioView extends FrameLayout {
 		return text == null ? "" : text;
 	}
 
-	/** Static eight-dot indicator, visible only while this station buffers. */
+	/** Nine-dot indicator with one dim dot moving around the ring while buffering. */
 	private static final class BufferingGlyphView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private int color = Kido.AMBER;
+		private int dimDot = -1;
+		private ValueAnimator animator;
 
 		BufferingGlyphView(Context context) {
 			super(context);
@@ -421,21 +424,58 @@ public final class RadioView extends FrameLayout {
 		}
 
 		@Override
+		protected void onVisibilityChanged(View changedView, int visibility) {
+			super.onVisibilityChanged(changedView, visibility);
+			if (visibility == VISIBLE && isShown()) {
+				startAnimation();
+			} else {
+				stopAnimation();
+			}
+		}
+
+		private void startAnimation() {
+			if (animator != null && animator.isRunning()) return;
+			animator = ValueAnimator.ofInt(0, 8);
+			animator.setDuration(900);
+			animator.setRepeatCount(ValueAnimator.INFINITE);
+			animator.setInterpolator(new android.view.animation.LinearInterpolator());
+			animator.addUpdateListener(value -> {
+				dimDot = (int) value.getAnimatedValue();
+				invalidate();
+			});
+			animator.start();
+		}
+
+		private void stopAnimation() {
+			if (animator != null) {
+				animator.cancel();
+				animator = null;
+			}
+			dimDot = -1;
+			invalidate();
+		}
+
+		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
 			float cx = getWidth() / 2f;
 			float cy = getHeight() / 2f;
 			float radius = Kido.px(25);
 			float dotRadius = Kido.px(5);
-			for (int i = 0; i < 8; i++) {
+			for (int i = 0; i < 9; i++) {
 				double angle = Math.PI * 2 * i / 8 - Math.PI / 2;
 				float x = cx + (float) Math.cos(angle) * radius;
 				float y = cy + (float) Math.sin(angle) * radius;
 				paint.setColor(color);
-				paint.setAlpha(255);
+				paint.setAlpha(i == dimDot ? 45 : 255);
 				canvas.drawCircle(x, y, dotRadius, paint);
 			}
 			paint.setAlpha(255);
+		}
+		@Override
+		protected void onDetachedFromWindow() {
+			stopAnimation();
+			super.onDetachedFromWindow();
 		}
 	}
 
