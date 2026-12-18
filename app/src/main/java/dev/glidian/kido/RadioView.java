@@ -58,6 +58,7 @@ public final class RadioView extends FrameLayout {
 	private final List<Station> stations = new ArrayList<>(8);
 	private final FrameLayout[] slots = new FrameLayout[8];
 	private final TextView[] slotMarks = new TextView[8];
+	private final TextView[] slotNames = new TextView[8];
 	private final TextView centerArt;
 	private final TextView centerName;
 	private final VerticalPillsView leftMeter;
@@ -105,13 +106,15 @@ public final class RadioView extends FrameLayout {
 		setClipChildren(false);
 		setClipToPadding(false);
 		loadStations();
-		int panelWidth = 231;
-		int panelHeight = 156;
-		int panelGap = 18;
-		int leftX = 122;
-		int centerX = 626;
-		int rightX = 1294;
-		int top = 452;
+
+		final int panelWidth = 320;
+		final int panelHeight = 90;
+		final int panelGap = 14;
+		final int top = 452;
+		final int leftX = 122;
+		final int centerX = 472;
+		final int rightX = 1478;
+
 		for (int i = 0; i < 8; i++) {
 			final int index = i;
 			FrameLayout slot = new FrameLayout(context);
@@ -121,13 +124,23 @@ public final class RadioView extends FrameLayout {
 			GradientDrawable background = panel(false);
 			slot.setBackground(background);
 
-			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
-					Kido.condBold, 62, GREEN);
-			place(slot, number, 18, 36, 104, 78);
+			View accent = new View(context);
+			accent.setBackgroundColor(Kido.withAlpha(Kido.GREEN, 0.65f));
+			place(slot, accent, 0, 0, 4, panelHeight);
 
-			TextView mark = text("▶", Kido.mincho, 64, Kido.AMBER);
+			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
+					Kido.mono, 19, Kido.DIM);
+			place(slot, number, 20, 10, 70, 24);
+
+			TextView name = text("", Kido.condBold, 29, Kido.CREAM);
+			name.setSingleLine(true);
+			name.setEllipsize(TextUtils.TruncateAt.END);
+			place(slot, name, 20, 39, 238, 34);
+			slotNames[i] = name;
+
+			TextView mark = text("+", Kido.mincho, 46, Kido.AMBER);
 			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, panelWidth - 86, 34, 66, 78);
+			place(slot, mark, 264, 12, 42, 64);
 			slotMarks[i] = mark;
 
 			slot.setOnClickListener(v -> activateSlot(index));
@@ -144,14 +157,14 @@ public final class RadioView extends FrameLayout {
 				return true;
 			});
 			slot.setOnFocusChangeListener((v, focused) -> {
-				background.setColor(focused ? Kido.GREEN : PANEL);
-				background.setStroke(Kido.px(focused ? 3 : 2),
+				background.setColor(focused ? Kido.LIME : PANEL);
+				background.setStroke(Kido.px(focused ? 3 : 1),
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
-				number.setTextColor(focused ? 0xFF021A0A : GREEN);
-				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
-				v.animate().translationY(focused ? -Kido.px(8) : 0)
-						.setDuration(220).setInterpolator(new android.view.animation.PathInterpolator(
-								0.77f, 0f, 0.18f, 1f)).start();
+				accent.setBackgroundColor(focused ? Kido.DARK_TEXT
+						: Kido.withAlpha(Kido.GREEN, 0.65f));
+				number.setTextColor(focused ? Kido.DARK_TEXT : Kido.DIM);
+				name.setTextColor(focused ? Kido.DARK_TEXT : Kido.CREAM);
+				mark.setTextColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
 				if (focused) {
 					selected = index;
 					refreshInfo();
@@ -159,12 +172,11 @@ public final class RadioView extends FrameLayout {
 				}
 			});
 
-			int column = i % 2;
-			int row = (i % 4) / 2;
 			int x = i < 4 ? leftX : rightX;
+			int row = i % 4;
 			FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
 					Kido.px(panelWidth), Kido.px(panelHeight));
-			params.leftMargin = Kido.px(x + column * (panelWidth + panelGap));
+			params.leftMargin = Kido.px(x);
 			params.topMargin = Kido.px(top + row * (panelHeight + panelGap));
 			addView(slot, params);
 			slots[i] = slot;
@@ -174,10 +186,21 @@ public final class RadioView extends FrameLayout {
 		FrameLayout center = new FrameLayout(context);
 		center.setBackground(panel(false));
 		FrameLayout.LayoutParams centerParams = new FrameLayout.LayoutParams(
-				Kido.px(644), Kido.px(330));
+				Kido.px(976), Kido.px(402));
 		centerParams.leftMargin = Kido.px(centerX);
 		centerParams.topMargin = Kido.px(top);
 		addView(center, centerParams);
+
+		TextView centerHead = text("AUDIO CONTROL  /  FREQUENCY MATRIX",
+				Kido.mono, 19, Kido.LIME);
+		place(center, centerHead, 28, 16, 600, 26);
+		TextView centerStatus = text("FM RECEIVER     08 CHANNELS",
+				Kido.mono, 18, Kido.DIM);
+		centerStatus.setGravity(Gravity.END);
+		place(center, centerStatus, 620, 16, 326, 26);
+		View divider = new View(context);
+		divider.setBackgroundColor(Kido.LINE);
+		place(center, divider, 28, 48, 920, 1);
 
 		centerArt = text(loadAlbumArt(context), Kido.mono, 7, Kido.LIME);
 		centerArt.setGravity(Gravity.CENTER);
@@ -185,31 +208,36 @@ public final class RadioView extends FrameLayout {
 		centerArt.setLineSpacing(0, 0.78f);
 		centerArt.setTextScaleX(0.82f);
 		centerArt.setMaxLines(36);
-		place(center, centerArt, 42, 8, 560, 250);
+		place(center, centerArt, 96, 56, 784, 236);
+
 		leftMeter = new VerticalPillsView(context);
-		place(center, leftMeter, 12, 18, 22, 220);
+		place(center, leftMeter, 48, 62, 20, 220);
 		rightMeter = new VerticalPillsView(context);
-		place(center, rightMeter, 610, 18, 22, 220);
-		centerName = text("RADIO NETWORK", Kido.condBold, 28, CREAM);
+		place(center, rightMeter, 908, 62, 20, 220);
+
+		View lowerDivider = new View(context);
+		lowerDivider.setBackgroundColor(Kido.LINE);
+		place(center, lowerDivider, 28, 306, 920, 1);
+		centerName = text("SELECT FREQUENCY", Kido.condBold, 32, CREAM);
 		centerName.setGravity(Gravity.CENTER);
 		centerName.setSingleLine(true);
 		centerName.setEllipsize(TextUtils.TruncateAt.END);
-		place(center, centerName, 24, 286, 596, 30);
+		place(center, centerName, 70, 328, 836, 42);
 
 		LinearLayout strip = new LinearLayout(context);
 		strip.setOrientation(LinearLayout.HORIZONTAL);
 		strip.setGravity(Gravity.CENTER_VERTICAL);
 		strip.setBackground(panel(false));
 		strip.setPadding(Kido.px(28), 0, Kido.px(28), 0);
-		infoName = text("", Kido.mono, 25, Kido.INK);
+		infoName = text("", Kido.mono, 22, Kido.INK);
 		infoName.setSingleLine(true);
 		infoName.setEllipsize(TextUtils.TruncateAt.MARQUEE);
 		infoName.setMarqueeRepeatLimit(-1);
 		infoName.setSelected(true);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
-		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
+		infoState = text("OK ", Kido.mono, 22, Kido.DIM);
 		strip.addView(infoState);
-		infoDetail = text("SWITCH CHANNEL", Kido.mono, 25, Kido.INK);
+		infoDetail = text("SWITCH CHANNEL", Kido.mono, 22, Kido.INK);
 		infoDetail.setSingleLine(true);
 		infoDetail.setGravity(Gravity.END);
 		infoDetail.setEllipsize(TextUtils.TruncateAt.MARQUEE);
@@ -218,9 +246,9 @@ public final class RadioView extends FrameLayout {
 		strip.addView(infoDetail);
 
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
-				Kido.px(1676), Kido.px(74));
+				Kido.px(1676), Kido.px(70));
 		infoParams.leftMargin = Kido.px(122);
-		infoParams.topMargin = Kido.px(830);
+		infoParams.topMargin = Kido.px(878);
 		addView(strip, infoParams);
 
 		setOnKeyListener((v, key, event) -> false);
@@ -344,10 +372,11 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
+		slotNames[index].setText(station.name.toUpperCase(Locale.ROOT));
 		slotMarks[index].setText(station.isEmpty() ? "+" :
 				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
 		if (index == selected && centerName != null) {
-			centerName.setText(station.isEmpty() ? "UNCONFIGURED CHANNEL"
+			centerName.setText(station.isEmpty() ? "SELECT FREQUENCY"
 					: station.name.toUpperCase(Locale.ROOT));
 		}
 	}
@@ -466,7 +495,7 @@ public final class RadioView extends FrameLayout {
 				.toUpperCase(Locale.ROOT), Kido.CREAM);
 		infoName.setText(message);
 		if (centerName != null) {
-			centerName.setText(station.isEmpty() ? "UNCONFIGURED CHANNEL"
+			centerName.setText(station.isEmpty() ? "SELECT FREQUENCY"
 					: station.name.toUpperCase(Locale.ROOT));
 		}
 		infoState.setText("OK ");
