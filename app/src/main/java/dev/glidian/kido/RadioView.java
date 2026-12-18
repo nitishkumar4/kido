@@ -187,10 +187,11 @@ public final class RadioView extends FrameLayout {
 		TextView previousHint = text("◀ 事象  CALENDAR", Kido.condBold, 26, Kido.DIM);
 		previousHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.14f));
 		place(this, previousHint, 122, 966, -1, 34);
-		TextView controlHint = text("OK  PLAY / PAUSE       MENU  EDIT STATION", Kido.condBold, 26, Kido.DIM);
-		controlHint.setGravity(Gravity.END);
-		controlHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.14f));
-		place(this, controlHint, 122, 966, 1676, 34);
+		TextView controlHint = text("OK  PLAY / PAUSE       MENU  EDIT STATION",
+				Kido.mono, 20, Kido.DIM);
+		controlHint.setGravity(Gravity.CENTER_HORIZONTAL);
+		controlHint.setShadowLayer(Kido.px(3), 0, 0, Kido.withAlpha(Kido.DIM, 0.08f));
+		place(this, controlHint, 560, 970, 800, 34);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
