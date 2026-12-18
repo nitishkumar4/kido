@@ -519,7 +519,6 @@ public final class RadioView extends FrameLayout {
 
 		@Override
 		protected void onDetachedFromWindow() {
-		meterHandler.removeCallbacks(meterTick);
 			stopAnimation();
 			super.onDetachedFromWindow();
 		}
@@ -614,6 +613,7 @@ public final class RadioView extends FrameLayout {
 
 	@Override
 	protected void onDetachedFromWindow() {
+		meterHandler.removeCallbacks(meterTick);
 		if (receiverRegistered) {
 			try {
 				getContext().unregisterReceiver(stateReceiver);
