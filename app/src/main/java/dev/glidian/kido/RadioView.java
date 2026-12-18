@@ -173,7 +173,7 @@ public final class RadioView extends FrameLayout {
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
 		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
 		strip.addView(infoState);
-		infoDetail = text("SWITCH STATION", Kido.mono, 25, Kido.INK);
+		infoDetail = text("SWITCH CHANNEL", Kido.mono, 25, Kido.INK);
 		infoDetail.setSingleLine(true);
 		infoDetail.setGravity(Gravity.END);
 		infoDetail.setEllipsize(TextUtils.TruncateAt.MARQUEE);
@@ -344,20 +344,29 @@ public final class RadioView extends FrameLayout {
 	private void refreshInfo() {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
-		boolean active = !playingUrl.isEmpty();
-		String source = station.url;
+		String artist = "";
+		String title = songTitle;
+		int separator = songTitle.indexOf(" - ");
+		if (separator < 0) separator = songTitle.indexOf(" – ");
+		if (separator < 0) separator = songTitle.indexOf(" — ");
+		if (separator > 0) {
+			artist = songTitle.substring(0, separator).trim();
+			title = songTitle.substring(separator + 3).trim();
+		}
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "SLOT ", Kido.DIM);
+		appendInfoPart(message, "FM ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
-		appendInfoPart(message, "   SOURCE: ", Kido.DIM);
-		appendInfoPart(message, source.isEmpty() ? "NO SOURCE CONFIGURED"
-				: source.toUpperCase(Locale.ROOT), source.isEmpty() ? Kido.AMBER : Kido.GREEN);
+		appendInfoPart(message, "   TITLE ", Kido.DIM);
+		appendInfoPart(message, title.isEmpty() ? "AWAITING TRACK INFO" : title, Kido.GREEN);
+		appendInfoPart(message, "   ARTIST ", Kido.DIM);
+		appendInfoPart(message, artist.isEmpty() ? "—" : artist, Kido.CREAM);
 		infoName.setText(message);
 		infoState.setText("OK ");
-		infoDetail.setText(songTitle.isEmpty() ? "AWAITING TRACK TITLE" : songTitle);
+		infoDetail.setText("SWITCH CHANNEL");
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
-			String left = source.isEmpty() ? "NO SOURCE CONFIGURED" : source.toUpperCase(Locale.ROOT);
+			String left = station.isEmpty() ? "NO CHANNEL CONFIGURED"
+					: "FM " + String.format(Locale.ROOT, "%02d", selected + 1);
 			String right = playbackState.toUpperCase(Locale.ROOT);
 			statusListener.onStatus("放送", "RADIO NETWORK", left, right, Kido.GREEN);
 		}
