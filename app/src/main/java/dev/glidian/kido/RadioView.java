@@ -243,7 +243,8 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
-		slotMarks[index].setText(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶");
+		slotMarks[index].setText(station.isEmpty() ? "+" :
+				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
 		if (index == selected && centerName != null) {
 			centerName.setText(station.isEmpty() ? "UNCONFIGURED CHANNEL"
 					: station.name.toUpperCase(Locale.ROOT));
