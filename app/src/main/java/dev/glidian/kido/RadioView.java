@@ -90,14 +90,10 @@ public final class RadioView extends FrameLayout {
 			GradientDrawable background = panel(false);
 			slot.setBackground(background);
 
-			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
-					Kido.condBold, 66, GREEN);
-			place(slot, number, 22, 20, 100, 76);
-
 			TextView art = text("", Kido.mono, 17, Kido.AMBER);
 			art.setGravity(Gravity.CENTER);
 			art.setLineSpacing(0, 1f);
-			place(slot, art, 18, 78, width - 36, 190);
+			place(slot, art, 18, 28, width - 36, 238);
 			slotArt[i] = art;
 
 			TextView name = text("", Kido.condBold, 27, CREAM);
@@ -124,7 +120,6 @@ public final class RadioView extends FrameLayout {
 				background.setStroke(Kido.px(focused ? 3 : 2),
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
 				int foreground = focused ? 0xFF021A0A : CREAM;
-				number.setTextColor(focused ? 0xFF021A0A : GREEN);
 				art.setTextColor(focused ? 0xFF31513A : Kido.AMBER);
 				name.setTextColor(foreground);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
