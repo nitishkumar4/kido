@@ -228,6 +228,7 @@ public class KidoActivity extends Activity {
     private long lastKeyAt, lastLogAt;
     private View rightPressOrigin;
     private boolean radioLeftStartedOnFirstSlot;
+    private long radioLandedAt;
     private int inputCount, channelCount, sysCheck = 41;
     private boolean resumed;
     private ValueAnimator alertPulse;
@@ -1214,6 +1215,7 @@ public class KidoActivity extends Activity {
         board.addView(radioView, room);
         radioView.setStatusListener(this::setStatus);
         radioView.setOnSectionFocusListener(() -> {
+            radioLandedAt = SystemClock.uptimeMillis();
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
             if (zone != 7) {
                 if (byKey) beeps.section();
@@ -2366,17 +2368,22 @@ public class KidoActivity extends Activity {
                 if (up) ensureCalendarView();
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                if (down && event.getRepeatCount() == 0) {
-                    radioLeftStartedOnFirstSlot = current == radioView.getFirstSlot();
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT && current == radioView.getFirstSlot()) {
+                if (down) {
+                    if (event.getRepeatCount() == 0) {
+                        radioLeftStartedOnFirstSlot = true;
+                    } else if (SystemClock.uptimeMillis() - radioLandedAt >= EDGE_PAUSE_MS) {
+                        radioLeftStartedOnFirstSlot = true;
+                    }
                 }
-                // A held LEFT may move from slot 02 to slot 01. Do not let its repeat
-                // immediately carry focus out of Radio; require a fresh press at slot 01.
-                if (radioLeftStartedOnFirstSlot || current == radioView.getFirstSlot()) {
-                    if (up && radioLeftStartedOnFirstSlot) ensureCalendarView();
-                    if (up) radioLeftStartedOnFirstSlot = false;
-                    return true;
+                if (up) {
+                    if (radioLeftStartedOnFirstSlot) ensureCalendarView();
+                    radioLeftStartedOnFirstSlot = false;
                 }
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT && down && event.getRepeatCount() == 0) {
+                radioLeftStartedOnFirstSlot = false;
             }
         }
         if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
