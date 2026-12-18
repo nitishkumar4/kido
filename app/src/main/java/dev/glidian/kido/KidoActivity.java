@@ -1317,10 +1317,10 @@ public class KidoActivity extends Activity {
             radioTarget.setNextFocusDownId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
             if (radioView != null) {
                 for (int i = 0; i < 5; i++) {
-                    View slot = radioView.getChildAt(i);
-                    if (slot == null || slot == radioView.getChildAt(5)) continue;
-                    slot.setNextFocusLeftId(i == 0 ? calendarId : radioView.getChildAt(i - 1).getId());
-                    slot.setNextFocusRightId(i == 4 ? slot.getId() : radioView.getChildAt(i + 1).getId());
+                    View slot = radioView.getSlot(i);
+                    if (slot == null) continue;
+                    slot.setNextFocusLeftId(i == 0 ? calendarId : radioView.getSlot(i - 1).getId());
+                    slot.setNextFocusRightId(i == 4 ? slot.getId() : radioView.getSlot(i + 1).getId());
                     slot.setNextFocusUpId(slot.getId());
                     slot.setNextFocusDownId(slot.getId());
                 }
