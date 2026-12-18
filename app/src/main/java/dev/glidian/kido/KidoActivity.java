@@ -1208,7 +1208,7 @@ public class KidoActivity extends Activity {
         radioAnchor = null;
         radioView = new RadioView(this);
         radioView.setId(anchorId);
-        addSectionChrome(radioView, RADIO_Y, "周波数変調器", "FREQUENCY MODULATOR", 8, -1);
+        addSectionChrome(radioView, RADIO_Y, "放送", "FREQUENCY MODULATOR", 8, -1);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(RADIO_X);
         room.topMargin = Kido.px(RADIO_Y);
