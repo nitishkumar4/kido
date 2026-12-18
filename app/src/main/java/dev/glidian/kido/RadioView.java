@@ -406,7 +406,7 @@ public final class RadioView extends FrameLayout {
 		return text == null ? "" : text;
 	}
 
-	/** Lightweight search glyph orbiting while this station buffers. */
+	/** Large search glyph with a subtle circular drift while this station buffers. */
 	private static final class BufferingGlyphView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private int color = Kido.AMBER;
@@ -462,17 +462,17 @@ public final class RadioView extends FrameLayout {
 			super.onDraw(canvas);
 			float cx = getWidth() / 2f;
 			float cy = getHeight() / 2f;
-			float orbit = Kido.px(22);
+			float drift = Kido.px(5);
 			double radians = Math.toRadians(angle);
-			float x = cx + (float) Math.cos(radians) * orbit;
-			float y = cy + (float) Math.sin(radians) * orbit;
+			float x = cx + (float) Math.cos(radians) * drift;
+			float y = cy + (float) Math.sin(radians) * drift;
 
 			paint.setColor(color);
 			paint.setAlpha(255);
-			float lens = Kido.px(7);
-			canvas.drawCircle(x, y, lens, paint);
+			float lens = Kido.px(13);
+			canvas.drawCircle(x - Kido.px(2), y - Kido.px(3), lens, paint);
 			canvas.drawLine(x + lens * 0.68f, y + lens * 0.68f,
-					x + lens * 1.65f, y + lens * 1.65f, paint);
+					x + Kido.px(22), y + Kido.px(22), paint);
 		}
 
 		@Override
