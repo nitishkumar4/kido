@@ -60,6 +60,7 @@ public final class RadioView extends FrameLayout {
 	private String playingName = "";
 	private String playingUrl = "";
 	private String playbackState = "STOPPED";
+	private String songTitle = "";
 	private boolean receiverRegistered;
 
 	private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
@@ -68,6 +69,7 @@ public final class RadioView extends FrameLayout {
 			playingName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_NAME));
 			playingUrl = value(intent.getStringExtra(RadioPlaybackService.EXTRA_URL));
 			playbackState = value(intent.getStringExtra("state"));
+			songTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TITLE));
 			if (playbackState.isEmpty()) playbackState = "STOPPED";
 			refreshInfo();
 		}
@@ -174,6 +176,9 @@ public final class RadioView extends FrameLayout {
 		infoDetail = text("SWITCH STATION", Kido.mono, 25, Kido.INK);
 		infoDetail.setSingleLine(true);
 		infoDetail.setGravity(Gravity.END);
+		infoDetail.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+		infoDetail.setMarqueeRepeatLimit(-1);
+		infoDetail.setSelected(true);
 		strip.addView(infoDetail);
 
 		FrameLayout.LayoutParams infoParams = new FrameLayout.LayoutParams(
@@ -349,7 +354,7 @@ public final class RadioView extends FrameLayout {
 				: source.toUpperCase(Locale.ROOT), source.isEmpty() ? Kido.AMBER : Kido.GREEN);
 		infoName.setText(message);
 		infoState.setText("OK ");
-		infoDetail.setText("SWITCH STATION");
+		infoDetail.setText(songTitle.isEmpty() ? "AWAITING TRACK TITLE" : songTitle);
 		for (int i = 0; i < 5; i++) updateSlot(i);
 		if (statusListener != null) {
 			String left = source.isEmpty() ? "NO SOURCE CONFIGURED" : source.toUpperCase(Locale.ROOT);
