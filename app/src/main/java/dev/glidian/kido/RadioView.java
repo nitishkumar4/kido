@@ -406,16 +406,18 @@ public final class RadioView extends FrameLayout {
 		return text == null ? "" : text;
 	}
 
-	/** Nine-dot indicator with one dim dot moving around the ring while buffering. */
+	/** Lightweight search glyph orbiting while this station buffers. */
 	private static final class BufferingGlyphView extends View {
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private int color = Kido.AMBER;
-		private int dimDot = -1;
+		private float angle;
 		private ValueAnimator animator;
 
 		BufferingGlyphView(Context context) {
 			super(context);
-			paint.setStyle(Paint.Style.FILL);
+			paint.setStyle(Paint.Style.STROKE);
+			paint.setStrokeWidth(Kido.px(3));
+			paint.setStrokeCap(Paint.Cap.ROUND);
 		}
 
 		void setColor(int value) {
@@ -435,12 +437,12 @@ public final class RadioView extends FrameLayout {
 
 		private void startAnimation() {
 			if (animator != null && animator.isRunning()) return;
-			animator = ValueAnimator.ofInt(0, 8);
+			animator = ValueAnimator.ofFloat(0f, 360f);
 			animator.setDuration(900);
 			animator.setRepeatCount(ValueAnimator.INFINITE);
 			animator.setInterpolator(new android.view.animation.LinearInterpolator());
 			animator.addUpdateListener(value -> {
-				dimDot = (int) value.getAnimatedValue();
+				angle = (float) value.getAnimatedValue();
 				invalidate();
 			});
 			animator.start();
@@ -451,7 +453,7 @@ public final class RadioView extends FrameLayout {
 				animator.cancel();
 				animator = null;
 			}
-			dimDot = -1;
+			angle = 0f;
 			invalidate();
 		}
 
@@ -460,18 +462,19 @@ public final class RadioView extends FrameLayout {
 			super.onDraw(canvas);
 			float cx = getWidth() / 2f;
 			float cy = getHeight() / 2f;
-			float radius = Kido.px(25);
-			float dotRadius = Kido.px(5);
-			for (int i = 0; i < 9; i++) {
-				double angle = Math.PI * 2 * i / 8 - Math.PI / 2;
-				float x = cx + (float) Math.cos(angle) * radius;
-				float y = cy + (float) Math.sin(angle) * radius;
-				paint.setColor(color);
-				paint.setAlpha(i == dimDot ? 45 : 255);
-				canvas.drawCircle(x, y, dotRadius, paint);
-			}
+			float orbit = Kido.px(22);
+			double radians = Math.toRadians(angle);
+			float x = cx + (float) Math.cos(radians) * orbit;
+			float y = cy + (float) Math.sin(radians) * orbit;
+
+			paint.setColor(color);
 			paint.setAlpha(255);
+			float lens = Kido.px(7);
+			canvas.drawCircle(x, y, lens, paint);
+			canvas.drawLine(x + lens * 0.68f, y + lens * 0.68f,
+					x + lens * 1.65f, y + lens * 1.65f, paint);
 		}
+
 		@Override
 		protected void onDetachedFromWindow() {
 			stopAnimation();
