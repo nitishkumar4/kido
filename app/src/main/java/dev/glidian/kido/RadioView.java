@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Typeface;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
@@ -27,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 /** Eight radio station slots surrounding a central now-playing panel. */
 public final class RadioView extends FrameLayout {
@@ -58,7 +60,20 @@ public final class RadioView extends FrameLayout {
 	private final TextView[] slotMarks = new TextView[8];
 	private final TextView centerArt;
 	private final TextView centerName;
-	private final MusicDotsView musicDots;
+	private final VerticalPillsView leftMeter;
+	private final VerticalPillsView rightMeter;
+	private boolean meterRunning;
+	private final Random meterRandom = new Random();
+	private final Runnable meterTick = new Runnable() {
+		@Override
+		public void run() {
+			if (!meterRunning) return;
+			float level = 0.35f + meterRandom.nextFloat() * 0.6f;
+			leftMeter.setLevel(level);
+			rightMeter.setLevel(level);
+			postDelayed(this, 160);
+		}
+	};
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
@@ -79,7 +94,7 @@ public final class RadioView extends FrameLayout {
 			playbackState = value(intent.getStringExtra("state"));
 			songTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TITLE));
 			if (playbackState.isEmpty()) playbackState = "STOPPED";
-			if (musicDots != null) musicDots.setRunning(playbackState.equals("PLAYING"));
+			setMeterRunning(playbackState.equals("PLAYING"));
 			refreshInfo();
 		}
 	};
@@ -170,9 +185,11 @@ public final class RadioView extends FrameLayout {
 		centerArt.setLineSpacing(0, 0.78f);
 		centerArt.setTextScaleX(0.82f);
 		centerArt.setMaxLines(36);
-		place(center, centerArt, 20, 8, 604, 250);
-		musicDots = new MusicDotsView(context);
-		place(center, musicDots, 242, 258, 160, 28);
+		place(center, centerArt, 42, 8, 560, 250);
+		leftMeter = new VerticalPillsView(context);
+		place(center, leftMeter, 12, 18, 22, 220);
+		rightMeter = new VerticalPillsView(context);
+		place(center, rightMeter, 610, 18, 22, 220);
 		centerName = text("RADIO NETWORK", Kido.condBold, 28, CREAM);
 		centerName.setGravity(Gravity.CENTER);
 		centerName.setSingleLine(true);
@@ -217,7 +234,7 @@ public final class RadioView extends FrameLayout {
 		Intent query = new Intent(context, RadioPlaybackService.class)
 				.setAction(RadioPlaybackService.ACTION_QUERY);
 		context.startService(query);
-		musicDots.setRunning(playbackState.equals("PLAYING"));
+		setMeterRunning(playbackState.equals("PLAYING"));
 		refreshInfo();
 	}
 
@@ -263,41 +280,56 @@ public final class RadioView extends FrameLayout {
 	}
 
 
-	private static final class MusicDotsView extends View {
-		private static final int[] COLORS = {
-				Kido.GREEN, Kido.LIME, Kido.CREAM, Kido.AMBER, Kido.WARN
+	private void setMeterRunning(boolean active) {
+		if (meterRunning == active) return;
+		meterRunning = active;
+		removeCallbacks(meterTick);
+		if (active) {
+			post(meterTick);
+		} else {
+			leftMeter.setLevel(0f);
+			rightMeter.setLevel(0f);
+		}
+	}
+
+	/** Six-segment vertical version of the HUD's rounded-pill music meter. */
+	private static final class VerticalPillsView extends View {
+		private static final int[] RAMP = {
+				0xFF3BD16F, 0xFF9BE04A, 0xFFFFB21E, 0xFFFF8A00, 0xFFE8231E
 		};
 		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private boolean running;
+		private final RectF pill = new RectF();
+		private float level;
 
-		MusicDotsView(Context context) {
+		VerticalPillsView(Context context) {
 			super(context);
 			setWillNotDraw(false);
 		}
 
-		void setRunning(boolean active) {
-			if (running == active) return;
-			running = active;
+		void setLevel(float level) {
+			this.level = level;
 			invalidate();
 		}
 
 		@Override
 		protected void onDraw(android.graphics.Canvas canvas) {
 			super.onDraw(canvas);
-			float radius = Kido.px(6);
-			float centerY = getHeight() * 0.5f;
-			float amplitude = Kido.px(8);
-			float step = getWidth() / 5f;
-			long time = android.os.SystemClock.uptimeMillis();
-			for (int i = 0; i < 5; i++) {
-				float offset = running
-						? (float) Math.sin(time / 150.0 + i * 1.15) * amplitude
-						: 0f;
-				paint.setColor(COLORS[i]);
-				paint.setStyle(Paint.Style.FILL);
-				canvas.drawCircle(step * (i + 0.5f), centerY + offset, radius, paint);
+			float pad = getWidth() * 0.18f;
+			float gap = getHeight() * 0.012f;
+			float width = getWidth() - pad * 2f;
+			float height = (getHeight() - gap * 5f) / 6f;
+			float radius = Math.min(width, height) * 0.5f;
+			for (int i = 0; i < 6; i++) {
+				boolean lit = (float) i / 6f < level;
+				int color = RAMP[Math.min(RAMP.length - 1, i * RAMP.length / 6)];
+				paint.setColor(lit ? color : Kido.withAlpha(Kido.AMBER, 0.1f));
+				if (lit) paint.setShadowLayer(width * 0.7f, 0, 0, color);
+				else paint.clearShadowLayer();
+				float top = i * (height + gap);
+				pill.set(pad, top, pad + width, top + height);
+				canvas.drawRoundRect(pill, radius, radius, paint);
 			}
-			if (running) postInvalidateDelayed(48);
+			paint.clearShadowLayer();
 		}
 	}
 
@@ -489,7 +521,8 @@ public final class RadioView extends FrameLayout {
 
 	@Override
 	protected void onDetachedFromWindow() {
-		if (musicDots != null) musicDots.setRunning(false);
+		setMeterRunning(false);
+		removeCallbacks(meterTick);
 		if (receiverRegistered) {
 			try {
 				getContext().unregisterReceiver(stateReceiver);
