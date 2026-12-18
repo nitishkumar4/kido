@@ -139,6 +139,7 @@ public final class RadioView extends FrameLayout {
 				number.setTextColor(focused ? 0xFF021A0A : GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
+				radioIcon.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -385,11 +386,16 @@ public final class RadioView extends FrameLayout {
 
 		RadioGlyphView(Context context) {
 			super(context);
-			stroke.setColor(Kido.AMBER);
 			stroke.setStyle(Paint.Style.STROKE);
 			stroke.setStrokeWidth(4);
 			stroke.setStrokeJoin(Paint.Join.ROUND);
-			fill.setColor(Kido.AMBER);
+			setColor(Kido.AMBER);
+		}
+
+		void setColor(int color) {
+			stroke.setColor(color);
+			fill.setColor(color);
+			invalidate();
 		}
 
 		@Override
