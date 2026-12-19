@@ -1333,12 +1333,12 @@ public class KidoActivity extends Activity {
             }
         }
         if (target == null) return false;
-        roomHistory.push(from);
         navigateToRoom(target.id);
         return true;
     }
 
     private void navigateToRoom(int target) {
+        if (target == 0) roomHistory.clear();
         switch (target) {
             case 0:
                 if (!favViews.isEmpty()) favViews.get(0).requestFocus();
@@ -1369,22 +1369,27 @@ public class KidoActivity extends Activity {
         if (direction == 0 || event.getAction() != KeyEvent.ACTION_DOWN
                 || event.getRepeatCount() != 0 || current == null) return false;
 
-        // Calendar's horizontal keys first move between its two internal sections.
-        // Only the outer edges leave the room.
-        if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
-            int section = calendarView.getFocusedSection();
-            if (direction == View.FOCUS_RIGHT && section == 0) {
-                calendarView.focusNextSection();
+        // Calendar owns horizontal movement between its two sections.
+        // Its vertical edges always follow the room map: Apps above, Timeline below.
+        if (zone == 4 && calendarView != null) {
+            if (calendarView.hasSectionFocus()
+                    && (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT)) {
+                int section = calendarView.getFocusedSection();
+                if (direction == View.FOCUS_RIGHT && section == 0) {
+                    calendarView.focusNextSection();
+                    return true;
+                }
+                if (direction == View.FOCUS_LEFT && section == 1) {
+                    calendarView.focusPreviousSection();
+                    return true;
+                }
+                navigateAdjacentRoom(4, direction);
                 return true;
             }
-            if (direction == View.FOCUS_LEFT && section == 1) {
-                calendarView.focusPreviousSection();
+            if (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN) {
+                navigateAdjacentRoom(4, direction);
                 return true;
             }
-            if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
-                return navigateAdjacentRoom(4, direction);
-            }
-            return false;
         }
 
         // Timeline owns left/right for event browsing; Up is its map edge.
@@ -1947,6 +1952,23 @@ public class KidoActivity extends Activity {
     }
 
     private void moveTo(int z, Runnable onPanEnd) {
+        if (z == 0) {
+            roomHistory.clear();
+        } else if (zone != z) {
+            int last = roomHistory.isEmpty() ? Integer.MIN_VALUE : roomHistory.peekLast();
+            boolean pingPong = roomHistory.size() >= 3;
+            if (pingPong) {
+                java.util.Iterator<Integer> it = roomHistory.descendingIterator();
+                int newest = it.next();
+                int middle = it.next();
+                int oldest = it.next();
+                pingPong = oldest == newest && middle == z;
+            }
+            if (last != z && !pingPong) {
+                roomHistory.addLast(z);
+                while (roomHistory.size() > 4) roomHistory.removeFirst();
+            }
+        }
         zone = z;
         if (z == 7) {
             handler.removeCallbacks(arrive);
@@ -2564,12 +2586,26 @@ public class KidoActivity extends Activity {
             closeMusicView();
             return;
         }
-        if (roomHistory.isEmpty()) {
-            if (zone != 0) navigateToRoom(0);
-            return;
+        // Back follows the room hierarchy, never the exact route taken to get here.
+        // This guarantees a stable path and prevents two-room history loops.
+        switch (zone) {
+            case 5: // Timeline
+            case 6: // Metro
+                navigateToRoom(4); // Calendar
+                break;
+            case 4: // Calendar
+                navigateToRoom(2); // System
+                break;
+            case 1: // Apps
+            case 2: // System
+            case 7: // Radio
+                navigateToRoom(0); // Main
+                break;
+            default:
+                if (zone != 0) navigateToRoom(0);
+                else roomHistory.clear();
+                break;
         }
-        int returnRoom = roomHistory.pop();
-        navigateToRoom(returnRoom);
     }
 
     private void openMusicView() {
