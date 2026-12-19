@@ -1368,6 +1368,29 @@ public class KidoActivity extends Activity {
         if (direction == 0 || event.getAction() != KeyEvent.ACTION_DOWN
                 || event.getRepeatCount() != 0 || current == null) return false;
 
+        // Calendar's horizontal keys first move between its two internal sections.
+        // Only the outer edges leave the room.
+        if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
+            int section = calendarView.getFocusedSection();
+            if (direction == View.FOCUS_RIGHT && section == 0) {
+                calendarView.focusNextSection();
+                return true;
+            }
+            if (direction == View.FOCUS_LEFT && section == 1) {
+                calendarView.focusPreviousSection();
+                return true;
+            }
+            if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
+                return navigateAdjacentRoom(4, direction);
+            }
+            return false;
+        }
+
+        // Timeline owns left/right for event browsing; Up is its map edge.
+        if (zone == 5 && current == timelineView && direction == View.FOCUS_UP) {
+            return navigateAdjacentRoom(5, direction);
+        }
+
         int currentRoom;
         if (current.getTag() instanceof Item) {
             currentRoom = ((Item) current.getTag()).zone;
@@ -2393,10 +2416,6 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_UP) {
-                if (down && event.getRepeatCount() == 0) navigateAdjacentRoom(5, View.FOCUS_UP);
-                return true;
-            }
             if (key == KeyEvent.KEYCODE_DPAD_DOWN) return true;
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (down && event.getRepeatCount() == 0) {
@@ -2415,20 +2434,6 @@ public class KidoActivity extends Activity {
         if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
             int key = event.getKeyCode();
             int section = calendarView.getFocusedSection();
-            if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (up) {
-                    if (section < 1) calendarView.focusNextSection();
-                    else navigateAdjacentRoom(4, View.FOCUS_RIGHT);
-                }
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
-                if (up) {
-                    if (section > 0) calendarView.focusPreviousSection();
-                    else navigateAdjacentRoom(4, View.FOCUS_LEFT);
-                }
-                return true;
-            }
             if (section == 0 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (down && event.getRepeatCount() == 0) {
                     if (key == KeyEvent.KEYCODE_DPAD_DOWN && !calendarView.isWeekdayPanelFocused()) {
