@@ -1283,10 +1283,7 @@ public class KidoActivity extends Activity {
             }
         }
 
-        for (View item : sysViews) {
-            item.setNextFocusUpId(item.getId());
-            item.setNextFocusDownId(item.getId());
-        }
+        // System controls retain Android's native focus search within the room.
 
         if (radioView != null) {
             for (int i = 0; i < 5; i++) {
@@ -1368,14 +1365,27 @@ public class KidoActivity extends Activity {
 
     private boolean handleRoomEdge(KeyEvent event, View current) {
         int direction = focusDirection(event.getKeyCode());
-        if (direction == 0 || !event.getActionEquals(KeyEvent.ACTION_DOWN)
-                || event.getRepeatCount() != 0 || current == null
-                || !(current.getTag() instanceof Item)) return false;
+        if (direction == 0 || event.getAction() != KeyEvent.ACTION_DOWN
+                || event.getRepeatCount() != 0 || current == null) return false;
 
-        int currentRoom = ((Item) current.getTag()).zone;
+        int currentRoom;
+        if (current.getTag() instanceof Item) {
+            currentRoom = ((Item) current.getTag()).zone;
+        } else {
+            View parent = current;
+            while (parent != null && parent != radioView) {
+                android.view.ViewParent nextParent = parent.getParent();
+                parent = nextParent instanceof View ? (View) nextParent : null;
+            }
+            if (parent != radioView) return false;
+            currentRoom = 7;
+        }
         View next = current.focusSearch(direction);
-        if (next != null && next.getTag() instanceof Item
-                && ((Item) next.getTag()).zone == currentRoom) return false;
+        if (next != null && next != current) {
+            if (next.getTag() instanceof Item
+                    && ((Item) next.getTag()).zone == currentRoom) return false;
+            if (currentRoom == 7 && radioView != null && next.getParent() == radioView) return false;
+        }
         return navigateAdjacentRoom(currentRoom, direction);
     }
     private void buildHud() {
@@ -2369,14 +2379,6 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_BACK) {
-                if (up) {
-                    if (metroView.isDetailsExpanded()) metroView.toggleDetails();
-                    else if (metroView.isRouteFocusMode()) metroView.toggleRouteFocusMode();
-                    else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
-                }
-                return true;
-            }
             if (isArrow(key)) return true;
         }
         if (zone == 5 && timelineView != null && current == timelineView) {
@@ -2391,14 +2393,11 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_BACK) {
-                if (up && !sysViews.isEmpty()) sysViews.get(sysViews.size() - 1).requestFocus();
+            if (key == KeyEvent.KEYCODE_DPAD_UP) {
+                if (down && event.getRepeatCount() == 0) navigateAdjacentRoom(5, View.FOCUS_UP);
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
-                if (down && event.getRepeatCount() == 0) ensureCalendarView();
-                return true;
-            }
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) return true;
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (down && event.getRepeatCount() == 0) {
                     timelineView.resetToToday();
@@ -2411,27 +2410,7 @@ public class KidoActivity extends Activity {
         }
         if (zone == 7 && radioView != null) {
             int key = event.getKeyCode();
-            if (key == KeyEvent.KEYCODE_BACK) {
-                if (up) ensureCalendarView();
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT && current == radioView.getFirstSlot()) {
-                if (down) {
-                    if (event.getRepeatCount() == 0) {
-                        radioLeftStartedOnFirstSlot = true;
-                    } else if (SystemClock.uptimeMillis() - radioLandedAt >= EDGE_PAUSE_MS) {
-                        radioLeftStartedOnFirstSlot = true;
-                    }
-                }
-                if (up) {
-                    if (radioLeftStartedOnFirstSlot) ensureCalendarView();
-                    radioLeftStartedOnFirstSlot = false;
-                }
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_DPAD_LEFT && down && event.getRepeatCount() == 0) {
-                radioLeftStartedOnFirstSlot = false;
-            }
+
         }
         if (zone == 4 && calendarView != null && calendarView.hasSectionFocus()) {
             int key = event.getKeyCode();
@@ -2439,19 +2418,15 @@ public class KidoActivity extends Activity {
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
                 if (up) {
                     if (section < 1) calendarView.focusNextSection();
-                    else ensureRadioView();
+                    else navigateAdjacentRoom(4, View.FOCUS_RIGHT);
                 }
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) {
                 if (up) {
                     if (section > 0) calendarView.focusPreviousSection();
-                    else ensureMetroView();
+                    else navigateAdjacentRoom(4, View.FOCUS_LEFT);
                 }
-                return true;
-            }
-            if (key == KeyEvent.KEYCODE_BACK) {
-                if (up && !sysViews.isEmpty()) sysViews.get(0).requestFocus();
                 return true;
             }
             if (section == 0 && (key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN)) {
