@@ -235,6 +235,7 @@ public class KidoActivity extends Activity {
     private final List<String> logLines = new ArrayList<>();
 
     private int zone = 0;
+    private int previousZone = -1;
     private int plateColor = Kido.RED;
     private boolean calendarPlateInitialized;
     private View lastFocused;
@@ -1249,89 +1250,134 @@ public class KidoActivity extends Activity {
     }
 
     /** Explicit moves at section edges, so the remote always lands where the arrows on screen point. */
+    /**
+     * Connects focusable controls only within their own room. Room-to-room movement is
+     * resolved centrally from the room map by navigateAdjacentRoom().
+     */
     private void linkEdges() {
         for (View v : favViews) v.setId(View.generateViewId());
         for (View v : hexViews) v.setId(View.generateViewId());
         for (View v : sysViews) v.setId(View.generateViewId());
-        int calendarId = calendarView != null ? calendarView.getId() : calendarAnchor.getId();
-        int timelineId = timelineView != null ? timelineView.getId() : timelineAnchor.getId();
-        int metroId = metroView != null ? metroView.getId() : metroAnchor.getId();
-        int radioId = radioView != null ? radioView.getId() : radioAnchor.getId();
+
         for (int i = 0; i < favViews.size(); i++) {
-            View f = favViews.get(i);
-            f.setNextFocusUpId(f.getId());
-            if (!sysViews.isEmpty()) f.setNextFocusDownId(sysViews.get(Math.min(i, sysViews.size() - 1)).getId());
+            View card = favViews.get(i);
+            card.setNextFocusUpId(card.getId());
+            if (i == 0) card.setNextFocusLeftId(card.getId());
+            if (i == favViews.size() - 1) card.setNextFocusRightId(card.getId());
+            card.setNextFocusDownId(card.getId());
         }
-        if (!favViews.isEmpty()) {
-            View first = favViews.get(0), last = favViews.get(favViews.size() - 1);
-            first.setNextFocusLeftId(metroId);
-            last.setNextFocusRightId(hexViews.isEmpty() ? last.getId() : hexViews.get(0).getId());
-        }
-        for (HexView h : hexViews) {
-            int row = ((Item) h.getTag()).row;
-            // Up from the first row goes back to the main panels.
-            if (row == 0) h.setNextFocusUpId(favViews.isEmpty() ? h.getId() : favViews.get(favViews.size() - 1).getId());
-            boolean lastRow = hexViews.get(hexViews.size() - 1).getTag() == h.getTag()
-                    || ((Item) hexViews.get(hexViews.size() - 1).getTag()).row == row;
-            if (lastRow && !sysViews.isEmpty()) h.setNextFocusDownId(sysViews.get(sysViews.size() - 1).getId());
-        }
-        // Left and right follow reading order through the honeycomb: off the end of a row onto the start of
-        // the next, and back. Left from the very first hex returns to the main panels; right from the last
-        // one carries on into the inputs and settings.
+
         for (int i = 0; i < hexViews.size(); i++) {
-            HexView h = hexViews.get(i);
-            int row = ((Item) h.getTag()).row;
+            HexView hex = hexViews.get(i);
+            int row = ((Item) hex.getTag()).row;
             boolean rowStart = i == 0 || ((Item) hexViews.get(i - 1).getTag()).row != row;
-            boolean rowEnd = i == hexViews.size() - 1 || ((Item) hexViews.get(i + 1).getTag()).row != row;
-            if (rowStart) {
-                if (i > 0) h.setNextFocusLeftId(hexViews.get(i - 1).getId());
-                else if (!favViews.isEmpty()) h.setNextFocusLeftId(favViews.get(favViews.size() - 1).getId());
-            }
-            if (rowEnd) {
-                View next = i < hexViews.size() - 1 ? hexViews.get(i + 1) : sysViews.isEmpty() ? h : sysViews.get(0);
-                h.setNextFocusRightId(next.getId());
+            boolean rowEnd = i == hexViews.size() - 1
+                    || ((Item) hexViews.get(i + 1).getTag()).row != row;
+            if (rowStart) hex.setNextFocusLeftId(i == 0 ? hex.getId() : hexViews.get(i - 1).getId());
+            if (rowEnd) hex.setNextFocusRightId(i == hexViews.size() - 1
+                    ? hex.getId() : hexViews.get(i + 1).getId());
+            if (row == 0) hex.setNextFocusUpId(hex.getId());
+            if (i == hexViews.size() - 1
+                    || ((Item) hexViews.get(i + 1).getTag()).row != row) {
+                hex.setNextFocusDownId(hex.getId());
             }
         }
-        for (int i = 0; i < sysViews.size(); i++) {
-            View s = sysViews.get(i);
-            if (!favViews.isEmpty()) s.setNextFocusUpId(favViews.get(Math.min(i, favViews.size() - 1)).getId());
-            s.setNextFocusDownId(calendarId);
+
+        for (View item : sysViews) {
+            item.setNextFocusUpId(item.getId());
+            item.setNextFocusDownId(item.getId());
         }
-        if (!sysViews.isEmpty()) {
-            View first = sysViews.get(0);
-            first.setNextFocusLeftId(metroId);
-            View last = sysViews.get(sysViews.size() - 1);
-            last.setNextFocusRightId(timelineId);
-            View calendarTarget = calendarView != null ? calendarView : calendarAnchor;
-            View timelineTarget = timelineView != null ? timelineView : timelineAnchor;
-            View metroTarget = metroView != null ? metroView : metroAnchor;
-            timelineTarget.setNextFocusLeftId(last.getId());
-            timelineTarget.setNextFocusUpId(last.getId());
-            timelineTarget.setNextFocusDownId(calendarId);
-            timelineTarget.setNextFocusRightId(timelineId);
-            calendarTarget.setNextFocusUpId(sysViews.isEmpty() ? timelineId : sysViews.get(sysViews.size() - 1).getId());
-            calendarTarget.setNextFocusDownId(calendarId);
-            calendarTarget.setNextFocusLeftId(metroId);
-            calendarTarget.setNextFocusRightId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
-            View radioTarget = radioView != null ? radioView.getFirstSlot() : radioAnchor;
-            radioTarget.setNextFocusLeftId(calendarId);
-            radioTarget.setNextFocusRightId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
-            radioTarget.setNextFocusUpId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
-            radioTarget.setNextFocusDownId(radioView != null ? radioView.getFirstSlot().getId() : radioId);
-            if (radioView != null) {
-                for (int i = 0; i < 5; i++) {
-                    View slot = radioView.getSlot(i);
-                    if (slot == null) continue;
-                    slot.setNextFocusLeftId(i == 0 ? calendarId : radioView.getSlot(i - 1).getId());
-                    slot.setNextFocusRightId(i == 4 ? slot.getId() : radioView.getSlot(i + 1).getId());
-                    slot.setNextFocusUpId(slot.getId());
-                    slot.setNextFocusDownId(slot.getId());
-                }
+
+        if (radioView != null) {
+            for (int i = 0; i < 5; i++) {
+                View slot = radioView.getSlot(i);
+                if (slot == null) continue;
+                slot.setNextFocusLeftId(i == 0 ? slot.getId() : radioView.getSlot(i - 1).getId());
+                slot.setNextFocusRightId(i == 4 ? slot.getId() : radioView.getSlot(i + 1).getId());
+                slot.setNextFocusUpId(slot.getId());
+                slot.setNextFocusDownId(slot.getId());
             }
-            metroTarget.setNextFocusRightId(favViews.isEmpty() ? first.getId() : favViews.get(0).getId());
         }
     }
 
+    private static final class Room {
+        final int id, x, y;
+        Room(int id, int x, int y) { this.id = id; this.x = x; this.y = y; }
+    }
+
+    private static final Room[] ROOM_MAP = {
+            new Room(7, RADIO_X, RADIO_Y),
+            new Room(0, 0, 0),
+            new Room(1, 1920, 0),
+            new Room(2, 0, 1180),
+            new Room(4, CALENDAR_X, CALENDAR_Y),
+            new Room(6, METRO_X, METRO_Y),
+            new Room(5, TIMELINE_X, TIMELINE_Y)
+    };
+
+    private boolean navigateAdjacentRoom(int from, int direction) {
+        Room source = null;
+        for (Room room : ROOM_MAP) if (room.id == from) { source = room; break; }
+        if (source == null) return false;
+
+        Room target = null;
+        int nearest = Integer.MAX_VALUE;
+        for (Room room : ROOM_MAP) {
+            int dx = room.x - source.x, dy = room.y - source.y;
+            boolean aligned = direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT
+                    ? dy == 0 : dx == 0;
+            boolean ahead = direction == View.FOCUS_LEFT ? dx < 0
+                    : direction == View.FOCUS_RIGHT ? dx > 0
+                    : direction == View.FOCUS_UP ? dy < 0 : dy > 0;
+            int distance = Math.abs(dx) + Math.abs(dy);
+            if (room.id != from && aligned && ahead && distance < nearest) {
+                nearest = distance;
+                target = room;
+            }
+        }
+        if (target == null) return false;
+        navigateToRoom(target.id);
+        return true;
+    }
+
+    private void navigateToRoom(int target) {
+        switch (target) {
+            case 0:
+                if (!favViews.isEmpty()) favViews.get(0).requestFocus();
+                break;
+            case 1:
+                if (!hexViews.isEmpty()) hexViews.get(0).requestFocus();
+                break;
+            case 2:
+                if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
+                break;
+            case 4: ensureCalendarView(); break;
+            case 5: ensureTimelineView(); break;
+            case 6: ensureMetroView(); break;
+            case 7: ensureRadioView(); break;
+        }
+    }
+
+    private int focusDirection(int keyCode) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return View.FOCUS_LEFT;
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return View.FOCUS_RIGHT;
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return View.FOCUS_UP;
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return View.FOCUS_DOWN;
+        return 0;
+    }
+
+    private boolean handleRoomEdge(KeyEvent event, View current) {
+        int direction = focusDirection(event.getKeyCode());
+        if (direction == 0 || !event.getActionEquals(KeyEvent.ACTION_DOWN)
+                || event.getRepeatCount() != 0 || current == null
+                || !(current.getTag() instanceof Item)) return false;
+
+        int currentRoom = ((Item) current.getTag()).zone;
+        View next = current.focusSearch(direction);
+        if (next != null && next.getTag() instanceof Item
+                && ((Item) next.getTag()).zone == currentRoom) return false;
+        return navigateAdjacentRoom(currentRoom, direction);
+    }
     private void buildHud() {
         hud = new FrameLayout(this);
         root.addView(hud, match());
@@ -1865,6 +1911,7 @@ public class KidoActivity extends Activity {
     }
 
     private void moveTo(int z, Runnable onPanEnd) {
+        if (zone != z) previousZone = zone;
         zone = z;
         if (z == 7) {
             handler.removeCallbacks(arrive);
@@ -2277,11 +2324,8 @@ public class KidoActivity extends Activity {
             return super.dispatchKeyEvent(event);
         }
         View current = getCurrentFocus();
-        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && current != null
-                && sysViews.contains(current)) {
-            if (down && event.getRepeatCount() == 0) ensureCalendarView();
-            return true;
-        }
+        if (handleRoomEdge(event, current)) return true;
+
         if (zone == 6 && metroView != null && current == metroView) {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -2534,25 +2578,13 @@ public class KidoActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (zone == 6 && metroView != null) {
-            if (metroView.isDetailsExpanded()) metroView.toggleDetails();
-            else if (!sysViews.isEmpty()) sysViews.get(0).requestFocus();
-            return;
-        }
-        if (zone == 5 && !sysViews.isEmpty()) {
-            sysViews.get(sysViews.size() - 1).requestFocus();
-            return;
-        }
-        if (zone == 4) {
-            ensureTimelineView();
-            return;
-        }
         if (musicActive) {
             closeMusicView();
             return;
         }
-        // Home has nowhere to go back to: Back returns to the main panels instead.
-        if (zone != 0 && !favViews.isEmpty()) favViews.get(0).requestFocus();
+        if (zone == 0) return;
+        int returnRoom = previousZone >= 0 ? previousZone : 0;
+        navigateToRoom(returnRoom);
     }
 
     private void openMusicView() {
