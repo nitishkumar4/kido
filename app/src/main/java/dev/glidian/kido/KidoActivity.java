@@ -393,6 +393,8 @@ public class KidoActivity extends Activity {
         inputPortViews.clear();
         inputStatus.clear();
         zone = 0;
+        roomHistory.clear();
+        historyBackTarget = -1;
         menu = null;
 
         board = new FrameLayout(this);
