@@ -85,10 +85,10 @@ public class KidoActivity extends Activity {
     private static final int[][] ZONES = {{0, 0}, {1920, 0}, {0, 1180}, {-1920, 1180}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = -1920, METRO_Y = 0;
-    private static final int TIMELINE_X = 1920, TIMELINE_Y = 1180;
-    private static final int CALENDAR_X = 0, CALENDAR_Y = 2260;
-    private static final int RADIO_X = 1920, RADIO_Y = 2260;
+    private static final int METRO_X = 3840, METRO_Y = 1180;
+    private static final int TIMELINE_X = 1920, TIMELINE_Y = 2260;
+    private static final int CALENDAR_X = 1920, CALENDAR_Y = 1180;
+    private static final int RADIO_X = -1920, RADIO_Y = 0;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -1363,20 +1363,21 @@ public class KidoActivity extends Activity {
         place(hud, dataValues, TAB_X + 148, 76, 220, -1);
         buildNowPlaying(hud);
 
-        // Five-column, three-row map: MAIN / APPS, CTRL / EVENT / SEQN, AUDIO.
-        int[] tabRows = {1, 2, 0, 0, 1, 1, 1, 2};
-        int[] tabColumns = {4, 2, 2, 3, 2, 3, 1, 3};
+        // Five-column, three-row map: RADIO / MAIN / APPS, SYS / CALENDAR / METRO, TIMELINE.
+        int[] tabRows = {2, 0, 0, 0, 1, 1, 1, 0};
+        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1};
         for (int i = 0; i < 8; i++) {
             int x = TAB_X + tabColumns[i] * TAB_STEP;
             int y = 204 + tabRows[i] * 44;
             FrameLayout tab = new FrameLayout(this);
             tabBg[i] = box(Kido.withAlpha(Kido.GREEN, 0.1f), Kido.withAlpha(Kido.GREEN, 0.45f), 2);
             tab.setBackground(tabBg[i]);
-            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : str(ZONE_TABS[i - 2]);
+            String tabLabel = i == 0 ? "TIMELINE" : i == 1 ? "AUDIO" : i == 5 ? "CALENDAR" : i == 6 ? "METRO" : i == 7 ? "RADIO" : str(ZONE_TABS[i - 2]);
             tabText[i] = text(tabLabel, Kido.condBold, 18, Kido.withAlpha(Kido.LIME, 0.85f), 0.1f);
             tabText[i].setGravity(Gravity.CENTER);
             tabText[i].setSingleLine(true);
             place(tab, tabText[i], 0, 0, TAB_W, 36);
+            if (i == 1) tab.setVisibility(View.GONE); // Music view is deprecated; keep its legacy code dormant.
             place(hud, tab, x, y, TAB_W, 36);
         }
 
