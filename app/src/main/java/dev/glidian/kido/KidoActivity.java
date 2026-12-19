@@ -61,6 +61,7 @@ import android.widget.Toast;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -235,6 +236,8 @@ public class KidoActivity extends Activity {
     private final List<String> logLines = new ArrayList<>();
 
     private int zone = 0;
+    private final ArrayDeque<Integer> roomHistory = new ArrayDeque<>();
+    private int historyBackTarget = -1;
     private int plateColor = Kido.RED;
     private boolean calendarPlateInitialized;
     private View lastFocused;
@@ -1349,37 +1352,6 @@ public class KidoActivity extends Activity {
      * Direction order breaks equal-length ties; Calendar therefore returns left to System
      * before considering the equally short route up through Apps.
      */
-    private int nextRoomTowardMain(int from) {
-        if (from == 0) return 0;
-        final int[] directions = {
-                View.FOCUS_LEFT, View.FOCUS_UP, View.FOCUS_RIGHT, View.FOCUS_DOWN
-        };
-        int[] previous = new int[8];
-        java.util.Arrays.fill(previous, -1);
-        boolean[] visited = new boolean[8];
-        java.util.ArrayDeque<Integer> pending = new java.util.ArrayDeque<>();
-        pending.add(from);
-        if (from >= 0 && from < visited.length) visited[from] = true;
-
-        while (!pending.isEmpty()) {
-            int current = pending.removeFirst();
-            Room source = roomById(current);
-            for (int direction : directions) {
-                Room next = adjacentRoom(source, direction);
-                if (next == null || next.id < 0 || next.id >= visited.length || visited[next.id]) continue;
-                visited[next.id] = true;
-                previous[next.id] = current;
-                if (next.id == 0) {
-                    int step = 0;
-                    while (previous[step] != from) step = previous[step];
-                    return step;
-                }
-                pending.addLast(next.id);
-            }
-        }
-        return 0;
-    }
-
     private void navigateToRoom(int target) {
         switch (target) {
             case 0:
@@ -1994,6 +1966,19 @@ public class KidoActivity extends Activity {
     }
 
     private void moveTo(int z, Runnable onPanEnd) {
+        int previousZone = zone;
+        if (previousZone != z) {
+            if (z == 2) {
+                roomHistory.clear();
+                historyBackTarget = -1;
+            } else if (historyBackTarget == z) {
+                historyBackTarget = -1;
+            } else if (!roomHistory.isEmpty() && roomHistory.peekLast() == z) {
+                roomHistory.removeLast();
+            } else {
+                roomHistory.addLast(previousZone);
+            }
+        }
         zone = z;
         if (z == 7) {
             handler.removeCallbacks(arrive);
@@ -2611,7 +2596,17 @@ public class KidoActivity extends Activity {
             closeMusicView();
             return;
         }
-        if (zone != 0) navigateToRoom(nextRoomTowardMain(zone));
+        if (zone == 0) return;
+        if (zone == 2) {
+            roomHistory.clear();
+            historyBackTarget = 0;
+            navigateToRoom(0);
+            return;
+        }
+        if (roomHistory.isEmpty()) return;
+        int target = roomHistory.removeLast();
+        historyBackTarget = target;
+        navigateToRoom(target);
     }
 
     private void openMusicView() {
