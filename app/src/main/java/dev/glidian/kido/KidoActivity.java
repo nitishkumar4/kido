@@ -1964,7 +1964,8 @@ public class KidoActivity extends Activity {
                 int oldest = it.next();
                 pingPong = oldest == newest && middle == z;
             }
-            if (last != z && !pingPong) {
+            if (pingPong) roomHistory.clear();
+            if (last != z) {
                 roomHistory.addLast(z);
                 while (roomHistory.size() > 4) roomHistory.removeFirst();
             }
