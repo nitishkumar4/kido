@@ -235,7 +235,8 @@ public class KidoActivity extends Activity {
     private final List<String> logLines = new ArrayList<>();
 
     private int zone = 0;
-    private int previousZone = -1;
+    private final java.util.ArrayDeque<Integer> roomHistory = new java.util.ArrayDeque<>();
+    private boolean returningFromHistory;
     private int plateColor = Kido.RED;
     private boolean calendarPlateInitialized;
     private View lastFocused;
@@ -1333,6 +1334,7 @@ public class KidoActivity extends Activity {
             }
         }
         if (target == null) return false;
+        roomHistory.push(from);
         navigateToRoom(target.id);
         return true;
     }
@@ -1404,12 +1406,14 @@ public class KidoActivity extends Activity {
             currentRoom = 7;
         }
         View next = current.focusSearch(direction);
-        if (next != null && next != current) {
-            if (next.getTag() instanceof Item
-                    && ((Item) next.getTag()).zone == currentRoom) return false;
-            if (currentRoom == 7 && radioView != null && next.getParent() == radioView) return false;
-        }
-        return navigateAdjacentRoom(currentRoom, direction);
+        if (next != null && next != current && next.getTag() instanceof Item
+                && ((Item) next.getTag()).zone == currentRoom) return false;
+        if (currentRoom == 7 && next != null && next.getParent() == radioView) return false;
+
+        // An edge belongs to the room map even when the neighbouring grid cell is empty.
+        // Consume the key when no room exists there; never let Android jump diagonally.
+        navigateAdjacentRoom(currentRoom, direction);
+        return true;
     }
     private void buildHud() {
         hud = new FrameLayout(this);
@@ -1944,7 +1948,7 @@ public class KidoActivity extends Activity {
     }
 
     private void moveTo(int z, Runnable onPanEnd) {
-        if (zone != z) previousZone = zone;
+        if (returningFromHistory && zone != z) returningFromHistory = false;
         zone = z;
         if (z == 7) {
             handler.removeCallbacks(arrive);
@@ -2562,8 +2566,12 @@ public class KidoActivity extends Activity {
             closeMusicView();
             return;
         }
-        if (zone == 0) return;
-        int returnRoom = previousZone >= 0 ? previousZone : 0;
+        if (roomHistory.isEmpty()) {
+            if (zone != 0) navigateToRoom(0);
+            return;
+        }
+        int returnRoom = roomHistory.pop();
+        returningFromHistory = true;
         navigateToRoom(returnRoom);
     }
 
