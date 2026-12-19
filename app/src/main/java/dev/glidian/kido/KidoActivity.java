@@ -235,7 +235,6 @@ public class KidoActivity extends Activity {
     private final List<String> logLines = new ArrayList<>();
 
     private int zone = 0;
-    private final java.util.ArrayDeque<Integer> roomHistory = new java.util.ArrayDeque<>();
     private int plateColor = Kido.RED;
     private boolean calendarPlateInitialized;
     private View lastFocused;
@@ -1312,33 +1311,76 @@ public class KidoActivity extends Activity {
             new Room(5, TIMELINE_X, TIMELINE_Y)
     };
 
-    private boolean navigateAdjacentRoom(int from, int direction) {
-        Room source = null;
-        for (Room room : ROOM_MAP) if (room.id == from) { source = room; break; }
-        if (source == null) return false;
+    private Room roomById(int id) {
+        for (Room room : ROOM_MAP) if (room.id == id) return room;
+        return null;
+    }
 
+    /** Returns the nearest occupied room in one direction, using only the room map. */
+    private Room adjacentRoom(Room source, int direction) {
+        if (source == null) return null;
         Room target = null;
         int nearest = Integer.MAX_VALUE;
         for (Room room : ROOM_MAP) {
             int dx = room.x - source.x, dy = room.y - source.y;
-            boolean aligned = direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT
-                    ? dy == 0 : dx == 0;
+            boolean horizontal = direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT;
+            boolean aligned = horizontal ? dy == 0 : dx == 0;
             boolean ahead = direction == View.FOCUS_LEFT ? dx < 0
                     : direction == View.FOCUS_RIGHT ? dx > 0
                     : direction == View.FOCUS_UP ? dy < 0 : dy > 0;
             int distance = Math.abs(dx) + Math.abs(dy);
-            if (room.id != from && aligned && ahead && distance < nearest) {
+            if (room.id != source.id && aligned && ahead && distance < nearest) {
                 nearest = distance;
                 target = room;
             }
         }
+        return target;
+    }
+
+    private boolean navigateAdjacentRoom(int from, int direction) {
+        Room target = adjacentRoom(roomById(from), direction);
         if (target == null) return false;
         navigateToRoom(target.id);
         return true;
     }
 
+    /**
+     * Finds the first hop on the shortest route to Main.
+     * Direction order breaks equal-length ties; Calendar therefore returns left to System
+     * before considering the equally short route up through Apps.
+     */
+    private int nextRoomTowardMain(int from) {
+        if (from == 0) return 0;
+        final int[] directions = {
+                View.FOCUS_LEFT, View.FOCUS_UP, View.FOCUS_RIGHT, View.FOCUS_DOWN
+        };
+        int[] previous = new int[8];
+        java.util.Arrays.fill(previous, -1);
+        boolean[] visited = new boolean[8];
+        java.util.ArrayDeque<Integer> pending = new java.util.ArrayDeque<>();
+        pending.add(from);
+        if (from >= 0 && from < visited.length) visited[from] = true;
+
+        while (!pending.isEmpty()) {
+            int current = pending.removeFirst();
+            Room source = roomById(current);
+            for (int direction : directions) {
+                Room next = adjacentRoom(source, direction);
+                if (next == null || next.id < 0 || next.id >= visited.length || visited[next.id]) continue;
+                visited[next.id] = true;
+                previous[next.id] = current;
+                if (next.id == 0) {
+                    int step = 0;
+                    while (previous[step] != from) step = previous[step];
+                    return step;
+                }
+                pending.addLast(next.id);
+            }
+        }
+        return 0;
+    }
+
     private void navigateToRoom(int target) {
-        if (target == 0) roomHistory.clear();
         switch (target) {
             case 0:
                 if (!favViews.isEmpty()) favViews.get(0).requestFocus();
@@ -1952,24 +1994,6 @@ public class KidoActivity extends Activity {
     }
 
     private void moveTo(int z, Runnable onPanEnd) {
-        if (z == 0) {
-            roomHistory.clear();
-        } else if (zone != z) {
-            int last = roomHistory.isEmpty() ? Integer.MIN_VALUE : roomHistory.peekLast();
-            boolean pingPong = roomHistory.size() >= 3;
-            if (pingPong) {
-                java.util.Iterator<Integer> it = roomHistory.descendingIterator();
-                int newest = it.next();
-                int middle = it.next();
-                int oldest = it.next();
-                pingPong = oldest == newest && middle == z;
-            }
-            if (pingPong) roomHistory.clear();
-            if (last != z) {
-                roomHistory.addLast(z);
-                while (roomHistory.size() > 4) roomHistory.removeFirst();
-            }
-        }
         zone = z;
         if (z == 7) {
             handler.removeCallbacks(arrive);
@@ -2587,26 +2611,7 @@ public class KidoActivity extends Activity {
             closeMusicView();
             return;
         }
-        // Back follows the room hierarchy, never the exact route taken to get here.
-        // This guarantees a stable path and prevents two-room history loops.
-        switch (zone) {
-            case 5: // Timeline
-            case 6: // Metro
-                navigateToRoom(4); // Calendar
-                break;
-            case 4: // Calendar
-                navigateToRoom(2); // System
-                break;
-            case 1: // Apps
-            case 2: // System
-            case 7: // Radio
-                navigateToRoom(0); // Main
-                break;
-            default:
-                if (zone != 0) navigateToRoom(0);
-                else roomHistory.clear();
-                break;
-        }
+        if (zone != 0) navigateToRoom(nextRoomTowardMain(zone));
     }
 
     private void openMusicView() {
