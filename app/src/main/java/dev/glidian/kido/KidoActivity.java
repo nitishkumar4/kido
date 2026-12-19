@@ -236,7 +236,6 @@ public class KidoActivity extends Activity {
 
     private int zone = 0;
     private final java.util.ArrayDeque<Integer> roomHistory = new java.util.ArrayDeque<>();
-    private boolean returningFromHistory;
     private int plateColor = Kido.RED;
     private boolean calendarPlateInitialized;
     private View lastFocused;
@@ -1948,7 +1947,6 @@ public class KidoActivity extends Activity {
     }
 
     private void moveTo(int z, Runnable onPanEnd) {
-        if (returningFromHistory && zone != z) returningFromHistory = false;
         zone = z;
         if (z == 7) {
             handler.removeCallbacks(arrive);
@@ -2571,7 +2569,6 @@ public class KidoActivity extends Activity {
             return;
         }
         int returnRoom = roomHistory.pop();
-        returningFromHistory = true;
         navigateToRoom(returnRoom);
     }
 
