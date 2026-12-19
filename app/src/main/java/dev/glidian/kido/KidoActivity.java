@@ -1380,55 +1380,35 @@ public class KidoActivity extends Activity {
         return 0;
     }
 
+    private int roomForView(View view) {
+        if (view == null) return -1;
+        if (view.getTag() instanceof Item) return ((Item) view.getTag()).zone;
+
+        View[] roomViews = {calendarView, timelineView, metroView, radioView};
+        int[] roomIds = {4, 5, 6, 7};
+        for (int i = 0; i < roomViews.length; i++) {
+            View room = roomViews[i];
+            for (View child = view; child != null; ) {
+                if (child == room) return roomIds[i];
+                android.view.ViewParent parent = child.getParent();
+                child = parent instanceof View ? (View) parent : null;
+            }
+        }
+        return -1;
+    }
+
     private boolean handleRoomEdge(KeyEvent event, View current) {
         int direction = focusDirection(event.getKeyCode());
         if (direction == 0 || event.getAction() != KeyEvent.ACTION_DOWN
                 || event.getRepeatCount() != 0 || current == null) return false;
 
-        // Calendar owns horizontal movement between its two sections.
-        // Its vertical edges always follow the room map: Apps above, Timeline below.
-        if (zone == 4 && calendarView != null) {
-            if (calendarView.hasSectionFocus()
-                    && (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT)) {
-                int section = calendarView.getFocusedSection();
-                if (direction == View.FOCUS_RIGHT && section == 0) {
-                    calendarView.focusNextSection();
-                    return true;
-                }
-                if (direction == View.FOCUS_LEFT && section == 1) {
-                    calendarView.focusPreviousSection();
-                    return true;
-                }
-                navigateAdjacentRoom(4, direction);
-                return true;
-            }
-            if (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN) {
-                navigateAdjacentRoom(4, direction);
-                return true;
-            }
-        }
+        int currentRoom = roomForView(current);
+        if (currentRoom < 0) return false;
 
-        // Timeline owns left/right for event browsing; Up is its map edge.
-        if (zone == 5 && current == timelineView && direction == View.FOCUS_UP) {
-            return navigateAdjacentRoom(5, direction);
-        }
-
-        int currentRoom;
-        if (current.getTag() instanceof Item) {
-            currentRoom = ((Item) current.getTag()).zone;
-        } else {
-            View parent = current;
-            while (parent != null && parent != radioView) {
-                android.view.ViewParent nextParent = parent.getParent();
-                parent = nextParent instanceof View ? (View) nextParent : null;
-            }
-            if (parent != radioView) return false;
-            currentRoom = 7;
-        }
+        // Let Android handle every focus move that stays inside the current room.
+        // Only a focus move that leaves the room is resolved through the room map.
         View next = current.focusSearch(direction);
-        if (next != null && next != current && next.getTag() instanceof Item
-                && ((Item) next.getTag()).zone == currentRoom) return false;
-        if (currentRoom == 7 && next != null && next.getParent() == radioView) return false;
+        if (next != null && next != current && roomForView(next) == currentRoom) return false;
 
         // An edge belongs to the room map even when the neighbouring grid cell is empty.
         // Consume the key when no room exists there; never let Android jump diagonally.
