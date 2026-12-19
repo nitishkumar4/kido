@@ -1970,7 +1970,7 @@ public class KidoActivity extends Activity {
     private void moveTo(int z, Runnable onPanEnd) {
         int previousZone = zone;
         if (previousZone != z) {
-            if (z == 2) {
+            if (z == 0) {
                 roomHistory.clear();
                 historyBackTarget = -1;
             } else if (historyBackTarget == z) {
@@ -2599,8 +2599,12 @@ public class KidoActivity extends Activity {
             return;
         }
         if (zone == 0) return;
-        if (zone == 2) {
-            roomHistory.clear();
+        Room currentRoom = roomById(zone);
+        Room mainRoom = roomById(0);
+        if (currentRoom != null && adjacentRoom(currentRoom, View.FOCUS_LEFT) == mainRoom
+                || currentRoom != null && adjacentRoom(currentRoom, View.FOCUS_RIGHT) == mainRoom
+                || currentRoom != null && adjacentRoom(currentRoom, View.FOCUS_UP) == mainRoom
+                || currentRoom != null && adjacentRoom(currentRoom, View.FOCUS_DOWN) == mainRoom) {
             historyBackTarget = 0;
             navigateToRoom(0);
             return;
