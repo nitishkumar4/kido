@@ -2442,8 +2442,6 @@ public class KidoActivity extends Activity {
             }
             if (isArrow(key)) return true;
         }
-        if (handleRoomEdge(event, current)) return true;
-
         if (zone == 5 && timelineView != null && current == timelineView) {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -2467,6 +2465,8 @@ public class KidoActivity extends Activity {
             }
             if (isArrow(key)) return true;
         }
+        if (handleRoomEdge(event, current)) return true;
+
         if (zone == 7 && radioView != null) {
             int key = event.getKeyCode();
 
