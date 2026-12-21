@@ -120,12 +120,12 @@ final class TimelineView extends FrameLayout {
 		int next = selectedIndex + direction;
 		if (next < 0 || next >= events.size()) return;
 		animating = true;
-		float distance = Kido.px(400) * (direction > 0 ? -1f : 1f);
 		for (int i = 0; i < cards.length; i++) {
 			View card = cards[i];
+			float distance = Kido.px(direction > 0 ? (i == 1 ? -310 : -400) : (i == 0 ? 310 : 400));
 			float scale = direction > 0
-					? (i == 2 ? 1f : i == 1 ? 0.84f : 0.9f)
-					: (i == 0 ? 1f : i == 1 ? 0.84f : 0.9f);
+					? (i == 2 ? 1.19f : i == 1 ? 0.84f : 0.9f)
+					: (i == 0 ? 1.19f : i == 1 ? 0.84f : 0.9f);
 			card.animate().translationX(distance)
 					.scaleX(scale).scaleY(scale).alpha(i == (direction > 0 ? 0 : 2) ? 0.65f : 1f)
 					.setDuration(220).setInterpolator(new DecelerateInterpolator());
