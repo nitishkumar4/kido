@@ -6,7 +6,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -18,14 +17,13 @@ import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** Lightweight local-event timeline. Reads only holidays.json. */
+/** Lightweight local-event timeline. UI is ready before the local event database is parsed. */
 final class TimelineView extends FrameLayout {
 	static final class Event {
 		final LocalDate date;
@@ -45,30 +43,23 @@ final class TimelineView extends FrameLayout {
 		}
 	}
 
+	private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("EEE  •  dd MMM", Locale.ENGLISH);
+	private static final DateTimeFormatter DETAIL_DATE = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.ENGLISH);
+
 	private final TraceView frame;
-	private final View accent;
 	private final List<Event> events = new ArrayList<>();
-	private final FrameLayout[] eventCards = new FrameLayout[5];
-	private final TextView previousArrow;
-	private final TextView nextArrow;
-	private final TextView[] dates = new TextView[5];
-	private final TextView[] titles = new TextView[5];
-	private final TextView[] nodeCodes = new TextView[5];
-	private final TextView detailDay;
-	private final TextView detailMonth;
-	private final TextView detailTitle;
-	private final TextView detailMeta;
-	private final TextView detailDescription;
-	private final TextView detailType;
-	private final TextView[] states = new TextView[5];
-	private final View[] monthMarkers = new View[12];
-	private final GlowView[] monthGlows = new GlowView[12];
-	private final TextView[] monthLabels = new TextView[12];
-	private final int[] monthColors = {
-			0xFFFF5B55, 0xFFFFA24A, 0xFFFFD34E,
-			0xFF70D68A, 0xFF55BCEB, 0xFFB18AE8
-	};
+	private final TextView[] rowDates = new TextView[5];
+	private final TextView[] rowTitles = new TextView[5];
+	private final TextView[] rowCategories = new TextView[5];
+	private final View[] rowAccents = new View[5];
+	private final TextView selectedDate;
+	private final TextView selectedTitle;
+	private final TextView selectedCategory;
+	private final TextView selectedDescription;
+	private final TextView selectedMeta;
+	private final TextView status;
 	private int selectedIndex;
+	private boolean dataReady;
 
 	TimelineView(Context context) {
 		super(context);
@@ -79,172 +70,102 @@ final class TimelineView extends FrameLayout {
 		frame = new TraceView(context);
 		place(this, frame, 30, 432, 1840, 608);
 
-		accent = new View(context);
-		accent.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
-						Kido.withAlpha(Kido.RED, 0.55f)}));
-		accent.setPivotX(0);
-		accent.setScaleX(1f);
-		place(this, accent, 30, 344, 1500, 8);
+		// Header
+		place(this, label("時線", Kido.mincho, 46, Kido.AMBER, 0f), 112, 344, 100, 58);
+		place(this, label("TIMELINE", Kido.condBold, 30, Kido.INK, 0.12f), 224, 362, 280, 38);
+		place(this, label("INDIA  /  PUBLIC EVENTS", Kido.mono, 15, Kido.DIM, 0.08f), 520, 372, 420, 24);
+		status = label("LOADING LOCAL EVENTS", Kido.mono, 15, Kido.AMBER, 0.08f);
+		status.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+		place(this, status, 1320, 364, 488, 28);
 
-		loadEvents(context);
-		addToday();
-		sortEvents();
-		selectedIndex = todayIndex();
-
-		LinearLayout title = new LinearLayout(context);
-		title.setOrientation(LinearLayout.HORIZONTAL);
-		title.setGravity(Gravity.BOTTOM);
-		title.addView(label("時線", Kido.mincho, 46, Kido.AMBER, 0f));
-		title.addView(gap(18));
-		title.addView(label("EVENT SEQUENCE", Kido.condBold, 30, Kido.INK, 0.14f));
-		title.addView(gap(14));
-		title.addView(label("SEC-07", Kido.mono, 22, Kido.DIM, 0f));
-		place(this, title, 120, 360, -1, 58);
-
-		LocalDate today = LocalDate.now();
-		int daysInYear = today.lengthOfYear();
-		int daysRemaining = daysInYear - today.getDayOfYear();
-		float yearProgress = today.getDayOfYear() / (float) daysInYear;
-		place(this, label("ANNUAL CYCLE // " + today.getYear(), Kido.mono, 13, Kido.DIM, 0.1f),
-				112, 943, 520, 18);
-		TextView progressValue = label(String.format(Locale.ROOT, "%.1f%% ELAPSED  //  %02d DAYS REMAINING",
-				yearProgress * 100f, daysRemaining), Kido.mono, 13, Kido.AMBER, 0.08f);
-		progressValue.setGravity(Gravity.END);
-		place(this, progressValue, 1160, 943, 648, 18);
-		String[] months = {"JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-				"JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"};
-		for (int i = 0; i < months.length; i++) {
-			int left = 112 + i * 1696 / 12;
-			int right = 112 + (i + 1) * 1696 / 12;
-			monthGlows[i] = new GlowView(context, Kido.px(7), false);
-			monthGlows[i].setVisibility(View.INVISIBLE);
-			place(this, monthGlows[i], left - 2, 958, right - left + 4, 18);
-			monthMarkers[i] = new View(context);
-			place(this, monthMarkers[i], left + 5, 965, right - left - 10, 3);
-			monthLabels[i] = label(months[i], Kido.mono, 12, Kido.DIM, 0.025f);
-			monthLabels[i].setGravity(Gravity.CENTER);
-			place(this, monthLabels[i], left, 973, right - left, 20);
-		}
-
-		// Chronology rail: five instrument panels, with the selected node treated as the active signal.
-		place(this, label("MAGI // CHRONOLOGY ARRAY", Kido.mono, 16, Kido.DIM, 0.12f),
-				116, 439, 520, 24);
-		place(this, label("EVENT STREAM  /  LOCAL DATABASE", Kido.mono, 16, Kido.DIM, 0.08f),
-				792, 439, 680, 24);
-
+		// Simple event list
+		place(this, label("UPCOMING & RECENT", Kido.mono, 16, Kido.DIM, 0.1f), 116, 438, 620, 24);
 		for (int i = 0; i < 5; i++) {
-			FrameLayout card = new FrameLayout(context);
-			card.setBackground(new SimCardDrawable(Kido.withAlpha(Kido.PANEL, 0.94f),
-					Kido.withAlpha(Kido.LINE, 0.9f), Kido.px(22)));
-			int x = 122 + i * 344;
-			place(this, card, x, 463, 300, 178);
-			eventCards[i] = card;
+			int y = 476 + i * 88;
+			FrameLayout row = new FrameLayout(context);
+			row.setBackground(panel(Kido.withAlpha(Kido.PANEL, 0.96f), Kido.LINE));
+			place(this, row, 112, y, 650, 76);
 
-			View stripe = new View(context);
-			stripe.setTag("stripe");
-			place(card, stripe, 0, 0, 5, 178);
+			rowAccents[i] = new View(context);
+			place(row, rowAccents[i], 0, 0, 4, 76);
 
-			nodeCodes[i] = label("NODE 00", Kido.mono, 15, Kido.DIM, 0.12f);
-			place(card, nodeCodes[i], 14, 16, 180, 22);
-			states[i] = label(i < 2 ? "ARCHIVE" : i == 2 ? "ACTIVE" : "UPCOMING",
-					Kido.mono, 13, Kido.LIME, 0.08f);
-			states[i].setGravity(Gravity.END);
-			place(card, states[i], 182, 18, 104, 20);
+			rowDates[i] = label("--", Kido.mono, 16, Kido.DIM, 0.03f);
+			place(row, rowDates[i], 20, 12, 160, 24);
 
-			dates[i] = label("", Kido.condBold, 30, Kido.CREAM, 0.04f);
-			place(card, dates[i], 14, 54, 272, 38);
+			rowTitles[i] = label(" ", Kido.condBold, 23, Kido.CREAM, 0.02f);
+			rowTitles[i].setSingleLine(true);
+			rowTitles[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
+			place(row, rowTitles[i], 190, 10, 430, 30);
 
-			titles[i] = label("", Kido.mono, 17, Kido.DIM, 0.015f);
-			titles[i].setMaxLines(2);
-			titles[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
-			place(card, titles[i], 14, 105, 272, 48);
+			rowCategories[i] = label("", Kido.mono, 12, Kido.DIM, 0.04f);
+			rowCategories[i].setSingleLine(true);
+			rowCategories[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
+			place(row, rowCategories[i], 190, 43, 430, 18);
 		}
 
-		previousArrow = label("‹", Kido.condBold, 46, Kido.AMBER, 0f);
-		previousArrow.setGravity(Gravity.CENTER);
-		previousArrow.setShadowLayer(Kido.px(10), 0, 0, Kido.withAlpha(Kido.AMBER, 0.55f));
-		place(this, previousArrow, 774, 523, 28, 54);
-		nextArrow = label("›", Kido.condBold, 46, Kido.AMBER, 0f);
-		nextArrow.setGravity(Gravity.CENTER);
-		nextArrow.setShadowLayer(Kido.px(10), 0, 0, Kido.withAlpha(Kido.AMBER, 0.55f));
-		place(this, nextArrow, 1118, 523, 28, 54);
+		// One clear detail panel; no decorative sub-panels or animated elements.
+		FrameLayout detail = new FrameLayout(context);
+		detail.setBackground(panel(Kido.withAlpha(Kido.PANEL, 0.98f), Kido.LINE));
+		place(this, detail, 800, 438, 1008, 478);
 
-		// Selected-event dossier. Three distinct data zones, like a tactical console readout.
-		FrameLayout dossier = new FrameLayout(context);
-		dossier.setBackground(outline(Kido.withAlpha(Kido.PANEL, 0.98f), Kido.LINE));
-		place(this, dossier, 112, 675, 1696, 246);
+		View accent = new View(context);
+		accent.setBackgroundColor(Kido.AMBER);
+		place(detail, accent, 0, 0, 5, 478);
 
-		View warning = new View(context);
-		warning.setBackgroundColor(Kido.RED);
-		place(dossier, warning, 0, 0, 7, 246);
-		place(dossier, label("SELECTED NODE // 03", Kido.mono, 15, Kido.DIM, 0.1f),
-				28, 20, 270, 22);
-		detailDay = label("", Kido.condBold, 76, Kido.AMBER, 0.02f);
-		place(dossier, detailDay, 28, 54, 230, 82);
-		detailMonth = label("", Kido.mono, 19, Kido.CREAM, 0.08f);
-		place(dossier, detailMonth, 30, 148, 250, 28);
-		detailType = label("", Kido.condBold, 16, Kido.RED, 0.08f);
-		place(dossier, detailType, 30, 186, 260, 30);
+		place(detail, label("SELECTED EVENT", Kido.mono, 15, Kido.DIM, 0.1f), 32, 28, 400, 24);
+		selectedDate = label(" ", Kido.condBold, 28, Kido.AMBER, 0.03f);
+		place(detail, selectedDate, 32, 76, 900, 42);
+		selectedTitle = label("Preparing timeline…", Kido.condBold, 48, Kido.CREAM, 0.015f);
+		selectedTitle.setMaxLines(2);
+		selectedTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(detail, selectedTitle, 32, 142, 900, 112);
+		selectedCategory = label("", Kido.mono, 17, Kido.LIME, 0.06f);
+		place(detail, selectedCategory, 32, 280, 900, 28);
 
-		View dividerA = new View(context);
-		dividerA.setBackgroundColor(Kido.withAlpha(Kido.AMBER, 0.45f));
-		place(dossier, dividerA, 310, 24, 2, 198);
+		View divider = new View(context);
+		divider.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.9f));
+		place(detail, divider, 32, 330, 920, 2);
 
-		detailTitle = label("", Kido.condBold, 36, Kido.CREAM, 0.04f);
-		detailTitle.setSingleLine(true);
-		detailTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(dossier, detailTitle, 348, 38, 890, 50);
-		place(dossier, label("EVENT RECORD // VERIFIED LOCAL ENTRY", Kido.mono, 14, Kido.DIM, 0.09f),
-				350, 98, 780, 20);
-		detailDescription = label("", Kido.mono, 19, Kido.INK, 0.015f);
-		detailDescription.setMaxLines(4);
-		detailDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(dossier, detailDescription, 350, 132, 890, 96);
+		selectedDescription = label("", Kido.mono, 18, Kido.INK, 0.01f);
+		selectedDescription.setMaxLines(3);
+		selectedDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(detail, selectedDescription, 32, 354, 920, 72);
 
-		View dividerB = new View(context);
-		dividerB.setBackgroundColor(Kido.withAlpha(Kido.AMBER, 0.45f));
-		place(dossier, dividerB, 1260, 24, 2, 198);
+		selectedMeta = label("", Kido.mono, 14, Kido.DIM, 0.04f);
+		place(this, selectedMeta, 812, 938, 980, 24);
 
-		place(dossier, label("TEMPORAL DATA", Kido.mono, 15, Kido.DIM, 0.12f),
-				1290, 26, 340, 22);
-		detailMeta = label("", Kido.mono, 16, Kido.LIME, 0.035f);
-		detailMeta.setLineSpacing(Kido.px(2), 1f);
-		place(dossier, detailMeta, 1290, 58, 360, 124);
-		place(dossier, label("NERV // PUBLIC INFORMATION TERMINAL", Kido.mono, 12, Kido.DIM, 0.08f),
-				1290, 190, 370, 18);
-
-		TextView back = label("◀  事象  ARCHIVE", Kido.condBold, 26, Kido.DIM, 0.14f);
-		place(this, back, 122, 995, 400, 34);
-
-		TextView controls = label("LEFT // PREVIOUS       RIGHT // NEXT       OK // TODAY",
-				Kido.mono, 20, Kido.DIM, 0.08f);
+		place(this, label("◀  ARCHIVE", Kido.condBold, 22, Kido.DIM, 0.1f), 116, 1000, 280, 30);
+		TextView controls = label("LEFT / RIGHT  SELECT EVENT       OK  TODAY", Kido.mono, 17, Kido.DIM, 0.06f);
 		controls.setGravity(Gravity.CENTER);
-		place(this, controls, 500, 1000, 1000, 34);
+		place(this, controls, 500, 1000, 1000, 30);
 		place(this, new RulerView(context, 440), 36, 446, 64, 580);
-		render();
+
+		loadEventsAsync(context.getApplicationContext());
 	}
 
 	Event getSelectedEvent() {
-		return events.get(selectedIndex);
+		if (events.isEmpty()) return null;
+		return events.get(Math.max(0, Math.min(selectedIndex, events.size() - 1)));
 	}
 
 	void previousEvent() {
-		slideTo(-1);
+		moveSelection(-1);
 	}
 
 	void nextEvent() {
-		slideTo(1);
+		moveSelection(1);
 	}
 
-	private void slideTo(int direction) {
-		int nextIndex = selectedIndex + direction;
-		if (nextIndex < 0 || nextIndex >= events.size()) return;
-		selectedIndex = nextIndex;
+	private void moveSelection(int direction) {
+		if (!dataReady || events.isEmpty()) return;
+		int next = selectedIndex + direction;
+		if (next < 0 || next >= events.size()) return;
+		selectedIndex = next;
 		render();
 	}
 
 	void resetToToday() {
+		if (!dataReady || events.isEmpty()) return;
 		selectedIndex = todayIndex();
 		render();
 	}
@@ -257,55 +178,137 @@ final class TimelineView extends FrameLayout {
 		frame.trace(620, onComplete);
 	}
 
-	private void loadEvents(Context context) {
+	private void loadEventsAsync(Context context) {
+		Thread loader = new Thread(() -> {
+			List<Event> loaded = readEvents(context);
+			LocalDate today = LocalDate.now();
+			boolean hasToday = false;
+			for (Event event : loaded) {
+				if (event.date.equals(today)) {
+					hasToday = true;
+					break;
+				}
+			}
+			if (!hasToday) {
+				loaded.add(new Event(today, today.getDayOfWeek().name(), "TODAY", "NO EVENT",
+						"No public holiday or festival is listed for today.", "IN"));
+			}
+			Collections.sort(loaded, Comparator.comparing(event -> event.date));
+			post(() -> {
+				events.clear();
+				events.addAll(loaded);
+				dataReady = true;
+				selectedIndex = todayIndex();
+				render();
+			});
+		}, "Kido-Timeline-Load");
+		loader.setDaemon(true);
+		loader.start();
+	}
+
+	private List<Event> readEvents(Context context) {
+		List<Event> loaded = new ArrayList<>();
 		try (InputStream input = context.getAssets().open("holidays.json");
 				BufferedReader reader = new BufferedReader(new InputStreamReader(input, "UTF-8"))) {
-			StringBuilder json = new StringBuilder();
-			String line;
-			while ((line = reader.readLine()) != null) json.append(line);
+			StringBuilder json = new StringBuilder(16384);
+			char[] buffer = new char[4096];
+			int count;
+			while ((count = reader.read(buffer)) != -1) json.append(buffer, 0, count);
 			JSONArray array = new JSONArray(json.toString());
 			for (int i = 0; i < array.length(); i++) {
 				JSONObject item = array.optJSONObject(i);
 				if (item == null) continue;
-				LocalDate date = LocalDate.parse(item.optString("date"));
-				events.add(new Event(date, item.optString("day", date.getDayOfWeek().name()),
-						item.optString("event"), item.optString("category"),
-						item.optString("description"), item.optString("region", "IN")));
+				try {
+					LocalDate date = LocalDate.parse(item.optString("date"));
+					loaded.add(new Event(date, item.optString("day", date.getDayOfWeek().name()),
+							item.optString("event"), item.optString("category"),
+							item.optString("description"), item.optString("region", "IN")));
+				} catch (Exception ignored) {
+					// Skip malformed entries without failing the whole timeline.
+				}
 			}
 		} catch (Exception ignored) {
-			events.clear();
+			loaded.clear();
 		}
+		return loaded;
 	}
 
-	private void addToday() {
+	private int todayIndex() {
 		LocalDate today = LocalDate.now();
 		for (int i = 0; i < events.size(); i++) {
-			Event event = events.get(i);
-			if (event.date.equals(today)) {
-				return;
-			}
+			if (events.get(i).date.equals(today)) return i;
 		}
-		events.add(new Event(today, today.getDayOfWeek().name(), "TODAY", "NO EVENT",
-				"No public holiday or festival is listed for today.", "IN"));
+		for (int i = 0; i < events.size(); i++) {
+			if (!events.get(i).date.isBefore(today)) return i;
+		}
+		return Math.max(0, events.size() - 1);
 	}
 
-	private void sortEvents() {
-		Collections.sort(events, Comparator.comparing(event -> event.date));
+	private void render() {
+		Event selected = getSelectedEvent();
+		if (selected == null) {
+			status.setText("NO EVENT DATA");
+			selectedTitle.setText("No events available");
+			selectedDate.setText("");
+			selectedCategory.setText("");
+			selectedDescription.setText("The local event database could not be loaded.");
+			selectedMeta.setText("");
+			for (int i = 0; i < rowDates.length; i++) {
+				rowDates[i].setText("--");
+				rowTitles[i].setText("");
+				rowCategories[i].setText("");
+				rowAccents[i].setBackgroundColor(Kido.LINE);
+			}
+			return;
+		}
+
+		status.setText(events.size() + " RECORDS  /  " + LocalDate.now().getYear());
+		for (int slot = 0; slot < rowDates.length; slot++) {
+			int index = selectedIndex + slot - 2;
+			boolean active = slot == 2;
+			if (index < 0 || index >= events.size()) {
+				rowDates[slot].setText("");
+				rowTitles[slot].setText("");
+				rowCategories[slot].setText("");
+				rowAccents[slot].setBackgroundColor(Kido.LINE);
+				continue;
+			}
+			Event event = events.get(index);
+			int color = categoryColor(event.category);
+			rowDates[slot].setText(event.date.format(CARD_DATE).toUpperCase(Locale.ROOT));
+			rowTitles[slot].setText(event.title.toUpperCase(Locale.ROOT));
+			rowCategories[slot].setText(event.category.toUpperCase(Locale.ROOT));
+			rowDates[slot].setTextColor(active ? Kido.AMBER : Kido.DIM);
+			rowTitles[slot].setTextColor(active ? Kido.CREAM : Kido.INK);
+			rowCategories[slot].setTextColor(active ? color : Kido.DIM);
+			rowAccents[slot].setBackgroundColor(active ? Kido.AMBER : Kido.withAlpha(color, 0.55f));
+			FrameLayout row = (FrameLayout) rowAccents[slot].getParent();
+			row.setBackground(panel(active ? Kido.withAlpha(Kido.ORANGE, 0.13f)
+					: Kido.withAlpha(Kido.PANEL, 0.96f), active ? Kido.AMBER : Kido.LINE));
+		}
+
+		LocalDate today = LocalDate.now();
+		long offset = ChronoUnit.DAYS.between(today, selected.date);
+		String relative = offset == 0 ? "TODAY" : offset > 0 ? "IN " + offset + " DAYS" : Math.abs(offset) + " DAYS AGO";
+		selectedDate.setText(selected.date.format(DETAIL_DATE).toUpperCase(Locale.ROOT));
+		selectedTitle.setText(selected.title.toUpperCase(Locale.ROOT));
+		selectedCategory.setText("◆  " + selected.category.toUpperCase(Locale.ROOT));
+		selectedCategory.setTextColor(categoryColor(selected.category));
+		selectedDescription.setText(selected.description);
+		selectedMeta.setText(relative + "    /    " + selected.region + "    /    EVENT "
+				+ (selectedIndex + 1) + " OF " + events.size());
 	}
 
 	static int categoryColor(String category) {
 		if (category == null) return Kido.DIM;
-
 		switch (category.toUpperCase(Locale.ROOT)) {
 			case "CULTURAL FESTIVAL":
 			case "RELIGIOUS FESTIVAL":
 				return 0xFFFF9F43;
-
 			case "NATIONAL HOLIDAY":
 			case "PUBLIC HOLIDAY":
 			case "STATE PUBLIC HOLIDAY":
 				return 0xFFFFD34E;
-
 			case "STATE OBSERVANCE":
 			case "UT OBSERVANCE":
 			case "NATIONAL OBSERVANCE":
@@ -314,152 +317,12 @@ final class TimelineView extends FrameLayout {
 			case "SEASONAL OBSERVANCE":
 			case "CULTURAL OBSERVANCE":
 				return 0xFF6B9DFF;
-				
 			case "CULTURAL COMMEMORATION":
 			case "HISTORICAL COMMEMORATION":
 				return 0xFF70D68A;
-
 			default:
 				return Kido.DIM;
 		}
-	}
-
-	private int brighten(int color) {
-		int red = android.graphics.Color.red(color);
-		int green = android.graphics.Color.green(color);
-		int blue = android.graphics.Color.blue(color);
-		return android.graphics.Color.rgb(red + (255 - red) / 3,
-				green + (255 - green) / 3, blue + (255 - blue) / 3);
-	}
-
-	private void updateAnnualCycle(LocalDate today, LocalDate selectedDate) {
-		int selectedMonth = selectedDate.getMonthValue() - 1;
-		for (int i = 0; i < monthMarkers.length; i++) {
-			boolean active = i == selectedMonth;
-			int baseColor = monthColors[i / 2];
-			int color = active ? brighten(baseColor) : Kido.withAlpha(baseColor,
-					i < today.getMonthValue() - 1 ? 0.62f : 0.38f);
-			monthMarkers[i].setBackgroundColor(color);
-			monthGlows[i].setColor(color);
-			monthGlows[i].setGlowing(active);
-			monthGlows[i].setVisibility(active ? View.VISIBLE : View.INVISIBLE);
-			FrameLayout.LayoutParams markerParams = (FrameLayout.LayoutParams) monthMarkers[i].getLayoutParams();
-			markerParams.height = Kido.px(active ? 4 : 3);
-			monthMarkers[i].setLayoutParams(markerParams);
-			monthLabels[i].setTextColor(color);
-			monthLabels[i].setTypeface(active ? Kido.condBold : Kido.mono);
-			if (active) monthLabels[i].setShadowLayer(Kido.px(8), 0, 0, Kido.withAlpha(color, 0.55f));
-			else monthLabels[i].setShadowLayer(0, 0, 0, 0);
-		}
-	}
-
-	private int todayIndex() {
-		LocalDate today = LocalDate.now();
-		for (int i = 0; i < events.size(); i++) {
-			if (events.get(i).date.equals(today)) return i;
-		}
-		return 0;
-	}
-
-	private void render() {
-		Event selected = getSelectedEvent();
-		previousArrow.setVisibility(selectedIndex > 0 ? View.VISIBLE : View.INVISIBLE);
-		nextArrow.setVisibility(selectedIndex < events.size() - 1 ? View.VISIBLE : View.INVISIBLE);
-		LocalDate today = LocalDate.now();
-		updateAnnualCycle(today, selected.date);
-		for (int slot = 0; slot < 5; slot++) {
-			int index = selectedIndex + slot - 2;
-			boolean center = slot == 2;
-			FrameLayout card = eventCards[slot];
-			if (index < 0 || index >= events.size()) {
-				card.setVisibility(View.INVISIBLE);
-				continue;
-			}
-			card.setVisibility(View.VISIBLE);
-			card.setAlpha(1f);
-			Event event = events.get(index);
-			nodeCodes[slot].setText(String.format(Locale.ROOT, "NODE %02d", index + 1));
-			dates[slot].setText(event.date.format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH))
-					.toUpperCase(Locale.ROOT));
-			titles[slot].setText(event.title.toUpperCase(Locale.ROOT));
-			states[slot].setText(center ? "ACTIVE" : index < selectedIndex ? "ARCHIVE" : "UPCOMING");
-			states[slot].setTextColor(Kido.LIME);
-
-			int signal = center ? Kido.AMBER : Kido.DIM;
-			card.setBackground(new SimCardDrawable(center ? Kido.withAlpha(Kido.ORANGE, 0.13f)
-					: Kido.withAlpha(Kido.PANEL, 0.94f),
-					center ? Kido.AMBER : Kido.withAlpha(Kido.LINE, 0.9f), Kido.px(22)));
-			View stripe = card.findViewWithTag("stripe");
-			if (stripe != null) stripe.setBackgroundColor(center ? Kido.RED : Kido.withAlpha(Kido.AMBER, 0.35f));
-			nodeCodes[slot].setTextColor(signal);
-			dates[slot].setTextColor(center ? Kido.AMBER : Kido.CREAM);
-			titles[slot].setTextColor(center ? Kido.CREAM : Kido.DIM);
-		}
-
-		detailDay.setText(selected.date.format(DateTimeFormatter.ofPattern("dd", Locale.ENGLISH)));
-		detailMonth.setText(selected.date.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
-				.toUpperCase(Locale.ROOT));
-		detailType.setText("◆  " + selected.category.toUpperCase(Locale.ROOT));
-		detailType.setTextColor(categoryColor(selected.category));
-		detailTitle.setText(selected.title.toUpperCase(Locale.ROOT));
-		detailDescription.setText(selected.description);
-		int week = selected.date.get(WeekFields.ISO.weekOfWeekBasedYear());
-		int dayOfYear = selected.date.getDayOfYear();
-		int daysInYear = selected.date.lengthOfYear();
-		int quarter = (selected.date.getMonthValue() - 1) / 3 + 1;
-		long dayOffset = ChronoUnit.DAYS.between(today, selected.date);
-		String relative = dayOffset == 0 ? "TODAY"
-				: dayOffset > 0 ? String.format(Locale.ROOT, "IN %d DAYS", dayOffset)
-				: String.format(Locale.ROOT, "%d DAYS AGO", -dayOffset);
-		String weekday = selected.date.getDayOfWeek().name();
-		detailMeta.setText(String.format(Locale.ROOT,
-				"WEEK       %02d\nDAY        %03d / %03d\nWEEKDAY    %s\nQUARTER    Q%d\nRELATIVE   %s\nREGION     %s",
-				week, dayOfYear, daysInYear, weekday, quarter, relative, selected.region));
-	}
-
-	private static final class SimCardDrawable extends android.graphics.drawable.Drawable {
-		private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-		private final android.graphics.Path path = new android.graphics.Path();
-		private final int fillColor;
-		private final int strokeColor;
-		private final float cut;
-
-		SimCardDrawable(int fillColor, int strokeColor, float cut) {
-			this.fillColor = fillColor;
-			this.strokeColor = strokeColor;
-			this.cut = cut;
-		}
-
-		@Override
-		public void draw(android.graphics.Canvas canvas) {
-			android.graphics.Rect bounds = getBounds();
-			float right = bounds.width();
-			float bottom = bounds.height();
-			path.reset();
-			path.moveTo(0, 0);
-			path.lineTo(right, 0);
-			path.lineTo(right, bottom - cut);
-			path.lineTo(right - cut, bottom);
-			path.lineTo(0, bottom);
-			path.close();
-			paint.setStyle(android.graphics.Paint.Style.FILL);
-			paint.setColor(fillColor);
-			canvas.drawPath(path, paint);
-			paint.setStyle(android.graphics.Paint.Style.STROKE);
-			paint.setStrokeWidth(Kido.px(2));
-			paint.setColor(strokeColor);
-			canvas.drawPath(path, paint);
-		}
-
-		@Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
-		@Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); }
-		@Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-	}
-
-	private View gap(int width) {
-		View view = new View(getContext());
-		view.setLayoutParams(new LinearLayout.LayoutParams(Kido.px(width), 1));
-		return view;
 	}
 
 	private TextView label(String value, android.graphics.Typeface face, int size, int color, float spacing) {
@@ -473,10 +336,11 @@ final class TimelineView extends FrameLayout {
 		return view;
 	}
 
-	private GradientDrawable outline(int color, int stroke) {
+	private GradientDrawable panel(int color, int stroke) {
 		GradientDrawable drawable = new GradientDrawable();
 		drawable.setColor(color);
-		drawable.setStroke(Kido.px(2), stroke);
+		drawable.setCornerRadius(0f);
+		drawable.setStroke(Kido.px(1), stroke);
 		return drawable;
 	}
 
