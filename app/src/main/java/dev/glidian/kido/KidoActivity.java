@@ -2373,6 +2373,10 @@ public class KidoActivity extends Activity {
             return super.dispatchKeyEvent(event);
         }
         View current = getCurrentFocus();
+        int direction = focusDirection(event.getKeyCode());
+        if (down && event.getRepeatCount() == 0 && calendarView != null
+                && roomForView(current) == 4
+                && calendarView.moveHorizontalSection(direction)) return true;
         if (handleRoomEdge(event, current)) return true;
 
         if (zone == 6 && metroView != null && current == metroView) {
