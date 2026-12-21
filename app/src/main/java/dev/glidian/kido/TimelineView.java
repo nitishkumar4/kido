@@ -51,7 +51,6 @@ final class TimelineView extends FrameLayout {
 	private final TextView[] rowDates = new TextView[5];
 	private final TextView[] rowTitles = new TextView[5];
 	private final TextView[] rowCategories = new TextView[5];
-	private final View[] rowAccents = new View[5];
 	private final TextView selectedDate;
 	private final TextView selectedTitle;
 	private final TextView selectedCategory;
@@ -71,6 +70,12 @@ final class TimelineView extends FrameLayout {
 		frame = new TraceView(context);
 		place(this, frame, 30, 432, 1840, 608);
 
+		View gradientBar = new View(context);
+		gradientBar.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+				new int[]{Kido.withAlpha(Kido.LIME, 0.55f), Kido.withAlpha(Kido.AMBER, 0.5f),
+						Kido.withAlpha(Kido.RED, 0.55f)}));
+		place(this, gradientBar, 30, 344, 1500, 8);
+
 		// Header
 		place(this, label("時線", Kido.mincho, 46, Kido.AMBER, 0f), 112, 344, 100, 58);
 		place(this, label("TIMELINE", Kido.condBold, 30, Kido.INK, 0.12f), 224, 362, 280, 38);
@@ -86,9 +91,6 @@ final class TimelineView extends FrameLayout {
 			FrameLayout row = new FrameLayout(context);
 			row.setBackground(panel(Kido.withAlpha(Kido.PANEL, 0.96f), Kido.LINE));
 			place(this, row, 112, y, 650, 76);
-
-			rowAccents[i] = new View(context);
-			place(row, rowAccents[i], 0, 0, 4, 76);
 
 			rowDates[i] = label("--", Kido.mono, 16, Kido.DIM, 0.03f);
 			place(row, rowDates[i], 20, 12, 160, 24);
@@ -108,10 +110,6 @@ final class TimelineView extends FrameLayout {
 		FrameLayout detail = new FrameLayout(context);
 		detail.setBackground(panel(Kido.withAlpha(Kido.PANEL, 0.98f), Kido.LINE));
 		place(this, detail, 800, 438, 1008, 478);
-
-		View accent = new View(context);
-		accent.setBackgroundColor(Kido.AMBER);
-		place(detail, accent, 0, 0, 5, 478);
 
 		place(detail, label("SELECTED EVENT", Kido.mono, 15, Kido.DIM, 0.1f), 32, 28, 400, 24);
 		selectedDate = label(" ", Kido.condBold, 28, Kido.AMBER, 0.03f);
@@ -139,7 +137,6 @@ final class TimelineView extends FrameLayout {
 		TextView controls = label("LEFT / RIGHT  SELECT EVENT       OK  TODAY", Kido.mono, 17, Kido.DIM, 0.06f);
 		controls.setGravity(Gravity.CENTER);
 		place(this, controls, 500, 1000, 1000, 30);
-		place(this, new RulerView(context, 440), 36, 446, 64, 580);
 
 		loadEventsAsync(context.getApplicationContext());
 	}
@@ -264,7 +261,6 @@ final class TimelineView extends FrameLayout {
 				rowDates[i].setText("--");
 				rowTitles[i].setText("");
 				rowCategories[i].setText("");
-				rowAccents[i].setBackgroundColor(Kido.LINE);
 			}
 			return;
 		}
@@ -277,7 +273,6 @@ final class TimelineView extends FrameLayout {
 				rowDates[slot].setText("");
 				rowTitles[slot].setText("");
 				rowCategories[slot].setText("");
-				rowAccents[slot].setBackgroundColor(Kido.LINE);
 				continue;
 			}
 			Event event = events.get(index);
@@ -288,8 +283,6 @@ final class TimelineView extends FrameLayout {
 			rowDates[slot].setTextColor(active ? Kido.AMBER : Kido.DIM);
 			rowTitles[slot].setTextColor(active ? Kido.CREAM : Kido.INK);
 			rowCategories[slot].setTextColor(active ? color : Kido.DIM);
-			rowAccents[slot].setBackgroundColor(active ? Kido.AMBER : Kido.withAlpha(color, 0.55f));
-			FrameLayout row = (FrameLayout) rowAccents[slot].getParent();
 			row.setBackground(panel(active ? Kido.withAlpha(Kido.ORANGE, 0.13f)
 					: Kido.withAlpha(Kido.PANEL, 0.96f), active ? Kido.AMBER : Kido.LINE));
 		}
