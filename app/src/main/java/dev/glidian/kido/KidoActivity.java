@@ -83,12 +83,12 @@ import java.util.Set;
  * new section draws itself in. A fixed HUD holds the clock, section tabs and focus status.
  */
 public class KidoActivity extends Activity {
-    private static final int[][] ZONES = {{0, 0}, {1920, 216}, {0, 1180}, {-1920, -216}};
+    private static final int[][] ZONES = {{0, 0}, {1920, 216}, {0, 1080}, {-1920, -216}};
     // Each section has a big kanji beside its title and a short one on its tab; the words are in strings.xml.
     private static final String[] ZONE_KANJI = {"主要", "アプリ", "制御系統"};
-    private static final int METRO_X = 3840, METRO_Y = 1612;
-    private static final int TIMELINE_X = 1920, TIMELINE_Y = 2476;
-    private static final int CALENDAR_X = 1920, CALENDAR_Y = 1396;
+    private static final int METRO_X = 3840, METRO_Y = 1512;
+    private static final int TIMELINE_X = 1920, TIMELINE_Y = 2376;
+    private static final int CALENDAR_X = 1920, CALENDAR_Y = 1296;
     private static final int RADIO_X = -1920, RADIO_Y = -216;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
@@ -399,13 +399,13 @@ public class KidoActivity extends Activity {
 
         board = new FrameLayout(this);
         board.setClipChildren(false);
-        root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3556)));
+        root.addView(board, new FrameLayout.LayoutParams(Kido.px(8460), Kido.px(3456)));
 
         // The Metro room sits one screen left of the board origin, so extend the tiled backdrop
         // across that negative-X area as one continuous layer.
         View boardBackdrop = new View(this);
         boardBackdrop.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
-        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(10380), Kido.px(3772));
+        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(10380), Kido.px(3672));
         backdropRoom.leftMargin = Kido.px(-1920);
         backdropRoom.topMargin = Kido.px(-216);
         board.addView(boardBackdrop, 0, backdropRoom);
