@@ -2397,8 +2397,6 @@ public class KidoActivity extends Activity {
             else calendarView.nextMonth();
             return true;
         }
-        if (handleRoomEdge(event, current)) return true;
-
         if (zone == 6 && metroView != null && current == metroView) {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
@@ -2444,6 +2442,8 @@ public class KidoActivity extends Activity {
             }
             if (isArrow(key)) return true;
         }
+        if (handleRoomEdge(event, current)) return true;
+
         if (zone == 5 && timelineView != null && current == timelineView) {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
