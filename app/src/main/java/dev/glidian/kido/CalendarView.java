@@ -148,19 +148,6 @@ final class CalendarView extends FrameLayout {
 		if (todayPanel != null) todayPanel.requestFocus();
 	}
 
-	boolean moveHorizontalSection(int direction) {
-		if (!hasSectionFocus()) return false;
-		if (direction == View.FOCUS_RIGHT && focusedSection == 0) {
-			focusSection(1);
-			return true;
-		}
-		if (direction == View.FOCUS_LEFT && focusedSection == 1) {
-			focusSection(0);
-			return true;
-		}
-		return false;
-	}
-
 	void focusPreviousSection() {
 		if (focusedSection > 0) focusSection(focusedSection - 1);
 	}
@@ -171,6 +158,10 @@ final class CalendarView extends FrameLayout {
 
 	int getFocusedSection() {
 		return focusedSection;
+	}
+
+	boolean isMonthPanelFocused() {
+		return monthPanel != null && monthPanel.hasFocus();
 	}
 
 	private void focusSection(int section) {
