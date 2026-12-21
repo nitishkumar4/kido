@@ -1310,8 +1310,8 @@ public class KidoActivity extends Activity {
     private static final Room[] ROOM_MAP = {
             new Room(7, RADIO_X, RADIO_Y),
             new Room(0, 0, 0),
-            new Room(1, 1920, 0),
-            new Room(2, 0, 1180),
+            new Room(1, ZONES[1][0], ZONES[1][1]),
+            new Room(2, ZONES[2][0], ZONES[2][1]),
             new Room(4, CALENDAR_X, CALENDAR_Y),
             new Room(6, METRO_X, METRO_Y),
             new Room(5, TIMELINE_X, TIMELINE_Y)
