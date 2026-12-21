@@ -5,7 +5,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -44,18 +43,14 @@ final class TimelineView extends FrameLayout {
 		}
 	}
 
-	private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("EEE  •  dd MMM", Locale.ENGLISH);
+	private static final DateTimeFormatter CARD_DATE = DateTimeFormatter.ofPattern("EEE  dd MMM", Locale.ENGLISH);
 	private static final DateTimeFormatter DETAIL_DATE = DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", Locale.ENGLISH);
 
 	private final TraceView frame;
 	private final List<Event> events = new ArrayList<>();
-	private final FrameLayout[] cards = new FrameLayout[3];
-	private final TextView[] cardDates = new TextView[3];
-	private final TextView[] cardTitles = new TextView[3];
-	private final TextView[] cardCategories = new TextView[3];
-	private final TextView[] cardDescriptions = new TextView[3];
-	private final TextView[] cardMeta = new TextView[3];
-	private boolean animating;
+	private FrameLayout datePanel, dayPanel, eventPanel, infoPanel;
+	private TextView dateValue, dayValue, eventDate, eventTitle, eventCategory;
+	private TextView eventDescription, eventMeta, infoRegion, infoPosition;
 	private final TextView status;
 	private int selectedIndex;
 	private boolean dataReady;
@@ -84,10 +79,8 @@ final class TimelineView extends FrameLayout {
 		status.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 		place(this, status, 1320, 364, 488, 28);
 
-		// Three-card album-art carousel. Side cards sit behind the central event.
-		createEventCard(0, 390, 480, 420, false);
-		createEventCard(2, 1100, 480, 420, false);
-		createEventCard(1, 700, 440, 500, true);
+		// Calendar-style instrument panels.
+		buildPanels(context);
 
 		place(this, label("◀  ARCHIVE", Kido.condBold, 22, Kido.DIM, 0.1f), 116, 1000, 280, 30);
 		TextView controls = label("LEFT / RIGHT  SELECT EVENT       OK  TODAY", Kido.mono, 17, Kido.DIM, 0.06f);
@@ -116,31 +109,11 @@ final class TimelineView extends FrameLayout {
 	}
 
 	private void moveSelection(int direction) {
-		if (!dataReady || events.isEmpty() || animating) return;
+		if (!dataReady || events.isEmpty()) return;
 		int next = selectedIndex + direction;
 		if (next < 0 || next >= events.size()) return;
-		animating = true;
-		for (int i = 0; i < cards.length; i++) {
-			View card = cards[i];
-			float distance = Kido.px(direction > 0 ? (i == 1 ? -310 : -400) : (i == 0 ? 310 : 400));
-			float scale = direction > 0
-					? (i == 2 ? 1.19f : i == 1 ? 0.84f : 0.9f)
-					: (i == 0 ? 1.19f : i == 1 ? 0.84f : 0.9f);
-			card.animate().translationX(distance)
-					.scaleX(scale).scaleY(scale).alpha(i == (direction > 0 ? 0 : 2) ? 0.65f : 1f)
-					.setDuration(220).setInterpolator(new DecelerateInterpolator());
-		}
-		postDelayed(() -> {
-			selectedIndex = next;
-			render();
-			for (FrameLayout card : cards) {
-				card.setTranslationX(0f);
-				card.setScaleX(1f);
-				card.setScaleY(1f);
-				card.setAlpha(1f);
-			}
-			animating = false;
-		}, 225);
+		selectedIndex = next;
+		render();
 	}
 
 	void resetToToday() {
@@ -224,66 +197,87 @@ final class TimelineView extends FrameLayout {
 		return Math.max(0, events.size() - 1);
 	}
 
-	private void render() {
-		status.setText(dataReady ? events.size() + " RECORDS  /  " + LocalDate.now().getYear() : "LOADING LOCAL EVENTS");
-		for (int slot = 0; slot < cards.length; slot++) {
-			int eventIndex = selectedIndex + slot - 1;
-			Event event = eventIndex >= 0 && eventIndex < events.size() ? events.get(eventIndex) : null;
-			boolean center = slot == 1;
-			if (event == null) {
-				cardDates[slot].setText("");
-				cardTitles[slot].setText(slot == 1 ? "NO EVENTS" : "");
-				cardCategories[slot].setText("");
-				cardDescriptions[slot].setText("");
-				cardMeta[slot].setText("");
-				cards[slot].setVisibility(center ? View.VISIBLE : View.INVISIBLE);
-				continue;
-			}
-			cards[slot].setVisibility(View.VISIBLE);
-			cardDates[slot].setText(event.date.format(CARD_DATE).toUpperCase(Locale.ROOT));
-			cardTitles[slot].setText(event.title.toUpperCase(Locale.ROOT));
-			cardCategories[slot].setText(event.category.toUpperCase(Locale.ROOT));
-			cardCategories[slot].setTextColor(categoryColor(event.category));
-			cardDescriptions[slot].setText(event.description);
-			long offset = ChronoUnit.DAYS.between(LocalDate.now(), event.date);
-			String relative = offset == 0 ? "TODAY" : offset > 0 ? "IN " + offset + " DAYS" : Math.abs(offset) + " DAYS AGO";
-			cardMeta[slot].setText(relative + "  /  " + event.region + "  /  " + (eventIndex + 1) + " OF " + events.size());
-			cards[slot].setBackground(panel(center ? Kido.withAlpha(Kido.ORANGE, 0.18f)
-					: Kido.withAlpha(Kido.PANEL, 0.98f), center ? Kido.AMBER : Kido.LINE));
-			cardDates[slot].setTextColor(center ? Kido.AMBER : Kido.DIM);
-			cardTitles[slot].setTextColor(center ? Kido.CREAM : Kido.INK);
-		}
+	private void buildPanels(Context context) {
+		datePanel = sectionPanel(context, 110, 452, 320, 245);
+		dayPanel = sectionPanel(context, 110, 707, 320, 245);
+		eventPanel = sectionPanel(context, 450, 452, 560, 500);
+		infoPanel = sectionPanel(context, 1030, 452, 780, 500);
+
+		addLabel(datePanel, "DATE", 24, 20, 280, 24, Kido.DIM, 14);
+		dateValue = label("-- ---", Kido.condBold, 54, Kido.CREAM, 0.01f);
+		place(datePanel, dateValue, 24, 78, 272, 76);
+		addLabel(dayPanel, "DAY", 24, 20, 280, 24, Kido.DIM, 14);
+		dayValue = label("--------", Kido.condBold, 42, Kido.CREAM, 0.01f);
+		place(dayPanel, dayValue, 24, 82, 272, 58);
+
+		addLabel(eventPanel, "SELECTED EVENT", 30, 24, 500, 24, Kido.DIM, 15);
+		eventDate = label("--", Kido.mono, 20, Kido.AMBER, 0.04f);
+		place(eventPanel, eventDate, 30, 82, 500, 34);
+		eventTitle = label("LOADING", Kido.condBold, 42, Kido.CREAM, 0.01f);
+		eventTitle.setMaxLines(4);
+		eventTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(eventPanel, eventTitle, 30, 142, 500, 190);
+		eventCategory = label("", Kido.mono, 17, Kido.LIME, 0.05f);
+		eventCategory.setMaxLines(2);
+		eventCategory.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(eventPanel, eventCategory, 30, 390, 500, 54);
+
+		addLabel(infoPanel, "EVENT INFORMATION", 30, 24, 700, 24, Kido.DIM, 15);
+		View rule = new View(context);
+		rule.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.9f));
+		place(infoPanel, rule, 30, 72, 720, 2);
+		eventDescription = label("", Kido.mono, 20, Kido.CREAM, 0.01f);
+		eventDescription.setMaxLines(7);
+		eventDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(infoPanel, eventDescription, 30, 112, 710, 220);
+		eventMeta = label("", Kido.mono, 15, Kido.DIM, 0.04f);
+		eventMeta.setSingleLine(true);
+		eventMeta.setEllipsize(android.text.TextUtils.TruncateAt.END);
+		place(infoPanel, eventMeta, 30, 420, 710, 28);
+		infoRegion = label("INDIA", Kido.mono, 15, Kido.DIM, 0.04f);
+		place(infoPanel, infoRegion, 30, 460, 710, 22);
+		infoPosition = label("", Kido.mono, 15, Kido.DIM, 0.04f);
+		place(infoPanel, infoPosition, 30, 490, 710, 22);
 	}
 
-	private void createEventCard(int slot, int x, int y, int size, boolean center) {
-		FrameLayout card = new FrameLayout(getContext());
-		cards[slot] = card;
-		card.setBackground(panel(Kido.withAlpha(Kido.PANEL, 0.98f), center ? Kido.AMBER : Kido.LINE));
-		card.setElevation(Kido.px(center ? 8 : 2));
-		place(this, card, x, y, size, size);
+	private FrameLayout sectionPanel(Context context, int x, int y, int width, int height) {
+		FrameLayout panelView = new FrameLayout(context);
+		panelView.setBackground(panel(Kido.PANEL, Kido.LINE));
+		place(this, panelView, x, y, width, height);
+		return panelView;
+	}
 
-		int pad = center ? 34 : 26;
-		cardDates[slot] = label("--", Kido.mono, center ? 19 : 15, Kido.AMBER, 0.04f);
-		place(card, cardDates[slot], pad, pad, size - pad * 2, 32);
-		cardTitles[slot] = label("", Kido.condBold, center ? 42 : 30, Kido.CREAM, 0.01f);
-		cardTitles[slot].setMaxLines(center ? 3 : 2);
-		cardTitles[slot].setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(card, cardTitles[slot], pad, center ? 112 : 94, size - pad * 2, center ? 168 : 112);
-		cardCategories[slot] = label("", Kido.mono, center ? 17 : 13, Kido.LIME, 0.05f);
-		cardCategories[slot].setMaxLines(2);
-		cardCategories[slot].setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(card, cardCategories[slot], pad, center ? 306 : 238, size - pad * 2, 48);
-		View rule = new View(getContext());
-		rule.setBackgroundColor(Kido.withAlpha(Kido.LINE, 0.9f));
-		place(card, rule, pad, size - (center ? 112 : 96), size - pad * 2, 2);
-		cardDescriptions[slot] = label("", Kido.mono, center ? 16 : 12, Kido.INK, 0.01f);
-		cardDescriptions[slot].setMaxLines(center ? 3 : 2);
-		cardDescriptions[slot].setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(card, cardDescriptions[slot], pad, size - (center ? 94 : 78), size - pad * 2, center ? 56 : 38);
-		cardMeta[slot] = label("", Kido.mono, center ? 13 : 10, Kido.DIM, 0.03f);
-		cardMeta[slot].setSingleLine(true);
-		cardMeta[slot].setEllipsize(android.text.TextUtils.TruncateAt.END);
-		place(card, cardMeta[slot], pad, size - 42, size - pad * 2, 20);
+	private void addLabel(FrameLayout parent, String value, int x, int y, int width, int height, int color, int size) {
+		place(parent, label(value, Kido.mono, size, color, 0.06f), x, y, width, height);
+	}
+
+	private void render() {
+		Event event = getSelectedEvent();
+		status.setText(dataReady ? events.size() + " RECORDS  /  " + LocalDate.now().getYear() : "LOADING LOCAL EVENTS");
+		if (event == null) {
+			dateValue.setText("-- ---");
+			dayValue.setText("--------");
+			eventDate.setText("--");
+			eventTitle.setText("NO EVENTS");
+			eventCategory.setText("");
+			eventDescription.setText("");
+			eventMeta.setText("");
+			infoRegion.setText("");
+			infoPosition.setText("");
+			return;
+		}
+		dateValue.setText(event.date.format(DateTimeFormatter.ofPattern("dd MMM", Locale.ENGLISH)).toUpperCase(Locale.ROOT));
+		dayValue.setText(event.date.getDayOfWeek().name());
+		eventDate.setText(event.date.format(DETAIL_DATE).toUpperCase(Locale.ROOT));
+		eventTitle.setText(event.title.toUpperCase(Locale.ROOT));
+		eventCategory.setText(event.category.toUpperCase(Locale.ROOT));
+		eventCategory.setTextColor(categoryColor(event.category));
+		eventDescription.setText(event.description);
+		long offset = ChronoUnit.DAYS.between(LocalDate.now(), event.date);
+		String relative = offset == 0 ? "TODAY" : offset > 0 ? "IN " + offset + " DAYS" : Math.abs(offset) + " DAYS AGO";
+		eventMeta.setText(relative);
+		infoRegion.setText("REGION  /  " + event.region);
+		infoPosition.setText("RECORD  /  " + (selectedIndex + 1) + " OF " + events.size());
 	}
 
 	static int categoryColor(String category) {
