@@ -1405,10 +1405,24 @@ public class KidoActivity extends Activity {
         int currentRoom = roomForView(current);
         if (currentRoom < 0) return false;
 
-        // Let Android handle every focus move that stays inside the current room.
-        // Only a focus move that leaves the room is resolved through the room map.
-        View next = current.focusSearch(direction);
-        if (next != null && next != current && roomForView(next) == currentRoom) return false;
+        // Resolve focus inside the room first, then explicitly apply it.
+        // This keeps Android's geometric/native focus rules without relying on
+        // dispatchKeyEvent() to perform a second implicit focus search.
+        View roomRoot = null;
+        if (currentRoom == 4) roomRoot = calendarView;
+        else if (currentRoom == 5) roomRoot = timelineView;
+        else if (currentRoom == 6) roomRoot = metroView;
+        else if (currentRoom == 7) roomRoot = radioView;
+
+        if (roomRoot instanceof ViewGroup) {
+            View next = ((ViewGroup) roomRoot).focusSearch(current, direction);
+            if (next != null && next != current && roomForView(next) == currentRoom) {
+                if (next.requestFocus()) return true;
+            }
+        } else {
+            View next = current.focusSearch(direction);
+            if (next != null && next != current && roomForView(next) == currentRoom) return false;
+        }
 
         // An edge belongs to the room map even when the neighbouring grid cell is empty.
         // Consume the key when no room exists there; never let Android jump diagonally.
