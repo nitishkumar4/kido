@@ -1236,6 +1236,7 @@ public class KidoActivity extends Activity {
         if (timelineAnchor != null) board.removeView(timelineAnchor);
         timelineAnchor = null;
         timelineView = new TimelineView(this);
+        timelineView.setOnDataReady(this::updateTimelineStatus);
         timelineView.setId(anchorId);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(TIMELINE_X);
