@@ -2147,6 +2147,10 @@ public class KidoActivity extends Activity {
     private void updateTimelineStatus() {
         if (timelineView == null) return;
         TimelineView.Event event = timelineView.getSelectedEvent();
+        if (event == null) {
+            setStatus("事象", "EVENT STREAM", "LOADING", "LOCAL DATA", Kido.DIM);
+            return;
+        }
         int color = TimelineView.categoryColor(event.category);
         setStatus("事象", "EVENT STREAM", event.category.toUpperCase(Locale.ROOT),
                 "SELECTED", color);
