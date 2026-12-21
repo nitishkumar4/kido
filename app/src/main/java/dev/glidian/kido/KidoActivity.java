@@ -1307,14 +1307,15 @@ public class KidoActivity extends Activity {
         Room(int id, int x, int y) { this.id = id; this.x = x; this.y = y; }
     }
 
+    // Logical grid coordinates stay unshifted; visual offsets must never change DPAD adjacency.
     private static final Room[] ROOM_MAP = {
-            new Room(7, RADIO_X, RADIO_Y),
+            new Room(7, -1920, 0),
             new Room(0, 0, 0),
-            new Room(1, ZONES[1][0], ZONES[1][1]),
-            new Room(2, ZONES[2][0], ZONES[2][1]),
-            new Room(4, CALENDAR_X, CALENDAR_Y),
-            new Room(6, METRO_X, METRO_Y),
-            new Room(5, TIMELINE_X, TIMELINE_Y)
+            new Room(1, 1920, 0),
+            new Room(2, 0, 1180),
+            new Room(4, 1920, 1180),
+            new Room(6, 3840, 1180),
+            new Room(5, 1920, 2260)
     };
 
     private Room roomById(int id) {
