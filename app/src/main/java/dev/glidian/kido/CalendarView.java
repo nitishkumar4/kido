@@ -222,6 +222,12 @@ final class CalendarView extends FrameLayout {
 	private void buildMonth(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		monthPanel = sectionPanel(context, "month grid", 450, 452, 560, 405, 1);
+		// Explicitly connect the two horizontal calendar sections. Android's geometric
+		// focus search can otherwise skip the month panel and reach the room boundary.
+		todayPanel.setId(View.generateViewId());
+		monthPanel.setId(View.generateViewId());
+		todayPanel.setNextFocusRightId(monthPanel.getId());
+		monthPanel.setNextFocusLeftId(todayPanel.getId());
 		long panelStartedAt = SystemClock.elapsedRealtime();
 		monthNamePanel = new FrameLayout(context);
 		monthNamePanel.setFocusable(false);
