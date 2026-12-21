@@ -283,6 +283,7 @@ final class TimelineView extends FrameLayout {
 			rowDates[slot].setTextColor(active ? Kido.AMBER : Kido.DIM);
 			rowTitles[slot].setTextColor(active ? Kido.CREAM : Kido.INK);
 			rowCategories[slot].setTextColor(active ? color : Kido.DIM);
+			FrameLayout row = (FrameLayout) rowTitles[slot].getParent();
 			row.setBackground(panel(active ? Kido.withAlpha(Kido.ORANGE, 0.13f)
 					: Kido.withAlpha(Kido.PANEL, 0.96f), active ? Kido.AMBER : Kido.LINE));
 		}
