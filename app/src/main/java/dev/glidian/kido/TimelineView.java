@@ -60,6 +60,7 @@ final class TimelineView extends FrameLayout {
 	private final TextView status;
 	private int selectedIndex;
 	private boolean dataReady;
+	private Runnable onDataReady;
 
 	TimelineView(Context context) {
 		super(context);
@@ -143,6 +144,11 @@ final class TimelineView extends FrameLayout {
 		loadEventsAsync(context.getApplicationContext());
 	}
 
+	void setOnDataReady(Runnable listener) {
+		onDataReady = listener;
+		if (dataReady && listener != null) listener.run();
+	}
+
 	Event getSelectedEvent() {
 		if (events.isEmpty()) return null;
 		return events.get(Math.max(0, Math.min(selectedIndex, events.size() - 1)));
@@ -200,6 +206,7 @@ final class TimelineView extends FrameLayout {
 				dataReady = true;
 				selectedIndex = todayIndex();
 				render();
+				if (onDataReady != null) onDataReady.run();
 			});
 		}, "Kido-Timeline-Load");
 		loader.setDaemon(true);
