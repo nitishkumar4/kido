@@ -2376,7 +2376,13 @@ public class KidoActivity extends Activity {
         int direction = focusDirection(event.getKeyCode());
         if (down && event.getRepeatCount() == 0 && calendarView != null
                 && roomForView(current) == 4
-                && calendarView.moveHorizontalSection(direction)) return true;
+                && calendarView.isMonthPanelFocused()
+                && (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP
+                || event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN)) {
+            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP) calendarView.previousMonth();
+            else calendarView.nextMonth();
+            return true;
+        }
         if (handleRoomEdge(event, current)) return true;
 
         if (zone == 6 && metroView != null && current == metroView) {
