@@ -160,6 +160,10 @@ final class CalendarView extends FrameLayout {
 		return focusedSection;
 	}
 
+	boolean isMonthPanelFocused() {
+		return monthPanel != null && monthPanel.hasFocus();
+	}
+
 	private void focusSection(int section) {
 		View target = section == 0 ? todayPanel : monthPanel;
 		target.requestFocus();
@@ -193,6 +197,8 @@ final class CalendarView extends FrameLayout {
 		long stageStartedAt = SystemClock.elapsedRealtime();
 		todayPanel = sectionPanel(context, "today date", 110, 452, 320, 245, 0);
 		weekdayPanel = sectionPanel(context, "weekday", 110, 707, 320, 245, 0);
+		todayPanel.setId(View.generateViewId());
+		weekdayPanel.setId(View.generateViewId());
 		logStage("today panel containers setup", stageStartedAt);
 
 		stageStartedAt = SystemClock.elapsedRealtime();
@@ -222,6 +228,9 @@ final class CalendarView extends FrameLayout {
 	private void buildMonth(Context context) {
 		long sectionStartedAt = SystemClock.elapsedRealtime();
 		monthPanel = sectionPanel(context, "month grid", 450, 452, 560, 405, 1);
+		monthPanel.setId(View.generateViewId());
+		todayPanel.setNextFocusRightId(monthPanel.getId());
+		monthPanel.setNextFocusLeftId(todayPanel.getId());
 		long panelStartedAt = SystemClock.elapsedRealtime();
 		monthNamePanel = new FrameLayout(context);
 		monthNamePanel.setFocusable(false);
