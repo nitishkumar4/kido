@@ -199,7 +199,7 @@ public final class RadioView extends FrameLayout {
 		infoName.setSingleLine(true);
 		infoName.setEllipsize(TextUtils.TruncateAt.END);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
-		infoState = text("OK ", Kido.mono, 25, Kido.Kido.DIM);
+		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
 		strip.addView(infoState);
 		infoDetail = text("SWITCH CHANNEL", Kido.mono, 25, Kido.INK);
 		infoDetail.setSingleLine(true);
@@ -215,7 +215,7 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
-		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.Kido.DIM);
+		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.DIM);
 		calendarHint.setLetterSpacing(0.14f);
 		place(this, calendarHint, 122, 944, 400, 40);
 
@@ -404,12 +404,12 @@ public final class RadioView extends FrameLayout {
 		String artist = artistName;
 		String title = trackTitle;
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "FM ", Kido.Kido.DIM);
+		appendInfoPart(message, "FM ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
-		appendInfoPart(message, "   TRACK ", Kido.Kido.DIM);
+		appendInfoPart(message, "   TRACK ", Kido.DIM);
 		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
-		appendInfoPart(message, "   ARTIST ", Kido.Kido.DIM);
+		appendInfoPart(message, "   ARTIST ", Kido.DIM);
 		String artistText = (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
 				.toUpperCase(Locale.ROOT);
 		if (artistText.length() > MAX_ARTIST_LENGTH) {
