@@ -111,7 +111,7 @@ public final class RadioView extends FrameLayout {
 
 			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
 					Kido.condBold, 66, Kido.GREEN);
-			number.setShadowLayer(Kido.px(8), 0f, 0f, Kido.GREEN);
+			number.setShadowLayer(Kido.px(3), 0f, 0f, Kido.GREEN);
 			place(slot, number, 22, 18, 100, 76);
 
 			TextView mark = text("", Kido.mincho, 64, Kido.AMBER);
@@ -164,7 +164,7 @@ public final class RadioView extends FrameLayout {
 				int foreground = focused ? 0xFF021A0A : CREAM;
 				number.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
 				if (focused) number.setShadowLayer(0f, 0f, 0f, 0x00000000);
-				else number.setShadowLayer(Kido.px(8), 0f, 0f, Kido.GREEN);
+				else number.setShadowLayer(Kido.px(3), 0f, 0f, Kido.GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
