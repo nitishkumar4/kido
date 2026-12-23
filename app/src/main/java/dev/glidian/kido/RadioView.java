@@ -565,18 +565,27 @@ public final class RadioView extends FrameLayout {
 					(getHeight() - 110 * scale) / 2f);
 			canvas.scale(scale, scale);
 
-			// Broadcast mast with balanced frequency waves.
+			// FM tuning dial with a precise frequency marker and scale ticks.
 			stroke.setStrokeCap(Paint.Cap.ROUND);
 			stroke.setStrokeWidth(4.5f);
-			canvas.drawLine(100, 43, 100, 91, stroke);
-			canvas.drawCircle(100, 29, 7, fill);
-			canvas.drawLine(78, 94, 122, 94, stroke);
-			canvas.drawLine(86, 103, 114, 103, stroke);
+			canvas.drawCircle(100, 55, 37, stroke);
+			canvas.drawCircle(100, 55, 25, stroke);
+			canvas.drawCircle(100, 55, 5, fill);
 
-			canvas.drawArc(53, 23, 101, 71, 305, 110, false, stroke);
-			canvas.drawArc(99, 23, 147, 71, 125, 110, false, stroke);
-			canvas.drawArc(30, 7, 101, 78, 305, 110, false, stroke);
-			canvas.drawArc(99, 7, 170, 78, 125, 110, false, stroke);
+			canvas.drawLine(100, 13, 100, 32, stroke);
+			canvas.drawLine(100, 78, 100, 97, stroke);
+			canvas.drawLine(58, 55, 77, 55, stroke);
+			canvas.drawLine(123, 55, 142, 55, stroke);
+
+			canvas.drawLine(44, 55, 30, 55, stroke);
+			canvas.drawLine(156, 55, 170, 55, stroke);
+			canvas.drawLine(64, 20, 54, 10, stroke);
+			canvas.drawLine(136, 20, 146, 10, stroke);
+			canvas.drawLine(64, 90, 54, 100, stroke);
+			canvas.drawLine(136, 90, 146, 100, stroke);
+
+			canvas.drawLine(100, 55, 119, 37, stroke);
+			canvas.drawCircle(119, 37, 3.5f, fill);
 
 			canvas.restore();
 		}
