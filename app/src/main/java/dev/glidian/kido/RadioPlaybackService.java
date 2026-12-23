@@ -126,8 +126,8 @@ public class RadioPlaybackService extends Service {
                     if (player != playerRef[0]) return;
                     Log.e(TAG, "Platform-native playback error: " + message, error);
                     state = "ERROR";
-                    publish();
                     releasePlayer();
+                    publish();
                     stopForeground(false);
                 });
             }
@@ -160,8 +160,8 @@ public class RadioPlaybackService extends Service {
             Log.e(TAG, "Stream preparation timed out after "
                     + (PREPARE_TIMEOUT_MS / 1000) + "s: " + stationUrl);
             state = "ERROR";
-            publish();
             releasePlayer();
+            publish();
             stopForeground(false);
         };
         handler.postDelayed(prepareTimeout, PREPARE_TIMEOUT_MS);
