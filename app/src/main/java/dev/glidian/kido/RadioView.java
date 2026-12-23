@@ -565,27 +565,45 @@ public final class RadioView extends FrameLayout {
 					(getHeight() - 110 * scale) / 2f);
 			canvas.scale(scale, scale);
 
-			// FM tuning dial with a precise frequency marker and scale ticks.
 			stroke.setStrokeCap(Paint.Cap.ROUND);
+			stroke.setStrokeJoin(Paint.Join.ROUND);
 			stroke.setStrokeWidth(4.5f);
-			canvas.drawCircle(100, 55, 37, stroke);
-			canvas.drawCircle(100, 55, 25, stroke);
-			canvas.drawCircle(100, 55, 5, fill);
 
-			canvas.drawLine(100, 13, 100, 32, stroke);
-			canvas.drawLine(100, 78, 100, 97, stroke);
-			canvas.drawLine(58, 55, 77, 55, stroke);
-			canvas.drawLine(123, 55, 142, 55, stroke);
+			// Angled antenna and rounded radio housing.
+			canvas.drawLine(43, 24, 143, 0, stroke);
+			canvas.drawCircle(148, 0, 9, fill);
+			canvas.drawRoundRect(18, 29, 182, 101, 19, 19, stroke);
 
-			canvas.drawLine(44, 55, 30, 55, stroke);
-			canvas.drawLine(156, 55, 170, 55, stroke);
-			canvas.drawLine(64, 20, 54, 10, stroke);
-			canvas.drawLine(136, 20, 146, 10, stroke);
-			canvas.drawLine(64, 90, 54, 100, stroke);
-			canvas.drawLine(136, 90, 146, 100, stroke);
+			// Speaker grille: horizontal bars clipped to a circular face.
+			canvas.save();
+			canvas.clipPath(path);
+			canvas.drawCircle(62, 65, 27, stroke);
+			stroke.setStyle(Paint.Style.FILL);
+			for (int i = 0; i < 7; i++) {
+				float y = 42 + i * 7.5f;
+				canvas.drawRect(31, y, 93, y + 3.2f, stroke);
+			}
+			stroke.setStyle(Paint.Style.STROKE);
+			canvas.restore();
 
-			canvas.drawLine(100, 55, 119, 37, stroke);
-			canvas.drawCircle(119, 37, 3.5f, fill);
+			// Frequency scale and illuminated tuning slider.
+			canvas.drawLine(106, 51, 168, 51, stroke);
+			for (int i = 0; i < 6; i++) {
+				float x = 107 + i * 12.2f;
+				float tick = (i % 2 == 0) ? 10f : 6f;
+				canvas.drawLine(x, 44, x, 44 + tick, stroke);
+			}
+			stroke.setStrokeWidth(5.5f);
+			canvas.drawLine(145, 42, 145, 60, stroke);
+
+			// Tuning knob with a short indicator.
+			stroke.setStrokeWidth(4.5f);
+			canvas.drawCircle(151, 78, 14, stroke);
+			canvas.drawLine(151, 78, 156, 71, stroke);
+
+			// Small feet ground the radio body.
+			canvas.drawRoundRect(34, 99, 55, 107, 3, 3, stroke);
+			canvas.drawRoundRect(145, 99, 166, 107, 3, 3, stroke);
 
 			canvas.restore();
 		}
