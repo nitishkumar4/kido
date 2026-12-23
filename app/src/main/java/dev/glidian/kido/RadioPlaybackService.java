@@ -107,7 +107,6 @@ public class RadioPlaybackService extends Service {
         playRequested = true;
         Log.i(TAG, "Starting platform-native stream: " + stationName + " (" + stationUrl + ")");
         startForeground(NOTIFICATION_ID, notification());
-        publish();
 
         final NativeRadioPlayer[] playerRef = new NativeRadioPlayer[1];
         NativeRadioPlayer newPlayer = new NativeRadioPlayer(url, new NativeRadioPlayer.Listener() {
@@ -135,6 +134,7 @@ public class RadioPlaybackService extends Service {
         });
         playerRef[0] = newPlayer;
         player = newPlayer;
+        publish();
         metadataReader = new IcyMetadataReader(url, title -> handler.post(() -> {
             if (player != playerRef[0] || title.equals(songTitle)) return;
             songTitle = title;
