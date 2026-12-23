@@ -32,7 +32,6 @@ import java.util.Random;
 public final class RadioView extends FrameLayout {
 	private static final int PANEL = Kido.PANEL;
 	private static final int CREAM = Kido.CREAM;
-	private static final int DIM = Kido.DIM;
 	private static final int MAX_ARTIST_LENGTH = 50;
 
 	interface StatusListener {
