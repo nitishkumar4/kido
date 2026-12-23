@@ -135,11 +135,11 @@ public final class RadioView extends FrameLayout {
 			slotRadioIcons[i] = radioIcon;
 			place(slot, radioIcon, 24, 158, width - 48, 114);
 
-			TextView bottomLeft = text("", Kido.mono, 21, DIM);
+			TextView bottomLeft = text("", Kido.mono, 21, Kido.DIM);
 			place(slot, bottomLeft, 24, 288, width / 2 - 36, 24);
 			slotBottomLeft[i] = bottomLeft;
 
-			TextView bottomRight = text("", Kido.mono, 21, DIM);
+			TextView bottomRight = text("", Kido.mono, 21, Kido.DIM);
 			bottomRight.setGravity(Gravity.END);
 			place(slot, bottomRight, width / 2, 288, width / 2 - 24, 24);
 			slotBottomRight[i] = bottomRight;
@@ -170,8 +170,8 @@ public final class RadioView extends FrameLayout {
 				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
 				name.setTextColor(foreground);
 				radioIcon.setColor(focused ? 0xFF021A0A : isPlayingStation(index) ? Kido.RED : Kido.AMBER);
-				bottomLeft.setTextColor(focused ? 0xFF021A0A : DIM);
-				bottomRight.setTextColor(focused ? 0xFF021A0A : DIM);
+				bottomLeft.setTextColor(focused ? 0xFF021A0A : Kido.DIM);
+				bottomRight.setTextColor(focused ? 0xFF021A0A : Kido.DIM);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -199,7 +199,7 @@ public final class RadioView extends FrameLayout {
 		infoName.setSingleLine(true);
 		infoName.setEllipsize(TextUtils.TruncateAt.END);
 		strip.addView(infoName, new LinearLayout.LayoutParams(0, -2, 1f));
-		infoState = text("OK ", Kido.mono, 25, Kido.DIM);
+		infoState = text("OK ", Kido.mono, 25, Kido.Kido.DIM);
 		strip.addView(infoState);
 		infoDetail = text("SWITCH CHANNEL", Kido.mono, 25, Kido.INK);
 		infoDetail.setSingleLine(true);
@@ -215,7 +215,7 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
-		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.DIM);
+		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.Kido.DIM);
 		calendarHint.setLetterSpacing(0.14f);
 		place(this, calendarHint, 122, 944, 400, 40);
 
@@ -404,12 +404,12 @@ public final class RadioView extends FrameLayout {
 		String artist = artistName;
 		String title = trackTitle;
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
-		appendInfoPart(message, "FM ", Kido.DIM);
+		appendInfoPart(message, "FM ", Kido.Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
-		appendInfoPart(message, "   TRACK ", Kido.DIM);
+		appendInfoPart(message, "   TRACK ", Kido.Kido.DIM);
 		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
-		appendInfoPart(message, "   ARTIST ", Kido.DIM);
+		appendInfoPart(message, "   ARTIST ", Kido.Kido.DIM);
 		String artistText = (artist.isEmpty() ? "SOURCE UNRESOLVED" : artist)
 				.toUpperCase(Locale.ROOT);
 		if (artistText.length() > MAX_ARTIST_LENGTH) {
