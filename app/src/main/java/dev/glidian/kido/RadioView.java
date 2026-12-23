@@ -565,27 +565,19 @@ public final class RadioView extends FrameLayout {
 					(getHeight() - 110 * scale) / 2f);
 			canvas.scale(scale, scale);
 
-			path.reset();
-			path.moveTo(48, 34);
-			path.lineTo(152, 34);
-			path.lineTo(164, 48);
-			path.lineTo(164, 96);
-			path.lineTo(36, 96);
-			path.lineTo(36, 48);
-			path.close();
-			canvas.drawPath(path, stroke);
+			// Broadcast mast with balanced frequency waves.
+			stroke.setStrokeCap(Paint.Cap.ROUND);
+			stroke.setStrokeWidth(4.5f);
+			canvas.drawLine(100, 43, 100, 91, stroke);
+			canvas.drawCircle(100, 29, 7, fill);
+			canvas.drawLine(78, 94, 122, 94, stroke);
+			canvas.drawLine(86, 103, 114, 103, stroke);
 
-			path.reset();
-			path.moveTo(72, 32);
-			path.lineTo(104, 8);
-			path.lineTo(148, 8);
-			canvas.drawPath(path, stroke);
+			canvas.drawArc(53, 23, 101, 71, 305, 110, false, stroke);
+			canvas.drawArc(99, 23, 147, 71, 125, 110, false, stroke);
+			canvas.drawArc(30, 7, 101, 78, 305, 110, false, stroke);
+			canvas.drawArc(99, 7, 170, 78, 125, 110, false, stroke);
 
-			canvas.drawCircle(76, 65, 19, stroke);
-			canvas.drawCircle(76, 65, 5, fill);
-			canvas.drawRoundRect(112, 53, 150, 59, 2, 2, fill);
-			canvas.drawRoundRect(112, 67, 150, 73, 2, 2, fill);
-			canvas.drawCircle(148, 84, 3, fill);
 			canvas.restore();
 		}
 	}
