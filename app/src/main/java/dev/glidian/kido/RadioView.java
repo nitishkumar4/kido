@@ -390,7 +390,7 @@ public final class RadioView extends FrameLayout {
 				rightMeter.setLevel(0f);
 				return;
 			}
-			float level = 0.35f + meterRandom.nextFloat() * 0.6f;
+			float level = 0.25f + meterRandom.nextFloat() * 0.75f;
 			leftMeter.setLevel(level);
 			rightMeter.setLevel(level);
 			meterHandler.postDelayed(this, 160);
