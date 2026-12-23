@@ -5,6 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Handler;
@@ -30,6 +33,7 @@ public class RadioPlaybackService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private NativeRadioPlayer player;
+    private MediaSession mediaSession;
     private IcyMetadataReader metadataReader;
     private String songTitle = "";
     private String stationName = "";
@@ -41,6 +45,22 @@ public class RadioPlaybackService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        mediaSession = new MediaSession(this, "KidoRadio");
+        mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS
+                | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        mediaSession.setCallback(new MediaSession.Callback() {
+            @Override public void onPlay() {
+                if (!stationUrl.isEmpty()) play(stationName, stationUrl);
+            }
+
+            @Override public void onPause() {
+                pause();
+            }
+
+            @Override public void onStop() {
+                stopPlayback();
+            }
+        });
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL, "KIDŌ Radio", NotificationManager.IMPORTANCE_LOW);
@@ -198,6 +218,7 @@ public class RadioPlaybackService extends Service {
         update.putExtra("state", state);
         update.putExtra(EXTRA_TITLE, songTitle);
         sendBroadcast(update);
+        updateMediaSession();
         if (player != null) {
             try {
                 getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification());
@@ -205,8 +226,43 @@ public class RadioPlaybackService extends Service {
         }
     }
 
+    private void updateMediaSession() {
+        if (mediaSession == null) return;
+
+        String displayTitle = songTitle.trim().isEmpty() ? stationName : songTitle.trim();
+        MediaMetadata metadata = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, displayTitle)
+                .build();
+        mediaSession.setMetadata(metadata);
+
+        long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+                | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP;
+        int playbackStatus;
+        if ("PLAYING".equals(state)) {
+            playbackStatus = PlaybackState.STATE_PLAYING;
+        } else if ("PAUSED".equals(state)) {
+            playbackStatus = PlaybackState.STATE_PAUSED;
+        } else if ("BUFFERING".equals(state)) {
+            playbackStatus = PlaybackState.STATE_BUFFERING;
+        } else {
+            playbackStatus = PlaybackState.STATE_STOPPED;
+        }
+
+        PlaybackState playbackState = new PlaybackState.Builder()
+                .setActions(actions)
+                .setState(playbackStatus, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build();
+        mediaSession.setPlaybackState(playbackState);
+        mediaSession.setActive(player != null);
+    }
+
     @Override public void onDestroy() {
         releasePlayer();
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+            mediaSession = null;
+        }
         super.onDestroy();
     }
 
