@@ -25,6 +25,8 @@ public class RadioPlaybackService extends Service {
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
     public static final String EXTRA_TITLE = "song_title";
+    public static final String EXTRA_TRACK_TITLE = "track_title";
+    public static final String EXTRA_ARTIST = "artist_name";
 
     private static final String CHANNEL = "kido_radio";
     private static final String TAG = "KidoRadio";
@@ -36,6 +38,8 @@ public class RadioPlaybackService extends Service {
     private MediaSession mediaSession;
     private IcyMetadataReader metadataReader;
     private String songTitle = "";
+    private String trackTitle = "";
+    private String artistName = "";
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
@@ -101,6 +105,8 @@ public class RadioPlaybackService extends Service {
 
         releasePlayer();
         songTitle = "";
+        trackTitle = "";
+        artistName = "";
         stationName = name;
         stationUrl = url;
         state = "BUFFERING";
@@ -138,6 +144,7 @@ public class RadioPlaybackService extends Service {
         metadataReader = new IcyMetadataReader(url, title -> handler.post(() -> {
             if (player != playerRef[0] || title.equals(songTitle)) return;
             songTitle = title;
+            parseTrackMetadata(title);
             publish();
         }));
         metadataReader.start();
@@ -180,6 +187,8 @@ public class RadioPlaybackService extends Service {
         stationName = "";
         stationUrl = "";
         songTitle = "";
+        trackTitle = "";
+        artistName = "";
         publish();
         stopForeground(true);
         stopSelf();
@@ -217,6 +226,8 @@ public class RadioPlaybackService extends Service {
         update.putExtra(EXTRA_URL, stationUrl);
         update.putExtra("state", state);
         update.putExtra(EXTRA_TITLE, songTitle);
+        update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
+        update.putExtra(EXTRA_ARTIST, artistName);
         sendBroadcast(update);
         updateMediaSession();
         if (player != null) {
@@ -229,7 +240,7 @@ public class RadioPlaybackService extends Service {
     private void updateMediaSession() {
         if (mediaSession == null) return;
 
-        String displayTitle = getSessionTitle();
+        String displayTitle = trackTitle.isEmpty() ? stationName : trackTitle;
         MediaMetadata metadata = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, displayTitle)
                 .build();
@@ -256,8 +267,10 @@ public class RadioPlaybackService extends Service {
         mediaSession.setActive(player != null);
     }
 
-    private String getSessionTitle() {
-        String rawTitle = songTitle.trim();
+    private void parseTrackMetadata(String rawTitle) {
+        artistName = "";
+        trackTitle = rawTitle.trim();
+
         int separator = rawTitle.indexOf(" - ");
         int separatorLength = 3;
         if (separator < 0) separator = rawTitle.indexOf(" – ");
@@ -266,12 +279,10 @@ public class RadioPlaybackService extends Service {
             separator = rawTitle.indexOf('-');
             separatorLength = 1;
         }
-
-        if (separator >= 0) {
-            String title = rawTitle.substring(separator + separatorLength).trim();
-            if (!title.isEmpty()) return title;
+        if (separator > 0) {
+            artistName = rawTitle.substring(0, separator).trim();
+            trackTitle = rawTitle.substring(separator + separatorLength).trim();
         }
-        return stationName;
     }
 
     @Override public void onDestroy() {
