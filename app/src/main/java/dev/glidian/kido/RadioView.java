@@ -163,7 +163,7 @@ public final class RadioView extends FrameLayout {
 						focused ? Kido.FOCUS_RIM : Kido.LINE);
 				int foreground = focused ? 0xFF021A0A : CREAM;
 				number.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
-				if (focused) number.clearShadowLayer();
+				if (focused) number.setShadowLayer(0f, 0f, 0f, 0x00000000);
 				else number.setShadowLayer(Kido.px(8), 0f, 0f, Kido.GREEN);
 				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
 				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
