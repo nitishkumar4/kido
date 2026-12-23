@@ -74,7 +74,8 @@ public final class RadioView extends FrameLayout {
 	private String playingName = "";
 	private String playingUrl = "";
 	private String playbackState = "STOPPED";
-	private String songTitle = "";
+	private String trackTitle = "";
+	private String artistName = "";
 	private boolean receiverRegistered;
 
 	private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
@@ -83,7 +84,8 @@ public final class RadioView extends FrameLayout {
 			playingName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_NAME));
 			playingUrl = value(intent.getStringExtra(RadioPlaybackService.EXTRA_URL));
 			playbackState = value(intent.getStringExtra("state"));
-			songTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TITLE));
+			trackTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TRACK_TITLE));
+			artistName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_ARTIST));
 			if (playbackState.isEmpty()) playbackState = "STOPPED";
 			refreshInfo();
 		}
@@ -400,20 +402,8 @@ public final class RadioView extends FrameLayout {
 	private void refreshInfo() {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
-		String artist = "";
-		String title = songTitle;
-		int separator = songTitle.indexOf(" - ");
-		int separatorLength = 3;
-		if (separator < 0) separator = songTitle.indexOf(" – ");
-		if (separator < 0) separator = songTitle.indexOf(" — ");
-		if (separator < 0) {
-			separator = songTitle.indexOf('-');
-			separatorLength = 1;
-		}
-		if (separator > 0) {
-			artist = songTitle.substring(0, separator).trim();
-			title = songTitle.substring(separator + separatorLength).trim();
-		}
+		String artist = artistName;
+		String title = trackTitle;
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
 		appendInfoPart(message, "FM ", Kido.DIM);
 		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
