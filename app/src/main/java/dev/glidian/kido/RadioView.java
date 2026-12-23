@@ -218,7 +218,7 @@ public final class RadioView extends FrameLayout {
 		calendarHint.setLetterSpacing(0.14f);
 		place(this, calendarHint, 122, 944, 400, 40);
 
-		leftMeter = new PillsView(context, 9);
+		leftMeter = new PillsView(context, 5);
 		leftMeter.setScaleX(-1f);
 		place(this, leftMeter, 500, 952, 440, 24);
 
