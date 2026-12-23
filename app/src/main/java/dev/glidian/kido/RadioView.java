@@ -570,11 +570,13 @@ public final class RadioView extends FrameLayout {
 			stroke.setStrokeWidth(4.5f);
 
 			// Angled antenna and rounded radio housing.
-			canvas.drawLine(43, 24, 143, 0, stroke);
-			canvas.drawCircle(148, 0, 9, fill);
+			canvas.drawLine(43, 29, 143, 8, stroke);
+			canvas.drawCircle(148, 8, 8, fill);
 			canvas.drawRoundRect(18, 29, 182, 101, 19, 19, stroke);
 
 			// Speaker grille: horizontal bars clipped to a circular face.
+			path.reset();
+			path.addCircle(62, 65, 27, Path.Direction.CW);
 			canvas.save();
 			canvas.clipPath(path);
 			canvas.drawCircle(62, 65, 27, stroke);
