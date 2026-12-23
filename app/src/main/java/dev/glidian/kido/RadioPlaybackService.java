@@ -229,7 +229,7 @@ public class RadioPlaybackService extends Service {
     private void updateMediaSession() {
         if (mediaSession == null) return;
 
-        String displayTitle = songTitle.trim().isEmpty() ? stationName : songTitle.trim();
+        String displayTitle = getSessionTitle();
         MediaMetadata metadata = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, displayTitle)
                 .build();
@@ -254,6 +254,24 @@ public class RadioPlaybackService extends Service {
                 .build();
         mediaSession.setPlaybackState(playbackState);
         mediaSession.setActive(player != null);
+    }
+
+    private String getSessionTitle() {
+        String rawTitle = songTitle.trim();
+        int separator = rawTitle.indexOf(" - ");
+        int separatorLength = 3;
+        if (separator < 0) separator = rawTitle.indexOf(" – ");
+        if (separator < 0) separator = rawTitle.indexOf(" — ");
+        if (separator < 0) {
+            separator = rawTitle.indexOf('-');
+            separatorLength = 1;
+        }
+
+        if (separator >= 0) {
+            String title = rawTitle.substring(separator + separatorLength).trim();
+            if (!title.isEmpty()) return title;
+        }
+        return stationName;
     }
 
     @Override public void onDestroy() {
