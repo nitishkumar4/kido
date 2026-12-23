@@ -26,19 +26,24 @@ final class PillsView extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        // Inset top and bottom so each lit pill's glow fits inside the view.
-        float pad = getHeight() * 0.2f;
+        // Five color groups, each made from two compact circular segments.
         float gap = getWidth() * 0.012f;
-        float w = (getWidth() - gap * (count - 1)) / count;
+        float groupWidth = (getWidth() - gap * (count - 1)) / count;
+        float diameter = Math.min(getHeight() * 0.78f, groupWidth * 0.38f);
+        float innerGap = diameter * 0.18f;
+        float cy = getHeight() / 2f;
         for (int i = 0; i < count; i++) {
             boolean lit = (float) i / count < level;
             int color = RAMP[Math.min(RAMP.length - 1, i * RAMP.length / count)];
             paint.setColor(lit ? color : Kido.withAlpha(Kido.AMBER, 0.1f));
-            if (lit) paint.setShadowLayer(pad * 1.4f, 0, 0, color);
+            if (lit) paint.setShadowLayer(diameter * 0.22f, 0, 0, color);
             else paint.clearShadowLayer();
-            float x = i * (w + gap);
-            r.set(x, pad, x + w, getHeight() - pad);
-            c.drawRoundRect(r, w / 2, w / 2, paint);
+            float groupX = i * (groupWidth + gap);
+            float pairWidth = diameter * 2f + innerGap;
+            float startX = groupX + (groupWidth - pairWidth) / 2f;
+            float radius = diameter / 2f;
+            c.drawCircle(startX + radius, cy, radius, paint);
+            c.drawCircle(startX + diameter + innerGap + radius, cy, radius, paint);
         }
     }
 }
