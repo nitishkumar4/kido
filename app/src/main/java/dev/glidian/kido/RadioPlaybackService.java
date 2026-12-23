@@ -244,8 +244,7 @@ public class RadioPlaybackService extends Service {
         MediaMetadata metadata = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, displayTitle)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST,
-                        artistName.isEmpty() ? "Unknown" : artistName)
-                .putString(MediaMetadata.METADATA_KEY_ALBUM, stationName)
+                        stationName.isEmpty() ? "Unknown" : stationName)
                 .build();
         mediaSession.setMetadata(metadata);
 
