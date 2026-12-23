@@ -12,11 +12,18 @@ final class PillsView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final int count;
+    private final boolean glow;
     private float level;
 
     PillsView(Context c, int count) {
+        this(c, count, false);
+    }
+
+    PillsView(Context c, int count, boolean glow) {
         super(c);
         this.count = count;
+        this.glow = glow;
+        if (glow) setLayerType(View.LAYER_TYPE_SOFTWARE, null);
     }
 
     void setLevel(float level) {
@@ -34,7 +41,7 @@ final class PillsView extends View {
             boolean lit = (float) i / count < level;
             int color = RAMP[Math.min(RAMP.length - 1, i * RAMP.length / count)];
             paint.setColor(lit ? color : Kido.withAlpha(Kido.AMBER, 0.1f));
-            if (lit) paint.setShadowLayer(pad * 1.4f, 0, 0, color);
+            if (lit && glow) paint.setShadowLayer(pad * 1.8f, 0, 0, color);
             else paint.clearShadowLayer();
             float x = i * (w + gap);
             r.set(x, pad, x + w, getHeight() - pad);
