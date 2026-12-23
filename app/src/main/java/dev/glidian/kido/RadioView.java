@@ -565,48 +565,27 @@ public final class RadioView extends FrameLayout {
 					(getHeight() - 110 * scale) / 2f);
 			canvas.scale(scale, scale);
 
-			stroke.setStrokeCap(Paint.Cap.ROUND);
-			stroke.setStrokeJoin(Paint.Join.ROUND);
-			stroke.setStrokeWidth(4.5f);
-
-			// Angled antenna and rounded radio housing.
-			canvas.drawLine(43, 29, 143, 8, stroke);
-			canvas.drawCircle(148, 8, 8, fill);
-			canvas.drawRoundRect(18, 29, 182, 101, 19, 19, stroke);
-
-			// Speaker grille: horizontal bars clipped to a circular face.
 			path.reset();
-			path.addCircle(62, 65, 27, Path.Direction.CW);
-			canvas.save();
-			canvas.clipPath(path);
-			canvas.drawCircle(62, 65, 27, stroke);
-			stroke.setStyle(Paint.Style.FILL);
-			for (int i = 0; i < 7; i++) {
-				float y = 42 + i * 7.5f;
-				canvas.drawRect(31, y, 93, y + 3.2f, stroke);
-			}
-			stroke.setStyle(Paint.Style.STROKE);
-			canvas.restore();
+			path.moveTo(48, 34);
+			path.lineTo(152, 34);
+			path.lineTo(164, 48);
+			path.lineTo(164, 96);
+			path.lineTo(36, 96);
+			path.lineTo(36, 48);
+			path.close();
+			canvas.drawPath(path, stroke);
 
-			// Frequency scale and illuminated tuning slider.
-			canvas.drawLine(106, 51, 168, 51, stroke);
-			for (int i = 0; i < 6; i++) {
-				float x = 107 + i * 12.2f;
-				float tick = (i % 2 == 0) ? 10f : 6f;
-				canvas.drawLine(x, 44, x, 44 + tick, stroke);
-			}
-			stroke.setStrokeWidth(5.5f);
-			canvas.drawLine(145, 42, 145, 60, stroke);
+			path.reset();
+			path.moveTo(72, 32);
+			path.lineTo(104, 8);
+			path.lineTo(148, 8);
+			canvas.drawPath(path, stroke);
 
-			// Tuning knob with a short indicator.
-			stroke.setStrokeWidth(4.5f);
-			canvas.drawCircle(151, 78, 14, stroke);
-			canvas.drawLine(151, 78, 156, 71, stroke);
-
-			// Small feet ground the radio body.
-			canvas.drawRoundRect(34, 99, 55, 107, 3, 3, stroke);
-			canvas.drawRoundRect(145, 99, 166, 107, 3, 3, stroke);
-
+			canvas.drawCircle(76, 65, 19, stroke);
+			canvas.drawCircle(76, 65, 5, fill);
+			canvas.drawRoundRect(112, 53, 150, 59, 2, 2, fill);
+			canvas.drawRoundRect(112, 67, 150, 73, 2, 2, fill);
+			canvas.drawCircle(148, 84, 3, fill);
 			canvas.restore();
 		}
 	}
