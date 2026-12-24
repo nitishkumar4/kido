@@ -30,7 +30,6 @@ public class RadioService extends Service {
     public static final String EXTRA_TITLE = "song_title";
     public static final String EXTRA_TRACK_TITLE = "track_title";
     public static final String EXTRA_ARTIST = "artist_name";
-    public static final String EXTRA_SAMPLE_RATE = "sample_rate";
 
     private static final String CHANNEL = "kido_radio";
     private static final String TAG = "KidoRadio";
@@ -45,7 +44,6 @@ public class RadioService extends Service {
     private String songTitle = "";
     private String trackTitle = "";
     private String artistName = "";
-    private int visualizerSampleRate;
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
@@ -130,11 +128,10 @@ public class RadioService extends Service {
 
         final RadioStreamPlayer[] playerRef = new RadioStreamPlayer[1];
         RadioStreamPlayer newPlayer = new RadioStreamPlayer(url, new RadioStreamPlayer.Listener() {
-            @Override public void onReady(int sampleRate) {
+            @Override public void onReady() {
                 handler.post(() -> {
                     if (player != playerRef[0]) return;
                     prepared = true;
-                    visualizerSampleRate = sampleRate;
                     cancelPrepareTimeout();
                     state = playRequested ? "PLAYING" : "PAUSED";
                     Log.i(TAG, "Platform-native stream ready");
@@ -150,7 +147,6 @@ public class RadioService extends Service {
                     update.putExtra(EXTRA_NAME, stationName);
                     update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
                     update.putExtra(EXTRA_ARTIST, artistName);
-                    update.putExtra(EXTRA_SAMPLE_RATE, visualizerSampleRate);
                     update.putExtra("state", state);
                     sendBroadcast(update);
                 });
@@ -278,7 +274,6 @@ public class RadioService extends Service {
         update.putExtra(EXTRA_TITLE, songTitle);
         update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
         update.putExtra(EXTRA_ARTIST, artistName);
-        update.putExtra(EXTRA_SAMPLE_RATE, visualizerSampleRate);
         update.putExtra("state", state);
         sendBroadcast(update);
         broadcastVisualizerMetadata();
