@@ -1652,6 +1652,11 @@ public class KidoActivity extends Activity {
         npReturn = null;
         if (back != null) back.requestFocus();
     }
+    /** Refreshes the active media session when Radio transitions into PLAYING. */
+    void refreshNowPlayingFromRadio() {
+        if (resumed && prefs.getBoolean("nowplaying", false)) nowPlaying.start();
+    }
+
     /** Shows what's playing, or the data block again when nothing is (or NOW PLAYING is off). */
     private void showNowPlaying() {        if (npPanel == null) return;        boolean show = prefs.getBoolean("nowplaying", false) && nowPlaying.active();
         // Music stopped while the panel had focus: hand focus back before it hides, so it doesn't land at random.
