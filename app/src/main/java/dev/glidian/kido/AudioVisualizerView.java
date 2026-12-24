@@ -32,16 +32,12 @@ final class AudioVisualizerView extends View {
 			invalidate();
 		}
 	};
-	private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
 
 	AudioVisualizerView(Context context) {
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setBackgroundColor(Kido.VOID);
-		text.setTypeface(Kido.mono);
-		text.setTextSize(Kido.px(22));
-		text.setColor(Kido.DIM);
 	}
 
 	@Override
@@ -80,26 +76,12 @@ final class AudioVisualizerView extends View {
 			float top = baseline - (i + 1) * segmentStep + gap;
 			paint.setColor(COLORS[colorIndex]);
 			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
-			paint.setColor((COLORS[colorIndex] & 0x00FFFFFF) | 0x28000000);
-			float reflectionTop = baseline + i * segmentStep;
-			canvas.drawRect(x, reflectionTop, x + barWidth,
-					reflectionTop + segmentHeight, paint);
 		}
 	}
 
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(0x2635E879);
-		for (int x = 84; x <= 1836; x += 84) {
-			canvas.drawLine(Kido.px(x), Kido.px(112), Kido.px(x), Kido.px(900), paint);
-		}
-		for (int y = 140; y <= 900; y += 76) {
-			canvas.drawLine(Kido.px(84), Kido.px(y), Kido.px(1836), Kido.px(y), paint);
-		}
-
 		paint.setStyle(Paint.Style.FILL);
 
 		final int count = LEVELS.length;
@@ -115,8 +97,5 @@ final class AudioVisualizerView extends View {
 			drawBar(canvas, center + offset - barWidth, level, baseline, barWidth, segmentHeight);
 		}
 
-		paint.setColor(0xAA35E879);
-		paint.setStrokeWidth(Kido.px(2));
-		canvas.drawLine(Kido.px(120), baseline, Kido.px(1800), baseline, paint);
 	}
 }
