@@ -80,13 +80,23 @@ public final class RadioView extends FrameLayout {
 	private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {
+			String nextState = value(intent.getStringExtra("state"));
+			if (nextState.isEmpty()) nextState = "STOPPED";
+			boolean becamePlaying = !"PLAYING".equals(playbackState)
+					&& "PLAYING".equals(nextState);
 			playingName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_NAME));
 			playingUrl = value(intent.getStringExtra(RadioPlaybackService.EXTRA_URL));
-			playbackState = value(intent.getStringExtra("state"));
+			playbackState = nextState;
 			trackTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TRACK_TITLE));
 			artistName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_ARTIST));
-			if (playbackState.isEmpty()) playbackState = "STOPPED";
 			refreshInfo();
+			if (becamePlaying) {
+				post(() -> {
+					if (getContext() instanceof KidoActivity) {
+						((KidoActivity) getContext()).refreshNowPlayingFromRadio();
+					}
+				});
+			}
 		}
 	};
 
