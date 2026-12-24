@@ -14,6 +14,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextPaint;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -412,6 +413,7 @@ public final class RadioView extends FrameLayout {
 		private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final TextPaint measureText = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Path path = new Path();
 		private final int number;
@@ -502,7 +504,11 @@ public final class RadioView extends FrameLayout {
 						focused ? 0xFF021A0A : Kido.AMBER,
 						panelWidth - Kido.px(56), Kido.px(8), Paint.Align.CENTER, false);
 			}
-			drawText(canvas, empty ? "EMPTY SLOT" : stationName, Kido.condBold,
+			measureText.setTypeface(Kido.condBold);
+			measureText.setTextSize(Kido.px(30));
+			String displayName = empty ? "EMPTY SLOT" : TextUtils.ellipsize(
+					stationName, measureText, Kido.px(268), TextUtils.TruncateAt.END).toString();
+			drawText(canvas, displayName, Kido.condBold,
 					30, foreground, 24, 90, Paint.Align.LEFT, false);
 			drawRadioGlyph(canvas, Kido.px(24), Kido.px(158),
 					Kido.px(268), Kido.px(114),
