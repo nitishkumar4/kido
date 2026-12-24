@@ -2175,10 +2175,16 @@ public class KidoActivity extends Activity {
         for (int i = 0; i < 9; i++) {
             int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z == 8 ? 8 : z + 2;
             boolean on = audioTabActive ? i == 1 : i == activeTab;
-            tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
-            tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
-            tabText[i].setTextColor(i == 8 ? (radioPlaying ? Kido.withAlpha(Kido.LIME, 0.85f) : Kido.CREAM)
-                    : on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
+            if (i == 8) {
+                int av1Color = radioPlaying ? Kido.GREEN : Kido.CREAM;
+                tabBg[i].setColor(Kido.withAlpha(av1Color, 0.1f));
+                tabBg[i].setStroke(Kido.px(2), Kido.withAlpha(av1Color, 0.45f));
+                tabText[i].setTextColor(radioPlaying ? Kido.withAlpha(Kido.LIME, 0.85f) : Kido.CREAM);
+            } else {
+                tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
+                tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
+                tabText[i].setTextColor(on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
+            }
         }
     }
 
