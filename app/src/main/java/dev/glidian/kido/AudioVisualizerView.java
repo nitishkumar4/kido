@@ -79,40 +79,20 @@ final class AudioVisualizerView extends View {
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1));
 		paint.setColor(0x2635E879);
-		for (int x = 120; x <= 1800; x += 84) {
-			canvas.drawLine(Kido.px(x), Kido.px(438), Kido.px(x), Kido.px(842), paint);
+		for (int x = 84; x <= 1836; x += 84) {
+			canvas.drawLine(Kido.px(x), Kido.px(112), Kido.px(x), Kido.px(900), paint);
 		}
-		for (int y = 470; y <= 830; y += 72) {
-			canvas.drawLine(Kido.px(112), Kido.px(y), Kido.px(1808), Kido.px(y), paint);
+		for (int y = 140; y <= 900; y += 76) {
+			canvas.drawLine(Kido.px(84), Kido.px(y), Kido.px(1836), Kido.px(y), paint);
 		}
 
 		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.GREEN);
-		canvas.drawRect(Kido.px(120), Kido.px(344), Kido.px(1800), Kido.px(348), paint);
-		paint.setColor(0x5535E879);
-		canvas.drawRect(Kido.px(120), Kido.px(344), Kido.px(620), Kido.px(348), paint);
-
-		text.setTypeface(Kido.mincho);
-		text.setTextSize(Kido.px(48));
-		text.setColor(Kido.AMBER);
-		canvas.drawText("音響", Kido.px(120), Kido.px(410), text);
-		text.setTypeface(Kido.condBold);
-		text.setTextSize(Kido.px(30));
-		text.setColor(Kido.INK);
-		canvas.drawText("AUDIO VISUALIZER", Kido.px(250), Kido.px(408), text);
-		text.setTypeface(Kido.mono);
-		text.setTextSize(Kido.px(20));
-		text.setColor(Kido.DIM);
-		canvas.drawText("RADIO INPUT  //  LIVE SPECTRUM", Kido.px(120), Kido.px(448), text);
-		canvas.drawText("LOW", Kido.px(120), Kido.px(886), text);
-		canvas.drawText("MID", Kido.px(920), Kido.px(886), text);
-		canvas.drawText("HIGH", Kido.px(1710), Kido.px(886), text);
 
 		final int count = LEVELS.length;
-		final float left = Kido.px(132);
+		final float left = Kido.px(100);
 		final float step = Kido.px(26.4f);
 		final float barWidth = Kido.px(15);
-		final float baseline = Kido.px(820);
+		final float baseline = Kido.px(900);
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
 			float x = left + i * step;
@@ -134,16 +114,5 @@ final class AudioVisualizerView extends View {
 		paint.setColor(0xAA35E879);
 		paint.setStrokeWidth(Kido.px(2));
 		canvas.drawLine(Kido.px(120), baseline, Kido.px(1800), baseline, paint);
-		paint.setColor(0x5535E879);
-		paint.setStrokeWidth(Kido.px(1));
-		canvas.drawLine(Kido.px(120), Kido.px(924), Kido.px(1800), Kido.px(924), paint);
-
-		text.setTypeface(Kido.mono);
-		text.setTextSize(Kido.px(20));
-		text.setColor(Kido.DIM);
-		canvas.drawText("KIDO  /  FREQUENCY DOMAIN", Kido.px(120), Kido.px(978), text);
-		text.setTextAlign(Paint.Align.RIGHT);
-		canvas.drawText("64 BANDS     SOURCE // KIDO RADIO", Kido.px(1800), Kido.px(978), text);
-		text.setTextAlign(Paint.Align.LEFT);
 	}
 }
