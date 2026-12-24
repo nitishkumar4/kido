@@ -140,7 +140,7 @@ public class RadioService extends Service {
 
             @Override public void onSpectrum(int[] levels) {
                 handler.post(() -> {
-                    if (player != playerRef[0] || !playRequested) return;
+                    if (player != playerRef[0] || !playRequested || !visualizerActive) return;
                     Intent update = new Intent(ACTION_VISUALIZER_DATA).setPackage(getPackageName());
                     update.putExtra(EXTRA_SPECTRUM, levels);
                     sendBroadcast(update);
