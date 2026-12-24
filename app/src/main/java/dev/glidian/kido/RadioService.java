@@ -49,6 +49,7 @@ public class RadioService extends Service {
     private String state = "STOPPED";
     private boolean prepared;
     private boolean playRequested;
+    private boolean visualizerActive;
     private Runnable prepareTimeout;
     private Runnable pauseTimeout;
 
@@ -92,7 +93,8 @@ public class RadioService extends Service {
             publish();
             if (player == null) stopSelf(startId);
         } else if (ACTION_VISUALIZER_ACTIVE.equals(action)) {
-            if (player != null) player.setSpectrumEnabled(intent.getBooleanExtra("active", false));
+            visualizerActive = intent.getBooleanExtra("active", false);
+            if (player != null) player.setSpectrumEnabled(visualizerActive);
             else stopSelf(startId);
         }
         return START_NOT_STICKY;
@@ -158,6 +160,7 @@ public class RadioService extends Service {
         });
         playerRef[0] = newPlayer;
         player = newPlayer;
+        newPlayer.setSpectrumEnabled(visualizerActive);
         publish();
         metadataReader = new IcyMetadataReader(url, title -> handler.post(() -> {
             if (player != playerRef[0] || title.equals(songTitle)) return;
