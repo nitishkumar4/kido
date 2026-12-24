@@ -105,10 +105,14 @@ public final class RadioView extends FrameLayout {
 	public RadioView(Context context) {
 		super(context);
 		long creationStartedNs = System.nanoTime();
+		long checkpointNs = creationStartedNs;
 		setFocusable(false);
 		setClipChildren(false);
 		setClipToPadding(false);
 		loadStations();
+		long nowNs = System.nanoTime();
+		Log.d("KidoRadio", "loadStations: " + ((nowNs - checkpointNs) / 1_000_000.0) + " ms");
+		checkpointNs = nowNs;
 
 		int left = 122;
 		int top = 452;
@@ -202,6 +206,9 @@ public final class RadioView extends FrameLayout {
 			slots[i] = slot;
 			updateSlot(i);
 		}
+		nowNs = System.nanoTime();
+		Log.d("KidoRadio", "station panels (5): " + ((nowNs - checkpointNs) / 1_000_000.0) + " ms");
+		checkpointNs = nowNs;
 
 		LinearLayout strip = new LinearLayout(context);
 		strip.setOrientation(LinearLayout.HORIZONTAL);
@@ -239,6 +246,9 @@ public final class RadioView extends FrameLayout {
 
 		rightMeter = new PillsView(context, 10, true);
 		place(this, rightMeter, 960, 960, 440, 24);
+		nowNs = System.nanoTime();
+		Log.d("KidoRadio", "info strip + hints + meters: " + ((nowNs - checkpointNs) / 1_000_000.0) + " ms");
+		checkpointNs = nowNs;
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioService.ACTION_STATE);
@@ -252,8 +262,10 @@ public final class RadioView extends FrameLayout {
 				.setAction(RadioService.ACTION_QUERY);
 		context.startService(query);
 		refreshInfo();
+		nowNs = System.nanoTime();
+		Log.d("KidoRadio", "receiver + query + refresh: " + ((nowNs - checkpointNs) / 1_000_000.0) + " ms");
 		Log.d("KidoRadio", "RadioView created in "
-				+ ((System.nanoTime() - creationStartedNs) / 1_000_000.0) + " ms");
+				+ ((nowNs - creationStartedNs) / 1_000_000.0) + " ms");
 	}
 
 	void setStatusListener(StatusListener listener) {
