@@ -32,17 +32,12 @@ final class AudioVisualizerView extends View {
 		setBackgroundColor(Kido.VOID);
 		text.setTypeface(Kido.mono);
 		text.setTextSize(Kido.px(22));
-		text.setLetterSpacing(0.08f);
 		text.setColor(Kido.DIM);
 	}
 
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		final float scale = Kido.scale;
-		final float width = getWidth();
-		final float height = getHeight();
-
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1));
 		paint.setColor(0x2635E879);
@@ -65,12 +60,10 @@ final class AudioVisualizerView extends View {
 		canvas.drawText("音響", Kido.px(120), Kido.px(410), text);
 		text.setTypeface(Kido.condBold);
 		text.setTextSize(Kido.px(30));
-		text.setLetterSpacing(0.14f);
 		text.setColor(Kido.INK);
 		canvas.drawText("AUDIO VISUALIZER", Kido.px(250), Kido.px(408), text);
 		text.setTypeface(Kido.mono);
 		text.setTextSize(Kido.px(20));
-		text.setLetterSpacing(0.08f);
 		text.setColor(Kido.DIM);
 		canvas.drawText("SPECTRUM ARRAY  //  STATIC SIGNAL STUDY", Kido.px(120), Kido.px(448), text);
 		canvas.drawText("LOW", Kido.px(120), Kido.px(886), text);
@@ -110,7 +103,6 @@ final class AudioVisualizerView extends View {
 
 		text.setTypeface(Kido.mono);
 		text.setTextSize(Kido.px(20));
-		text.setLetterSpacing(0.06f);
 		text.setColor(Kido.DIM);
 		canvas.drawText("KIDO  /  FREQUENCY DOMAIN", Kido.px(120), Kido.px(978), text);
 		text.setTextAlign(Paint.Align.RIGHT);
