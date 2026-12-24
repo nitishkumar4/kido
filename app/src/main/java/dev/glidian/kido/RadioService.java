@@ -29,7 +29,7 @@ public class RadioService extends Service {
     public static final String EXTRA_URL = "station_url";
     public static final String EXTRA_TITLE = "song_title";
     public static final String EXTRA_TRACK_TITLE = "track_title";
-    public static final String EXTRA_ARTIST = "artist_name";
+    public static final String EXTRA_ARTIST = "artist_name";\n    public static final String EXTRA_SAMPLE_RATE = "sample_rate";
 
     private static final String CHANNEL = "kido_radio";
     private static final String TAG = "KidoRadio";
@@ -43,7 +43,7 @@ public class RadioService extends Service {
     private IcyMetadataReader metadataReader;
     private String songTitle = "";
     private String trackTitle = "";
-    private String artistName = "";
+    private String artistName = "";\n    private int visualizerSampleRate;
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
@@ -128,7 +128,7 @@ public class RadioService extends Service {
 
         final RadioStreamPlayer[] playerRef = new RadioStreamPlayer[1];
         RadioStreamPlayer newPlayer = new RadioStreamPlayer(url, new RadioStreamPlayer.Listener() {
-            @Override public void onReady() {
+            @Override public void onReady(int sampleRate) {
                 handler.post(() -> {
                     if (player != playerRef[0]) return;
                     prepared = true;
