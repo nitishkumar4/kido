@@ -1,14 +1,15 @@
 package dev.glidian.kido;
 
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Build;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
-/**
- * Full-screen spectrum artwork. The pattern is deliberately static: staggered
- * heights and color blocks suggest motion without an animation clock or redraw loop.
- */
+/** Full-screen 64-band spectrum driven only by Kido Radio decoded PCM. */
 final class AudioVisualizerView extends View {
 	private static final int[] LEVELS = {
 		5, 8, 12, 9, 15, 19, 14, 11, 18, 24, 20, 16,
@@ -23,6 +24,16 @@ final class AudioVisualizerView extends View {
 	};
 
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+	private final int[] liveLevels = LEVELS.clone();
+	private boolean receiverRegistered;
+	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
+		@Override public void onReceive(Context context, Intent intent) {
+			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
+			if (incoming == null || incoming.length != liveLevels.length) return;
+			System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
+			invalidate();
+		}
+	};
 	private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
 
 	AudioVisualizerView(Context context) {
@@ -33,6 +44,31 @@ final class AudioVisualizerView extends View {
 		text.setTypeface(Kido.mono);
 		text.setTextSize(Kido.px(22));
 		text.setColor(Kido.DIM);
+	}
+
+	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		IntentFilter filter = new IntentFilter(RadioService.ACTION_VISUALIZER_DATA);
+		if (Build.VERSION.SDK_INT >= 33) {
+			getContext().registerReceiver(spectrumReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+		} else {
+			getContext().registerReceiver(spectrumReceiver, filter);
+		}
+		receiverRegistered = true;
+		getContext().startService(new Intent(getContext(), RadioService.class)
+				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", true));
+	}
+
+	@Override
+	protected void onDetachedFromWindow() {
+		getContext().startService(new Intent(getContext(), RadioService.class)
+				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", false));
+		if (receiverRegistered) {
+			getContext().unregisterReceiver(spectrumReceiver);
+			receiverRegistered = false;
+		}
+		super.onDetachedFromWindow();
 	}
 
 	@Override
@@ -65,7 +101,7 @@ final class AudioVisualizerView extends View {
 		text.setTypeface(Kido.mono);
 		text.setTextSize(Kido.px(20));
 		text.setColor(Kido.DIM);
-		canvas.drawText("SPECTRUM ARRAY  //  STATIC SIGNAL STUDY", Kido.px(120), Kido.px(448), text);
+		canvas.drawText("RADIO INPUT  //  LIVE SPECTRUM", Kido.px(120), Kido.px(448), text);
 		canvas.drawText("LOW", Kido.px(120), Kido.px(886), text);
 		canvas.drawText("MID", Kido.px(920), Kido.px(886), text);
 		canvas.drawText("HIGH", Kido.px(1710), Kido.px(886), text);
@@ -78,7 +114,7 @@ final class AudioVisualizerView extends View {
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
 			float x = left + i * step;
-			int level = LEVELS[i];
+			int level = liveLevels[i];
 			for (int segment = 0; segment < level; segment++) {
 				int colorIndex = segment < 8 ? 0 : segment < 15 ? 1 : segment < 22 ? 2 : 3;
 				paint.setColor(COLORS[colorIndex]);
@@ -105,7 +141,7 @@ final class AudioVisualizerView extends View {
 		text.setColor(Kido.DIM);
 		canvas.drawText("KIDO  /  FREQUENCY DOMAIN", Kido.px(120), Kido.px(978), text);
 		text.setTextAlign(Paint.Align.RIGHT);
-		canvas.drawText("64 BANDS     MODE // FIXED", Kido.px(1800), Kido.px(978), text);
+		canvas.drawText("64 BANDS     SOURCE // KIDO RADIO", Kido.px(1800), Kido.px(978), text);
 		text.setTextAlign(Paint.Align.LEFT);
 	}
 }
