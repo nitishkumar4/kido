@@ -237,6 +237,8 @@ final class RadioStreamPlayer implements Runnable {
     private static final class SpectrumAnalyzer {
         private static final int SIZE = 256;
         private static final float[] WINDOW = createWindow();
+        private static final int[] BAND_START = createBandRanges(true);
+        private static final int[] BAND_END = createBandRanges(false);
         private final float[] real = new float[SIZE];
         private final float[] imaginary = new float[SIZE];
         private final int[] levels = new int[64];
@@ -257,6 +259,20 @@ final class RadioStreamPlayer implements Runnable {
                     sampleCount = 0;
                 }
             }
+        }
+
+        private static int[] createBandRanges(boolean starts) {
+            int[] ranges = new int[64];
+            double minLog = Math.log(1.0);
+            double logStep = Math.log(128.0) / 64.0;
+            for (int band = 0; band < 64; band++) {
+                double lower = Math.exp(minLog + band * logStep);
+                double upper = Math.exp(minLog + (band + 1) * logStep);
+                int start = Math.max(1, (int) Math.floor(lower));
+                int end = Math.min(128, Math.max(start + 1, (int) Math.ceil(upper)));
+                ranges[band] = starts ? start : end;
+            }
+            return ranges;
         }
 
         private static float[] createWindow() {
@@ -303,11 +319,13 @@ final class RadioStreamPlayer implements Runnable {
                 }
             }
             for (int band = 0; band < 64; band++) {
-                int bin = band * 2 + 1;
-                float magnitude = (float) Math.sqrt(real[bin] * real[bin]
-                        + imaginary[bin] * imaginary[bin]
-                        + real[bin + 1] * real[bin + 1]
-                        + imaginary[bin + 1] * imaginary[bin + 1]) / 32f;
+                int startBin = BAND_START[band];
+                int endBin = BAND_END[band];
+                float energy = 0f;
+                for (int bin = startBin; bin < endBin; bin++) {
+                    energy += real[bin] * real[bin] + imaginary[bin] * imaginary[bin];
+                }
+                float magnitude = (float) Math.sqrt(energy / (endBin - startBin)) / 32f;
                 int level = Math.min(30, Math.max(0,
                         (int) (Math.log1p(magnitude * 180f) * 5.2f)));
                 levels[band] = (levels[band] * 2 + level) / 3;
