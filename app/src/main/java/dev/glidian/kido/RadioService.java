@@ -147,6 +147,7 @@ public class RadioService extends Service {
                     update.putExtra(EXTRA_NAME, stationName);
                     update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
                     update.putExtra(EXTRA_ARTIST, artistName);
+                    update.putExtra("state", state);
                     sendBroadcast(update);
                 });
             }
@@ -273,6 +274,7 @@ public class RadioService extends Service {
         update.putExtra(EXTRA_TITLE, songTitle);
         update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
         update.putExtra(EXTRA_ARTIST, artistName);
+        update.putExtra("state", state);
         sendBroadcast(update);
         broadcastVisualizerMetadata();
         updateMediaSession();
