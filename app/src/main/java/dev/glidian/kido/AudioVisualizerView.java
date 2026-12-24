@@ -204,8 +204,9 @@ final class AudioVisualizerView extends View {
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
 			int level = liveLevels[i];
-			drawBar(canvas, center - halfGap - ((i + 1) * pitch), level, baseline, barWidth, segmentHeight);
-			drawBar(canvas, center + halfGap + (i * pitch), level, baseline, barWidth, segmentHeight);
+			float offset = halfGap + i * pitch;
+			drawBar(canvas, center - offset - barWidth, level, baseline, barWidth, segmentHeight);
+			drawBar(canvas, center + offset, level, baseline, barWidth, segmentHeight);
 		}
 
 	}
