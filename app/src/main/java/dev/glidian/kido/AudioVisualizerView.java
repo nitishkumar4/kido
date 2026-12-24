@@ -76,7 +76,7 @@ final class AudioVisualizerView extends View {
 		final float barWidth = Kido.px(15);
 		final float baseline = Kido.px(820);
 		final float segmentHeight = Kido.px(7);
-				for (int i = 0; i < count; i++) {
+		for (int i = 0; i < count; i++) {
 			float x = left + i * step;
 			int level = LEVELS[i];
 			for (int segment = 0; segment < level; segment++) {
