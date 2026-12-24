@@ -134,6 +134,7 @@ public class RadioService extends Service {
                 handler.post(() -> {
                     if (player != playerRef[0]) return;
                     prepared = true;
+                    visualizerSampleRate = sampleRate;
                     cancelPrepareTimeout();
                     state = playRequested ? "PLAYING" : "PAUSED";
                     Log.i(TAG, "Platform-native stream ready");
@@ -149,6 +150,7 @@ public class RadioService extends Service {
                     update.putExtra(EXTRA_NAME, stationName);
                     update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
                     update.putExtra(EXTRA_ARTIST, artistName);
+                    update.putExtra(EXTRA_SAMPLE_RATE, visualizerSampleRate);
                     update.putExtra("state", state);
                     sendBroadcast(update);
                 });
@@ -276,6 +278,7 @@ public class RadioService extends Service {
         update.putExtra(EXTRA_TITLE, songTitle);
         update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
         update.putExtra(EXTRA_ARTIST, artistName);
+        update.putExtra(EXTRA_SAMPLE_RATE, visualizerSampleRate);
         update.putExtra("state", state);
         sendBroadcast(update);
         broadcastVisualizerMetadata();
