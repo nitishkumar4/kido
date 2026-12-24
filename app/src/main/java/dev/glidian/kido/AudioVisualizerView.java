@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.SystemClock;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.TextUtils;
@@ -30,8 +31,22 @@ final class AudioVisualizerView extends View {
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
+	private String lastPlaybackState = "";
+	private long backgroundPulseStart;
+	private int backgroundPulseType;
+	private static final long BACKGROUND_PULSE_DURATION_MS = 500L;
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
+			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			String incomingState = value(intent.getStringExtra("state"));
+			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
+				startBackgroundPulse(1);
+			} else if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
+					&& !incomingState.equals(lastPlaybackState)) {
+				if ("PAUSED".equals(incomingState)) startBackgroundPulse(2);
+				else if ("PLAYING".equals(incomingState)) startBackgroundPulse(3);
+			}
+			if (!incomingState.isEmpty()) lastPlaybackState = incomingState;
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
 				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
@@ -82,7 +97,13 @@ final class AudioVisualizerView extends View {
 		return text == null ? "" : text.trim();
 	}
 
-	private void drawBackground(Canvas canvas) {
+	private void startBackgroundPulse(int type) {
+		backgroundPulseType = type;
+		backgroundPulseStart = SystemClock.uptimeMillis();
+		postInvalidateOnAnimation();
+	}
+
+	private void drawBackground(Canvas canvas, float progress, int pulseType) {
 		float width = getWidth();
 		float height = getHeight();
 		float spacing = Kido.px(80);
@@ -101,10 +122,22 @@ final class AudioVisualizerView extends View {
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1.5f));
 		paint.setStrokeCap(Paint.Cap.SQUARE);
-		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.72f));
 		float arm = Kido.px(5);
+		float pauseDim = pulseType == 2 ? 1f - progress * 0.45f : 1f;
 		for (float x = 0; x <= width; x += majorSpacing) {
 			for (float y = 0; y <= height; y += majorSpacing) {
+				float pulse = 0f;
+				if (pulseType == 1) {
+					float dx = x - width / 2f;
+					float dy = y - height / 2f;
+					float distance = (float) Math.sqrt(dx * dx + dy * dy);
+					float radius = progress * (float) Math.sqrt(width * width + height * height) * 0.5f;
+					pulse = Math.max(0f, 1f - Math.abs(distance - radius) / Kido.px(70)) * (1f - progress);
+				} else if (pulseType == 3) {
+					pulse = (1f - progress) * 0.65f;
+				}
+				float alpha = Math.min(1f, (0.72f + pulse * 0.9f) * pauseDim);
+				paint.setColor(Kido.withAlpha(Kido.AMBER, alpha));
 				canvas.drawLine(x - arm, y, x + arm, y, paint);
 				canvas.drawLine(x, y - arm, x, y + arm, paint);
 			}
@@ -155,7 +188,13 @@ final class AudioVisualizerView extends View {
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		drawBackground(canvas);
+		long elapsed = backgroundPulseStart == 0L ? BACKGROUND_PULSE_DURATION_MS
+				: SystemClock.uptimeMillis() - backgroundPulseStart;
+		boolean pulsing = elapsed < BACKGROUND_PULSE_DURATION_MS;
+		float pulseProgress = pulsing ? elapsed / (float) BACKGROUND_PULSE_DURATION_MS : 1f;
+		drawBackground(canvas, pulseProgress, pulsing ? backgroundPulseType : 0);
+		if (pulsing) postInvalidateOnAnimation();
+		else backgroundPulseType = 0;
 		paint.setStyle(Paint.Style.FILL);
 		drawMetadata(canvas);
 
