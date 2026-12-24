@@ -20,9 +20,6 @@ final class AudioVisualizerView extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	private static final int[] COLORS = {
-		0xFF35E879, 0xFFB6F05A, 0xFFFFB347, 0xFFFF5B4D
-	};
 
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint metadataPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -173,10 +170,9 @@ final class AudioVisualizerView extends View {
 			float barWidth, float segmentHeight) {
 		float segmentStep = Kido.px(10);
 		float gap = Kido.px(3);
+		paint.setColor(Kido.AMBER);
 		for (int i = 0; i < level; i++) {
-			int colorIndex = Math.min(COLORS.length - 1, i * COLORS.length / 30);
 			float top = baseline - (i + 1) * segmentStep + gap;
-			paint.setColor(COLORS[colorIndex]);
 			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
 		}
 	}
@@ -200,7 +196,7 @@ final class AudioVisualizerView extends View {
 		final float centerGap = Kido.px(15);
 		final float halfGap = centerGap / 2f;
 		final float barWidth = pitch - centerGap;
-		final float baseline = getHeight() - Kido.px(20);
+		final float baseline = getHeight();
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
 			int level = liveLevels[i];
