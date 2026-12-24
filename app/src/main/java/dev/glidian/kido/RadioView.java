@@ -233,10 +233,10 @@ public final class RadioView extends FrameLayout {
 
 		leftMeter = new PillsView(context, 10, true);
 		leftMeter.setScaleX(-1f);
-		place(this, leftMeter, 500, 952, 440, 24);
+		place(this, leftMeter, 500, 960, 440, 24);
 
 		rightMeter = new PillsView(context, 10, true);
-		place(this, rightMeter, 960, 952, 440, 24);
+		place(this, rightMeter, 960, 960, 440, 24);
 
 		setOnKeyListener((v, key, event) -> false);
 		IntentFilter filter = new IntentFilter(RadioService.ACTION_STATE);
