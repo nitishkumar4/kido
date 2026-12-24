@@ -37,11 +37,8 @@ final class AudioVisualizerView extends View {
 	private static final long BACKGROUND_PULSE_DURATION_MS = 500L;
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
-			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			String incomingState = value(intent.getStringExtra("state"));
-			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
-				startBackgroundPulse(1);
-			} else if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
+			if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
 					&& !incomingState.equals(lastPlaybackState)) {
 				if ("PAUSED".equals(incomingState) && "PLAYING".equals(lastPlaybackState)) startBackgroundPulse(2);
 				else if ("PLAYING".equals(incomingState) && "PAUSED".equals(lastPlaybackState)) startBackgroundPulse(3);
@@ -128,13 +125,7 @@ final class AudioVisualizerView extends View {
 		for (float x = 0; x <= width; x += majorSpacing) {
 			for (float y = 0; y <= height; y += majorSpacing) {
 				float pulse = 0f;
-				if (pulseType == 1) {
-					float dx = x - width / 2f;
-					float dy = y - height / 2f;
-					float distance = (float) Math.sqrt(dx * dx + dy * dy);
-					float radius = progress * (float) Math.sqrt(width * width + height * height) * 0.5f;
-					pulse = Math.max(0f, 1f - Math.abs(distance - radius) / Kido.px(70)) * (1f - progress);
-				} else if (pulseType == 3) {
+				if (pulseType == 3) {
 					pulse = envelope * 0.65f;
 				}
 				float alpha = Math.min(1f, (0.72f + pulse * 0.9f) * pauseDim);
