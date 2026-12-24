@@ -138,55 +138,36 @@ final class AudioVisualizerView extends View {
 
 	private void drawMetadata(Canvas canvas) {
 		float left = Kido.px(80);
-		float right = getWidth() - Kido.px(80);
 		float top = Kido.px(76);
 
-		// Compact transmission header: label and source share one quiet top row.
 		metadataPaint.setStyle(Paint.Style.FILL);
 		metadataPaint.setTextAlign(Paint.Align.LEFT);
 		metadataPaint.setTypeface(Kido.mono);
-		metadataPaint.setTextSize(Kido.px(17));
+		metadataPaint.setTextSize(Kido.px(23));
 		metadataPaint.setColor(Kido.GREEN);
-		canvas.drawText("NOW PLAYING", left + Kido.px(18), top + Kido.px(14), metadataPaint);
+		canvas.drawText("NOW PLAYING", left + Kido.px(20), top + Kido.px(18), metadataPaint);
 
 		paint.setStyle(Paint.Style.FILL);
 		paint.setColor(Kido.GREEN);
-		canvas.drawRect(left, top + Kido.px(1), left + Kido.px(4), top + Kido.px(18), paint);
+		canvas.drawRect(left, top + Kido.px(1), left + Kido.px(5), top + Kido.px(24), paint);
 
-		String station = stationName.isEmpty() ? "NO RADIO SOURCE"
-				: stationName.toUpperCase(java.util.Locale.ROOT);
-		metadataPaint.setTextAlign(Paint.Align.RIGHT);
-		metadataPaint.setTextSize(Kido.px(17));
-		metadataPaint.setColor(Kido.DIM);
-		String stationDisplay = TextUtils.ellipsize(station, metadataPaint,
-				Kido.px(420), TextUtils.TruncateAt.START).toString();
-		canvas.drawText(stationDisplay, right, top + Kido.px(14), metadataPaint);
-
-		// Track title is the visual anchor; artist sits directly beneath it.
-		metadataPaint.setTextAlign(Paint.Align.LEFT);
 		metadataPaint.setTypeface(Kido.condBold);
-		metadataPaint.setTextSize(Kido.px(40));
+		metadataPaint.setTextSize(Kido.px(48));
 		metadataPaint.setColor(Kido.CREAM);
 		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA"
 				: songTitle.toUpperCase(java.util.Locale.ROOT);
 		String titleDisplay = TextUtils.ellipsize(title, metadataPaint,
-				right - left, TextUtils.TruncateAt.END).toString();
-		canvas.drawText(titleDisplay, left, top + Kido.px(68), metadataPaint);
+				getWidth() - left - Kido.px(80), TextUtils.TruncateAt.END).toString();
+		canvas.drawText(titleDisplay, left, top + Kido.px(86), metadataPaint);
 
 		metadataPaint.setTypeface(Kido.mono);
-		metadataPaint.setTextSize(Kido.px(21));
+		metadataPaint.setTextSize(Kido.px(26));
 		metadataPaint.setColor(Kido.DIM);
 		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE"
 				: artistName.toUpperCase(java.util.Locale.ROOT);
 		String artistDisplay = TextUtils.ellipsize(artist, metadataPaint,
-				right - left, TextUtils.TruncateAt.END).toString();
-		canvas.drawText(artistDisplay, left, top + Kido.px(104), metadataPaint);
-
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(0x3335E879);
-		canvas.drawLine(left, top + Kido.px(124), right, top + Kido.px(124), paint);
-		paint.setStyle(Paint.Style.FILL);
+				getWidth() - left - Kido.px(160), TextUtils.TruncateAt.END).toString();
+		canvas.drawText(artistDisplay, left, top + Kido.px(132), metadataPaint);
 	}
 	private void drawBar(Canvas canvas, float x, int level, float baseline,
 			float barWidth, float segmentHeight) {
