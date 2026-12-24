@@ -241,7 +241,7 @@ final class RadioStreamPlayer implements Runnable {
         private static final int[] BAND_END = createBandRanges(false);
         private final float[] real = new float[SIZE];
         private final float[] imaginary = new float[SIZE];
-        private final int[] levels = new int[64];
+        private final int[] levels = new int[32];
         private int sampleCount;
 
         void consume(byte[] pcm, int length, int channels) {
@@ -262,10 +262,10 @@ final class RadioStreamPlayer implements Runnable {
         }
 
         private static int[] createBandRanges(boolean starts) {
-            int[] ranges = new int[64];
+            int[] ranges = new int[32];
             double minLog = Math.log(1.0);
-            double logStep = Math.log((SIZE / 2.0)) / 64.0;
-            for (int band = 0; band < 64; band++) {
+            double logStep = Math.log((SIZE / 2.0)) / 32.0;
+            for (int band = 0; band < 32; band++) {
                 double lower = Math.exp(minLog + band * logStep);
                 double upper = Math.exp(minLog + (band + 1) * logStep);
                 int start = Math.max(1, (int) Math.floor(lower));
