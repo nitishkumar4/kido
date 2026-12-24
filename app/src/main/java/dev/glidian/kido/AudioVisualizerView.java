@@ -12,12 +12,10 @@ import android.view.View;
 /** Full-screen mirrored 64-bar spectrum driven by 32 Kido Radio frequency bands. */
 final class AudioVisualizerView extends View {
 	private static final int[] LEVELS = {
-		5, 8, 12, 9, 15, 19, 14, 11, 18, 24, 20, 16,
-		12, 18, 25, 22, 17, 13, 19, 27, 23, 16, 12, 20,
-		28, 24, 18, 13, 21, 29, 25, 18, 14, 22, 30, 24,
-		17, 12, 19, 27, 23, 16, 11, 18, 25, 21, 15, 10,
-		16, 22, 18, 13, 9, 15, 20, 16, 11, 7, 12, 17,
-		13, 9, 6, 10
+		5, 8, 12, 9, 15, 19, 14, 11,
+		18, 24, 20, 16, 12, 18, 25, 22,
+		17, 13, 19, 27, 23, 16, 12, 20,
+		28, 24, 18, 13, 21, 29, 25, 18
 	};
 	private static final int[] COLORS = {
 		0xFF35E879, 0xFFB6F05A, 0xFFFFB347, 0xFFFF5B4D
@@ -71,6 +69,22 @@ final class AudioVisualizerView extends View {
 	void setSpectrumActive(boolean active) {
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
+	}
+
+	private void drawBar(Canvas canvas, float x, int level, float baseline,
+			float barWidth, float segmentHeight) {
+		float segmentStep = Kido.px(10);
+		float gap = Kido.px(3);
+		for (int i = 0; i < level; i++) {
+			int colorIndex = Math.min(COLORS.length - 1, i * COLORS.length / 30);
+			float top = baseline - (i + 1) * segmentStep + gap;
+			paint.setColor(COLORS[colorIndex]);
+			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
+			paint.setColor((COLORS[colorIndex] & 0x00FFFFFF) | 0x28000000);
+			float reflectionTop = baseline + i * segmentStep;
+			canvas.drawRect(x, reflectionTop, x + barWidth,
+					reflectionTop + segmentHeight, paint);
+		}
 	}
 
 	@Override
