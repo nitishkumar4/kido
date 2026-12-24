@@ -2013,6 +2013,7 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
+        if (hud != null) hud.setVisibility(z == 8 ? View.GONE : View.VISIBLE);
         if (audioVisualizerView != null) audioVisualizerView.setSpectrumActive(z == 8);
         if (z != 8 && !musicActive) audioTabActive = false;
         if (z == 8) {
@@ -2020,7 +2021,6 @@ public class KidoActivity extends Activity {
             board.animate().translationX(-Kido.px(VISUALIZER_X)).translationY(-Kido.px(VISUALIZER_Y))
                     .setDuration(620).setInterpolator(fluid).start();
             showAudioTab(true);
-            footerZone.setText("SEC-09 // AUDIO VISUALIZER");
             log("SEC-09 // AUDIO VISUALIZER");
             return;
         }
