@@ -3,6 +3,7 @@ package dev.glidian.kido;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
+import android.os.SystemClock;
 import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
@@ -21,6 +22,7 @@ final class RadioStreamPlayer implements Runnable {
     interface Listener {
         void onReady();
         void onError(String message, Throwable error);
+        void onSpectrum(int[] levels);
     }
 
     private static final String TAG = "KidoRadio";
@@ -30,6 +32,9 @@ final class RadioStreamPlayer implements Runnable {
     private volatile boolean stopped;
     private volatile boolean paused;
     private volatile boolean ready;
+    private volatile boolean spectrumEnabled;
+    private final SpectrumAnalyzer spectrumAnalyzer = new SpectrumAnalyzer();
+    private long lastSpectrumUpdateMs;
     private Thread thread;
     private MediaExtractor extractor;
     private MediaCodec decoder;
@@ -44,6 +49,11 @@ final class RadioStreamPlayer implements Runnable {
         if (thread != null) return;
         thread = new Thread(this, "KidoRadioDecoder");
         thread.start();
+    }
+
+    void setSpectrumEnabled(boolean enabled) {
+        spectrumEnabled = enabled;
+        if (!enabled) spectrumAnalyzer.reset();
     }
 
     void pause() {
@@ -190,6 +200,14 @@ final class RadioStreamPlayer implements Runnable {
     private void writeAudio(ByteBuffer pcm, int size) throws IOException {
         byte[] data = new byte[size];
         pcm.get(data);
+        if (spectrumEnabled) {
+            spectrumAnalyzer.consume(data, size);
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastSpectrumUpdateMs >= 50) {
+                lastSpectrumUpdateMs = now;
+                listener.onSpectrum(spectrumAnalyzer.levels());
+            }
+        }
         int offset = 0;
         while (offset < size && !stopped) {
             waitWhilePaused();
@@ -211,6 +229,82 @@ final class RadioStreamPlayer implements Runnable {
                     if (stopped) return;
                 }
             }
+        }
+    }
+
+    /** Lightweight 256-sample FFT; called on the decoder thread only while the visualizer is visible. */
+    private static final class SpectrumAnalyzer {
+        private static final int SIZE = 256;
+        private final float[] real = new float[SIZE];
+        private final float[] imaginary = new float[SIZE];
+        private final int[] levels = new int[64];
+        private int sampleCount;
+
+        void reset() {
+            sampleCount = 0;
+            for (int i = 0; i < levels.length; i++) levels[i] = 0;
+        }
+
+        void consume(byte[] pcm, int length) {
+            for (int offset = 0; offset + 3 < length; offset += 4) {
+                short left = (short) ((pcm[offset] & 0xFF) | (pcm[offset + 1] << 8));
+                short right = (short) ((pcm[offset + 2] & 0xFF) | (pcm[offset + 3] << 8));
+                real[sampleCount++] = (left + right) / 65536f;
+                if (sampleCount == SIZE) {
+                    transform();
+                    sampleCount = 0;
+                }
+            }
+        }
+
+        private void transform() {
+            for (int i = 0; i < SIZE; i++) {
+                float window = 0.5f - 0.5f * (float) Math.cos(2.0 * Math.PI * i / (SIZE - 1));
+                real[i] *= window;
+                imaginary[i] = 0f;
+            }
+            for (int i = 1, j = 0; i < SIZE; i++) {
+                int bit = SIZE >> 1;
+                for (; (j & bit) != 0; bit >>= 1) j ^= bit;
+                j ^= bit;
+                if (i < j) {
+                    float swap = real[i]; real[i] = real[j]; real[j] = swap;
+                }
+            }
+            for (int length = 2; length <= SIZE; length <<= 1) {
+                double angle = -2.0 * Math.PI / length;
+                float stepReal = (float) Math.cos(angle);
+                float stepImaginary = (float) Math.sin(angle);
+                for (int start = 0; start < SIZE; start += length) {
+                    float wr = 1f, wi = 0f;
+                    int half = length >> 1;
+                    for (int j = 0; j < half; j++) {
+                        int even = start + j;
+                        int odd = even + half;
+                        float tr = wr * real[odd] - wi * imaginary[odd];
+                        float ti = wr * imaginary[odd] + wi * real[odd];
+                        real[odd] = real[even] - tr;
+                        imaginary[odd] = imaginary[even] - ti;
+                        real[even] += tr;
+                        imaginary[even] += ti;
+                        float nextWr = wr * stepReal - wi * stepImaginary;
+                        wi = wr * stepImaginary + wi * stepReal;
+                        wr = nextWr;
+                    }
+                }
+            }
+            for (int band = 0; band < 64; band++) {
+                int bin = band + 1;
+                float magnitude = (float) Math.sqrt(real[bin] * real[bin]
+                        + imaginary[bin] * imaginary[bin]) / 32f;
+                int level = Math.min(30, Math.max(0,
+                        (int) (Math.log1p(magnitude * 180f) * 5.2f)));
+                levels[band] = (levels[band] * 2 + level) / 3;
+            }
+        }
+
+        int[] levels() {
+            return levels.clone();
         }
     }
 
