@@ -2387,6 +2387,16 @@ public class KidoActivity extends Activity {
             return super.dispatchKeyEvent(event);
         }
         View current = getCurrentFocus();
+        // Handle Main -> Now Playing before room-edge navigation consumes DPAD_UP.
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && npPanel != null
+                && npPanel.getVisibility() == View.VISIBLE
+                && current != null && favViews.contains(current)) {
+            if (down && event.getRepeatCount() == 0) {
+                npReturn = current;
+                npPanel.requestFocus();
+            }
+            return true;
+        }
         int direction = focusDirection(event.getKeyCode());
         if (down && event.getRepeatCount() == 0 && calendarView != null
                 && roomForView(current) == 4
@@ -2548,15 +2558,6 @@ public class KidoActivity extends Activity {
         if (launch.getVisibility() == View.VISIBLE) return true;    // ignore keys during the launch sequence
         View cur = getCurrentFocus();
         if (cur == npPanel && npKey(event)) return true;
-        // Up from the main panels reaches the NOW PLAYING panel when it shows; otherwise Up there does nothing.
-        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && npPanel.getVisibility() == View.VISIBLE
-                && cur != null && favViews.contains(cur)) {
-            if (down && event.getRepeatCount() == 0) {
-                npReturn = cur;
-                npPanel.requestFocus();
-            }
-            return true;
-        }
         if (isArrow(event.getKeyCode())) {
             if (up) {
                 holding = false;
