@@ -22,6 +22,9 @@ public class RadioService extends Service {
     public static final String ACTION_STOP = "dev.glidian.kido.radio.STOP";
     public static final String ACTION_QUERY = "dev.glidian.kido.radio.QUERY";
     public static final String ACTION_STATE = "dev.glidian.kido.radio.STATE";
+    public static final String ACTION_VISUALIZER_ACTIVE = "dev.glidian.kido.radio.VISUALIZER_ACTIVE";
+    public static final String ACTION_VISUALIZER_DATA = "dev.glidian.kido.radio.VISUALIZER_DATA";
+    public static final String EXTRA_SPECTRUM = "spectrum_levels";
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
     public static final String EXTRA_TITLE = "song_title";
@@ -88,6 +91,9 @@ public class RadioService extends Service {
         } else if (ACTION_QUERY.equals(action)) {
             publish();
             if (player == null) stopSelf(startId);
+        } else if (ACTION_VISUALIZER_ACTIVE.equals(action)) {
+            if (player != null) player.setSpectrumEnabled(intent.getBooleanExtra("active", false));
+            else stopSelf(startId);
         }
         return START_NOT_STICKY;
     }
@@ -127,6 +133,15 @@ public class RadioService extends Service {
                     state = playRequested ? "PLAYING" : "PAUSED";
                     Log.i(TAG, "Platform-native stream ready");
                     publish();
+                });
+            }
+
+            @Override public void onSpectrum(int[] levels) {
+                handler.post(() -> {
+                    if (player != playerRef[0] || !playRequested) return;
+                    Intent update = new Intent(ACTION_VISUALIZER_DATA).setPackage(getPackageName());
+                    update.putExtra(EXTRA_SPECTRUM, levels);
+                    sendBroadcast(update);
                 });
             }
 
