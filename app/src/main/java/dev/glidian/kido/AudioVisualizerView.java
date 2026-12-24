@@ -140,36 +140,21 @@ final class AudioVisualizerView extends View {
 		float left = Kido.px(80);
 		float right = getWidth() - Kido.px(80);
 		float top = Kido.px(92);
-		float iconSize = Kido.px(18);
-		float textLeft = left + Kido.px(34);
-		float titleBaseline = top + Kido.px(8);
-		float artistBaseline = top + Kido.px(48);
-
-		// Compact music-note icon.
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.AMBER);
-		float noteX = left + iconSize * 0.65f;
-		float noteY = top - Kido.px(4);
-		canvas.drawCircle(noteX - Kido.px(3), noteY + Kido.px(15), Kido.px(4), paint);
-		canvas.drawCircle(noteX + Kido.px(6), noteY + Kido.px(12), Kido.px(4), paint);
-		paint.setStrokeWidth(Kido.px(2.5f));
-		paint.setStrokeCap(Paint.Cap.ROUND);
-		canvas.drawLine(noteX + Kido.px(9), noteY - Kido.px(2),
-				noteX + Kido.px(9), noteY + Kido.px(12), paint);
-		canvas.drawLine(noteX, noteY + Kido.px(1),
-				noteX + Kido.px(9), noteY - Kido.px(2), paint);
+		float textLeft = left;
+		float titleBaseline = top + Kido.px(12);
+		float artistBaseline = top + Kido.px(58);
 
 		metadataPaint.setTextAlign(Paint.Align.LEFT);
 		metadataPaint.setTypeface(Kido.mono);
-		metadataPaint.setTextSize(Kido.px(17));
+		metadataPaint.setTextSize(Kido.px(21));
 		metadataPaint.setColor(Kido.GREEN);
 		String label = "NOW PLAYING  :";
 		canvas.drawText(label, textLeft, titleBaseline, metadataPaint);
 
-		float songX = textLeft + metadataPaint.measureText(label) + Kido.px(12);
-		float stationMaxWidth = Kido.px(360);
+		float songX = textLeft + metadataPaint.measureText(label) + Kido.px(14);
+		float stationMaxWidth = Kido.px(420);
 		metadataPaint.setTextAlign(Paint.Align.RIGHT);
-		metadataPaint.setTextSize(Kido.px(18));
+		metadataPaint.setTextSize(Kido.px(22));
 		metadataPaint.setColor(Kido.DIM);
 		String station = stationName.isEmpty() ? "NO RADIO SOURCE"
 				: stationName.toUpperCase(java.util.Locale.ROOT);
@@ -181,7 +166,7 @@ final class AudioVisualizerView extends View {
 				right - stationMaxWidth - Kido.px(28) - songX);
 		metadataPaint.setTextAlign(Paint.Align.LEFT);
 		metadataPaint.setTypeface(Kido.condBold);
-		metadataPaint.setTextSize(Kido.px(34));
+		metadataPaint.setTextSize(Kido.px(42));
 		metadataPaint.setColor(Kido.CREAM);
 		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA"
 				: songTitle.toUpperCase(java.util.Locale.ROOT);
@@ -190,7 +175,7 @@ final class AudioVisualizerView extends View {
 		canvas.drawText(titleDisplay, songX, titleBaseline, metadataPaint);
 
 		metadataPaint.setTypeface(Kido.mono);
-		metadataPaint.setTextSize(Kido.px(21));
+		metadataPaint.setTextSize(Kido.px(25));
 		metadataPaint.setColor(Kido.DIM);
 		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE"
 				: artistName.toUpperCase(java.util.Locale.ROOT);
