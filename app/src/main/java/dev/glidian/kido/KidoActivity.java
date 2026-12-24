@@ -2013,6 +2013,7 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
+        if (audioVisualizerView != null) audioVisualizerView.setSpectrumActive(z == 8);
         if (z != 8 && !musicActive) audioTabActive = false;
         if (z == 8) {
             handler.removeCallbacks(arrive);
