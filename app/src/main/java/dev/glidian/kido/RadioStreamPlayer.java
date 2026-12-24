@@ -54,7 +54,6 @@ final class RadioStreamPlayer implements Runnable {
 
     void setSpectrumEnabled(boolean enabled) {
         spectrumEnabled = enabled;
-        if (!enabled) spectrumAnalyzer.reset();
     }
 
     void pause() {
@@ -242,11 +241,6 @@ final class RadioStreamPlayer implements Runnable {
         private final float[] imaginary = new float[SIZE];
         private final int[] levels = new int[64];
         private int sampleCount;
-
-        void reset() {
-            sampleCount = 0;
-            for (int i = 0; i < levels.length; i++) levels[i] = 0;
-        }
 
         void consume(byte[] pcm, int length, int channels) {
             int frameBytes = Math.max(1, channels) * 2;
