@@ -301,9 +301,11 @@ final class RadioStreamPlayer implements Runnable {
                 }
             }
             for (int band = 0; band < 64; band++) {
-                int bin = band + 1;
+                int bin = band * 2 + 1;
                 float magnitude = (float) Math.sqrt(real[bin] * real[bin]
-                        + imaginary[bin] * imaginary[bin]) / 32f;
+                        + imaginary[bin] * imaginary[bin]
+                        + real[bin + 1] * real[bin + 1]
+                        + imaginary[bin + 1] * imaginary[bin + 1]) / 32f;
                 int level = Math.min(30, Math.max(0,
                         (int) (Math.log1p(magnitude * 180f) * 5.2f)));
                 levels[band] = (levels[band] * 2 + level) / 3;
