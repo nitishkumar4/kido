@@ -252,6 +252,8 @@ public final class RadioView extends FrameLayout {
 				.setAction(RadioService.ACTION_QUERY);
 		context.startService(query);
 		refreshInfo();
+		Log.d("KidoRadio", "RadioView created in "
+				+ ((System.nanoTime() - creationStartedNs) / 1_000_000.0) + " ms");
 	}
 
 	void setStatusListener(StatusListener listener) {
