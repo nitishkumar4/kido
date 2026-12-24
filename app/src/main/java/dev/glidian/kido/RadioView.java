@@ -226,9 +226,9 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
-		TextView calendarHint = text("◀  暦  CALENDAR", Kido.condBold, 26, Kido.DIM);
-		calendarHint.setLetterSpacing(0.14f);
-		place(this, calendarHint, 122, 944, 400, 40);
+		TextView mainHint = text("▶  主  MAIN", Kido.condBold, 26, Kido.DIM);
+		mainHint.setLetterSpacing(0.14f);
+		place(this, mainHint, 122, 944, 400, 40);
 
 		leftMeter = new PillsView(context, 10, true);
 		leftMeter.setScaleX(-1f);
