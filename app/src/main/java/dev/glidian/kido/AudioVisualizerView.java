@@ -97,13 +97,16 @@ final class AudioVisualizerView extends View {
 			canvas.drawLine(0, y, width, y, paint);
 		}
 
-		// Emphasize the intersections that define each 2x2 group of cells.
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(0x4035E879);
-		float pointRadius = Kido.px(2);
+		// Theme-colored plus marks at the intersections of each 2x2 cell group.
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeWidth(Kido.px(1.5f));
+		paint.setStrokeCap(Paint.Cap.SQUARE);
+		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.72f));
+		float arm = Kido.px(5);
 		for (float x = 0; x <= width; x += majorSpacing) {
 			for (float y = 0; y <= height; y += majorSpacing) {
-				canvas.drawCircle(x, y, pointRadius, paint);
+				canvas.drawLine(x - arm, y, x + arm, y, paint);
+				canvas.drawLine(x, y - arm, x, y + arm, paint);
 			}
 		}
 	}
