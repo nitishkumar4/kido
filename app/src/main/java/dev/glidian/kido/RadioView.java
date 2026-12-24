@@ -54,13 +54,7 @@ public final class RadioView extends FrameLayout {
 	}
 
 	private final List<Station> stations = new ArrayList<>(5);
-	private final FrameLayout[] slots = new FrameLayout[5];
-	private final TextView[] slotNames = new TextView[5];
-	private final TextView[] slotMarks = new TextView[5];
-	private final BufferingGlyphView[] bufferingMarks = new BufferingGlyphView[5];
-	private final TextView[] slotBottomLeft = new TextView[5];
-	private final TextView[] slotBottomRight = new TextView[5];
-	private final RadioGlyphView[] slotRadioIcons = new RadioGlyphView[5];
+	private final RadioPanelView[] slots = new RadioPanelView[5];
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
@@ -120,48 +114,9 @@ public final class RadioView extends FrameLayout {
 		int gap = 24;
 		for (int i = 0; i < 5; i++) {
 			final int index = i;
-			FrameLayout slot = new FrameLayout(context);
-			slot.setId(View.generateViewId());
+			RadioPanelView slot = new RadioPanelView(context, i + 1);
 			slot.setFocusable(true);
 			slot.setClickable(true);
-			GradientDrawable background = panel(false);
-			slot.setBackground(background);
-
-			TextView number = text(String.format(Locale.ROOT, "%02d", i + 1),
-					Kido.condBold, 66, Kido.GREEN);
-			number.setShadowLayer(Kido.px(3), 0f, 0f, Kido.GREEN);
-			place(slot, number, 22, 18, 100, 76);
-
-			TextView mark = text("", Kido.mincho, 64, Kido.AMBER);
-			mark.setGravity(Gravity.CENTER);
-			place(slot, mark, width - 96, 8, 80, 88);
-			slotMarks[i] = mark;
-
-			BufferingGlyphView bufferingMark = new BufferingGlyphView(context);
-			bufferingMark.setVisibility(View.GONE);
-			place(slot, bufferingMark, width - 96, 8, 80, 88);
-			bufferingMarks[i] = bufferingMark;
-
-			TextView name = text("", Kido.condBold, 30, CREAM);
-			name.setSingleLine(true);
-			name.setEllipsize(TextUtils.TruncateAt.END);
-			place(slot, name, 24, 90, width - 48, 42);
-			slotNames[i] = name;
-
-			RadioGlyphView radioIcon = new RadioGlyphView(context);
-			slotRadioIcons[i] = radioIcon;
-			place(slot, radioIcon, 24, 158, width - 48, 114);
-
-			TextView bottomLeft = text("", Kido.mono, 21, Kido.DIM);
-			place(slot, bottomLeft, 24, 288, width / 2 - 36, 24);
-			slotBottomLeft[i] = bottomLeft;
-
-			TextView bottomRight = text("", Kido.mono, 21, Kido.DIM);
-			bottomRight.setGravity(Gravity.END);
-			place(slot, bottomRight, width / 2, 288, width / 2 - 24, 24);
-			slotBottomRight[i] = bottomRight;
-
-			slot.setTag(number);
 			slot.setOnClickListener(v -> activateSlot(index));
 			slot.setOnKeyListener((v, key, event) -> {
 				if (key == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_DOWN
@@ -176,19 +131,7 @@ public final class RadioView extends FrameLayout {
 				return true;
 			});
 			slot.setOnFocusChangeListener((v, focused) -> {
-				background.setColor(focused ? Kido.GREEN : PANEL);
-				background.setStroke(Kido.px(focused ? 3 : 2),
-						focused ? Kido.FOCUS_RIM : Kido.LINE);
-				int foreground = focused ? 0xFF021A0A : CREAM;
-				number.setTextColor(focused ? Kido.DARK_TEXT : Kido.GREEN);
-				if (focused) number.setShadowLayer(0f, 0f, 0f, 0x00000000);
-				else number.setShadowLayer(Kido.px(3), 0f, 0f, Kido.GREEN);
-				mark.setTextColor(focused ? 0xFF021A0A : Kido.AMBER);
-				bufferingMark.setColor(focused ? 0xFF021A0A : Kido.AMBER);
-				name.setTextColor(foreground);
-				radioIcon.setColor(focused ? 0xFF021A0A : isPlayingStation(index) ? Kido.RED : Kido.AMBER);
-				bottomLeft.setTextColor(focused ? 0xFF021A0A : Kido.DIM);
-				bottomRight.setTextColor(focused ? 0xFF021A0A : Kido.DIM);
+				slot.setFocused(focused);
 				v.animate().translationY(focused ? -Kido.px(12) : 0)
 						.setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(
 								0.77f, 0f, 0.18f, 1f)).start();
@@ -310,19 +253,11 @@ public final class RadioView extends FrameLayout {
 
 	private void updateSlot(int index) {
 		Station station = stations.get(index);
-		slotRadioIcons[index].setColor(slots[index].hasFocus() ? 0xFF021A0A
-				: isPlayingStation(index) ? Kido.RED : Kido.AMBER);
-		slotNames[index].setText(station.isEmpty() ? "EMPTY SLOT"
-				: station.name.toUpperCase(Locale.ROOT));
 		boolean buffering = !station.isEmpty() && playingUrl.equals(station.url)
 				&& playbackState.equals("BUFFERING");
-		slotMarks[index].setVisibility(buffering ? View.GONE : View.VISIBLE);
-		bufferingMarks[index].setVisibility(buffering ? View.VISIBLE : View.GONE);
-		slotMarks[index].setText(station.isEmpty() ? "+" :
-				(playingUrl.equals(station.url) && playbackState.equals("PLAYING") ? "Ⅱ" : "▶"));
-		slotBottomLeft[index].setText(station.isEmpty() ? "UNASSIGNED" : "FM " +
-				String.format(Locale.ROOT, "%02d", index + 1));
-		slotBottomRight[index].setText(station.isEmpty() ? "SETUP" : "STREAM");
+		boolean playing = !station.isEmpty() && playingUrl.equals(station.url)
+				&& playbackState.equals("PLAYING");
+		slots[index].setStation(station.name, station.isEmpty(), playing, buffering);
 	}
 
 	private void activateSlot(int index) {
@@ -473,115 +408,119 @@ public final class RadioView extends FrameLayout {
 		return text == null ? "" : text;
 	}
 
-	/** Large search glyph with a subtle circular drift while this station buffers. */
-	private static final class BufferingGlyphView extends View {
-		private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private int color = Kido.AMBER;
-		private float angle;
-		private int lastFrame = -1;
-		private ValueAnimator animator;
+	/** A complete station tile rendered in one Canvas pass. */
+	private static final class RadioPanelView extends View {
+		private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Paint iconFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Path path = new Path();
+		private final int number;
+		private String stationName = "";
+		private boolean empty = true;
+		private boolean playing;
+		private boolean buffering;
+		private boolean focused;
+		private float bufferAngle;
+		private int lastBufferFrame = -1;
+		private ValueAnimator bufferAnimator;
 
-		BufferingGlyphView(Context context) {
+		RadioPanelView(Context context, int number) {
 			super(context);
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(Kido.px(3));
-			paint.setStrokeCap(Paint.Cap.ROUND);
+			this.number = number;
+			setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+			stroke.setStyle(Paint.Style.STROKE);
+			stroke.setStrokeJoin(Paint.Join.ROUND);
+			stroke.setStrokeCap(Paint.Cap.ROUND);
+			text.setTypeface(Kido.condBold);
+			text.setTextAlign(Paint.Align.LEFT);
+			iconFill.setStyle(Paint.Style.FILL);
 		}
 
-		void setColor(int value) {
-			color = value;
+		void setStation(String name, boolean empty, boolean playing, boolean buffering) {
+			this.stationName = empty ? "" : name.toUpperCase(Locale.ROOT);
+			this.empty = empty;
+			this.playing = playing;
+			if (this.buffering != buffering) {
+				this.buffering = buffering;
+				if (buffering && isShown()) startBufferAnimation();
+				else stopBufferAnimation();
+			}
 			invalidate();
 		}
 
-		@Override
-		protected void onVisibilityChanged(View changedView, int visibility) {
-			super.onVisibilityChanged(changedView, visibility);
-			if (visibility == VISIBLE && isShown()) {
-				startAnimation();
-			} else {
-				stopAnimation();
-			}
-		}
-
-		private void startAnimation() {
-			if (animator != null && animator.isRunning()) return;
-			animator = ValueAnimator.ofFloat(0f, 360f);
-			animator.setDuration(900);
-			animator.setRepeatCount(ValueAnimator.INFINITE);
-			animator.setInterpolator(new android.view.animation.LinearInterpolator());
-			animator.addUpdateListener(value -> {
-				int frame = Math.min(10, (int) (value.getAnimatedFraction() * 11));
-				if (frame == lastFrame) return;
-				lastFrame = frame;
-				angle = frame * (360f / 11f);
-				invalidate();
-			});
-			animator.start();
-		}
-
-		private void stopAnimation() {
-			if (animator != null) {
-				animator.cancel();
-				animator = null;
-			}
-			angle = 0f;
-			lastFrame = -1;
+		void setFocused(boolean focused) {
+			this.focused = focused;
 			invalidate();
+		}
+
+		private int foreground() {
+			return focused ? 0xFF021A0A : Kido.CREAM;
+		}
+
+		private void drawText(Canvas canvas, String value, Typeface face, float size,
+				int color, float x, float top, Paint.Align align, boolean glow) {
+			text.setTypeface(face);
+			text.setTextSize(Kido.px(size));
+			text.setTextAlign(align);
+			text.setColor(color);
+			text.clearShadowLayer();
+			if (glow) text.setShadowLayer(Kido.px(3), 0f, 0f, Kido.GREEN);
+			Paint.FontMetrics metrics = text.getFontMetrics();
+			canvas.drawText(value, Kido.px(x), Kido.px(top) - metrics.ascent, text);
+			text.clearShadowLayer();
 		}
 
 		@Override
 		protected void onDraw(Canvas canvas) {
 			super.onDraw(canvas);
-			float cx = getWidth() / 2f;
-			float cy = getHeight() / 2f;
-			float drift = Kido.px(5);
-			double radians = Math.toRadians(angle);
-			float x = cx + (float) Math.cos(radians) * drift;
-			float y = cy + (float) Math.sin(radians) * drift;
+			float w = getWidth();
+			float h = getHeight();
+			float panelWidth = Kido.px(316);
+			float panelHeight = Kido.px(330);
+			fill.setStyle(Paint.Style.FILL);
+			fill.setColor(focused ? Kido.GREEN : PANEL);
+			canvas.drawRect(0, 0, w, h, fill);
+			stroke.setColor(focused ? Kido.FOCUS_RIM : Kido.LINE);
+			stroke.setStrokeWidth(Kido.px(focused ? 3 : 2));
+			canvas.drawRect(stroke.getStrokeWidth() / 2f, stroke.getStrokeWidth() / 2f,
+					w - stroke.getStrokeWidth() / 2f, h - stroke.getStrokeWidth() / 2f, stroke);
 
-			paint.setColor(color);
-			paint.setAlpha(255);
-			float lens = Kido.px(13);
-			canvas.drawCircle(x - Kido.px(2), y - Kido.px(3), lens, paint);
-			canvas.drawLine(x + lens * 0.68f, y + lens * 0.68f,
-					x + Kido.px(22), y + Kido.px(22), paint);
+			int numberColor = focused ? Kido.DARK_TEXT : Kido.GREEN;
+			drawText(canvas, String.format(Locale.ROOT, "%02d", number), Kido.condBold,
+					66, numberColor, 22, 18, Paint.Align.LEFT, !focused);
+
+			int foreground = foreground();
+			if (buffering) {
+				drawBufferGlyph(canvas, panelWidth - Kido.px(56), Kido.px(52), foreground);
+			} else {
+				String mark = empty ? "+" : playing ? "Ⅱ" : "▶";
+				drawText(canvas, mark, Kido.mincho, 64,
+						focused ? 0xFF021A0A : Kido.AMBER,
+						panelWidth - Kido.px(56), Kido.px(8), Paint.Align.CENTER, false);
+			}
+			drawText(canvas, empty ? "EMPTY SLOT" : stationName, Kido.condBold,
+					30, foreground, 24, 90, Paint.Align.LEFT, false);
+			drawRadioGlyph(canvas, Kido.px(24), Kido.px(158),
+					Kido.px(268), Kido.px(114),
+					focused ? 0xFF021A0A : playing ? Kido.RED : Kido.AMBER);
+			drawText(canvas, empty ? "UNASSIGNED" : "FM " +
+					String.format(Locale.ROOT, "%02d", number), Kido.mono,
+					21, focused ? 0xFF021A0A : Kido.DIM, 24, 288, Paint.Align.LEFT, false);
+			drawText(canvas, empty ? "SETUP" : "STREAM", Kido.mono,
+					21, focused ? 0xFF021A0A : Kido.DIM,
+					292, 288, Paint.Align.RIGHT, false);
 		}
 
-		@Override
-		protected void onDetachedFromWindow() {
-			stopAnimation();
-			super.onDetachedFromWindow();
-		}
-	}
-
-	/** Minimal line-art radio, drawn on the same 200x110 grid as the System panel icons. */
-	private static final class RadioGlyphView extends View {
-		private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final Path path = new Path();
-
-		RadioGlyphView(Context context) {
-			super(context);
-			stroke.setStyle(Paint.Style.STROKE);
-			stroke.setStrokeWidth(4);
-			stroke.setStrokeJoin(Paint.Join.ROUND);
-			setColor(Kido.AMBER);
-		}
-
-		void setColor(int color) {
-			stroke.setColor(color);
-			fill.setColor(color);
-			invalidate();
-		}
-
-		@Override
-		protected void onDraw(Canvas canvas) {
-			float scale = Math.min(getWidth() / 200f, getHeight() / 110f);
+		private void drawRadioGlyph(Canvas canvas, float x, float y, float width, float height, int color) {
+			float scale = Math.min(width / 200f, height / 110f);
 			canvas.save();
-			canvas.translate((getWidth() - 200 * scale) / 2f,
-					(getHeight() - 110 * scale) / 2f);
+			canvas.translate(x + (width - 200 * scale) / 2f,
+					y + (height - 110 * scale) / 2f);
 			canvas.scale(scale, scale);
-
+			stroke.setColor(color);
+			stroke.setStrokeWidth(4);
+			stroke.setStyle(Paint.Style.STROKE);
 			path.reset();
 			path.moveTo(48, 34);
 			path.lineTo(152, 34);
@@ -591,39 +530,72 @@ public final class RadioView extends FrameLayout {
 			path.lineTo(36, 48);
 			path.close();
 			canvas.drawPath(path, stroke);
-
 			path.reset();
 			path.moveTo(72, 32);
 			path.lineTo(104, 8);
 			path.lineTo(148, 8);
 			canvas.drawPath(path, stroke);
-
 			canvas.drawCircle(76, 65, 19, stroke);
-			canvas.drawCircle(76, 65, 5, fill);
-			canvas.drawRoundRect(112, 53, 150, 59, 2, 2, fill);
-			canvas.drawRoundRect(112, 67, 150, 73, 2, 2, fill);
-			canvas.drawCircle(148, 84, 3, fill);
+			iconFill.setColor(color);
+			canvas.drawCircle(76, 65, 5, iconFill);
+			canvas.drawRoundRect(112, 53, 150, 59, 2, 2, iconFill);
+			canvas.drawRoundRect(112, 67, 150, 73, 2, 2, iconFill);
+			canvas.drawCircle(148, 84, 3, iconFill);
 			canvas.restore();
 		}
-	}
 
-	private GradientDrawable panel(boolean focused) {
-		GradientDrawable drawable = new GradientDrawable();
-		drawable.setColor(focused ? Kido.GREEN : PANEL);
-		drawable.setCornerRadius(0);
-		drawable.setStroke(Kido.px(focused ? 3 : 2),
-				focused ? Kido.FOCUS_RIM : Kido.LINE);
-		return drawable;
-	}
+		private void drawBufferGlyph(Canvas canvas, float cx, float cy, int color) {
+			stroke.setColor(color);
+			stroke.setStrokeWidth(Kido.px(3));
+			stroke.setStyle(Paint.Style.STROKE);
+			float drift = Kido.px(5);
+			double radians = Math.toRadians(bufferAngle);
+			float x = cx + (float) Math.cos(radians) * drift;
+			float y = cy + (float) Math.sin(radians) * drift;
+			float lens = Kido.px(13);
+			canvas.drawCircle(x - Kido.px(2), y - Kido.px(3), lens, stroke);
+			canvas.drawLine(x + lens * 0.68f, y + lens * 0.68f,
+					x + Kido.px(22), y + Kido.px(22), stroke);
+		}
 
-	private TextView text(String value, Typeface face, int size, int color) {
-		TextView view = new TextView(getContext());
-		view.setText(value);
-		view.setTypeface(face);
-		view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(size));
-		view.setTextColor(color);
-		view.setIncludeFontPadding(false);
-		return view;
+		private void startBufferAnimation() {
+			if (bufferAnimator != null && bufferAnimator.isRunning()) return;
+			bufferAnimator = ValueAnimator.ofFloat(0f, 360f);
+			bufferAnimator.setDuration(900);
+			bufferAnimator.setRepeatCount(ValueAnimator.INFINITE);
+			bufferAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
+			bufferAnimator.addUpdateListener(value -> {
+				int frame = Math.min(10, (int) (value.getAnimatedFraction() * 11));
+				if (frame == lastBufferFrame) return;
+				lastBufferFrame = frame;
+				bufferAngle = frame * (360f / 11f);
+				invalidate();
+			});
+			bufferAnimator.start();
+		}
+
+		private void stopBufferAnimation() {
+			if (bufferAnimator != null) {
+				bufferAnimator.cancel();
+				bufferAnimator = null;
+			}
+			bufferAngle = 0f;
+			lastBufferFrame = -1;
+			invalidate();
+		}
+
+		@Override
+		protected void onVisibilityChanged(View changedView, int visibility) {
+			super.onVisibilityChanged(changedView, visibility);
+			if (visibility == VISIBLE && buffering && isShown()) startBufferAnimation();
+			else stopBufferAnimation();
+		}
+
+		@Override
+		protected void onDetachedFromWindow() {
+			stopBufferAnimation();
+			super.onDetachedFromWindow();
+		}
 	}
 
 	private void place(FrameLayout parent, View view, int x, int y, int width, int height) {
