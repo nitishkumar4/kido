@@ -231,7 +231,8 @@ final class AudioVisualizerView extends View {
 		if (pulsing) postInvalidateOnAnimation();
 		else backgroundPulseType = 0;
 		paint.setStyle(Paint.Style.FILL);
-		drawMetadata(canvas);\n\t\tdrawTechnicalLabels(canvas);
+		drawMetadata(canvas);
+		drawTechnicalLabels(canvas);
 
 		final int count = LEVELS.length;
 		final float center = getWidth() / 2f;
