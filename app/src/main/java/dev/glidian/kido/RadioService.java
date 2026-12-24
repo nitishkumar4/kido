@@ -16,7 +16,7 @@ import android.os.Looper;
 import android.util.Log;
 
 /** Owns radio playback independently of the Radio screen and the local Music player. */
-public class RadioPlaybackService extends Service {
+public class RadioService extends Service {
     public static final String ACTION_PLAY = "dev.glidian.kido.radio.PLAY";
     public static final String ACTION_PAUSE = "dev.glidian.kido.radio.PAUSE";
     public static final String ACTION_STOP = "dev.glidian.kido.radio.STOP";
@@ -35,7 +35,7 @@ public class RadioPlaybackService extends Service {
     private static final long PAUSE_TIMEOUT_MS = 5 * 60 * 1000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private NativeRadioPlayer player;
+    private RadioStreamPlayer player;
     private MediaSession mediaSession;
     private IcyMetadataReader metadataReader;
     private String songTitle = "";
@@ -117,8 +117,8 @@ public class RadioPlaybackService extends Service {
         Log.i(TAG, "Starting platform-native stream: " + stationName + " (" + stationUrl + ")");
         startForeground(NOTIFICATION_ID, notification());
 
-        final NativeRadioPlayer[] playerRef = new NativeRadioPlayer[1];
-        NativeRadioPlayer newPlayer = new NativeRadioPlayer(url, new NativeRadioPlayer.Listener() {
+        final RadioStreamPlayer[] playerRef = new RadioStreamPlayer[1];
+        RadioStreamPlayer newPlayer = new RadioStreamPlayer(url, new RadioStreamPlayer.Listener() {
             @Override public void onReady() {
                 handler.post(() -> {
                     if (player != playerRef[0]) return;
@@ -181,7 +181,7 @@ public class RadioPlaybackService extends Service {
         }
     }
 
-    private void armPrepareTimeout(NativeRadioPlayer target) {
+    private void armPrepareTimeout(RadioStreamPlayer target) {
         cancelPrepareTimeout();
         prepareTimeout = () -> {
             if (player != target || prepared) return;
@@ -219,7 +219,7 @@ public class RadioPlaybackService extends Service {
     private void releasePlayer() {
         cancelPrepareTimeout();
         cancelPauseTimeout();
-        NativeRadioPlayer oldPlayer = player;
+        RadioStreamPlayer oldPlayer = player;
         player = null;
         IcyMetadataReader oldMetadataReader = metadataReader;
         metadataReader = null;

@@ -84,11 +84,11 @@ public final class RadioView extends FrameLayout {
 			if (nextState.isEmpty()) nextState = "STOPPED";
 			boolean becamePlaying = !"PLAYING".equals(playbackState)
 					&& "PLAYING".equals(nextState);
-			playingName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_NAME));
-			playingUrl = value(intent.getStringExtra(RadioPlaybackService.EXTRA_URL));
+			playingName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
+			playingUrl = value(intent.getStringExtra(RadioService.EXTRA_URL));
 			playbackState = nextState;
-			trackTitle = value(intent.getStringExtra(RadioPlaybackService.EXTRA_TRACK_TITLE));
-			artistName = value(intent.getStringExtra(RadioPlaybackService.EXTRA_ARTIST));
+			trackTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			refreshInfo();
 			if (becamePlaying) {
 				post(() -> {
@@ -238,15 +238,15 @@ public final class RadioView extends FrameLayout {
 		place(this, rightMeter, 960, 952, 440, 24);
 
 		setOnKeyListener((v, key, event) -> false);
-		IntentFilter filter = new IntentFilter(RadioPlaybackService.ACTION_STATE);
+		IntentFilter filter = new IntentFilter(RadioService.ACTION_STATE);
 		if (Build.VERSION.SDK_INT >= 33) {
 			context.registerReceiver(stateReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
 		} else {
 			context.registerReceiver(stateReceiver, filter);
 		}
 		receiverRegistered = true;
-		Intent query = new Intent(context, RadioPlaybackService.class)
-				.setAction(RadioPlaybackService.ACTION_QUERY);
+		Intent query = new Intent(context, RadioService.class)
+				.setAction(RadioService.ACTION_QUERY);
 		context.startService(query);
 		refreshInfo();
 	}
@@ -316,17 +316,17 @@ public final class RadioView extends FrameLayout {
 			return;
 		}
 		if (playingUrl.equals(station.url)) {
-			Intent command = new Intent(getContext(), RadioPlaybackService.class)
+			Intent command = new Intent(getContext(), RadioService.class)
 					.setAction(playbackState.equals("PLAYING")
-							? RadioPlaybackService.ACTION_PAUSE : RadioPlaybackService.ACTION_PLAY)
-					.putExtra(RadioPlaybackService.EXTRA_NAME, station.name)
-					.putExtra(RadioPlaybackService.EXTRA_URL, station.url);
+							? RadioService.ACTION_PAUSE : RadioService.ACTION_PLAY)
+					.putExtra(RadioService.EXTRA_NAME, station.name)
+					.putExtra(RadioService.EXTRA_URL, station.url);
 			startPlaybackCommand(command);
 		} else {
-			Intent command = new Intent(getContext(), RadioPlaybackService.class)
-					.setAction(RadioPlaybackService.ACTION_PLAY)
-					.putExtra(RadioPlaybackService.EXTRA_NAME, station.name)
-					.putExtra(RadioPlaybackService.EXTRA_URL, station.url);
+			Intent command = new Intent(getContext(), RadioService.class)
+					.setAction(RadioService.ACTION_PLAY)
+					.putExtra(RadioService.EXTRA_NAME, station.name)
+					.putExtra(RadioService.EXTRA_URL, station.url);
 			startPlaybackCommand(command);
 		}
 		refreshInfo();
@@ -383,8 +383,8 @@ public final class RadioView extends FrameLayout {
 				getContext().getSharedPreferences("kido_radio", Context.MODE_PRIVATE).edit()
 						.remove("name_" + index).remove("url_" + index).apply();
 				if (playingUrl.equals(oldUrl)) {
-					getContext().startService(new Intent(getContext(), RadioPlaybackService.class)
-							.setAction(RadioPlaybackService.ACTION_STOP));
+					getContext().startService(new Intent(getContext(), RadioService.class)
+							.setAction(RadioService.ACTION_STOP));
 				}
 				updateSlot(index);
 				refreshInfo();
