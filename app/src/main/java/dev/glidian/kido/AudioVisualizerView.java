@@ -26,7 +26,6 @@ final class AudioVisualizerView extends View {
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
 	private String artistName = "";
-	private int streamSampleRate;
 	private String stationName = "";
 	private boolean receiverRegistered;
 	private String lastPlaybackState = "";
@@ -49,7 +48,6 @@ final class AudioVisualizerView extends View {
 			songTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
-			streamSampleRate = intent.getIntExtra(RadioService.EXTRA_SAMPLE_RATE, streamSampleRate);
 			invalidate();
 		}
 	};
@@ -168,47 +166,6 @@ final class AudioVisualizerView extends View {
 				getWidth() - left - Kido.px(160), TextUtils.TruncateAt.END).toString();
 		canvas.drawText(artistDisplay, left, top + Kido.px(132), metadataPaint);
 	}
-	private void drawTechnicalLabels(Canvas canvas) {
-		float right = getWidth() - Kido.px(80);
-		float top = Kido.px(76);
-		metadataPaint.setTypeface(Kido.mono);
-		metadataPaint.setTextAlign(Paint.Align.RIGHT);
-		metadataPaint.setTextSize(Kido.px(17));
-		metadataPaint.setColor(Kido.DIM);
-		canvas.drawText("FFT / 512", right, top + Kido.px(18), metadataPaint);
-		canvas.drawText("BANDS / 32", right, top + Kido.px(44), metadataPaint);
-		canvas.drawText("PCM / LIVE", right, top + Kido.px(70), metadataPaint);
-	}
-
-	private void drawFrequencyMarkers(Canvas canvas) {
-		if (streamSampleRate <= 0) return;
-		final float center = getWidth() / 2f;
-		final float halfWidth = getWidth() / 2f - Kido.px(15);
-		final float nyquist = streamSampleRate / 2f;
-		final float minFrequency = streamSampleRate / 512f;
-		final float scale = (float) Math.log(nyquist / minFrequency);
-		final float y = getHeight() - Kido.px(322);
-		final int[] frequencies = {60, 250, 1000, 4000, 8000};
-		metadataPaint.setTypeface(Kido.mono);
-		metadataPaint.setTextAlign(Paint.Align.CENTER);
-		metadataPaint.setTextSize(Kido.px(15));
-		metadataPaint.setColor(Kido.DIM);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.35f));
-		for (int frequency : frequencies) {
-			if (frequency < minFrequency || frequency >= nyquist) continue;
-			float position = (float) (Math.log(frequency / minFrequency) / scale);
-			float offset = position * halfWidth;
-			for (int side = -1; side <= 1; side += 2) {
-				float x = center + side * offset;
-				canvas.drawLine(x, y, x, y + Kido.px(7), paint);
-				canvas.drawText(frequency >= 1000 ? (frequency / 1000) + "k" : frequency + "",
-						x, y - Kido.px(7), metadataPaint);
-			}
-		}
-	}
-
 	private void drawBar(Canvas canvas, float x, int level, float baseline,
 			float barWidth, float segmentHeight) {
 		float segmentStep = Kido.px(10);
@@ -232,7 +189,6 @@ final class AudioVisualizerView extends View {
 		else backgroundPulseType = 0;
 		paint.setStyle(Paint.Style.FILL);
 		drawMetadata(canvas);
-		drawTechnicalLabels(canvas);
 
 		final int count = LEVELS.length;
 		final float center = getWidth() / 2f;
@@ -240,7 +196,6 @@ final class AudioVisualizerView extends View {
 		final float centerGap = Kido.px(15);
 		final float halfGap = centerGap / 2f;
 		final float barWidth = pitch - centerGap;
-		drawFrequencyMarkers(canvas);
 		final float baseline = getHeight();
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
