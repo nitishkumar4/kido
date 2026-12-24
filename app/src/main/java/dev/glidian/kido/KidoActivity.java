@@ -225,7 +225,7 @@ public class KidoActivity extends Activity {
     private TvInputManager tvInputs;
     private String alertInput;
     private Beeps beeps;
-    private SharedPreferences prefs;
+    SharedPreferences prefs;
     private long lastKeyAt, lastLogAt;
     private View rightPressOrigin;
     private boolean radioLeftStartedOnFirstSlot;
