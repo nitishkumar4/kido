@@ -7,7 +7,6 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
