@@ -19,31 +19,6 @@ final class AudioVisualizerView extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	// Normalized, static circuit traces. Kept deliberately sparse and dim so the
-	// background adds atmosphere without competing with metadata or the spectrum.
-	private static final float[] BACKGROUND_LINES = {
-		// Upper-left frame
-		0.035f, 0.08f, 0.18f, 0.08f, 0.18f, 0.08f, 0.21f, 0.11f,
-		0.035f, 0.08f, 0.035f, 0.25f, 0.035f, 0.25f, 0.065f, 0.28f,
-		0.065f, 0.28f, 0.14f, 0.28f,
-		// Upper-right frame
-		0.965f, 0.08f, 0.82f, 0.08f, 0.82f, 0.08f, 0.79f, 0.11f,
-		0.965f, 0.08f, 0.965f, 0.25f, 0.965f, 0.25f, 0.935f, 0.28f,
-		0.935f, 0.28f, 0.86f, 0.28f,
-		// Side traces
-		0.035f, 0.40f, 0.035f, 0.58f, 0.035f, 0.58f, 0.075f, 0.62f,
-		0.075f, 0.62f, 0.13f, 0.62f,
-		0.965f, 0.40f, 0.965f, 0.58f, 0.965f, 0.58f, 0.925f, 0.62f,
-		0.925f, 0.62f, 0.87f, 0.62f,
-		// Lower corner traces, kept above the spectrum bars
-		0.035f, 0.76f, 0.035f, 0.88f, 0.035f, 0.88f, 0.075f, 0.92f,
-		0.075f, 0.92f, 0.20f, 0.92f,
-		0.965f, 0.76f, 0.965f, 0.88f, 0.965f, 0.88f, 0.925f, 0.92f,
-		0.925f, 0.92f, 0.80f, 0.92f,
-		// Fine HUD rules
-		0.28f, 0.08f, 0.43f, 0.08f, 0.57f, 0.08f, 0.72f, 0.08f,
-		0.28f, 0.94f, 0.43f, 0.94f, 0.57f, 0.94f, 0.72f, 0.94f
-	};
 	private static final int[] COLORS = {
 		0xFF35E879, 0xFFB6F05A, 0xFFFFB347, 0xFFFF5B4D
 	};
@@ -110,12 +85,15 @@ final class AudioVisualizerView extends View {
 	private void drawBackground(Canvas canvas) {
 		float width = getWidth();
 		float height = getHeight();
+		float spacing = Kido.px(80);
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(0x2535E879);
-		for (int i = 0; i < BACKGROUND_LINES.length; i += 4) {
-			canvas.drawLine(BACKGROUND_LINES[i] * width, BACKGROUND_LINES[i + 1] * height,
-					BACKGROUND_LINES[i + 2] * width, BACKGROUND_LINES[i + 3] * height, paint);
+		paint.setColor(0x1835E879);
+		for (float x = 0; x <= width; x += spacing) {
+			canvas.drawLine(x, 0, x, height, paint);
+		}
+		for (float y = 0; y <= height; y += spacing) {
+			canvas.drawLine(0, y, width, y, paint);
 		}
 	}
 
