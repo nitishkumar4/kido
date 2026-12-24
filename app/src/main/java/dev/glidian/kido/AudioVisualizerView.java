@@ -95,13 +95,13 @@ final class AudioVisualizerView extends View {
 		metadataPaint.setTypeface(Kido.condBold);
 		metadataPaint.setTextSize(Kido.px(54));
 		metadataPaint.setColor(Kido.CREAM);
-		drawMetadataLine(canvas, songTitle.isEmpty() ? "AWAITING TRACK METADATA" : songTitle,
+		drawMetadataLine(canvas, songTitle.isEmpty() ? "AWAITING TRACK METADATA" : songTitle.toUpperCase(java.util.Locale.ROOT),
 				center, Kido.px(330), maxWidth);
 
 		metadataPaint.setTypeface(Kido.mono);
 		metadataPaint.setTextSize(Kido.px(28));
 		metadataPaint.setColor(Kido.GREEN);
-		drawMetadataLine(canvas, artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName,
+		drawMetadataLine(canvas, artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName.toUpperCase(java.util.Locale.ROOT),
 				center, Kido.px(390), maxWidth);
 	}
 
