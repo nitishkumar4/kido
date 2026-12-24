@@ -121,7 +121,6 @@ public class RadioService extends Service {
         songTitle = "";
         trackTitle = "";
         artistName = "";
-        visualizerSampleRate = 0;
         stationName = name;
         stationUrl = url;
         state = "BUFFERING";
