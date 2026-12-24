@@ -226,7 +226,7 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
-		TextView mainHint = text("▶  主  MAIN", Kido.condBold, 26, Kido.DIM);
+		TextView mainHint = text("▶  主要  MAIN", Kido.condBold, 26, Kido.DIM);
 		mainHint.setLetterSpacing(0.14f);
 		place(this, mainHint, 122, 944, 400, 40);
 
