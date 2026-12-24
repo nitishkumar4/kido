@@ -20,7 +20,7 @@ import java.util.Map;
  */
 final class RadioStreamPlayer implements Runnable {
     interface Listener {
-        void onReady(int sampleRate);
+        void onReady();
         void onError(String message, Throwable error);
         void onSpectrum(int[] levels);
     }
@@ -40,7 +40,6 @@ final class RadioStreamPlayer implements Runnable {
     private MediaCodec decoder;
     private AudioTrack audioTrack;
     private int outputChannels = 2;
-    private int outputSampleRate;
 
     RadioStreamPlayer(String url, Listener listener) {
         this.url = url;
@@ -147,7 +146,7 @@ final class RadioStreamPlayer implements Runnable {
                     if (!readySent) {
                         readySent = true;
                         ready = true;
-                        listener.onReady(outputSampleRate);
+                        listener.onReady();
                     }
                 } else if (outputIndex >= 0) {
                     ByteBuffer output = decoder.getOutputBuffer(outputIndex);
@@ -172,7 +171,6 @@ final class RadioStreamPlayer implements Runnable {
 
     private void configureOutput(MediaFormat outputFormat) throws IOException {
         int sampleRate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE);
-        outputSampleRate = sampleRate;
         int channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
         outputChannels = channels;
         int channelMask = channels == 1
