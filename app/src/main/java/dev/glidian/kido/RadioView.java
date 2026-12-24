@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.text.InputType;
@@ -611,6 +612,25 @@ public final class RadioView extends FrameLayout {
 			stopBufferAnimation();
 			super.onDetachedFromWindow();
 		}
+	}
+
+	private GradientDrawable panel(boolean focused) {
+		GradientDrawable drawable = new GradientDrawable();
+		drawable.setColor(focused ? Kido.GREEN : PANEL);
+		drawable.setCornerRadius(0);
+		drawable.setStroke(Kido.px(focused ? 3 : 2),
+				focused ? Kido.FOCUS_RIM : Kido.LINE);
+		return drawable;
+	}
+
+	private TextView text(String value, Typeface face, int size, int color) {
+		TextView view = new TextView(getContext());
+		view.setText(value);
+		view.setTypeface(face);
+		view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(size));
+		view.setTextColor(color);
+		view.setIncludeFontPadding(false);
+		return view;
 	}
 
 	private void place(FrameLayout parent, View view, int x, int y, int width, int height) {
