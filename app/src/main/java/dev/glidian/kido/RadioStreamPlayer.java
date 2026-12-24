@@ -237,6 +237,7 @@ final class RadioStreamPlayer implements Runnable {
     /** Lightweight 256-sample FFT; called on the decoder thread only while the visualizer is visible. */
     private static final class SpectrumAnalyzer {
         private static final int SIZE = 256;
+        private static final float[] WINDOW = createWindow();
         private final float[] real = new float[SIZE];
         private final float[] imaginary = new float[SIZE];
         private final int[] levels = new int[64];
@@ -264,10 +265,17 @@ final class RadioStreamPlayer implements Runnable {
             }
         }
 
+        private static float[] createWindow() {
+            float[] window = new float[SIZE];
+            for (int i = 0; i < SIZE; i++) {
+                window[i] = 0.5f - 0.5f * (float) Math.cos(2.0 * Math.PI * i / (SIZE - 1));
+            }
+            return window;
+        }
+
         private void transform() {
             for (int i = 0; i < SIZE; i++) {
-                float window = 0.5f - 0.5f * (float) Math.cos(2.0 * Math.PI * i / (SIZE - 1));
-                real[i] *= window;
+                real[i] *= WINDOW[i];
                 imaginary[i] = 0f;
             }
             for (int i = 1, j = 0; i < SIZE; i++) {
