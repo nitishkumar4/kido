@@ -235,7 +235,7 @@ final class RadioStreamPlayer implements Runnable {
 
     /** Lightweight 256-sample FFT; called on the decoder thread only while the visualizer is visible. */
     private static final class SpectrumAnalyzer {
-        private static final int SIZE = 256;
+        private static final int SIZE = 1024;
         private static final float[] WINDOW = createWindow();
         private static final int[] BAND_START = createBandRanges(true);
         private static final int[] BAND_END = createBandRanges(false);
@@ -264,12 +264,12 @@ final class RadioStreamPlayer implements Runnable {
         private static int[] createBandRanges(boolean starts) {
             int[] ranges = new int[64];
             double minLog = Math.log(1.0);
-            double logStep = Math.log(128.0) / 64.0;
+            double logStep = Math.log((SIZE / 2.0)) / 64.0;
             for (int band = 0; band < 64; band++) {
                 double lower = Math.exp(minLog + band * logStep);
                 double upper = Math.exp(minLog + (band + 1) * logStep);
                 int start = Math.max(1, (int) Math.floor(lower));
-                int end = Math.min(128, Math.max(start + 1, (int) Math.ceil(upper)));
+                int end = Math.min(SIZE / 2, Math.max(start + 1, (int) Math.ceil(upper)));
                 ranges[band] = starts ? start : end;
             }
             return ranges;
