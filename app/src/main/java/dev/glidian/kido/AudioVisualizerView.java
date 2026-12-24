@@ -123,7 +123,8 @@ final class AudioVisualizerView extends View {
 		paint.setStrokeWidth(Kido.px(1.5f));
 		paint.setStrokeCap(Paint.Cap.SQUARE);
 		float arm = Kido.px(5);
-		float pauseDim = pulseType == 2 ? 1f - progress * 0.45f : 1f;
+		float envelope = (float) Math.sin(progress * Math.PI);
+		float pauseDim = pulseType == 2 ? 1f - envelope * 0.45f : 1f;
 		for (float x = 0; x <= width; x += majorSpacing) {
 			for (float y = 0; y <= height; y += majorSpacing) {
 				float pulse = 0f;
@@ -134,7 +135,7 @@ final class AudioVisualizerView extends View {
 					float radius = progress * (float) Math.sqrt(width * width + height * height) * 0.5f;
 					pulse = Math.max(0f, 1f - Math.abs(distance - radius) / Kido.px(70)) * (1f - progress);
 				} else if (pulseType == 3) {
-					pulse = (1f - progress) * 0.65f;
+					pulse = envelope * 0.65f;
 				}
 				float alpha = Math.min(1f, (0.72f + pulse * 0.9f) * pauseDim);
 				paint.setColor(Kido.withAlpha(Kido.AMBER, alpha));
