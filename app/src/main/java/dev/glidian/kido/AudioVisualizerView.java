@@ -86,6 +86,7 @@ final class AudioVisualizerView extends View {
 		float width = getWidth();
 		float height = getHeight();
 		float spacing = Kido.px(80);
+		float majorSpacing = spacing * 2f;
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1));
 		paint.setColor(0x1835E879);
@@ -94,6 +95,16 @@ final class AudioVisualizerView extends View {
 		}
 		for (float y = 0; y <= height; y += spacing) {
 			canvas.drawLine(0, y, width, y, paint);
+		}
+
+		// Emphasize the intersections that define each 2x2 group of cells.
+		paint.setStyle(Paint.Style.FILL);
+		paint.setColor(0x4035E879);
+		float pointRadius = Kido.px(2);
+		for (float x = 0; x <= width; x += majorSpacing) {
+			for (float y = 0; y <= height; y += majorSpacing) {
+				canvas.drawCircle(x, y, pointRadius, paint);
+			}
 		}
 	}
 
