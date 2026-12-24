@@ -98,7 +98,7 @@
         </service>
 
         <service
-            android:name=".RadioPlaybackService"
+            android:name=".RadioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 

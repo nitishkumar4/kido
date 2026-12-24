@@ -194,7 +194,7 @@ public class KidoActivity extends Activity {
     private View scan;
     private TextView alertDetail, ticker, dataLabels, dataValues;
     // NOW PLAYING: an opt-in panel that takes the data block's place while something plays.
-    private NowPlaying nowPlaying;
+    NowPlaying nowPlaying;
     private FrameLayout npPanel;
     private View npAccent;
     private GradientDrawable npBg, npTagBg;
@@ -225,7 +225,7 @@ public class KidoActivity extends Activity {
     private TvInputManager tvInputs;
     private String alertInput;
     private Beeps beeps;
-    private SharedPreferences prefs;
+    SharedPreferences prefs;
     private long lastKeyAt, lastLogAt;
     private View rightPressOrigin;
     private boolean radioLeftStartedOnFirstSlot;
@@ -1601,7 +1601,7 @@ public class KidoActivity extends Activity {
         int dark = Kido.DARK_TEXT;
         npBg.setColor(f ? Kido.ORANGE : 0xE6040404);
         npBg.setStroke(Kido.px(f ? 3 : 2), f ? Kido.FOCUS_RIM : Kido.withAlpha(npColor, 0.55f));
-        npAccent.setBackgroundColor(f ? dark : npColor);
+        npAccent.setBackgroundColor(f ? Kido.FOCUS_RIM : npColor);
         npTagBg.setColor(f ? dark : npColor);
         npTag.setTextColor(f ? Kido.ORANGE : 0xFF120800);
         npHead.setTextColor(f ? dark : Kido.INK);
@@ -2387,6 +2387,16 @@ public class KidoActivity extends Activity {
             return super.dispatchKeyEvent(event);
         }
         View current = getCurrentFocus();
+        // Handle Main -> Now Playing before room-edge navigation consumes DPAD_UP.
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && npPanel != null
+                && npPanel.getVisibility() == View.VISIBLE
+                && current != null && favViews.contains(current)) {
+            if (down && event.getRepeatCount() == 0) {
+                npReturn = current;
+                npPanel.requestFocus();
+            }
+            return true;
+        }
         int direction = focusDirection(event.getKeyCode());
         if (down && event.getRepeatCount() == 0 && calendarView != null
                 && roomForView(current) == 4
@@ -2548,15 +2558,6 @@ public class KidoActivity extends Activity {
         if (launch.getVisibility() == View.VISIBLE) return true;    // ignore keys during the launch sequence
         View cur = getCurrentFocus();
         if (cur == npPanel && npKey(event)) return true;
-        // Up from the main panels reaches the NOW PLAYING panel when it shows; otherwise Up there does nothing.
-        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && npPanel.getVisibility() == View.VISIBLE
-                && cur != null && favViews.contains(cur)) {
-            if (down && event.getRepeatCount() == 0) {
-                npReturn = cur;
-                npPanel.requestFocus();
-            }
-            return true;
-        }
         if (isArrow(event.getKeyCode())) {
             if (up) {
                 holding = false;

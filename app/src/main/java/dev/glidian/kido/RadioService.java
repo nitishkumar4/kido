@@ -5,6 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Handler;
@@ -13,7 +16,7 @@ import android.os.Looper;
 import android.util.Log;
 
 /** Owns radio playback independently of the Radio screen and the local Music player. */
-public class RadioPlaybackService extends Service {
+public class RadioService extends Service {
     public static final String ACTION_PLAY = "dev.glidian.kido.radio.PLAY";
     public static final String ACTION_PAUSE = "dev.glidian.kido.radio.PAUSE";
     public static final String ACTION_STOP = "dev.glidian.kido.radio.STOP";
@@ -22,25 +25,48 @@ public class RadioPlaybackService extends Service {
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
     public static final String EXTRA_TITLE = "song_title";
+    public static final String EXTRA_TRACK_TITLE = "track_title";
+    public static final String EXTRA_ARTIST = "artist_name";
 
     private static final String CHANNEL = "kido_radio";
     private static final String TAG = "KidoRadio";
     private static final int NOTIFICATION_ID = 41;
     private static final long PREPARE_TIMEOUT_MS = 30000L;
+    private static final long PAUSE_TIMEOUT_MS = 5 * 60 * 1000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private NativeRadioPlayer player;
+    private RadioStreamPlayer player;
+    private MediaSession mediaSession;
     private IcyMetadataReader metadataReader;
     private String songTitle = "";
+    private String trackTitle = "";
+    private String artistName = "";
     private String stationName = "";
     private String stationUrl = "";
     private String state = "STOPPED";
     private boolean prepared;
     private boolean playRequested;
     private Runnable prepareTimeout;
+    private Runnable pauseTimeout;
 
     @Override public void onCreate() {
         super.onCreate();
+        mediaSession = new MediaSession(this, "KidoRadio");
+        mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS
+                | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        mediaSession.setCallback(new MediaSession.Callback() {
+            @Override public void onPlay() {
+                if (!stationUrl.isEmpty()) play(stationName, stationUrl);
+            }
+
+            @Override public void onPause() {
+                pause();
+            }
+
+            @Override public void onStop() {
+                stopPlayback();
+            }
+        });
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL, "KIDŌ Radio", NotificationManager.IMPORTANCE_LOW);
@@ -70,6 +96,7 @@ public class RadioPlaybackService extends Service {
         if (name == null || url == null || url.trim().isEmpty()) return;
 
         if (player != null && url.equals(stationUrl)) {
+            cancelPauseTimeout();
             if (!playRequested) {
                 playRequested = true;
                 player.resume();
@@ -81,16 +108,17 @@ public class RadioPlaybackService extends Service {
 
         releasePlayer();
         songTitle = "";
+        trackTitle = "";
+        artistName = "";
         stationName = name;
         stationUrl = url;
         state = "BUFFERING";
         playRequested = true;
         Log.i(TAG, "Starting platform-native stream: " + stationName + " (" + stationUrl + ")");
         startForeground(NOTIFICATION_ID, notification());
-        publish();
 
-        final NativeRadioPlayer[] playerRef = new NativeRadioPlayer[1];
-        NativeRadioPlayer newPlayer = new NativeRadioPlayer(url, new NativeRadioPlayer.Listener() {
+        final RadioStreamPlayer[] playerRef = new RadioStreamPlayer[1];
+        RadioStreamPlayer newPlayer = new RadioStreamPlayer(url, new RadioStreamPlayer.Listener() {
             @Override public void onReady() {
                 handler.post(() -> {
                     if (player != playerRef[0]) return;
@@ -107,17 +135,19 @@ public class RadioPlaybackService extends Service {
                     if (player != playerRef[0]) return;
                     Log.e(TAG, "Platform-native playback error: " + message, error);
                     state = "ERROR";
-                    publish();
                     releasePlayer();
+                    publish();
                     stopForeground(false);
                 });
             }
         });
         playerRef[0] = newPlayer;
         player = newPlayer;
+        publish();
         metadataReader = new IcyMetadataReader(url, title -> handler.post(() -> {
             if (player != playerRef[0] || title.equals(songTitle)) return;
             songTitle = title;
+            parseTrackMetadata(title);
             publish();
         }));
         metadataReader.start();
@@ -131,17 +161,35 @@ public class RadioPlaybackService extends Service {
         player.pause();
         state = "PAUSED";
         publish();
+        armPauseTimeout();
     }
 
-    private void armPrepareTimeout(NativeRadioPlayer target) {
+    private void armPauseTimeout() {
+        cancelPauseTimeout();
+        pauseTimeout = () -> {
+            if (player == null || playRequested || !"PAUSED".equals(state)) return;
+            Log.i(TAG, "Radio pause expired after " + (PAUSE_TIMEOUT_MS / 60000) + " minutes");
+            stopPlayback();
+        };
+        handler.postDelayed(pauseTimeout, PAUSE_TIMEOUT_MS);
+    }
+
+    private void cancelPauseTimeout() {
+        if (pauseTimeout != null) {
+            handler.removeCallbacks(pauseTimeout);
+            pauseTimeout = null;
+        }
+    }
+
+    private void armPrepareTimeout(RadioStreamPlayer target) {
         cancelPrepareTimeout();
         prepareTimeout = () -> {
             if (player != target || prepared) return;
             Log.e(TAG, "Stream preparation timed out after "
                     + (PREPARE_TIMEOUT_MS / 1000) + "s: " + stationUrl);
             state = "ERROR";
-            publish();
             releasePlayer();
+            publish();
             stopForeground(false);
         };
         handler.postDelayed(prepareTimeout, PREPARE_TIMEOUT_MS);
@@ -155,11 +203,14 @@ public class RadioPlaybackService extends Service {
     }
 
     private void stopPlayback() {
+        cancelPauseTimeout();
         releasePlayer();
         state = "STOPPED";
         stationName = "";
         stationUrl = "";
         songTitle = "";
+        trackTitle = "";
+        artistName = "";
         publish();
         stopForeground(true);
         stopSelf();
@@ -167,7 +218,8 @@ public class RadioPlaybackService extends Service {
 
     private void releasePlayer() {
         cancelPrepareTimeout();
-        NativeRadioPlayer oldPlayer = player;
+        cancelPauseTimeout();
+        RadioStreamPlayer oldPlayer = player;
         player = null;
         IcyMetadataReader oldMetadataReader = metadataReader;
         metadataReader = null;
@@ -197,7 +249,10 @@ public class RadioPlaybackService extends Service {
         update.putExtra(EXTRA_URL, stationUrl);
         update.putExtra("state", state);
         update.putExtra(EXTRA_TITLE, songTitle);
+        update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
+        update.putExtra(EXTRA_ARTIST, artistName);
         sendBroadcast(update);
+        updateMediaSession();
         if (player != null) {
             try {
                 getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification());
@@ -205,8 +260,63 @@ public class RadioPlaybackService extends Service {
         }
     }
 
+    private void updateMediaSession() {
+        if (mediaSession == null) return;
+
+        String displayTitle = trackTitle.isEmpty() ? stationName : trackTitle;
+        MediaMetadata metadata = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, displayTitle)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST,
+                        stationName.isEmpty() ? "Unknown" : stationName)
+                .build();
+        mediaSession.setMetadata(metadata);
+
+        long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+                | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP;
+        int playbackStatus;
+        if ("PLAYING".equals(state)) {
+            playbackStatus = PlaybackState.STATE_PLAYING;
+        } else if ("PAUSED".equals(state)) {
+            playbackStatus = PlaybackState.STATE_PAUSED;
+        } else if ("BUFFERING".equals(state)) {
+            playbackStatus = PlaybackState.STATE_BUFFERING;
+        } else {
+            playbackStatus = PlaybackState.STATE_STOPPED;
+        }
+
+        PlaybackState playbackState = new PlaybackState.Builder()
+                .setActions(actions)
+                .setState(playbackStatus, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build();
+        mediaSession.setPlaybackState(playbackState);
+        mediaSession.setActive(player != null);
+    }
+
+    private void parseTrackMetadata(String rawTitle) {
+        artistName = "";
+        trackTitle = rawTitle.trim();
+
+        int separator = rawTitle.indexOf(" - ");
+        int separatorLength = 3;
+        if (separator < 0) separator = rawTitle.indexOf(" – ");
+        if (separator < 0) separator = rawTitle.indexOf(" — ");
+        if (separator < 0) {
+            separator = rawTitle.indexOf('-');
+            separatorLength = 1;
+        }
+        if (separator > 0) {
+            artistName = rawTitle.substring(0, separator).trim();
+            trackTitle = rawTitle.substring(separator + separatorLength).trim();
+        }
+    }
+
     @Override public void onDestroy() {
         releasePlayer();
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+            mediaSession = null;
+        }
         super.onDestroy();
     }
 

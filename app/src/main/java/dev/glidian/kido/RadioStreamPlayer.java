@@ -17,7 +17,7 @@ import java.util.Map;
  * Small platform-only streaming decoder. Uses MediaExtractor for HTTP demuxing,
  * MediaCodec for decoding, and AudioTrack for output; no bundled player library.
  */
-final class NativeRadioPlayer implements Runnable {
+final class RadioStreamPlayer implements Runnable {
     interface Listener {
         void onReady();
         void onError(String message, Throwable error);
@@ -35,7 +35,7 @@ final class NativeRadioPlayer implements Runnable {
     private MediaCodec decoder;
     private AudioTrack audioTrack;
 
-    NativeRadioPlayer(String url, Listener listener) {
+    RadioStreamPlayer(String url, Listener listener) {
         this.url = url;
         this.listener = listener;
     }
