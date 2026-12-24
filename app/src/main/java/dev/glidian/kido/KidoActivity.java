@@ -1537,7 +1537,7 @@ public class KidoActivity extends Activity {
         npBg = box(0xE6040404, Kido.LINE, 2);
         npPanel.setBackground(npBg);
         npAccent = new View(this);
-        place(npPanel, npAccent, 3, 3, 3, 144);
+        place(npPanel, npAccent, 0, 0, 6, 150);
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
         npTag = text("音楽", Kido.mincho, 20, 0xFF120800, 0);
@@ -1601,7 +1601,7 @@ public class KidoActivity extends Activity {
         int dark = Kido.DARK_TEXT;
         npBg.setColor(f ? Kido.ORANGE : 0xE6040404);
         npBg.setStroke(Kido.px(f ? 3 : 2), f ? Kido.FOCUS_RIM : Kido.withAlpha(npColor, 0.55f));
-        npAccent.setBackgroundColor(f ? dark : npColor);
+        npAccent.setBackgroundColor(f ? Kido.FOCUS_RIM : npColor);
         npTagBg.setColor(f ? dark : npColor);
         npTag.setTextColor(f ? Kido.ORANGE : 0xFF120800);
         npHead.setTextColor(f ? dark : Kido.INK);
