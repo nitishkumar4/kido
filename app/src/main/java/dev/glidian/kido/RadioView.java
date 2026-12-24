@@ -6,11 +6,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Typeface;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.text.InputType;
@@ -428,7 +426,6 @@ public final class RadioView extends FrameLayout {
 		RadioPanelView(Context context, int number) {
 			super(context);
 			this.number = number;
-			setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 			stroke.setStyle(Paint.Style.STROKE);
 			stroke.setStrokeJoin(Paint.Join.ROUND);
 			stroke.setStrokeCap(Paint.Cap.ROUND);
@@ -467,7 +464,12 @@ public final class RadioView extends FrameLayout {
 			text.clearShadowLayer();
 			if (glow) text.setShadowLayer(Kido.px(3), 0f, 0f, Kido.GREEN);
 			Paint.FontMetrics metrics = text.getFontMetrics();
-			canvas.drawText(value, Kido.px(x), Kido.px(top) - metrics.ascent, text);
+			float baseline = Kido.px(top) - metrics.ascent;
+			if (align == Paint.Align.CENTER) {
+				baseline = Kido.px(top) + (Kido.px(88) - (metrics.descent - metrics.ascent)) / 2f
+						- metrics.ascent;
+			}
+			canvas.drawText(value, Kido.px(x), baseline, text);
 			text.clearShadowLayer();
 		}
 
