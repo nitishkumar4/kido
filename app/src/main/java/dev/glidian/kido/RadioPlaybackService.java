@@ -32,6 +32,7 @@ public class RadioPlaybackService extends Service {
     private static final String TAG = "KidoRadio";
     private static final int NOTIFICATION_ID = 41;
     private static final long PREPARE_TIMEOUT_MS = 30000L;
+    private static final long PAUSE_TIMEOUT_MS = 5 * 60 * 1000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private NativeRadioPlayer player;
@@ -46,6 +47,7 @@ public class RadioPlaybackService extends Service {
     private boolean prepared;
     private boolean playRequested;
     private Runnable prepareTimeout;
+    private Runnable pauseTimeout;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -94,6 +96,7 @@ public class RadioPlaybackService extends Service {
         if (name == null || url == null || url.trim().isEmpty()) return;
 
         if (player != null && url.equals(stationUrl)) {
+            cancelPauseTimeout();
             if (!playRequested) {
                 playRequested = true;
                 player.resume();
@@ -158,6 +161,24 @@ public class RadioPlaybackService extends Service {
         player.pause();
         state = "PAUSED";
         publish();
+        armPauseTimeout();
+    }
+
+    private void armPauseTimeout() {
+        cancelPauseTimeout();
+        pauseTimeout = () -> {
+            if (player == null || playRequested || !"PAUSED".equals(state)) return;
+            Log.i(TAG, "Radio pause expired after " + (PAUSE_TIMEOUT_MS / 60000) + " minutes");
+            stopPlayback();
+        };
+        handler.postDelayed(pauseTimeout, PAUSE_TIMEOUT_MS);
+    }
+
+    private void cancelPauseTimeout() {
+        if (pauseTimeout != null) {
+            handler.removeCallbacks(pauseTimeout);
+            pauseTimeout = null;
+        }
     }
 
     private void armPrepareTimeout(NativeRadioPlayer target) {
@@ -182,6 +203,7 @@ public class RadioPlaybackService extends Service {
     }
 
     private void stopPlayback() {
+        cancelPauseTimeout();
         releasePlayer();
         state = "STOPPED";
         stationName = "";
@@ -196,6 +218,7 @@ public class RadioPlaybackService extends Service {
 
     private void releasePlayer() {
         cancelPrepareTimeout();
+        cancelPauseTimeout();
         NativeRadioPlayer oldPlayer = player;
         player = null;
         IcyMetadataReader oldMetadataReader = metadataReader;
