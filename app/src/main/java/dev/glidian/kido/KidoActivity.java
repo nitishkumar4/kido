@@ -126,6 +126,16 @@ public class KidoActivity extends Activity {
     private MetroView metroView;
     private RadioView radioView;
     private AudioVisualizerView audioVisualizerView;
+    private boolean radioPlaying;
+    private final BroadcastReceiver radioStateWatch = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            radioPlaying = "PLAYING".equals(intent.getStringExtra("state"));
+            if (tabText[8] != null) {
+                tabText[8].setTextColor(radioPlaying ? Kido.withAlpha(Kido.LIME, 0.85f) : Kido.CREAM);
+            }
+        }
+    };
     private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor, audioVisualizerAnchor;
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
@@ -308,6 +318,13 @@ public class KidoActivity extends Activity {
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
+        IntentFilter radioFilter = new IntentFilter(RadioService.ACTION_STATE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(radioStateWatch, radioFilter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(radioStateWatch, radioFilter);
+        }
+        startService(new Intent(this, RadioService.class).setAction(RadioService.ACTION_QUERY));
         traceStartup("system callbacks registered");
         traceStartup("onCreate complete");
     }
@@ -318,6 +335,7 @@ public class KidoActivity extends Activity {
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
         unregisterReceiver(packageWatch);
+        unregisterReceiver(radioStateWatch);
         beeps.release();
         if (musicPlayer != null) musicPlayer.release();
         super.onDestroy();
@@ -2159,7 +2177,8 @@ public class KidoActivity extends Activity {
             boolean on = audioTabActive ? i == 1 : i == activeTab;
             tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
             tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
-            tabText[i].setTextColor(on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
+            tabText[i].setTextColor(i == 8 ? (radioPlaying ? Kido.withAlpha(Kido.LIME, 0.85f) : Kido.CREAM)
+                    : on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
         }
     }
 
