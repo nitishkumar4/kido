@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -103,6 +104,7 @@ public final class RadioView extends FrameLayout {
 
 	public RadioView(Context context) {
 		super(context);
+		long creationStartedNs = System.nanoTime();
 		setFocusable(false);
 		setClipChildren(false);
 		setClipToPadding(false);
