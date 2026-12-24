@@ -240,7 +240,8 @@ final class AudioVisualizerView extends View {
 		final float centerGap = Kido.px(15);
 		final float halfGap = centerGap / 2f;
 		final float barWidth = pitch - centerGap;
-		drawFrequencyMarkers(canvas);\n\t\tfinal float baseline = getHeight();
+		drawFrequencyMarkers(canvas);
+		final float baseline = getHeight();
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
 			int level = liveLevels[i];
