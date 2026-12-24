@@ -39,6 +39,7 @@ final class RadioStreamPlayer implements Runnable {
     private MediaExtractor extractor;
     private MediaCodec decoder;
     private AudioTrack audioTrack;
+    private int outputChannels = 2;
 
     RadioStreamPlayer(String url, Listener listener) {
         this.url = url;
@@ -172,6 +173,7 @@ final class RadioStreamPlayer implements Runnable {
     private void configureOutput(MediaFormat outputFormat) throws IOException {
         int sampleRate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE);
         int channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
+        outputChannels = channels;
         int channelMask = channels == 1
                 ? AudioFormat.CHANNEL_OUT_MONO : AudioFormat.CHANNEL_OUT_STEREO;
         int minBuffer = AudioTrack.getMinBufferSize(sampleRate, channelMask,
@@ -201,7 +203,7 @@ final class RadioStreamPlayer implements Runnable {
         byte[] data = new byte[size];
         pcm.get(data);
         if (spectrumEnabled) {
-            spectrumAnalyzer.consume(data, size);
+            spectrumAnalyzer.consume(data, size, outputChannels);
             long now = SystemClock.elapsedRealtime();
             if (now - lastSpectrumUpdateMs >= 50) {
                 lastSpectrumUpdateMs = now;
@@ -245,11 +247,16 @@ final class RadioStreamPlayer implements Runnable {
             for (int i = 0; i < levels.length; i++) levels[i] = 0;
         }
 
-        void consume(byte[] pcm, int length) {
-            for (int offset = 0; offset + 3 < length; offset += 4) {
-                short left = (short) ((pcm[offset] & 0xFF) | (pcm[offset + 1] << 8));
-                short right = (short) ((pcm[offset + 2] & 0xFF) | (pcm[offset + 3] << 8));
-                real[sampleCount++] = (left + right) / 65536f;
+        void consume(byte[] pcm, int length, int channels) {
+            int frameBytes = Math.max(1, channels) * 2;
+            for (int offset = 0; offset + frameBytes <= length; offset += frameBytes) {
+                float mixed = 0f;
+                for (int channel = 0; channel < channels; channel++) {
+                    int sampleOffset = offset + channel * 2;
+                    short sample = (short) ((pcm[sampleOffset] & 0xFF) | (pcm[sampleOffset + 1] << 8));
+                    mixed += sample / 32768f;
+                }
+                real[sampleCount++] = mixed / Math.max(1, channels);
                 if (sampleCount == SIZE) {
                     transform();
                     sampleCount = 0;
