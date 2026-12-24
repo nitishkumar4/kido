@@ -143,6 +143,9 @@ public class RadioService extends Service {
                     if (player != playerRef[0] || !playRequested || !visualizerActive) return;
                     Intent update = new Intent(ACTION_VISUALIZER_DATA).setPackage(getPackageName());
                     update.putExtra(EXTRA_SPECTRUM, levels);
+                    update.putExtra(EXTRA_NAME, stationName);
+                    update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
+                    update.putExtra(EXTRA_ARTIST, artistName);
                     sendBroadcast(update);
                 });
             }
@@ -270,12 +273,21 @@ public class RadioService extends Service {
         update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
         update.putExtra(EXTRA_ARTIST, artistName);
         sendBroadcast(update);
+        broadcastVisualizerMetadata();
         updateMediaSession();
         if (player != null) {
             try {
                 getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification());
             } catch (RuntimeException ignored) {}
         }
+    }
+
+    private void broadcastVisualizerMetadata() {
+        Intent update = new Intent(ACTION_VISUALIZER_DATA).setPackage(getPackageName());
+        update.putExtra(EXTRA_NAME, stationName);
+        update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
+        update.putExtra(EXTRA_ARTIST, artistName);
+        sendBroadcast(update);
     }
 
     private void updateMediaSession() {
