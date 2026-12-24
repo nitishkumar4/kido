@@ -93,7 +93,8 @@ public final class RadioView extends FrameLayout {
 			if (becamePlaying) {
 				post(() -> {
 					if (getContext() instanceof KidoActivity) {
-						((KidoActivity) getContext()).nowPlaying.start();
+						KidoActivity activity = (KidoActivity) getContext();
+						if (activity.prefs.getBoolean("nowplaying", false)) activity.nowPlaying.start();
 					}
 				});
 			}
