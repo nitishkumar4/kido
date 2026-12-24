@@ -148,10 +148,10 @@ public class KidoActivity extends Activity {
     private int[] musicHudVisibility;
     private String previousFooterZone;
     private GradientDrawable plateBg, subBg;
-    private final TextView[] tabText = new TextView[8];
+    private final TextView[] tabText = new TextView[9];
     private final GlowView[] zoneGlow = new GlowView[3];
     private GlowView plateHalo;
-    private final GradientDrawable[] tabBg = new GradientDrawable[8];
+    private final GradientDrawable[] tabBg = new GradientDrawable[9];
     private boolean audioTabActive;
     private TextView dateText;
     private View menuOrigin;
@@ -1498,15 +1498,15 @@ public class KidoActivity extends Activity {
         buildNowPlaying(hud);
 
         // Five-column, three-row map: RADIO / MAIN / APPS, SYS / CALENDAR / METRO, TIMELINE.
-        int[] tabRows = {2, 0, 0, 0, 1, 1, 1, 0};
-        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1};
-        for (int i = 0; i < 8; i++) {
+        int[] tabRows = {2, 0, 0, 0, 1, 1, 1, 0, 0};
+        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1, 0};
+        for (int i = 0; i < 9; i++) {
             int x = TAB_X + tabColumns[i] * TAB_STEP;
             int y = 204 + tabRows[i] * 44;
             FrameLayout tab = new FrameLayout(this);
             tabBg[i] = box(Kido.withAlpha(Kido.GREEN, 0.1f), Kido.withAlpha(Kido.GREEN, 0.45f), 2);
             tab.setBackground(tabBg[i]);
-            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : str(ZONE_TABS[i - 2]);
+            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : i == 8 ? "AV1" : str(ZONE_TABS[i - 2]);
             tabText[i] = text(tabLabel, Kido.condBold, 18, Kido.withAlpha(Kido.LIME, 0.85f), 0.1f);
             tabText[i].setGravity(Gravity.CENTER);
             tabText[i].setSingleLine(true);
@@ -2154,8 +2154,8 @@ public class KidoActivity extends Activity {
     }
 
     private void showTabs(int z) {
-        for (int i = 0; i < 8; i++) {
-            int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z + 2;
+        for (int i = 0; i < 9; i++) {
+            int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z == 8 ? 8 : z + 2;
             boolean on = audioTabActive ? i == 1 : i == activeTab;
             tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
             tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
