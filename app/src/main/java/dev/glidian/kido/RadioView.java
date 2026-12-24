@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Handler;
 import android.text.InputType;
@@ -591,6 +592,12 @@ public final class RadioView extends FrameLayout {
 			super.onVisibilityChanged(changedView, visibility);
 			if (visibility == VISIBLE && buffering && isShown()) startBufferAnimation();
 			else stopBufferAnimation();
+		}
+
+		@Override
+		protected void onAttachedToWindow() {
+			super.onAttachedToWindow();
+			if (buffering) startBufferAnimation();
 		}
 
 		@Override
