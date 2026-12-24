@@ -233,9 +233,9 @@ final class RadioStreamPlayer implements Runnable {
         }
     }
 
-    /** Lightweight 1024-sample FFT; called on the decoder thread only while the visualizer is visible. */
+    /** Lightweight 512-sample FFT; called on the decoder thread only while the visualizer is visible. */
     private static final class SpectrumAnalyzer {
-        private static final int SIZE = 1024;
+        private static final int SIZE = 512;
         private static final float[] WINDOW = createWindow();
         private static final int[] BAND_START = createBandRanges(true);
         private static final int[] BAND_END = createBandRanges(false);
