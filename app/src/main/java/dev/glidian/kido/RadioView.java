@@ -228,7 +228,8 @@ public final class RadioView extends FrameLayout {
 
 		TextView mainHint = text("▶  主要  MAIN", Kido.condBold, 26, Kido.DIM);
 		mainHint.setLetterSpacing(0.14f);
-		place(this, mainHint, 122, 966, -1, -1);
+		mainHint.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+		place(this, mainHint, 1398, 966, 400, 40);
 
 		leftMeter = new PillsView(context, 10, true);
 		leftMeter.setScaleX(-1f);
