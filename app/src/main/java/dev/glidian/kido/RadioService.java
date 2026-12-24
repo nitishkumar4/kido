@@ -95,7 +95,7 @@ public class RadioService extends Service {
         } else if (ACTION_VISUALIZER_ACTIVE.equals(action)) {
             visualizerActive = intent.getBooleanExtra("active", false);
             if (player != null) player.setSpectrumEnabled(visualizerActive);
-            else stopSelf(startId);
+            else if (!visualizerActive) stopSelf(startId);
         }
         return START_NOT_STICKY;
     }
