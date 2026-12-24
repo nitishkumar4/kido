@@ -75,16 +75,15 @@ final class AudioVisualizerView extends View {
 		final float step = Kido.px(26.4f);
 		final float barWidth = Kido.px(15);
 		final float baseline = Kido.px(820);
-		final float segmentHeight = Kido.px(9);
-		final float segmentGap = Kido.px(5);
-		for (int i = 0; i < count; i++) {
+		final float segmentHeight = Kido.px(7);
+				for (int i = 0; i < count; i++) {
 			float x = left + i * step;
 			int level = LEVELS[i];
 			for (int segment = 0; segment < level; segment++) {
 				int colorIndex = segment < 8 ? 0 : segment < 15 ? 1 : segment < 22 ? 2 : 3;
 				paint.setColor(COLORS[colorIndex]);
 				paint.setAlpha(segment < 8 ? 205 : segment < 15 ? 190 : segment < 22 ? 170 : 150);
-				float top = baseline - Kido.px(segment * 14 + 9);
+				float top = baseline - Kido.px(segment * 10 + 8);
 				canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
 			}
 			paint.setColor(COLORS[0]);
