@@ -43,8 +43,8 @@ final class AudioVisualizerView extends View {
 				startBackgroundPulse(1);
 			} else if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
 					&& !incomingState.equals(lastPlaybackState)) {
-				if ("PAUSED".equals(incomingState)) startBackgroundPulse(2);
-				else if ("PLAYING".equals(incomingState)) startBackgroundPulse(3);
+				if ("PAUSED".equals(incomingState) && "PLAYING".equals(lastPlaybackState)) startBackgroundPulse(2);
+				else if ("PLAYING".equals(incomingState) && "PAUSED".equals(lastPlaybackState)) startBackgroundPulse(3);
 			}
 			if (!incomingState.isEmpty()) lastPlaybackState = incomingState;
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
