@@ -90,6 +90,7 @@ public class KidoActivity extends Activity {
     private static final int TIMELINE_X = 1920, TIMELINE_Y = 2260;
     private static final int CALENDAR_X = 1920, CALENDAR_Y = 1180;
     private static final int RADIO_X = -1920, RADIO_Y = 0;
+    private static final int VISUALIZER_X = -3840, VISUALIZER_Y = 0;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -124,7 +125,8 @@ public class KidoActivity extends Activity {
     private TimelineView timelineView;
     private MetroView metroView;
     private RadioView radioView;
-    private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor;
+    private AudioVisualizerView audioVisualizerView;
+    private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor, audioVisualizerAnchor;
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
@@ -360,9 +362,11 @@ public class KidoActivity extends Activity {
         timelineView = null;
         metroView = null;
         radioView = null;
+        audioVisualizerView = null;
         radioFrame = null;
         radioAccent = null;
         radioAnchor = null;
+        audioVisualizerAnchor = null;
         calendarAnchor = null;
         timelineAnchor = null;
         metroAnchor = null;
@@ -405,8 +409,8 @@ public class KidoActivity extends Activity {
         // across that negative-X area as one continuous layer.
         View boardBackdrop = new View(this);
         boardBackdrop.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
-        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(10380), Kido.px(3340));
-        backdropRoom.leftMargin = Kido.px(-1920);
+        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(12200), Kido.px(3340));
+        backdropRoom.leftMargin = Kido.px(-3840);
         board.addView(boardBackdrop, 0, backdropRoom);
         List<App> apps = loadApps();
         channelCount = apps.size();
@@ -1068,6 +1072,7 @@ public class KidoActivity extends Activity {
         metroAnchor = lazyZoneAnchor(METRO_X, METRO_Y, this::ensureMetroView);
         calendarAnchor = lazyZoneAnchor(CALENDAR_X, CALENDAR_Y, this::ensureCalendarView);
         radioAnchor = lazyZoneAnchor(RADIO_X, RADIO_Y, this::ensureRadioView);
+        audioVisualizerAnchor = lazyZoneAnchor(VISUALIZER_X, VISUALIZER_Y, this::ensureAudioVisualizerView);
         timelineAnchor = lazyZoneAnchor(TIMELINE_X, TIMELINE_Y, this::ensureTimelineView);
     }
 
@@ -1104,6 +1109,11 @@ public class KidoActivity extends Activity {
     private void ensureRadioView() {
         if (radioView == null) buildRadioView();
         radioView.requestInitialFocus();
+    }
+
+    private void ensureAudioVisualizerView() {
+        if (audioVisualizerView == null) buildAudioVisualizerView();
+        audioVisualizerView.requestFocus();
     }
 
     private void scheduleTimelineViewPreparation() {
@@ -1207,6 +1217,29 @@ public class KidoActivity extends Activity {
                 + (creationFinishedAt - creationStartedAt) + "ms");
     }
 
+    private void buildAudioVisualizerView() {
+        int anchorId = audioVisualizerAnchor != null ? audioVisualizerAnchor.getId() : View.generateViewId();
+        if (audioVisualizerAnchor != null) board.removeView(audioVisualizerAnchor);
+        audioVisualizerAnchor = null;
+        audioVisualizerView = new AudioVisualizerView(this);
+        audioVisualizerView.setId(anchorId);
+        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
+        room.leftMargin = Kido.px(VISUALIZER_X);
+        room.topMargin = Kido.px(VISUALIZER_Y);
+        board.addView(audioVisualizerView, room);
+        audioVisualizerView.setOnFocusChangeListener((view, hasFocus) -> {
+            if (!hasFocus) return;
+            boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
+            if (zone != 8) {
+                if (byKey) beeps.section();
+                moveTo(8);
+            }
+            setStatus("音響", "AUDIO VISUALIZER", "SPECTRUM ARRAY", "STATIC DISPLAY", Kido.GREEN);
+        });
+        linkEdges();
+        traceStartup("audio visualizer built on first visit");
+    }
+
     private void buildRadioView() {
         int anchorId = radioAnchor != null ? radioAnchor.getId() : View.generateViewId();
         if (radioAnchor != null) board.removeView(radioAnchor);
@@ -1307,6 +1340,7 @@ public class KidoActivity extends Activity {
     }
 
     private static final Room[] ROOM_MAP = {
+            new Room(8, VISUALIZER_X, VISUALIZER_Y),
             new Room(7, RADIO_X, RADIO_Y),
             new Room(0, 0, 0),
             new Room(1, 1920, 0),
@@ -1369,6 +1403,7 @@ public class KidoActivity extends Activity {
             case 5: ensureTimelineView(); break;
             case 6: ensureMetroView(); break;
             case 7: ensureRadioView(); break;
+            case 8: ensureAudioVisualizerView(); break;
         }
     }
 
@@ -1384,8 +1419,8 @@ public class KidoActivity extends Activity {
         if (view == null) return -1;
         if (view.getTag() instanceof Item) return ((Item) view.getTag()).zone;
 
-        View[] roomViews = {calendarView, timelineView, metroView, radioView};
-        int[] roomIds = {4, 5, 6, 7};
+        View[] roomViews = {calendarView, timelineView, metroView, radioView, audioVisualizerView};
+        int[] roomIds = {4, 5, 6, 7, 8};
         for (int i = 0; i < roomViews.length; i++) {
             View room = roomViews[i];
             for (View child = view; child != null; ) {
@@ -1409,10 +1444,12 @@ public class KidoActivity extends Activity {
         // This keeps Android's geometric/native focus rules without relying on
         // dispatchKeyEvent() to perform a second implicit focus search.
         View roomRoot = null;
-        if (currentRoom == 4) roomRoot = calendarView;
+        if (currentRoom == 8) roomRoot = audioVisualizerView;
+        else if (currentRoom == 4) roomRoot = calendarView;
         else if (currentRoom == 5) roomRoot = timelineView;
         else if (currentRoom == 6) roomRoot = metroView;
         else if (currentRoom == 7) roomRoot = radioView;
+        else if (currentRoom == 8) roomRoot = audioVisualizerView;
 
         if (roomRoot instanceof ViewGroup) {
             View next = ((ViewGroup) roomRoot).focusSearch(current, direction);
@@ -1976,6 +2013,16 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
+        if (z != 8 && !musicActive) audioTabActive = false;
+        if (z == 8) {
+            handler.removeCallbacks(arrive);
+            board.animate().translationX(-Kido.px(VISUALIZER_X)).translationY(-Kido.px(VISUALIZER_Y))
+                    .setDuration(620).setInterpolator(fluid).start();
+            showAudioTab(true);
+            footerZone.setText("SEC-09 // AUDIO VISUALIZER");
+            log("SEC-09 // AUDIO VISUALIZER");
+            return;
+        }
         if (z == 7) {
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(RADIO_X)).translationY(-Kido.px(RADIO_Y))
@@ -2057,6 +2104,7 @@ public class KidoActivity extends Activity {
             if (metroView != null) metroView.intro();
             return;
         }
+        if (z == 8) return;
         if (z == 7) {
             if (radioFrame != null) radioFrame.trace(620);
             if (radioAccent != null) {
