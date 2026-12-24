@@ -56,19 +56,21 @@ final class AudioVisualizerView extends View {
 			getContext().registerReceiver(spectrumReceiver, filter);
 		}
 		receiverRegistered = true;
-		getContext().startService(new Intent(getContext(), RadioService.class)
-				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", true));
 	}
 
 	@Override
 	protected void onDetachedFromWindow() {
-		getContext().startService(new Intent(getContext(), RadioService.class)
-				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", false));
+		setSpectrumActive(false);
 		if (receiverRegistered) {
 			getContext().unregisterReceiver(spectrumReceiver);
 			receiverRegistered = false;
 		}
 		super.onDetachedFromWindow();
+	}
+
+	void setSpectrumActive(boolean active) {
+		getContext().startService(new Intent(getContext(), RadioService.class)
+				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
 	}
 
 	@Override
