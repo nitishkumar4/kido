@@ -7,6 +7,9 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.text.TextUtils;
+import android.text.TextPaint;
 import android.view.View;
 
 /** Full-screen mirrored 64-bar spectrum driven by 32 Kido Radio frequency bands. */
@@ -22,13 +25,21 @@ final class AudioVisualizerView extends View {
 	};
 
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+	private final TextPaint metadataPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
+	private String songTitle = "";
+	private String artistName = "";
+	private String stationName = "";
 	private boolean receiverRegistered;
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
-			if (incoming == null || incoming.length != liveLevels.length) return;
-			System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
+			if (incoming != null && incoming.length == liveLevels.length) {
+				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
+			}
+			songTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
+			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
 			invalidate();
 		}
 	};
@@ -38,6 +49,7 @@ final class AudioVisualizerView extends View {
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setBackgroundColor(Kido.VOID);
+		metadataPaint.setTextAlign(Paint.Align.CENTER);
 	}
 
 	@Override
@@ -67,6 +79,39 @@ final class AudioVisualizerView extends View {
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
 	}
 
+	private static String value(String text) {
+		return text == null ? "" : text.trim();
+	}
+
+	private void drawMetadata(Canvas canvas) {
+		float center = getWidth() / 2f;
+		float maxWidth = getWidth() - Kido.px(160);
+
+		metadataPaint.setTypeface(Kido.mono);
+		metadataPaint.setTextSize(Kido.px(22));
+		metadataPaint.setColor(Kido.DIM);
+		drawMetadataLine(canvas, stationName.isEmpty() ? "NO RADIO SOURCE" : stationName.toUpperCase(),
+				center, Kido.px(230), maxWidth);
+
+		metadataPaint.setTypeface(Kido.condBold);
+		metadataPaint.setTextSize(Kido.px(54));
+		metadataPaint.setColor(Kido.CREAM);
+		drawMetadataLine(canvas, songTitle.isEmpty() ? "AWAITING TRACK METADATA" : songTitle,
+				center, Kido.px(330), maxWidth);
+
+		metadataPaint.setTypeface(Kido.mono);
+		metadataPaint.setTextSize(Kido.px(28));
+		metadataPaint.setColor(Kido.GREEN);
+		drawMetadataLine(canvas, artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName,
+				center, Kido.px(390), maxWidth);
+	}
+
+	private void drawMetadataLine(Canvas canvas, String value, float x, float baseline, float maxWidth) {
+		String display = TextUtils.ellipsize(value, metadataPaint, maxWidth,
+				TextUtils.TruncateAt.END).toString();
+		canvas.drawText(display, x, baseline, metadataPaint);
+	}
+
 	private void drawBar(Canvas canvas, float x, int level, float baseline,
 			float barWidth, float segmentHeight) {
 		float segmentStep = Kido.px(10);
@@ -83,6 +128,7 @@ final class AudioVisualizerView extends View {
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
 		paint.setStyle(Paint.Style.FILL);
+		drawMetadata(canvas);
 
 		final int count = LEVELS.length;
 		final float center = getWidth() / 2f;
