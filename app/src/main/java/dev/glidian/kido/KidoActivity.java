@@ -409,7 +409,7 @@ public class KidoActivity extends Activity {
         // across that negative-X area as one continuous layer.
         View boardBackdrop = new View(this);
         boardBackdrop.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
-        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(12200), Kido.px(3340));
+        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(12300), Kido.px(3340));
         backdropRoom.leftMargin = Kido.px(-3840);
         board.addView(boardBackdrop, 0, backdropRoom);
         List<App> apps = loadApps();
