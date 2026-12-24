@@ -233,7 +233,7 @@ final class RadioStreamPlayer implements Runnable {
         }
     }
 
-    /** Lightweight 256-sample FFT; called on the decoder thread only while the visualizer is visible. */
+    /** Lightweight 1024-sample FFT; called on the decoder thread only while the visualizer is visible. */
     private static final class SpectrumAnalyzer {
         private static final int SIZE = 1024;
         private static final float[] WINDOW = createWindow();
@@ -318,7 +318,7 @@ final class RadioStreamPlayer implements Runnable {
                     }
                 }
             }
-            for (int band = 0; band < 64; band++) {
+            for (int band = 0; band < 32; band++) {
                 int startBin = BAND_START[band];
                 int endBin = BAND_END[band];
                 float energy = 0f;
