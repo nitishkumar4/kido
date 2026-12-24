@@ -39,7 +39,8 @@ final class RadioStreamPlayer implements Runnable {
     private MediaExtractor extractor;
     private MediaCodec decoder;
     private AudioTrack audioTrack;
-    private int outputChannels = 2;\n    private int outputSampleRate;
+    private int outputChannels = 2;
+    private int outputSampleRate;
 
     RadioStreamPlayer(String url, Listener listener) {
         this.url = url;
@@ -170,7 +171,8 @@ final class RadioStreamPlayer implements Runnable {
     }
 
     private void configureOutput(MediaFormat outputFormat) throws IOException {
-        int sampleRate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE);\n        outputSampleRate = sampleRate;
+        int sampleRate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+        outputSampleRate = sampleRate;
         int channels = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
         outputChannels = channels;
         int channelMask = channels == 1
