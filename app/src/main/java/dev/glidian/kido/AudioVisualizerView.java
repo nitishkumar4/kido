@@ -9,7 +9,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
-/** Full-screen 64-band spectrum driven only by Kido Radio decoded PCM. */
+/** Full-screen mirrored 64-bar spectrum driven by 32 Kido Radio frequency bands. */
 final class AudioVisualizerView extends View {
 	private static final int[] LEVELS = {
 		5, 8, 12, 9, 15, 19, 14, 11, 18, 24, 20, 16,
@@ -89,26 +89,16 @@ final class AudioVisualizerView extends View {
 		paint.setStyle(Paint.Style.FILL);
 
 		final int count = LEVELS.length;
-		final float left = Kido.px(100);
+		final float center = Kido.px(960);
 		final float step = Kido.px(26.4f);
 		final float barWidth = Kido.px(15);
 		final float baseline = Kido.px(900);
 		final float segmentHeight = Kido.px(7);
 		for (int i = 0; i < count; i++) {
-			float x = left + i * step;
 			int level = liveLevels[i];
-			for (int segment = 0; segment < level; segment++) {
-				int colorIndex = segment < 8 ? 0 : segment < 15 ? 1 : segment < 22 ? 2 : 3;
-				paint.setColor(COLORS[colorIndex]);
-				paint.setAlpha(segment < 8 ? 205 : segment < 15 ? 190 : segment < 22 ? 170 : 150);
-				float top = baseline - Kido.px(segment * 10 + 8);
-				canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
-			}
-			paint.setColor(COLORS[0]);
-			paint.setAlpha(22);
-			float reflectionHeight = Kido.px(Math.min(level, 9) * 3.2f);
-			canvas.drawRect(x, baseline + Kido.px(8), x + barWidth,
-					baseline + Kido.px(8) + reflectionHeight, paint);
+			float offset = (i + 1) * step;
+			drawBar(canvas, center - offset, level, baseline, barWidth, segmentHeight);
+			drawBar(canvas, center + offset - barWidth, level, baseline, barWidth, segmentHeight);
 		}
 
 		paint.setColor(0xAA35E879);
