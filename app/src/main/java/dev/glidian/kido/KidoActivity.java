@@ -2182,8 +2182,8 @@ public class KidoActivity extends Activity {
                 ? Kido.RED
                 : Kido.withAlpha(Kido.GREEN, 0.45f));
         tabText[8].setTextColor(radioPlaying
-                ? Kido.withAlpha(Kido.LIME, 0.85f)
-                : Kido.CREAM);
+                ? Kido.CREAM
+                : Kido.withAlpha(Kido.LIME, 0.85f));
     }
 
     private void showTabs(int z) {
