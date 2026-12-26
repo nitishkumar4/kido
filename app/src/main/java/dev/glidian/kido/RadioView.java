@@ -480,7 +480,8 @@ public final class RadioView extends FrameLayout {
 
 			int foreground = foreground();
 			if (buffering) {
-				drawBufferGlyph(canvas, panelWidth - Kido.px(56), Kido.px(52), foreground);
+				drawBufferGlyph(canvas, panelWidth - Kido.px(56), Kido.px(52),
+						focused ? 0xFF021A0A : Kido.AMBER);
 			} else {
 				String mark = empty ? "+" : playing ? "Ⅱ" : "▶";
 				drawText(canvas, mark, Kido.mincho, 64,
