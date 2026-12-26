@@ -90,6 +90,7 @@ public class KidoActivity extends Activity {
     private static final int TIMELINE_X = 1920, TIMELINE_Y = 2260;
     private static final int CALENDAR_X = 1920, CALENDAR_Y = 1180;
     private static final int RADIO_X = -1920, RADIO_Y = 0;
+    private static final int VISUALIZER_X = -3840, VISUALIZER_Y = 0;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -124,7 +125,16 @@ public class KidoActivity extends Activity {
     private TimelineView timelineView;
     private MetroView metroView;
     private RadioView radioView;
-    private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor;
+    private AudioVisualizerView audioVisualizerView;
+    private boolean radioPlaying;
+    private final BroadcastReceiver radioStateWatch = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            radioPlaying = "PLAYING".equals(intent.getStringExtra("state"));
+            showTabs(zone);
+        }
+    };
+    private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor, audioVisualizerAnchor;
     private List<MusicLibrary.Track> musicTracks;
     private boolean musicActive, musicLoading, musicOpenPending;
     private boolean musicPreparationRequested, musicPreparing, musicReady;
@@ -146,10 +156,10 @@ public class KidoActivity extends Activity {
     private int[] musicHudVisibility;
     private String previousFooterZone;
     private GradientDrawable plateBg, subBg;
-    private final TextView[] tabText = new TextView[8];
+    private final TextView[] tabText = new TextView[9];
     private final GlowView[] zoneGlow = new GlowView[3];
     private GlowView plateHalo;
-    private final GradientDrawable[] tabBg = new GradientDrawable[8];
+    private final GradientDrawable[] tabBg = new GradientDrawable[9];
     private boolean audioTabActive;
     private TextView dateText;
     private View menuOrigin;
@@ -306,6 +316,13 @@ public class KidoActivity extends Activity {
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(packageWatch, pf);
+        IntentFilter radioFilter = new IntentFilter(RadioService.ACTION_STATE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(radioStateWatch, radioFilter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(radioStateWatch, radioFilter);
+        }
+        startService(new Intent(this, RadioService.class).setAction(RadioService.ACTION_QUERY));
         traceStartup("system callbacks registered");
         traceStartup("onCreate complete");
     }
@@ -316,6 +333,7 @@ public class KidoActivity extends Activity {
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
         unregisterReceiver(packageWatch);
+        unregisterReceiver(radioStateWatch);
         beeps.release();
         if (musicPlayer != null) musicPlayer.release();
         super.onDestroy();
@@ -360,9 +378,11 @@ public class KidoActivity extends Activity {
         timelineView = null;
         metroView = null;
         radioView = null;
+        audioVisualizerView = null;
         radioFrame = null;
         radioAccent = null;
         radioAnchor = null;
+        audioVisualizerAnchor = null;
         calendarAnchor = null;
         timelineAnchor = null;
         metroAnchor = null;
@@ -405,8 +425,8 @@ public class KidoActivity extends Activity {
         // across that negative-X area as one continuous layer.
         View boardBackdrop = new View(this);
         boardBackdrop.setBackground(Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f)));
-        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(10380), Kido.px(3340));
-        backdropRoom.leftMargin = Kido.px(-1920);
+        FrameLayout.LayoutParams backdropRoom = new FrameLayout.LayoutParams(Kido.px(12300), Kido.px(3340));
+        backdropRoom.leftMargin = Kido.px(-3840);
         board.addView(boardBackdrop, 0, backdropRoom);
         List<App> apps = loadApps();
         channelCount = apps.size();
@@ -1068,6 +1088,7 @@ public class KidoActivity extends Activity {
         metroAnchor = lazyZoneAnchor(METRO_X, METRO_Y, this::ensureMetroView);
         calendarAnchor = lazyZoneAnchor(CALENDAR_X, CALENDAR_Y, this::ensureCalendarView);
         radioAnchor = lazyZoneAnchor(RADIO_X, RADIO_Y, this::ensureRadioView);
+        audioVisualizerAnchor = lazyZoneAnchor(VISUALIZER_X, VISUALIZER_Y, this::ensureAudioVisualizerView);
         timelineAnchor = lazyZoneAnchor(TIMELINE_X, TIMELINE_Y, this::ensureTimelineView);
     }
 
@@ -1104,6 +1125,11 @@ public class KidoActivity extends Activity {
     private void ensureRadioView() {
         if (radioView == null) buildRadioView();
         radioView.requestInitialFocus();
+    }
+
+    private void ensureAudioVisualizerView() {
+        if (audioVisualizerView == null) buildAudioVisualizerView();
+        audioVisualizerView.requestFocus();
     }
 
     private void scheduleTimelineViewPreparation() {
@@ -1207,6 +1233,29 @@ public class KidoActivity extends Activity {
                 + (creationFinishedAt - creationStartedAt) + "ms");
     }
 
+    private void buildAudioVisualizerView() {
+        int anchorId = audioVisualizerAnchor != null ? audioVisualizerAnchor.getId() : View.generateViewId();
+        if (audioVisualizerAnchor != null) board.removeView(audioVisualizerAnchor);
+        audioVisualizerAnchor = null;
+        audioVisualizerView = new AudioVisualizerView(this);
+        audioVisualizerView.setId(anchorId);
+        FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
+        room.leftMargin = Kido.px(VISUALIZER_X);
+        room.topMargin = Kido.px(VISUALIZER_Y);
+        board.addView(audioVisualizerView, room);
+        audioVisualizerView.setOnFocusChangeListener((view, hasFocus) -> {
+            if (!hasFocus) return;
+            boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
+            if (zone != 8) {
+                if (byKey) beeps.section();
+                moveTo(8);
+            }
+            setStatus("音響", "AUDIO VISUALIZER", "SPECTRUM ARRAY", "STATIC DISPLAY", Kido.GREEN);
+        });
+        linkEdges();
+        traceStartup("audio visualizer built on first visit");
+    }
+
     private void buildRadioView() {
         int anchorId = radioAnchor != null ? radioAnchor.getId() : View.generateViewId();
         if (radioAnchor != null) board.removeView(radioAnchor);
@@ -1307,6 +1356,7 @@ public class KidoActivity extends Activity {
     }
 
     private static final Room[] ROOM_MAP = {
+            new Room(8, VISUALIZER_X, VISUALIZER_Y),
             new Room(7, RADIO_X, RADIO_Y),
             new Room(0, 0, 0),
             new Room(1, 1920, 0),
@@ -1343,6 +1393,8 @@ public class KidoActivity extends Activity {
     }
 
     private boolean navigateAdjacentRoom(int from, int direction) {
+        // AV1 is a Radio companion: keep the left edge inside Radio unless playback is active.
+        if (from == 7 && direction == View.FOCUS_LEFT && !radioPlaying) return true;
         Room target = adjacentRoom(roomById(from), direction);
         if (target == null) return false;
         navigateToRoom(target.id);
@@ -1355,6 +1407,8 @@ public class KidoActivity extends Activity {
      * before considering the equally short route up through Apps.
      */
     private void navigateToRoom(int target) {
+        // Prevent history or any alternate route from opening AV1 while Radio is idle.
+        if (target == 8 && !radioPlaying) return;
         switch (target) {
             case 0:
                 if (!favViews.isEmpty()) favViews.get(0).requestFocus();
@@ -1369,6 +1423,7 @@ public class KidoActivity extends Activity {
             case 5: ensureTimelineView(); break;
             case 6: ensureMetroView(); break;
             case 7: ensureRadioView(); break;
+            case 8: ensureAudioVisualizerView(); break;
         }
     }
 
@@ -1384,8 +1439,8 @@ public class KidoActivity extends Activity {
         if (view == null) return -1;
         if (view.getTag() instanceof Item) return ((Item) view.getTag()).zone;
 
-        View[] roomViews = {calendarView, timelineView, metroView, radioView};
-        int[] roomIds = {4, 5, 6, 7};
+        View[] roomViews = {calendarView, timelineView, metroView, radioView, audioVisualizerView};
+        int[] roomIds = {4, 5, 6, 7, 8};
         for (int i = 0; i < roomViews.length; i++) {
             View room = roomViews[i];
             for (View child = view; child != null; ) {
@@ -1409,10 +1464,12 @@ public class KidoActivity extends Activity {
         // This keeps Android's geometric/native focus rules without relying on
         // dispatchKeyEvent() to perform a second implicit focus search.
         View roomRoot = null;
-        if (currentRoom == 4) roomRoot = calendarView;
+        if (currentRoom == 8) roomRoot = audioVisualizerView;
+        else if (currentRoom == 4) roomRoot = calendarView;
         else if (currentRoom == 5) roomRoot = timelineView;
         else if (currentRoom == 6) roomRoot = metroView;
         else if (currentRoom == 7) roomRoot = radioView;
+        else if (currentRoom == 8) roomRoot = audioVisualizerView;
 
         if (roomRoot instanceof ViewGroup) {
             View next = ((ViewGroup) roomRoot).focusSearch(current, direction);
@@ -1461,15 +1518,15 @@ public class KidoActivity extends Activity {
         buildNowPlaying(hud);
 
         // Five-column, three-row map: RADIO / MAIN / APPS, SYS / CALENDAR / METRO, TIMELINE.
-        int[] tabRows = {2, 0, 0, 0, 1, 1, 1, 0};
-        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1};
-        for (int i = 0; i < 8; i++) {
+        int[] tabRows = {2, 0, 0, 0, 1, 1, 1, 0, 0};
+        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1, 0};
+        for (int i = 0; i < 9; i++) {
             int x = TAB_X + tabColumns[i] * TAB_STEP;
             int y = 204 + tabRows[i] * 44;
             FrameLayout tab = new FrameLayout(this);
             tabBg[i] = box(Kido.withAlpha(Kido.GREEN, 0.1f), Kido.withAlpha(Kido.GREEN, 0.45f), 2);
             tab.setBackground(tabBg[i]);
-            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : str(ZONE_TABS[i - 2]);
+            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : i == 8 ? "AV1" : str(ZONE_TABS[i - 2]);
             tabText[i] = text(tabLabel, Kido.condBold, 18, Kido.withAlpha(Kido.LIME, 0.85f), 0.1f);
             tabText[i].setGravity(Gravity.CENTER);
             tabText[i].setSingleLine(true);
@@ -1976,6 +2033,17 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
+        if (hud != null) hud.setVisibility(z == 8 ? View.GONE : View.VISIBLE);
+        if (audioVisualizerView != null) audioVisualizerView.setSpectrumActive(z == 8);
+        if (z != 8 && !musicActive) audioTabActive = false;
+        if (z == 8) {
+            handler.removeCallbacks(arrive);
+            board.animate().translationX(-Kido.px(VISUALIZER_X)).translationY(-Kido.px(VISUALIZER_Y))
+                    .setDuration(620).setInterpolator(fluid).start();
+            showAudioTab(true);
+            log("SEC-09 // AUDIO VISUALIZER");
+            return;
+        }
         if (z == 7) {
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(RADIO_X)).translationY(-Kido.px(RADIO_Y))
@@ -2057,6 +2125,7 @@ public class KidoActivity extends Activity {
             if (metroView != null) metroView.intro();
             return;
         }
+        if (z == 8) return;
         if (z == 7) {
             if (radioFrame != null) radioFrame.trace(620);
             if (radioAccent != null) {
@@ -2104,13 +2173,30 @@ public class KidoActivity extends Activity {
         return t;
     }
 
+    private void updateAv1TabStyle(boolean active) {
+        if (tabBg[8] == null || tabText[8] == null) return;
+        if (!radioPlaying) {
+            tabBg[8].setColor(Kido.withAlpha(Kido.CREAM, 0.1f));
+            tabBg[8].setStroke(Kido.px(2), Kido.withAlpha(Kido.CREAM, 0.45f));
+            tabText[8].setTextColor(Kido.withAlpha(Kido.CREAM, 0.85f));
+            return;
+        }
+        tabBg[8].setColor(active ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
+        tabBg[8].setStroke(Kido.px(2), active ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
+        tabText[8].setTextColor(active ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
+    }
+
     private void showTabs(int z) {
-        for (int i = 0; i < 8; i++) {
-            int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z + 2;
+        for (int i = 0; i < 9; i++) {
+            int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z == 8 ? 8 : z + 2;
             boolean on = audioTabActive ? i == 1 : i == activeTab;
-            tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
-            tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
-            tabText[i].setTextColor(on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
+            if (i == 8) {
+                updateAv1TabStyle(on);
+            } else {
+                tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
+                tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
+                tabText[i].setTextColor(on ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
+            }
         }
     }
 

@@ -22,6 +22,9 @@ public class RadioService extends Service {
     public static final String ACTION_STOP = "dev.glidian.kido.radio.STOP";
     public static final String ACTION_QUERY = "dev.glidian.kido.radio.QUERY";
     public static final String ACTION_STATE = "dev.glidian.kido.radio.STATE";
+    public static final String ACTION_VISUALIZER_ACTIVE = "dev.glidian.kido.radio.VISUALIZER_ACTIVE";
+    public static final String ACTION_VISUALIZER_DATA = "dev.glidian.kido.radio.VISUALIZER_DATA";
+    public static final String EXTRA_SPECTRUM = "spectrum_levels";
     public static final String EXTRA_NAME = "station_name";
     public static final String EXTRA_URL = "station_url";
     public static final String EXTRA_TITLE = "song_title";
@@ -46,6 +49,7 @@ public class RadioService extends Service {
     private String state = "STOPPED";
     private boolean prepared;
     private boolean playRequested;
+    private boolean visualizerActive;
     private Runnable prepareTimeout;
     private Runnable pauseTimeout;
 
@@ -88,6 +92,11 @@ public class RadioService extends Service {
         } else if (ACTION_QUERY.equals(action)) {
             publish();
             if (player == null) stopSelf(startId);
+        } else if (ACTION_VISUALIZER_ACTIVE.equals(action)) {
+            visualizerActive = intent.getBooleanExtra("active", false);
+            if (player != null) player.setSpectrumEnabled(visualizerActive);
+            if (visualizerActive) broadcastVisualizerMetadata();
+            else if (player == null) stopSelf(startId);
         }
         return START_NOT_STICKY;
     }
@@ -130,6 +139,19 @@ public class RadioService extends Service {
                 });
             }
 
+            @Override public void onSpectrum(int[] levels) {
+                handler.post(() -> {
+                    if (player != playerRef[0] || !playRequested || !visualizerActive) return;
+                    Intent update = new Intent(ACTION_VISUALIZER_DATA).setPackage(getPackageName());
+                    update.putExtra(EXTRA_SPECTRUM, levels);
+                    update.putExtra(EXTRA_NAME, stationName);
+                    update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
+                    update.putExtra(EXTRA_ARTIST, artistName);
+                    update.putExtra("state", state);
+                    sendBroadcast(update);
+                });
+            }
+
             @Override public void onError(String message, Throwable error) {
                 handler.post(() -> {
                     if (player != playerRef[0]) return;
@@ -143,6 +165,7 @@ public class RadioService extends Service {
         });
         playerRef[0] = newPlayer;
         player = newPlayer;
+        newPlayer.setSpectrumEnabled(visualizerActive);
         publish();
         metadataReader = new IcyMetadataReader(url, title -> handler.post(() -> {
             if (player != playerRef[0] || title.equals(songTitle)) return;
@@ -251,13 +274,24 @@ public class RadioService extends Service {
         update.putExtra(EXTRA_TITLE, songTitle);
         update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
         update.putExtra(EXTRA_ARTIST, artistName);
+        update.putExtra("state", state);
         sendBroadcast(update);
+        broadcastVisualizerMetadata();
         updateMediaSession();
         if (player != null) {
             try {
                 getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification());
             } catch (RuntimeException ignored) {}
         }
+    }
+
+    private void broadcastVisualizerMetadata() {
+        Intent update = new Intent(ACTION_VISUALIZER_DATA).setPackage(getPackageName());
+        update.putExtra(EXTRA_NAME, stationName);
+        update.putExtra(EXTRA_TRACK_TITLE, trackTitle);
+        update.putExtra(EXTRA_ARTIST, artistName);
+        update.putExtra("state", state);
+        sendBroadcast(update);
     }
 
     private void updateMediaSession() {
