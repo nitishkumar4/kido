@@ -2628,7 +2628,7 @@ public class KidoActivity extends Activity {
         }
         if (idle && down) {
             idle = false;
-            if (lastFocused != null && getCurrentFocus() != npPanel) focused(lastFocused);
+            if (lastFocused != null && getCurrentFocus() == lastFocused) focused(lastFocused);
         }
         if (alert.getVisibility() == View.VISIBLE) {
             int k = event.getKeyCode();
