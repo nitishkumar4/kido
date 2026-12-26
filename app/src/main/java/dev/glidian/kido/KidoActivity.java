@@ -2176,9 +2176,9 @@ public class KidoActivity extends Activity {
     private void updateAv1TabStyle(boolean active) {
         if (tabBg[8] == null || tabText[8] == null) return;
         if (!radioPlaying) {
-            tabBg[8].setColor(Kido.withAlpha(Kido.CREAM, 0.18f));
-            tabBg[8].setStroke(Kido.px(2), Kido.CREAM);
-            tabText[8].setTextColor(Kido.CREAM);
+            tabBg[8].setColor(Kido.withAlpha(Kido.CREAM, 0.1f));
+            tabBg[8].setStroke(Kido.px(2), Kido.withAlpha(Kido.CREAM, 0.45f));
+            tabText[8].setTextColor(Kido.withAlpha(Kido.CREAM, 0.85f));
             return;
         }
         tabBg[8].setColor(active ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
