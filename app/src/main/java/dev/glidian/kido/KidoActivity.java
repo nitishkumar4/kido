@@ -736,8 +736,9 @@ public class KidoActivity extends Activity {
         read.addView(readName);
         place(z, read, 122, 880, 1676, 74);
 
-        place(z, text("▼ 設定 SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
-        place(z, hint(), 560, 970, 800, -1);
+        place(z, text("◀ 放送  FREQUENCY MODULATOR", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, 430, -1);
+        place(z, text("▼ 設定 SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f), 560, 966, -1, -1);
+        place(z, hint(), 820, 970, 480, -1);
         TextView right = text("▶ " + "アプリ " + str(R.string.zone_apps_tab), Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
         place(z, right, 1300, 966, 500, -1);
