@@ -369,7 +369,17 @@ public final class RadioView extends FrameLayout {
 		String title = trackTitle;
 		android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
 		appendInfoPart(message, "FM ", Kido.DIM);
-		appendInfoPart(message, String.format(Locale.ROOT, "%02d", selected + 1), Kido.CREAM);
+		int playingStation = -1;
+		if (!playingUrl.isEmpty()) {
+			for (int i = 0; i < stations.size(); i++) {
+				if (playingUrl.equals(stations.get(i).url)) {
+					playingStation = i + 1;
+					break;
+				}
+			}
+		}
+		appendInfoPart(message, playingStation < 0 ? "--"
+				: String.format(Locale.ROOT, "%02d", playingStation), Kido.CREAM);
 		appendInfoPart(message, "   TRACK ", Kido.DIM);
 		appendInfoPart(message, (title.isEmpty() ? "SIGNAL NULL" : title)
 				.toUpperCase(Locale.ROOT), Kido.GREEN);
