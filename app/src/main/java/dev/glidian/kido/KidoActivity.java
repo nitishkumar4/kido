@@ -131,9 +131,7 @@ public class KidoActivity extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             radioPlaying = "PLAYING".equals(intent.getStringExtra("state"));
-            if (tabText[8] != null) {
-                tabText[8].setTextColor(radioPlaying ? Kido.withAlpha(Kido.LIME, 0.85f) : Kido.CREAM);
-            }
+            updateAv1TabStyle();
         }
     };
     private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor, audioVisualizerAnchor;
@@ -2175,15 +2173,20 @@ public class KidoActivity extends Activity {
         return t;
     }
 
+    private void updateAv1TabStyle() {
+        if (tabBg[8] == null || tabText[8] == null) return;
+        int color = radioPlaying ? Kido.GREEN : Kido.CREAM;
+        tabBg[8].setColor(Kido.withAlpha(color, 0.1f));
+        tabBg[8].setStroke(Kido.px(2), Kido.withAlpha(color, 0.45f));
+        tabText[8].setTextColor(color);
+    }
+
     private void showTabs(int z) {
         for (int i = 0; i < 9; i++) {
             int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z == 8 ? 8 : z + 2;
             boolean on = audioTabActive ? i == 1 : i == activeTab;
             if (i == 8) {
-                int av1Color = radioPlaying ? Kido.GREEN : Kido.CREAM;
-                tabBg[i].setColor(Kido.withAlpha(av1Color, 0.1f));
-                tabBg[i].setStroke(Kido.px(2), Kido.withAlpha(av1Color, 0.45f));
-                tabText[i].setTextColor(radioPlaying ? Kido.withAlpha(Kido.LIME, 0.85f) : Kido.CREAM);
+                updateAv1TabStyle();
             } else {
                 tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
                 tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
