@@ -2175,10 +2175,15 @@ public class KidoActivity extends Activity {
 
     private void updateAv1TabStyle() {
         if (tabBg[8] == null || tabText[8] == null) return;
-        int color = radioPlaying ? Kido.GREEN : Kido.CREAM;
-        tabBg[8].setColor(Kido.withAlpha(color, 0.1f));
-        tabBg[8].setStroke(Kido.px(2), Kido.withAlpha(color, 0.45f));
-        tabText[8].setTextColor(color);
+        tabBg[8].setColor(radioPlaying
+                ? Kido.withAlpha(Kido.RED, 0.18f)
+                : Kido.withAlpha(Kido.GREEN, 0.1f));
+        tabBg[8].setStroke(Kido.px(2), radioPlaying
+                ? Kido.RED
+                : Kido.withAlpha(Kido.GREEN, 0.45f));
+        tabText[8].setTextColor(radioPlaying
+                ? Kido.RED
+                : Kido.withAlpha(Kido.LIME, 0.85f));
     }
 
     private void showTabs(int z) {
