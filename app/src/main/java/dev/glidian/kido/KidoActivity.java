@@ -1545,12 +1545,12 @@ public class KidoActivity extends Activity {
         plateEn.setAutoSizeTextTypeUniformWithConfiguration(
                 Kido.px(20), Kido.px(38), Kido.px(1), android.util.TypedValue.COMPLEX_UNIT_PX);
         place(plate, plateEn, 30, 136, 470, -1);
-        place(plate, new Stripes(this, 0x8C000000), 490, 0, 150, 196);
+        place(plate, new Stripes(this, 0x8C000000), 490, 0, 150, 200);
         plateHalo = new GlowView(this, Kido.px(60), false, false, Kido.px(180));
         plateHalo.setColor(Kido.withAlpha(plateColor, 0.85f));
         place(hud, plateHalo, 1000, -130, 1000, 556);
         unclip(plateHalo);
-        place(hud, plate, 1180, 50, 640, 196);
+        place(hud, plate, 1180, 46, 640, 200);
 
         FrameLayout sub = new FrameLayout(this);
         subBg = box(0xE6040404, plateColor, 2);
