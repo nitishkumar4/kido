@@ -2176,10 +2176,10 @@ public class KidoActivity extends Activity {
     private void updateAv1TabStyle() {
         if (tabBg[8] == null || tabText[8] == null) return;
         tabBg[8].setColor(radioPlaying
-                ? Kido.withAlpha(Kido.RED, 0.18f)
+                ? Kido.withAlpha(Kido.CREAM, 0.18f)
                 : Kido.withAlpha(Kido.GREEN, 0.1f));
         tabBg[8].setStroke(Kido.px(2), radioPlaying
-                ? Kido.RED
+                ? Kido.CREAM
                 : Kido.withAlpha(Kido.GREEN, 0.45f));
         tabText[8].setTextColor(radioPlaying
                 ? Kido.CREAM
