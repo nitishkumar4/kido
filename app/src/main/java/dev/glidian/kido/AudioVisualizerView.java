@@ -7,10 +7,15 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.os.SystemClock;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 
 /** Full-screen mirrored 64-bar spectrum driven by 32 Kido Radio frequency bands. */
 final class AudioVisualizerView extends View {
@@ -25,6 +30,7 @@ final class AudioVisualizerView extends View {
 	private final TextPaint metadataPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
+	private int spectrumColor = Kido.AMBER;
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
@@ -45,7 +51,11 @@ final class AudioVisualizerView extends View {
 			if (incoming != null && incoming.length == liveLevels.length) {
 				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
 			}
-			songTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			if (!incomingTitle.equals(songTitle)) {
+				songTitle = incomingTitle;
+				spectrumColor = colorForTrack(songTitle);
+			}
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
 			invalidate();
@@ -89,6 +99,24 @@ final class AudioVisualizerView extends View {
 
 	private static String value(String text) {
 		return text == null ? "" : text.trim();
+	}
+
+	private static int colorForTrack(String title) {
+		if (title.isEmpty()) return Kido.AMBER;
+		try {
+			byte[] digest = MessageDigest.getInstance("SHA-256")
+					.digest(title.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			String hex = String.format(Locale.ROOT, "%02x%02x%02x",
+					digest[0] & 0xFF, digest[1] & 0xFF, digest[2] & 0xFF);
+			int rgb = Color.parseColor("#" + hex);
+			float[] hsv = new float[3];
+			Color.colorToHSV(rgb, hsv);
+			hsv[1] = Math.max(0.72f, Math.min(0.95f, hsv[1]));
+			hsv[2] = Math.max(0.82f, Math.min(0.95f, hsv[2]));
+			return Color.HSVToColor(0xE6, hsv);
+		} catch (NoSuchAlgorithmException ignored) {
+			return Kido.AMBER;
+		}
 	}
 
 	private void startBackgroundPulse(int type) {
@@ -170,7 +198,7 @@ final class AudioVisualizerView extends View {
 			float barWidth, float segmentHeight) {
 		float segmentStep = Kido.px(10);
 		float gap = Kido.px(3);
-		paint.setColor(Kido.AMBER);
+		paint.setColor(spectrumColor);
 		for (int i = 0; i < level; i++) {
 			float top = baseline - (i + 1) * segmentStep + gap;
 			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
