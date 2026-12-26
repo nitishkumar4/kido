@@ -1027,7 +1027,7 @@ final class CalendarView extends FrameLayout {
 		TextView controls = label("UP // PREVIOUS MONTH       DOWN // NEXT MONTH       OK // RESET / NEXT EVENT",
 				Kido.mono, 17, Kido.DIM, 0.08f);
 		controls.setGravity(Gravity.CENTER);
-		place(this, controls, 720, 971, 480, 34);
+		place(this, controls, 720, 976, 480, 34);
 		TextView sequence = label("▶  時線  SEQUENCE", Kido.condBold, 26, Kido.DIM, 0.14f);
 		sequence.setGravity(Gravity.END);
 		place(this, sequence, 122, 966, 1676, 34);
