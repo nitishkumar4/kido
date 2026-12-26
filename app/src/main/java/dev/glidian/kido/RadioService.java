@@ -342,6 +342,9 @@ public class RadioService extends Service {
             artistName = rawTitle.substring(0, separator).trim();
             trackTitle = rawTitle.substring(separator + separatorLength).trim();
         }
+
+        // Some stations append an internal catalog code to the song title, e.g. "Nightfall [2MQF]".
+        trackTitle = trackTitle.replaceFirst("\\s+\\[[^\\]]+\\]\\s*$", "").trim();
     }
 
     @Override public void onDestroy() {
