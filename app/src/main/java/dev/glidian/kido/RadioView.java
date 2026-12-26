@@ -12,7 +12,6 @@ import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.os.Handler;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextPaint;
@@ -28,7 +27,6 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Random;
 
 /** Five fixed radio station slots, rendered as a normal Kido board page. */
 public final class RadioView extends FrameLayout {
@@ -59,10 +57,6 @@ public final class RadioView extends FrameLayout {
 	private final TextView infoName;
 	private final TextView infoState;
 	private final TextView infoDetail;
-	private final Handler meterHandler = new Handler();
-	private final Random meterRandom = new Random();
-	private final PillsView leftMeter;
-	private final PillsView rightMeter;
 	private StatusListener statusListener;
 	private Runnable sectionFocusListener;
 	private int selected = 0;
@@ -184,14 +178,8 @@ public final class RadioView extends FrameLayout {
 		mainHint.setGravity(Gravity.END);
 		place(this, mainHint, 1300, 952, 500, -1);
 
-		leftMeter = new PillsView(context, 10, true);
-		leftMeter.setScaleX(-1f);
-		place(this, leftMeter, 500, 960, 440, 24);
-
-		rightMeter = new PillsView(context, 10, true);
-		place(this, rightMeter, 960, 960, 440, 24);
 		nowNs = System.nanoTime();
-		Log.d("KidoRadio", "info strip + hints + meters: " + ((nowNs - checkpointNs) / 1_000_000.0) + " ms");
+		Log.d("KidoRadio", "info strip + hints: " + ((nowNs - checkpointNs) / 1_000_000.0) + " ms");
 		checkpointNs = nowNs;
 
 		setOnKeyListener((v, key, event) -> false);
@@ -347,21 +335,6 @@ public final class RadioView extends FrameLayout {
 		builder.show();
 	}
 
-	private final Runnable meterTick = new Runnable() {
-		@Override
-		public void run() {
-			if (!"PLAYING".equals(playbackState) || !isAttachedToWindow()) {
-				leftMeter.setLevel(0f);
-				rightMeter.setLevel(0f);
-				return;
-			}
-			float level = 0.25f + meterRandom.nextFloat() * 0.75f;
-			leftMeter.setLevel(level);
-			rightMeter.setLevel(level);
-			meterHandler.postDelayed(this, 160);
-		}
-	};
-
 	private void refreshInfo() {
 		if (infoName == null) return;
 		Station station = stations.get(Math.max(0, Math.min(selected, 4)));
@@ -394,12 +367,6 @@ public final class RadioView extends FrameLayout {
 		infoState.setText("OK ");
 		infoDetail.setText("SWITCH CHANNEL");
 		for (int i = 0; i < 5; i++) updateSlot(i);
-		meterHandler.removeCallbacks(meterTick);
-		if ("PLAYING".equals(playbackState)) meterHandler.post(meterTick);
-		else {
-			leftMeter.setLevel(0f);
-			rightMeter.setLevel(0f);
-		}
 		if (statusListener != null) {
 			String left = station.isEmpty() ? "NO CHANNEL CONFIGURED"
 					: "FM " + String.format(Locale.ROOT, "%02d", selected + 1);
@@ -655,12 +622,10 @@ public final class RadioView extends FrameLayout {
 	@Override
 	protected void onAttachedToWindow() {
 		super.onAttachedToWindow();
-		if ("PLAYING".equals(playbackState)) meterHandler.post(meterTick);
 	}
 
 	@Override
 	protected void onDetachedFromWindow() {
-		meterHandler.removeCallbacks(meterTick);
 		if (receiverRegistered) {
 			try {
 				getContext().unregisterReceiver(stateReceiver);
