@@ -159,7 +159,7 @@ final class MetroView extends FrameLayout {
 		controls.setSingleLine(false);
 		controls.setGravity(Gravity.CENTER);
 		controls.setLineSpacing(Kido.px(3), 1f);
-		place(controls, 500, 956, 1000, 54);
+		place(controls, 500, 961, 1000, 54);
 		long controlsNanos = SystemClock.elapsedRealtimeNanos() - uiStage;
 
 		uiStage = SystemClock.elapsedRealtimeNanos();
