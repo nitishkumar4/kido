@@ -131,7 +131,7 @@ public class KidoActivity extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             radioPlaying = "PLAYING".equals(intent.getStringExtra("state"));
-            updateAv1TabStyle();
+            showTabs(zone);
         }
     };
     private View calendarAnchor, timelineAnchor, metroAnchor, radioAnchor, audioVisualizerAnchor;
@@ -2173,17 +2173,17 @@ public class KidoActivity extends Activity {
         return t;
     }
 
-    private void updateAv1TabStyle() {
+    private void updateAv1TabStyle(boolean active) {
         if (tabBg[8] == null || tabText[8] == null) return;
-        tabBg[8].setColor(radioPlaying
-                ? Kido.withAlpha(Kido.CREAM, 0.18f)
-                : Kido.withAlpha(Kido.GREEN, 0.1f));
-        tabBg[8].setStroke(Kido.px(2), radioPlaying
-                ? Kido.CREAM
-                : Kido.withAlpha(Kido.GREEN, 0.45f));
-        tabText[8].setTextColor(radioPlaying
-                ? Kido.CREAM
-                : Kido.withAlpha(Kido.LIME, 0.85f));
+        if (!radioPlaying) {
+            tabBg[8].setColor(Kido.withAlpha(Kido.CREAM, 0.18f));
+            tabBg[8].setStroke(Kido.px(2), Kido.CREAM);
+            tabText[8].setTextColor(Kido.CREAM);
+            return;
+        }
+        tabBg[8].setColor(active ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
+        tabBg[8].setStroke(Kido.px(2), active ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
+        tabText[8].setTextColor(active ? Kido.RED : Kido.withAlpha(Kido.LIME, 0.85f));
     }
 
     private void showTabs(int z) {
@@ -2191,7 +2191,7 @@ public class KidoActivity extends Activity {
             int activeTab = z == 4 ? 5 : z == 5 ? 0 : z == 6 ? 6 : z == 7 ? 7 : z == 8 ? 8 : z + 2;
             boolean on = audioTabActive ? i == 1 : i == activeTab;
             if (i == 8) {
-                updateAv1TabStyle();
+                updateAv1TabStyle(on);
             } else {
                 tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
                 tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
