@@ -1067,7 +1067,8 @@ public class KidoActivity extends Activity {
         strip.addView(systemOkDescription);
         place(z, strip, 122, 830, 1676, 74);
         place(z, text("▲ 主要 " + str(R.string.zone_main_tab), Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, -1, -1);
-        TextView audioHint = text("▼ 放送  RADIO       ▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);        audioHint.setGravity(Gravity.END);
+        TextView audioHint = text("▶ 事象  EVENTS", Kido.condBold, 26, Kido.DIM, 0.14f);
+        audioHint.setGravity(Gravity.END);
         place(z, audioHint, 122, 966, 1676, 34);
         traceStartupDuration("system footer and navigation hints", stageStartedAt);
         traceStartupDuration("system view total", systemStartedAt);
