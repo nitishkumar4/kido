@@ -49,8 +49,8 @@ final class AudioVisualizerView2 extends View {
 		@Override public void onReceive(Context context, Intent intent) {
 			String state = value(intent.getStringExtra("state"));
 			if (!state.isEmpty()) {
-				paused = "PAUSED".equals(state);
 				playing = "PLAYING".equals(state);
+				paused = "PAUSED".equals(state);
 			}
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
@@ -64,7 +64,7 @@ final class AudioVisualizerView2 extends View {
 					shaderColor = 0;
 				}
 			}
-			invalidate();
+			if (active) invalidate();
 		}
 	};
 
