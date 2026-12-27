@@ -27,6 +27,8 @@ final class AudioVisualizerView extends View {
 	};
 	private static final int CIRCLE_COUNT = 64;
 	private static final int GRID_SIZE = 8;
+	private static final long FRAME_DELAY_MS = 40L;
+	private static final long RIPPLE_CYCLE_MS = 1800L;
 	private final float[] circleX = new float[CIRCLE_COUNT];
 	private final float[] circleY = new float[CIRCLE_COUNT];
 
@@ -37,6 +39,7 @@ final class AudioVisualizerView extends View {
 	private int spectrumColor = Kido.AMBER;
 	private boolean dynamicColors;
 	private boolean paused;
+	private boolean playing;
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
@@ -44,7 +47,10 @@ final class AudioVisualizerView extends View {
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String state = value(intent.getStringExtra("state"));
-			if (!state.isEmpty()) paused = "PAUSED".equals(state);
+			if (!state.isEmpty()) {
+				paused = "PAUSED".equals(state);
+				playing = "PLAYING".equals(state);
+			}
 
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
@@ -140,29 +146,37 @@ final class AudioVisualizerView extends View {
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
 		float opacity = paused ? 0.30f : 1f;
+		long now = SystemClock.uptimeMillis();
+		float cycle = (now % RIPPLE_CYCLE_MS) / (float) RIPPLE_CYCLE_MS;
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeCap(Paint.Cap.ROUND);
+		paint.setStrokeWidth(Kido.px(1.25f));
 
 		for (int i = 0; i < CIRCLE_COUNT; i++) {
 			// The decoder supplies 32 bands; each band drives two of the 64 circles.
 			int level = Math.max(0, Math.min(30, liveLevels[i / 2]));
 			if (level == 0) continue;
 
-			// Compress the spectrum's 0-30 bar range into 1-8 readable rings.
+			// Spectrum height controls how many expanding wavefronts each point emits.
 			int ringCount = 1 + (level * 7 / 30);
 			float cx = circleX[i] * width;
 			float cy = circleY[i] * height;
-			float baseRadius = Kido.px(2.5f);
-			float ringGap = Kido.px(3.2f);
+			float maxRadius = Kido.px(7f + level * 1.15f);
 			float alpha = (0.20f + level / 30f * 0.58f) * opacity;
+			float pointPhase = (cycle + (i * 0.618034f)) % 1f;
 
-			paint.setStrokeWidth(Kido.px(1.25f));
 			for (int ring = 0; ring < ringCount; ring++) {
-				float ringAlpha = alpha * (1f - ring * 0.055f);
-				paint.setColor(Kido.withAlpha(color, ringAlpha));
-				canvas.drawCircle(cx, cy, baseRadius + ring * ringGap, paint);
+				// Each ring starts at the center, travels outward, then repeats.
+				float progress = (pointPhase + ring / (float) ringCount) % 1f;
+				float radius = Kido.px(1.5f) + progress * maxRadius;
+				float fade = 1f - progress * 0.72f;
+				paint.setColor(Kido.withAlpha(color, alpha * fade));
+				canvas.drawCircle(cx, cy, radius, paint);
 			}
 		}
+
+		// Animate only while radio playback is active; no permanent idle redraw loop.
+		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
 
 
