@@ -42,12 +42,12 @@ final class AudioVisualizerView extends View {
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingState = value(intent.getStringExtra("state"));
-			if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
-					&& !incomingState.equals(lastPlaybackState)) {
-				if ("PAUSED".equals(incomingState) && "PLAYING".equals(lastPlaybackState)) startBackgroundPulse(2);
-				else if ("PLAYING".equals(incomingState) && "PAUSED".equals(lastPlaybackState)) startBackgroundPulse(3);
+			if (!incomingState.isEmpty()) {
+				boolean wasPaused = "PAUSED".equals(lastPlaybackState);
+				boolean isPaused = "PAUSED".equals(incomingState);
+				if (wasPaused != isPaused) startBackgroundPulse(isPaused ? 2 : 3);
+				lastPlaybackState = incomingState;
 			}
-			if (!incomingState.isEmpty()) lastPlaybackState = incomingState;
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
 				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
@@ -134,6 +134,75 @@ final class AudioVisualizerView extends View {
 		postInvalidateOnAnimation();
 	}
 
+	// Each stroke is a straight circuit trace in a compact 3x3 letter grid.
+	private static final float[][] PAUSED_STROKES = {
+		// P
+		{0, 0, 0, 3}, {0, 0, 2, 0}, {2, 0, 2, 1.5f}, {2, 1.5f, 0, 1.5f},
+		// A
+		{0, 3, 1, 0}, {1, 0, 2, 3}, {0.5f, 1.5f, 1.5f, 1.5f},
+		// U
+		{0, 0, 0, 3}, {0, 3, 2, 3}, {2, 3, 2, 0},
+		// S
+		{2, 0, 0, 0}, {0, 0, 0, 1.5f}, {0, 1.5f, 2, 1.5f},
+		{2, 1.5f, 2, 3}, {2, 3, 0, 3},
+		// E
+		{0, 0, 0, 3}, {0, 0, 2, 0}, {0, 1.5f, 1.7f, 1.5f}, {0, 3, 2, 3},
+		// D
+		{0, 0, 0, 3}, {0, 0, 1.5f, 0}, {1.5f, 0, 2, 0.5f},
+		{2, 0.5f, 2, 2.5f}, {2, 2.5f, 1.5f, 3}, {1.5f, 3, 0, 3}
+	};
+
+	private void drawPausedWord(Canvas canvas, float progress) {
+		float unit = Kido.px(28);
+		float letterStep = unit * 3f;
+		float wordWidth = letterStep * 6f - unit;
+		float left = (getWidth() - wordWidth) / 2f;
+		float top = (getHeight() - unit * 3f) / 2f;
+		float completed = Math.min(1f, Math.max(0f, progress)) * PAUSED_STROKES.length;
+		int fullStrokes = (int) completed;
+		float partial = completed - fullStrokes;
+
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeCap(Paint.Cap.SQUARE);
+		paint.setStrokeWidth(Kido.px(2.5f));
+		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.95f));
+		for (int i = 0; i < fullStrokes; i++) {
+			drawPausedStroke(canvas, PAUSED_STROKES[i], left, top, letterStep, unit, 1f);
+		}
+		if (fullStrokes < PAUSED_STROKES.length) {
+			float[] stroke = PAUSED_STROKES[fullStrokes];
+			drawPausedStroke(canvas, stroke, left, top, letterStep, unit, partial);
+			float x = left + (fullStrokes / 4) * letterStep + (stroke[0] + (stroke[2] - stroke[0]) * partial) * unit;
+			float y = top + (stroke[1] + (stroke[3] - stroke[1]) * partial) * unit;
+			paint.setStyle(Paint.Style.FILL);
+			paint.setColor(Kido.CREAM);
+			canvas.drawCircle(x, y, Kido.px(3), paint);
+		}
+	}
+
+	private void drawPausedStroke(Canvas canvas, float[] stroke, float left, float top,
+			float letterStep, float unit, float progress) {
+		float x1 = left + stroke[0] * unit;
+		float y1 = top + stroke[1] * unit;
+		float x2 = left + (stroke[2] * unit) * 1f;
+		float y2 = top + stroke[3] * unit;
+		// Stroke index is grouped four traces per letter except where a glyph has extra segments.
+		int letter = 0;
+		int remaining = PAUSED_STROKES.length;
+		for (int i = 0; i < PAUSED_STROKES.length; i++) {
+			if (PAUSED_STROKES[i] == stroke) {
+				remaining = i;
+				break;
+			}
+		}
+		letter = remaining < 4 ? 0 : remaining < 7 ? 1 : remaining < 10 ? 2
+				: remaining < 15 ? 3 : remaining < 19 ? 4 : 5;
+		x1 += letter * letterStep;
+		x2 += letter * letterStep;
+		paint.setStyle(Paint.Style.STROKE);
+		canvas.drawLine(x1, y1, x1 + (x2 - x1) * progress, y1 + (y2 - y1) * progress, paint);
+	}
+
 	private void drawBackground(Canvas canvas, float progress, int pulseType) {
 		float width = getWidth();
 		float height = getHeight();
@@ -161,6 +230,10 @@ final class AudioVisualizerView extends View {
 			}
 		}
 
+		if (pulseType == 2) {
+			drawPausedWord(canvas, progress);
+			return;
+		}
 		if (pulseType == 0 || width <= 0 || height <= 0) return;
 
 		// Three short signal runs travel between neighboring intersections.
@@ -257,9 +330,9 @@ final class AudioVisualizerView extends View {
 				: SystemClock.uptimeMillis() - backgroundPulseStart;
 		boolean pulsing = elapsed < BACKGROUND_PULSE_DURATION_MS;
 		float pulseProgress = pulsing ? elapsed / (float) BACKGROUND_PULSE_DURATION_MS : 1f;
-		drawBackground(canvas, pulseProgress, pulsing ? backgroundPulseType : 0);
+		drawBackground(canvas, pulseProgress, backgroundPulseType);
 		if (pulsing) postInvalidateOnAnimation();
-		else backgroundPulseType = 0;
+		else if (backgroundPulseType == 3) backgroundPulseType = 0;
 		paint.setStyle(Paint.Style.FILL);
 		drawMetadata(canvas);
 
