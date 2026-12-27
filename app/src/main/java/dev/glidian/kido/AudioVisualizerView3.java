@@ -41,7 +41,7 @@ final class AudioVisualizerView3 extends View {
 				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
 			}
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
-			if (incoming != null && incoming.length == levels.length) {
+			if (incoming != null && incoming.length == 32) {
 				float bass = 0f;
 				for (int i = 0; i < 6; i++) bass += incoming[i] / 30f;
 				bass /= 6f;
