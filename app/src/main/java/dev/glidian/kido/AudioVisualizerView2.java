@@ -208,6 +208,7 @@ final class AudioVisualizerView2 extends View {
 				: songTitle.toUpperCase(Locale.ROOT);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
+		titlePaint.setTextAlign(Paint.Align.LEFT);
 		titlePaint.setTextSize(Kido.px(112));
 		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.30f));
 
