@@ -43,6 +43,7 @@ final class AudioVisualizerView2 extends View {
 	private boolean paused;
 	private boolean playing;
 	private boolean receiverRegistered;
+	private boolean active;
 
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
@@ -112,8 +113,10 @@ final class AudioVisualizerView2 extends View {
 	}
 
 	void setSpectrumActive(boolean active) {
+		this.active = active;
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
+		invalidate();
 	}
 
 	private static String value(String text) {
@@ -211,6 +214,7 @@ final class AudioVisualizerView2 extends View {
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
+		if (!active) return;
 		drawGlowField(canvas);
 		drawTrackTitle(canvas);
 	}
