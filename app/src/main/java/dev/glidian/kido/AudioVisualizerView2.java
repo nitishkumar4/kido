@@ -11,7 +11,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import android.text.TextUtils;
+import android.text.Layout;
+import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.view.View;
 
@@ -207,29 +208,19 @@ final class AudioVisualizerView2 extends View {
 				: songTitle.toUpperCase(Locale.ROOT);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
-		titlePaint.setTextAlign(Paint.Align.LEFT);
 		titlePaint.setTextSize(Kido.px(112));
 		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.30f));
-		float width = getWidth();
-		float textWidth = titlePaint.measureText(title);
-		Paint.FontMetrics metrics = titlePaint.getFontMetrics();
-		float baseline = getHeight() / 2f - (metrics.ascent + metrics.descent) / 2f;
 
-		if (textWidth <= width * 0.92f) {
-			canvas.drawText(title, (width - textWidth) / 2f, baseline, titlePaint);
-			return;
-		}
-
-		// Long titles drift slowly across the full-width layer, looping without a visible jump.
-		float gap = Kido.px(180);
-		float cycle = textWidth + gap;
-		float speed = Kido.px(28);
-		float offset = (SystemClock.uptimeMillis() / 1000f * speed) % cycle;
+		int textWidth = (int) (getWidth() * 0.92f);
+		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
+				titlePaint, textWidth)
+				.setAlignment(Layout.Alignment.ALIGN_CENTER)
+				.setIncludePad(false)
+				.build();
 		canvas.save();
-		canvas.clipRect(0, 0, width, getHeight());
-		float x = width - offset;
-		canvas.drawText(title, x, baseline, titlePaint);
-		canvas.drawText(title, x + cycle, baseline, titlePaint);
+		canvas.translate((getWidth() - textWidth) / 2f,
+				(getHeight() - layout.getHeight()) / 2f);
+		layout.draw(canvas);
 		canvas.restore();
 	}
 
