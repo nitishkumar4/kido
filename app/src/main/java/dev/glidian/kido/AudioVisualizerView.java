@@ -16,6 +16,7 @@ import android.view.View;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
+import java.util.Random;
 
 /** Audio-reactive field of 64 concentric-circle emitters driven by Kido Radio's spectrum. */
 final class AudioVisualizerView extends View {
@@ -26,7 +27,6 @@ final class AudioVisualizerView extends View {
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
 	private static final int CIRCLE_COUNT = 64;
-	private static final int GRID_SIZE = 8;
 	private static final long FRAME_DELAY_MS = 40L;
 	private static final long RIPPLE_CYCLE_MS = 1800L;
 	private final float[] circleX = new float[CIRCLE_COUNT];
@@ -75,12 +75,11 @@ final class AudioVisualizerView extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
-		// Fixed staggered 8x8 field: 64 independent audio-reactive circle emitters.
+		// Stable random positions avoid a visible grid while keeping the field consistent.
+		Random positions = new Random(0x4B49444FL);
 		for (int i = 0; i < CIRCLE_COUNT; i++) {
-			int column = i % GRID_SIZE;
-			int row = i / GRID_SIZE;
-			circleX[i] = (column + 0.5f + ((row & 1) == 0 ? -0.10f : 0.10f)) / GRID_SIZE;
-			circleY[i] = 0.30f + row * 0.085f;
+			circleX[i] = 0.03f + positions.nextFloat() * 0.94f;
+			circleY[i] = 0.24f + positions.nextFloat() * 0.72f;
 		}
 	}
 
