@@ -3250,6 +3250,7 @@ public class KidoActivity extends Activity {
                 prefs.edit().putBoolean("visualizer_dynamic_colors", dynamic).apply();
                 if (audioVisualizerView != null) audioVisualizerView.setDynamicColors(dynamic);
                 if (audioVisualizerView2 != null) audioVisualizerView2.setDynamicColors(dynamic);
+                if (audioVisualizerView3 != null) audioVisualizerView3.setDynamicColors(dynamic);
                 closeMenu();
                 return;
             }
