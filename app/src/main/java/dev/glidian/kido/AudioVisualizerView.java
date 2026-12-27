@@ -35,6 +35,7 @@ final class AudioVisualizerView extends View {
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
+	private boolean active;
 	private String lastPlaybackState = "";
 	private long backgroundPulseStart;
 	private int backgroundPulseType;
@@ -42,7 +43,7 @@ final class AudioVisualizerView extends View {
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingState = value(intent.getStringExtra("state"));
-			if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
+			if (active && !incomingState.isEmpty() && !lastPlaybackState.isEmpty()
 					&& !incomingState.equals(lastPlaybackState)) {
 				if ("PAUSED".equals(incomingState) && "PLAYING".equals(lastPlaybackState)) startBackgroundPulse(2);
 				else if ("PLAYING".equals(incomingState) && "PAUSED".equals(lastPlaybackState)) startBackgroundPulse(3);
@@ -102,8 +103,10 @@ final class AudioVisualizerView extends View {
 	}
 
 	void setSpectrumActive(boolean active) {
+		this.active = active;
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
+		invalidate();
 	}
 
 	private static String value(String text) {
@@ -217,6 +220,7 @@ final class AudioVisualizerView extends View {
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
+		if (!active) return;
 		long elapsed = backgroundPulseStart == 0L ? BACKGROUND_PULSE_DURATION_MS
 				: SystemClock.uptimeMillis() - backgroundPulseStart;
 		boolean pulsing = elapsed < BACKGROUND_PULSE_DURATION_MS;
