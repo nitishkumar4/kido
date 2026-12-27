@@ -3215,7 +3215,6 @@ public class KidoActivity extends Activity {
             GradientDrawable bg = box(Kido.PANEL, Kido.LINE, 2);
             o.setBackground(bg);
             TextView k = text(r[0], Kido.mincho, 32, Kido.AMBER, 0);
-            if (!k.getPaint().hasGlyph(r[0])) k.setTypeface(Typeface.create("serif", Typeface.NORMAL));
             TextView en = text(r[1], Kido.condBold, 30, Kido.CREAM, 0.12f);
             o.addView(k);
             o.addView(gap(18));
