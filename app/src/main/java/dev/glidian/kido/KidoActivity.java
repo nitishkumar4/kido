@@ -2118,11 +2118,11 @@ public class KidoActivity extends Activity {
         }
         if (audioVisualizerView3 != null) {
             if (previousZone == 10 && z != 10) audioVisualizerView3.setSpectrumServiceActive(false);
-            else if (z != 10) audioVisualizerView3.setActive(false);
+            else if (z != 10) audioVisualizerView3.setSpectrumActive(false);
         }
         if (z == 8 && audioVisualizerView != null) audioVisualizerView.setSpectrumActive(true);
         else if (z == 9 && audioVisualizerView2 != null) audioVisualizerView2.setSpectrumActive(true);
-        else if (z == 10 && audioVisualizerView3 != null) audioVisualizerView3.setActive(true);
+        else if (z == 10 && audioVisualizerView3 != null) audioVisualizerView3.setSpectrumActive(true);
         if (previousZone == 8 && z != 8) {
             handler.postDelayed(() -> {
                 if (zone != 8 && audioVisualizerView != null) audioVisualizerView.setRenderingActive(false);
@@ -2284,6 +2284,10 @@ public class KidoActivity extends Activity {
         updateVisualizerTabStyle(9, active);
     }
 
+    private void updateAv3TabStyle(boolean active) {
+        updateVisualizerTabStyle(10, active);
+    }
+
     private void updateVisualizerTabStyle(int index, boolean active) {
         if (tabBg[index] == null || tabText[index] == null) return;
         if (!radioPlaying) {
@@ -2305,6 +2309,8 @@ public class KidoActivity extends Activity {
                 updateAv1TabStyle(on);
             } else if (i == 9) {
                 updateAv2TabStyle(on);
+            } else if (i == 10) {
+                updateAv3TabStyle(on);
             } else {
                 tabBg[i].setColor(on ? Kido.withAlpha(Kido.RED, 0.18f) : Kido.withAlpha(Kido.GREEN, 0.1f));
                 tabBg[i].setStroke(Kido.px(2), on ? Kido.RED : Kido.withAlpha(Kido.GREEN, 0.45f));
