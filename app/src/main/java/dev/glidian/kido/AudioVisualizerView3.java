@@ -5,10 +5,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.os.Build;
 import android.view.View;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 
 /** Minimal audio-reactive oscilloscope trace driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
@@ -17,6 +22,9 @@ final class AudioVisualizerView3 extends View {
 	private final int[] levels = new int[32];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Path path = new Path();
+	private String songTitle = "";
+	private int spectrumColor = Kido.AMBER;
+	private boolean dynamicColors;
 	private boolean active;
 	private boolean playing;
 	private boolean paused;
@@ -29,6 +37,11 @@ final class AudioVisualizerView3 extends View {
 			if (state != null) {
 				playing = "PLAYING".equals(state);
 				paused = "PAUSED".equals(state);
+			}
+			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			if (!incomingTitle.equals(songTitle)) {
+				songTitle = incomingTitle;
+				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
 			}
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == levels.length) {
@@ -43,6 +56,8 @@ final class AudioVisualizerView3 extends View {
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setBackgroundColor(Kido.VOID);
+		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
+				.getBoolean("visualizer_dynamic_colors", false);
 	}
 
 	@Override protected void onAttachedToWindow() {
@@ -66,6 +81,12 @@ final class AudioVisualizerView3 extends View {
 		super.onDetachedFromWindow();
 	}
 
+	void setDynamicColors(boolean enabled) {
+		dynamicColors = enabled;
+		spectrumColor = enabled ? colorForTrack(songTitle) : Kido.AMBER;
+		invalidate();
+	}
+
 	void setSpectrumActive(boolean enabled) {
 		setRenderingActive(enabled);
 		setSpectrumServiceActive(enabled);
@@ -79,6 +100,28 @@ final class AudioVisualizerView3 extends View {
 	void setSpectrumServiceActive(boolean enabled) {
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", enabled));
+	}
+
+	private static String value(String text) {
+		return text == null ? "" : text.trim();
+	}
+
+	private static int colorForTrack(String title) {
+		if (title.isEmpty()) return Kido.AMBER;
+		try {
+			byte[] digest = MessageDigest.getInstance("SHA-256")
+					.digest(title.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			String hex = String.format(Locale.ROOT, "%02x%02x%02x",
+					digest[0] & 0xFF, digest[1] & 0xFF, digest[2] & 0xFF);
+			int rgb = Color.parseColor("#" + hex);
+			float[] hsv = new float[3];
+			Color.colorToHSV(rgb, hsv);
+			hsv[1] = Math.max(0.72f, Math.min(0.95f, hsv[1]));
+			hsv[2] = Math.max(0.82f, Math.min(0.95f, hsv[2]));
+			return Color.HSVToColor(0xE6, hsv);
+		} catch (NoSuchAlgorithmException ignored) {
+			return Kido.AMBER;
+		}
 	}
 
 	private void drawGrid(Canvas canvas, float width, float height) {
@@ -118,10 +161,10 @@ final class AudioVisualizerView3 extends View {
 		paint.setStrokeCap(Paint.Cap.ROUND);
 		paint.setStrokeJoin(Paint.Join.ROUND);
 		paint.setStrokeWidth(Kido.px(3));
-		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.22f));
+		paint.setColor(Kido.withAlpha(dynamicColors ? spectrumColor : Kido.AMBER, 0.22f));
 		canvas.drawPath(path, paint);
 		paint.setStrokeWidth(Kido.px(1.8f));
-		paint.setColor(Kido.AMBER);
+		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
 		canvas.drawPath(path, paint);
 		if (playing && !paused) {
 			phase++;
