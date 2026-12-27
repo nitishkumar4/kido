@@ -38,7 +38,7 @@ final class AudioVisualizerView extends View {
 	private String lastPlaybackState = "";
 	private long backgroundPulseStart;
 	private int backgroundPulseType;
-	private static final long BACKGROUND_PULSE_DURATION_MS = 500L;
+	private static final long BACKGROUND_PULSE_DURATION_MS = 1200L;
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingState = value(intent.getStringExtra("state"));
@@ -149,24 +149,60 @@ final class AudioVisualizerView extends View {
 			canvas.drawLine(0, y, width, y, paint);
 		}
 
-		// Theme-colored plus marks at the intersections of each 2x2 cell group.
-		paint.setStyle(Paint.Style.STROKE);
+		// Quiet theme-colored nodes keep the grid readable when no signal is moving.
 		paint.setStrokeWidth(Kido.px(1.5f));
 		paint.setStrokeCap(Paint.Cap.SQUARE);
 		float arm = Kido.px(5);
-		float envelope = (float) Math.sin(progress * Math.PI);
-		float pauseDim = pulseType == 2 ? 1f - envelope * 0.45f : 1f;
 		for (float x = 0; x <= width; x += majorSpacing) {
 			for (float y = 0; y <= height; y += majorSpacing) {
-				float pulse = 0f;
-				if (pulseType == 3) {
-					pulse = envelope * 0.65f;
-				}
-				float alpha = Math.min(1f, (0.72f + pulse * 0.9f) * pauseDim);
-				paint.setColor(Kido.withAlpha(Kido.AMBER, alpha));
+				paint.setColor(Kido.withAlpha(Kido.AMBER, 0.62f));
 				canvas.drawLine(x - arm, y, x + arm, y, paint);
 				canvas.drawLine(x, y - arm, x, y + arm, paint);
 			}
+		}
+
+		if (pulseType == 0 || width <= 0 || height <= 0) return;
+
+		// Three short signal runs travel between neighboring intersections.
+		// Drawing is limited to this transition; the idle screen has no animation loop.
+		float alpha = pulseType == 2 ? 0.62f : 1f;
+		int columns = Math.max(1, (int) (width / majorSpacing));
+		int rows = Math.max(1, (int) (height / majorSpacing));
+		drawSignal(canvas, progress, majorSpacing,
+				Math.min(columns - 1, Math.max(0, columns / 8)), Math.min(rows, Math.max(0, rows / 3)),
+				true, 1, alpha);
+		drawSignal(canvas, progress, majorSpacing,
+				Math.min(columns, Math.max(0, columns / 2)), Math.min(rows - 1, Math.max(0, rows * 2 / 3)),
+				false, -1, alpha);
+		drawSignal(canvas, progress, majorSpacing,
+				Math.min(columns - 1, Math.max(0, columns * 2 / 3)), Math.min(rows, Math.max(0, rows / 2)),
+				true, -1, alpha);
+	}
+
+	private void drawSignal(Canvas canvas, float progress, float spacing, int cellX, int cellY,
+			boolean horizontal, int direction, float alpha) {
+		float startX = cellX * spacing;
+		float startY = cellY * spacing;
+		float endX = startX + (horizontal ? spacing * direction : 0f);
+		float endY = startY + (horizontal ? 0f : spacing * direction);
+		float x = startX + (endX - startX) * progress;
+		float y = startY + (endY - startY) * progress;
+
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeCap(Paint.Cap.ROUND);
+		paint.setStrokeWidth(Kido.px(2.5f));
+		paint.setColor(Kido.withAlpha(Kido.AMBER, alpha));
+		canvas.drawLine(startX, startY, x, y, paint);
+
+		paint.setStyle(Paint.Style.FILL);
+		paint.setColor(Kido.withAlpha(Kido.CREAM, alpha));
+		canvas.drawCircle(x, y, Kido.px(3), paint);
+
+		// Briefly brighten the destination node as the signal reaches it.
+		if (progress > 0.82f) {
+			float arrival = (progress - 0.82f) / 0.18f;
+			paint.setColor(Kido.withAlpha(Kido.AMBER, alpha * arrival));
+			canvas.drawCircle(endX, endY, Kido.px(4), paint);
 		}
 	}
 
