@@ -55,6 +55,7 @@ import android.widget.FrameLayout;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -3081,6 +3082,8 @@ public class KidoActivity extends Activity {
                 ? (inputServiceEnabled() ? R.string.menu_home_intercept_on : R.string.menu_home_intercept_needs_service)
                 : R.string.menu_home_intercept_off), "homeintercept"});
         rows.add(new String[]{"音楽", str(prefs.getBoolean("nowplaying", false) ? R.string.menu_np_on : R.string.menu_np_off), "nowplaying"});
+        rows.add(new String[]{"色彩", str(prefs.getBoolean("visualizer_dynamic_colors", false)
+                ? R.string.menu_visualizer_colors_dynamic : R.string.menu_visualizer_colors_theme), "visualizercolors"});
         rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
 
 		rows.add(new String[]{"整列",
@@ -3123,6 +3126,13 @@ public class KidoActivity extends Activity {
             if (action.equals("nowplaying")) {
                 closeMenu();
                 toggleNowPlaying();
+                return;
+            }
+            if (action.equals("visualizercolors")) {
+                boolean dynamic = !prefs.getBoolean("visualizer_dynamic_colors", false);
+                prefs.edit().putBoolean("visualizer_dynamic_colors", dynamic).apply();
+                if (audioVisualizerView != null) audioVisualizerView.setDynamicColors(dynamic);
+                closeMenu();
                 return;
             }
             if (action.equals("logos")) {
@@ -3197,6 +3207,15 @@ public class KidoActivity extends Activity {
         sub.setPadding(0, Kido.px(6), 0, Kido.px(18));
         panel.addView(sub);
         List<View> options = new ArrayList<>();
+        LinearLayout optionsList = new LinearLayout(this);
+        optionsList.setOrientation(LinearLayout.VERTICAL);
+        ScrollView optionsScroll = new ScrollView(this);
+        optionsScroll.setFillViewport(false);
+        optionsScroll.setVerticalScrollBarEnabled(false);
+        optionsScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        optionsScroll.addView(optionsList);
+        int visibleRows = Math.min(10, rows.size());
+        panel.addView(optionsScroll, new LinearLayout.LayoutParams(-1, Kido.px(visibleRows * 82)));
         for (String[] r : rows) {
             LinearLayout o = row();
             o.setGravity(Gravity.CENTER_VERTICAL);
@@ -3215,12 +3234,26 @@ public class KidoActivity extends Activity {
                 bg.setStroke(Kido.px(2), has ? Kido.FOCUS_RIM : Kido.LINE);
                 k.setTextColor(has ? Kido.DARK_TEXT : Kido.AMBER);
                 en.setTextColor(has ? Kido.DARK_TEXT : Kido.CREAM);
-                if (has && SystemClock.uptimeMillis() - lastKeyAt < 400) beeps.tick();
+                if (has) {
+                    if (SystemClock.uptimeMillis() - lastKeyAt < 400) beeps.tick();
+                    optionsScroll.post(() -> {
+                        if (!o.hasFocus()) return;
+                        int rowTop = o.getTop();
+                        int rowBottom = rowTop + o.getHeight();
+                        int visibleTop = optionsScroll.getScrollY();
+                        int visibleBottom = visibleTop + optionsScroll.getHeight();
+                        if (rowTop < visibleTop) {
+                            optionsScroll.smoothScrollTo(0, rowTop);
+                        } else if (rowBottom > visibleBottom) {
+                            optionsScroll.smoothScrollTo(0, rowBottom - optionsScroll.getHeight());
+                        }
+                    });
+                }
             });
             o.setOnClickListener(v -> pick.accept(r[2]));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Kido.px(70));
             lp.topMargin = Kido.px(12);
-            panel.addView(o, lp);
+            optionsList.addView(o, lp);
             o.setId(View.generateViewId());
             options.add(o);
         }

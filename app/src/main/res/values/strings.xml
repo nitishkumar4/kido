@@ -86,8 +86,8 @@
     <string name="idle">IDLE</string>
 
     <!-- Options menus -->
-    <string name="menu_main_order_manual">MAIN SELECTION ORDER // MANUAL</string>
-	<string name="menu_main_order_recent">MAIN SELECTION ORDER // RECENT</string>
+    <string name="menu_main_order_manual">MAIN SELECTION ORDER: MANUAL</string>
+	<string name="menu_main_order_recent">MAIN SELECTION ORDER: RECENT</string>
     <string name="hold_ok_options">HOLD OK // OPTIONS</string>
     <string name="options">OPTIONS</string>
     <string name="menu_move">MOVE</string>
@@ -101,16 +101,16 @@
     <string name="rename_hint">APP NAME</string>
     <string name="save">SAVE</string>
     <string name="cancel">CANCEL</string>
-    <string name="menu_auto_on">AUTO THEME: ON // TURN OFF</string>
-    <string name="menu_auto_off">AUTO THEME: OFF // TURN ON</string>
-    <string name="menu_sound_on">SOUND: ON // TURN OFF</string>
-    <string name="menu_sound_off">SOUND: OFF // TURN ON</string>
-    <string name="menu_input_on">INPUT BUTTON: ON // TURN OFF</string>
-    <string name="menu_input_off">INPUT BUTTON: OFF // TURN ON</string>
-    <string name="menu_home_intercept_on">KIDŌ FOR HOME: ON // TURN OFF</string>
-    <string name="menu_home_intercept_off">KIDŌ FOR HOME: OFF // TURN ON</string>
-    <string name="menu_home_intercept_needs_service">KIDŌ FOR HOME: ON // ENABLE SERVICE</string>
-    <string name="menu_theme">THEME // %s</string>
+    <string name="menu_auto_on">AUTO THEME: ON</string>
+    <string name="menu_auto_off">AUTO THEME: OFF</string>
+    <string name="menu_sound_on">SOUND: ON</string>
+    <string name="menu_sound_off">SOUND: OFF</string>
+    <string name="menu_input_on">INPUT BUTTON: ON</string>
+    <string name="menu_input_off">INPUT BUTTON: OFF</string>
+    <string name="menu_home_intercept_on">KIDŌ FOR HOME: ON</string>
+    <string name="menu_home_intercept_off">KIDŌ FOR HOME: OFF</string>
+    <string name="menu_home_intercept_needs_service">KIDŌ FOR HOME: SERVICE DISABLED</string>
+    <string name="menu_theme">THEME: %s</string>
     <string-array name="theme_names">
         <item>STANDARD</item>
         <item>ALERT</item>
@@ -169,8 +169,8 @@
     <!-- NOW PLAYING (opt-in): what a media app is playing, beside the clock -->
     <string name="np_service_name">KIDŌ Now playing</string>
     <string name="now_playing">NOW PLAYING</string>
-    <string name="menu_np_on">NOW PLAYING: ON // TURN OFF</string>
-    <string name="menu_np_off">NOW PLAYING: OFF // TURN ON</string>
+    <string name="menu_np_on">NOW PLAYING: ON</string>
+    <string name="menu_np_off">NOW PLAYING: OFF</string>
     <string name="np_hint">OK PLAY/PAUSE // ◀ ▶ TRACK</string>
     <string name="menu_play">PLAY</string>
     <string name="menu_pause">PAUSE</string>
@@ -179,8 +179,10 @@
     <string name="np_off_toast">OFF. TO REVOKE: adb shell cmd notification disallow_listener %s</string>
     <string name="log_np_on">NOW PLAYING ON</string>
     <string name="log_np_off">NOW PLAYING OFF</string>
-    <string name="menu_logos_on">LOGOS: ON // TURN OFF</string>
-    <string name="menu_logos_off">LOGOS: OFF // TURN ON</string>
+    <string name="menu_logos_on">LOGOS: ON</string>
+    <string name="menu_logos_off">LOGOS: OFF</string>
+    <string name="menu_visualizer_colors_dynamic">SPECTRUM COLOR: DYNAMIC</string>
+    <string name="menu_visualizer_colors_theme">SPECTRUM COLOR: THEME</string>
     <string name="log_logos_on">LOGOS ON</string>
     <string name="log_logos_off">LOGOS OFF</string>
     <string name="log_playing">PLAYING %s</string>

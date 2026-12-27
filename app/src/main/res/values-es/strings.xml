@@ -88,15 +88,16 @@
     <string name="rename_hint">NOMBRE DE LA APP</string>
     <string name="save">GUARDAR</string>
     <string name="cancel">CANCELAR</string>
-    <string name="menu_sound_on">SONIDO ACTIVADO // DESACTIVAR</string>
-    <string name="menu_sound_off">SONIDO DESACTIVADO // ACTIVAR</string>
-    <string name="menu_auto_on">TEMA AUTOMÁTICO: ON // TURN OFF</string>
-    <string name="menu_auto_off">TEMA AUTOMÁTICO: OFF // TURN ON</string>
-    <string name="menu_input_on">BOTÓN INPUT: SÍ // APAGAR</string>
-    <string name="menu_input_off">BOTÓN INPUT: NO // ENCENDER</string>
-    <string name="menu_home_intercept_on">KIDŌ PARA INICIO: SÍ // DESACTIVAR</string>
-    <string name="menu_home_intercept_off">KIDŌ PARA INICIO: NO // ACTIVAR</string>
-    <string name="menu_theme">TEMA // %s</string>
+    <string name="menu_sound_on">SONIDO: SÍ</string>
+    <string name="menu_sound_off">SONIDO: NO</string>
+    <string name="menu_auto_on">TEMA AUTOMÁTICO: SÍ</string>
+    <string name="menu_auto_off">TEMA AUTOMÁTICO: NO</string>
+    <string name="menu_input_on">BOTÓN INPUT: SÍ</string>
+    <string name="menu_input_off">BOTÓN INPUT: NO</string>
+    <string name="menu_home_intercept_on">KIDŌ PARA INICIO: SÍ</string>
+    <string name="menu_home_intercept_off">KIDŌ PARA INICIO: NO</string>
+    <string name="menu_home_intercept_needs_service">KIDŌ PARA INICIO: SERVICIO DESACTIVADO</string>
+    <string name="menu_theme">TEMA: %s</string>
     <string-array name="theme_names">
         <item>ESTÁNDAR</item>
         <item>ALERTA</item>
@@ -150,8 +151,8 @@
 
     <string name="np_service_name">KIDŌ En reproducción</string>
     <string name="now_playing">EN REPRODUCCIÓN</string>
-    <string name="menu_np_on">EN REPRODUCCIÓN: SÍ // APAGAR</string>
-    <string name="menu_np_off">EN REPRODUCCIÓN: NO // ENCENDER</string>
+    <string name="menu_np_on">EN REPRODUCCIÓN: SÍ</string>
+    <string name="menu_np_off">EN REPRODUCCIÓN: NO</string>
     <string name="np_hint">OK PAUSA/SEGUIR // ◀ ▶ PISTA</string>
     <string name="menu_play">REPRODUCIR</string>
     <string name="menu_pause">PAUSA</string>
@@ -160,8 +161,10 @@
     <string name="np_off_toast">APAGADO. REVOCAR: adb shell cmd notification disallow_listener %s</string>
     <string name="log_np_on">EN REPRODUCCIÓN SÍ</string>
     <string name="log_np_off">EN REPRODUCCIÓN NO</string>
-    <string name="menu_logos_on">LOGOS: SÍ // APAGAR</string>
-    <string name="menu_logos_off">LOGOS: NO // ENCENDER</string>
+    <string name="menu_logos_on">LOGOS: SÍ</string>
+    <string name="menu_logos_off">LOGOS: NO</string>
+    <string name="menu_visualizer_colors_dynamic">COLOR DEL ESPECTRO: DINÁMICO</string>
+    <string name="menu_visualizer_colors_theme">COLOR DEL ESPECTRO: TEMA</string>
     <string name="log_logos_on">LOGOS SÍ</string>
     <string name="log_logos_off">LOGOS NO</string>
     <string name="log_playing">SUENA %s</string>
