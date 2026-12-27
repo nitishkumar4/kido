@@ -161,7 +161,8 @@ final class AudioVisualizerView extends View {
 			int ringCount = 1 + (level * 7 / 30);
 			float cx = circleX[i] * width;
 			float cy = circleY[i] * height;
-			float maxRadius = Kido.px(7f + level * 1.15f);
+			float emitterSpacing = Math.min(width / GRID_SIZE, height * 0.085f);
+			float maxRadius = emitterSpacing * (0.65f + level / 30f * 0.85f);
 			float alpha = (0.20f + level / 30f * 0.58f) * opacity;
 			float pointPhase = (cycle + (i * 0.618034f)) % 1f;
 
