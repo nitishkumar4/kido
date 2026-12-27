@@ -2071,11 +2071,26 @@ public class KidoActivity extends Activity {
         }
         zone = z;
         if (hud != null) hud.setVisibility(z == 8 || z == 9 ? View.GONE : View.VISIBLE);
-        // The service has one shared visualizer-active flag, so clear both before enabling the selected view.
-        if (audioVisualizerView != null) audioVisualizerView.setSpectrumActive(false);
-        if (audioVisualizerView2 != null) audioVisualizerView2.setSpectrumActive(false);
+        // Keep the outgoing visualizer rendered until the board finishes its slide.
+        if (audioVisualizerView != null) {
+            if (previousZone == 8 && z != 8) audioVisualizerView.setSpectrumServiceActive(false);
+            else if (z != 8) audioVisualizerView.setSpectrumActive(false);
+        }
+        if (audioVisualizerView2 != null) {
+            if (previousZone == 9 && z != 9) audioVisualizerView2.setSpectrumServiceActive(false);
+            else if (z != 9) audioVisualizerView2.setSpectrumActive(false);
+        }
         if (z == 8 && audioVisualizerView != null) audioVisualizerView.setSpectrumActive(true);
         else if (z == 9 && audioVisualizerView2 != null) audioVisualizerView2.setSpectrumActive(true);
+        if (previousZone == 8 && z != 8) {
+            handler.postDelayed(() -> {
+                if (zone != 8 && audioVisualizerView != null) audioVisualizerView.setRenderingActive(false);
+            }, 620L);
+        } else if (previousZone == 9 && z != 9) {
+            handler.postDelayed(() -> {
+                if (zone != 9 && audioVisualizerView2 != null) audioVisualizerView2.setRenderingActive(false);
+            }, 620L);
+        }
         if (z != 8 && z != 9 && !musicActive) audioTabActive = false;
         if (z == 8 || z == 9) {
             handler.removeCallbacks(arrive);
