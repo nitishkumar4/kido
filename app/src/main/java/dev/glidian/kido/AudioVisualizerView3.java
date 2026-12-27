@@ -56,9 +56,9 @@ final class AudioVisualizerView3 extends View {
 		receiverRegistered = true;
 	}
 
-	@Override protected void onDetachedFromWindow() {
-		setSpectrumServiceActive(false);
-		active = false;
+	@Override
+	protected void onDetachedFromWindow() {
+		setSpectrumActive(false);
 		if (receiverRegistered) {
 			getContext().unregisterReceiver(receiver);
 			receiverRegistered = false;
@@ -66,10 +66,9 @@ final class AudioVisualizerView3 extends View {
 		super.onDetachedFromWindow();
 	}
 
-	void setActive(boolean enabled) {
-		active = enabled;
+	void setSpectrumActive(boolean enabled) {
+		setRenderingActive(enabled);
 		setSpectrumServiceActive(enabled);
-		invalidate();
 	}
 
 	void setRenderingActive(boolean enabled) {
