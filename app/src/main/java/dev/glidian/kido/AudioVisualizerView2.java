@@ -113,10 +113,18 @@ final class AudioVisualizerView2 extends View {
 	}
 
 	void setSpectrumActive(boolean active) {
+		setRenderingActive(active);
+		setSpectrumServiceActive(active);
+	}
+
+	void setRenderingActive(boolean active) {
 		this.active = active;
+		invalidate();
+	}
+
+	void setSpectrumServiceActive(boolean active) {
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
-		invalidate();
 	}
 
 	private static String value(String text) {
