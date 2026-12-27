@@ -161,8 +161,7 @@ final class AudioVisualizerView extends View {
 			int ringCount = 1 + (level * 7 / 30);
 			float cx = circleX[i] * width;
 			float cy = circleY[i] * height;
-			float emitterSpacing = Math.min(width / GRID_SIZE, height * 0.085f);
-			float maxRadius = emitterSpacing * (0.65f + level / 30f * 0.85f);
+			float maxRadius = Math.min(width, height) * 0.25f * (0.35f + level / 30f * 0.65f);
 			float alpha = (0.20f + level / 30f * 0.58f) * opacity;
 			float pointPhase = (cycle + (i * 0.618034f)) % 1f;
 
