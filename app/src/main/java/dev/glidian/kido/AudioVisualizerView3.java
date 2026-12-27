@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.os.Build;
 import android.text.TextUtils;
 import android.text.TextPaint;
@@ -15,13 +16,14 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
-/** Rainmeter-inspired radial spectrum driven by Kido Radio frequency bands. */
+/** Rainmeter-inspired wide radial spectrum driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
 	private static final int BANDS = 32;
 	private static final int SPOKES = 64;
 	private final float[] levels = new float[BANDS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final RectF oval = new RectF();
 	private String songTitle = "";
 	private String artistName = "";
 	private String stationName = "";
@@ -135,12 +137,13 @@ final class AudioVisualizerView3 extends View {
 		canvas.drawText(fitted, x, baseline, textPaint);
 	}
 
-	private void drawRing(Canvas canvas, float cx, float cy, float radius,
+	private void drawOval(Canvas canvas, float cx, float cy, float rx, float ry,
 			int color, float alpha, float strokeWidth) {
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(strokeWidth));
 		paint.setColor(Kido.withAlpha(color, alpha));
-		canvas.drawCircle(cx, cy, radius, paint);
+		oval.set(cx - rx, cy - ry, cx + rx, cy + ry);
+		canvas.drawOval(oval, paint);
 	}
 
 	@Override protected void onDraw(Canvas canvas) {
@@ -153,55 +156,65 @@ final class AudioVisualizerView3 extends View {
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
 		float cx = width * 0.5f;
-		float cy = height * 0.47f;
-		float innerRadius = Kido.px(205);
-		float maxLength = Kido.px(138);
-		float outerRadius = innerRadius + maxLength;
+		float cy = height * 0.49f;
 
-		// Fine circular guides give the spectrum the feel of a Rainmeter instrument skin.
-		drawRing(canvas, cx, cy, innerRadius - Kido.px(12), color, 0.20f, 1.5f);
-		drawRing(canvas, cx, cy, innerRadius, color, 0.48f, 2f);
-		drawRing(canvas, cx, cy, outerRadius + Kido.px(18), color, 0.18f, 1f);
+		// Elliptical geometry uses the available widescreen area instead of leaving empty side margins.
+		float innerRadiusX = Math.min(width * 0.205f, Kido.px(390));
+		float innerRadiusY = Math.min(height * 0.225f, Kido.px(245));
+		float outerRadiusX = width * 0.455f;
+		float outerRadiusY = Math.min(height * 0.455f, Kido.px(475));
+		float maxLengthX = outerRadiusX - innerRadiusX;
+		float maxLengthY = outerRadiusY - innerRadiusY;
 
-		// Sixty-four radial spokes reuse the 32 live bands on both halves of the circle.
+		drawOval(canvas, cx, cy, innerRadiusX - Kido.px(12),
+				innerRadiusY - Kido.px(10), color, 0.20f, 1.5f);
+		drawOval(canvas, cx, cy, innerRadiusX, innerRadiusY, color, 0.48f, 2f);
+		drawOval(canvas, cx, cy, outerRadiusX + Kido.px(14),
+				outerRadiusY + Kido.px(12), color, 0.18f, 1f);
+
+		// Sixty-four radial spokes reuse the 32 live bands on both halves of the ellipse.
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeCap(Paint.Cap.ROUND);
 		paint.setStrokeWidth(Kido.px(5));
 		for (int i = 0; i < SPOKES; i++) {
-			int band = i % BANDS;
-			float level = levels[band];
+			float level = levels[i % BANDS];
 			double angle = (Math.PI * 2.0 * i / SPOKES) - Math.PI / 2.0;
 			float dx = (float) Math.cos(angle);
 			float dy = (float) Math.sin(angle);
-			float startRadius = innerRadius + Kido.px(7);
-			float endRadius = startRadius + Kido.px(10) + level * maxLength;
+			float startX = cx + dx * (innerRadiusX + Kido.px(7));
+			float startY = cy + dy * (innerRadiusY + Kido.px(7));
+			float endX = startX + dx * (Kido.px(10) + level * maxLengthX);
+			float endY = startY + dy * (Kido.px(10) + level * maxLengthY);
 			paint.setColor(Kido.withAlpha(color, 0.22f + level * 0.78f));
-			canvas.drawLine(cx + dx * startRadius, cy + dy * startRadius,
-					cx + dx * endRadius, cy + dy * endRadius, paint);
+			canvas.drawLine(startX, startY, endX, endY, paint);
 		}
 		paint.setStrokeCap(Paint.Cap.BUTT);
 
-		// Small outer index marks keep the circle legible without competing with the bars.
+		// Sparse outer index marks reinforce the instrument-like Rainmeter framing.
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(2));
 		for (int i = 0; i < SPOKES; i += 4) {
 			double angle = (Math.PI * 2.0 * i / SPOKES) - Math.PI / 2.0;
 			float dx = (float) Math.cos(angle);
 			float dy = (float) Math.sin(angle);
-			float r1 = outerRadius + Kido.px(27);
-			float r2 = r1 + Kido.px(i % 8 == 0 ? 9 : 4);
+			float x1 = cx + dx * (outerRadiusX + Kido.px(22));
+			float y1 = cy + dy * (outerRadiusY + Kido.px(18));
+			float x2 = cx + dx * (outerRadiusX + Kido.px(i % 8 == 0 ? 32 : 26));
+			float y2 = cy + dy * (outerRadiusY + Kido.px(i % 8 == 0 ? 28 : 22));
 			paint.setColor(Kido.withAlpha(color, i % 8 == 0 ? 0.68f : 0.32f));
-			canvas.drawLine(cx + dx * r1, cy + dy * r1,
-					cx + dx * r2, cy + dy * r2, paint);
+			canvas.drawLine(x1, y1, x2, y2, paint);
 		}
 
-		// The centre stays quiet so track information remains readable on a TV.
+		// A wider quiet centre gives track metadata room to breathe.
 		paint.setStyle(Paint.Style.FILL);
 		paint.setColor(Kido.VOID);
-		canvas.drawCircle(cx, cy, innerRadius - Kido.px(20), paint);
-		drawRing(canvas, cx, cy, innerRadius - Kido.px(20), color, 0.24f, 1f);
+		oval.set(cx - innerRadiusX + Kido.px(18), cy - innerRadiusY + Kido.px(14),
+				cx + innerRadiusX - Kido.px(18), cy + innerRadiusY - Kido.px(14));
+		canvas.drawOval(oval, paint);
+		drawOval(canvas, cx, cy, innerRadiusX - Kido.px(20),
+				innerRadiusY - Kido.px(16), color, 0.24f, 1f);
 
-		float centreWidth = Kido.px(300);
+		float centreWidth = innerRadiusX * 1.62f;
 		String station = stationName.isEmpty() ? "KIDO RADIO" : stationName.toUpperCase(Locale.ROOT);
 		String title = songTitle.isEmpty() ? "AWAITING TRACK" : songTitle.toUpperCase(Locale.ROOT);
 		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName.toUpperCase(Locale.ROOT);
@@ -209,7 +222,7 @@ final class AudioVisualizerView3 extends View {
 				Kido.withAlpha(color, 0.85f), Kido.mono, centreWidth);
 		drawText(canvas, title, cx, cy + Kido.px(2), 34,
 				Kido.CREAM, Kido.condBold, centreWidth);
-		drawText(canvas, artist, cx, cy + Kido.px(43), 19,
+		drawText(canvas, artist, cx, cy + Kido.px(48), 19,
 				Kido.DIM, Kido.mono, centreWidth);
 	}
 }
