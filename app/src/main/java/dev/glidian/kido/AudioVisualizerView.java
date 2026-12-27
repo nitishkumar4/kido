@@ -167,12 +167,14 @@ final class AudioVisualizerView extends View {
 		paint.setStrokeWidth(Kido.px(2.5f));
 		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.95f));
 		for (int i = 0; i < fullStrokes; i++) {
-			drawPausedStroke(canvas, PAUSED_STROKES[i], left, top, letterStep, unit, 1f);
+			drawPausedStroke(canvas, i, left, top, letterStep, unit, 1f);
 		}
 		if (fullStrokes < PAUSED_STROKES.length) {
 			float[] stroke = PAUSED_STROKES[fullStrokes];
-			drawPausedStroke(canvas, stroke, left, top, letterStep, unit, partial);
-			float x = left + (fullStrokes / 4) * letterStep + (stroke[0] + (stroke[2] - stroke[0]) * partial) * unit;
+			drawPausedStroke(canvas, fullStrokes, left, top, letterStep, unit, partial);
+			int letter = fullStrokes < 4 ? 0 : fullStrokes < 7 ? 1 : fullStrokes < 10 ? 2
+					: fullStrokes < 15 ? 3 : fullStrokes < 19 ? 4 : 5;
+			float x = left + letter * letterStep + (stroke[0] + (stroke[2] - stroke[0]) * partial) * unit;
 			float y = top + (stroke[1] + (stroke[3] - stroke[1]) * partial) * unit;
 			paint.setStyle(Paint.Style.FILL);
 			paint.setColor(Kido.CREAM);
@@ -180,25 +182,15 @@ final class AudioVisualizerView extends View {
 		}
 	}
 
-	private void drawPausedStroke(Canvas canvas, float[] stroke, float left, float top,
+	private void drawPausedStroke(Canvas canvas, int index, float left, float top,
 			float letterStep, float unit, float progress) {
-		float x1 = left + stroke[0] * unit;
+		float[] stroke = PAUSED_STROKES[index];
+		int letter = index < 4 ? 0 : index < 7 ? 1 : index < 10 ? 2
+				: index < 15 ? 3 : index < 19 ? 4 : 5;
+		float x1 = left + letter * letterStep + stroke[0] * unit;
 		float y1 = top + stroke[1] * unit;
-		float x2 = left + (stroke[2] * unit) * 1f;
+		float x2 = left + letter * letterStep + stroke[2] * unit;
 		float y2 = top + stroke[3] * unit;
-		// Stroke index is grouped four traces per letter except where a glyph has extra segments.
-		int letter = 0;
-		int remaining = PAUSED_STROKES.length;
-		for (int i = 0; i < PAUSED_STROKES.length; i++) {
-			if (PAUSED_STROKES[i] == stroke) {
-				remaining = i;
-				break;
-			}
-		}
-		letter = remaining < 4 ? 0 : remaining < 7 ? 1 : remaining < 10 ? 2
-				: remaining < 15 ? 3 : remaining < 19 ? 4 : 5;
-		x1 += letter * letterStep;
-		x2 += letter * letterStep;
 		paint.setStyle(Paint.Style.STROKE);
 		canvas.drawLine(x1, y1, x1 + (x2 - x1) * progress, y1 + (y2 - y1) * progress, paint);
 	}
