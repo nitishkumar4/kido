@@ -2071,8 +2071,11 @@ public class KidoActivity extends Activity {
         }
         zone = z;
         if (hud != null) hud.setVisibility(z == 8 || z == 9 ? View.GONE : View.VISIBLE);
-        if (audioVisualizerView != null) audioVisualizerView.setSpectrumActive(z == 8);
-        if (audioVisualizerView2 != null) audioVisualizerView2.setSpectrumActive(z == 9);
+        // The service has one shared visualizer-active flag, so clear both before enabling the selected view.
+        if (audioVisualizerView != null) audioVisualizerView.setSpectrumActive(false);
+        if (audioVisualizerView2 != null) audioVisualizerView2.setSpectrumActive(false);
+        if (z == 8 && audioVisualizerView != null) audioVisualizerView.setSpectrumActive(true);
+        else if (z == 9 && audioVisualizerView2 != null) audioVisualizerView2.setSpectrumActive(true);
         if (z != 8 && z != 9 && !musicActive) audioTabActive = false;
         if (z == 8 || z == 9) {
             handler.removeCallbacks(arrive);
