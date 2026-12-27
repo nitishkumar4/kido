@@ -181,6 +181,8 @@
     <string name="log_np_off">NOW PLAYING OFF</string>
     <string name="menu_logos_on">LOGOS: ON // TURN OFF</string>
     <string name="menu_logos_off">LOGOS: OFF // TURN ON</string>
+    <string name="menu_visualizer_colors_dynamic">SPECTRUM COLOR: DYNAMIC // USE THEME</string>
+    <string name="menu_visualizer_colors_theme">SPECTRUM COLOR: THEME // USE DYNAMIC</string>
     <string name="log_logos_on">LOGOS ON</string>
     <string name="log_logos_off">LOGOS OFF</string>
     <string name="log_playing">PLAYING %s</string>
