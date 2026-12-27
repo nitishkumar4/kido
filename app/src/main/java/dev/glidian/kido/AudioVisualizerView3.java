@@ -17,7 +17,7 @@ import java.util.Locale;
 
 /** Minimal audio-reactive oscilloscope trace driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
-	private static final int POINTS = 96;
+	private static final int POINTS = 160;
 	private static final long FRAME_DELAY_MS = 80L;
 	private final int[] levels = new int[32];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -30,6 +30,10 @@ final class AudioVisualizerView3 extends View {
 	private boolean paused;
 	private boolean receiverRegistered;
 	private long phase;
+	private float bassEnvelope;
+	private float midEnvelope;
+	private float beatPulse;
+	private float previousBass;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
@@ -46,6 +50,16 @@ final class AudioVisualizerView3 extends View {
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == levels.length) {
 				System.arraycopy(incoming, 0, levels, 0, levels.length);
+				float bass = 0f;
+				for (int i = 0; i < 6; i++) bass += levels[i] / 30f;
+				bass /= 6f;
+				float mids = 0f;
+				for (int i = 6; i < 19; i++) mids += levels[i] / 30f;
+				mids /= 13f;
+				bassEnvelope += (bass - bassEnvelope) * (bass > bassEnvelope ? 0.58f : 0.16f);
+				midEnvelope += (mids - midEnvelope) * (mids > midEnvelope ? 0.38f : 0.12f);
+				beatPulse = Math.max(beatPulse, Math.min(1f, Math.max(0f, bass - previousBass) * 3.2f));
+				previousBass = bass;
 			}
 			if (active) invalidate();
 		}
@@ -55,7 +69,7 @@ final class AudioVisualizerView3 extends View {
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
-		setBackgroundColor(Kido.VOID);
+		setBackgroundColor(Color.TRANSPARENT);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 	}
@@ -124,67 +138,47 @@ final class AudioVisualizerView3 extends View {
 		}
 	}
 
-	private void drawGrid(Canvas canvas, float width, float height) {
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(Kido.withAlpha(Kido.GREEN, 0.12f));
-		float stepX = width / 12f;
-		float stepY = height / 8f;
-		for (int i = 1; i < 12; i++) canvas.drawLine(i * stepX, 0, i * stepX, height, paint);
-		for (int i = 1; i < 8; i++) canvas.drawLine(0, i * stepY, width, i * stepY, paint);
-		paint.setColor(Kido.withAlpha(Kido.AMBER, 0.24f));
-		canvas.drawLine(0, height / 2f, width, height / 2f, paint);
-	}
-
 	private void drawTrace(Canvas canvas, float width, float height) {
 		float centerY = height * 0.5f;
-		float amplitude = height * 0.31f;
+		float amplitude = height * (0.035f + bassEnvelope * 0.31f
+				+ midEnvelope * 0.055f + beatPulse * 0.19f);
 		float pointStep = width / (POINTS - 1f);
-		float gain = paused ? 0.38f : 1f;
-		float time = phase * 0.055f;
+		float time = phase * 0.105f;
+		float bass = 0.16f + bassEnvelope * 0.84f;
+		float mids = 0.10f + midEnvelope * 0.90f;
 		path.reset();
 		for (int i = 0; i < POINTS; i++) {
-			float position = i * (levels.length - 1f) / (POINTS - 1f);
-			int band = (int) position;
-			float fraction = position - band;
-			int next = Math.min(levels.length - 1, band + 1);
-			float level = (levels[band] * (1f - fraction) + levels[next] * fraction) / 30f;
-			float envelope = 0.18f + level * 0.82f;
-			float carrier = (float) Math.sin(i * 0.24f + time);
-			float detail = (float) Math.sin(i * 0.071f - time * 0.63f) * 0.16f;
-			float y = centerY - (carrier + detail) * amplitude * envelope * gain;
+			float xNorm = i / (POINTS - 1f);
 			float x = i * pointStep;
+			float carrier = (float) Math.sin(xNorm * Math.PI * (5.0f + bass * 5.0f) + time);
+			float harmonic = (float) Math.sin(xNorm * Math.PI * (11.0f + mids * 7.0f) - time * 1.65f);
+			float texture = (float) Math.sin(xNorm * Math.PI * 23f + time * 0.72f);
+			float shape = carrier * 0.72f + harmonic * (0.16f + mids * 0.18f)
+					+ texture * (0.025f + beatPulse * 0.055f);
+			float y = centerY - shape * amplitude;
 			if (i == 0) path.moveTo(x, y);
 			else path.lineTo(x, y);
 		}
+		int color = dynamicColors ? spectrumColor : Kido.AMBER;
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeCap(Paint.Cap.ROUND);
 		paint.setStrokeJoin(Paint.Join.ROUND);
-		paint.setStrokeWidth(Kido.px(3));
-		paint.setColor(Kido.withAlpha(dynamicColors ? spectrumColor : Kido.AMBER, 0.22f));
+		paint.setColor(Kido.withAlpha(color, 0.10f));
+		paint.setStrokeWidth(Kido.px(18));
 		canvas.drawPath(path, paint);
-		paint.setStrokeWidth(Kido.px(1.8f));
-		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
+		paint.setColor(Kido.withAlpha(color, 0.28f));
+		paint.setStrokeWidth(Kido.px(7));
+		canvas.drawPath(path, paint);
+		paint.setColor(color);
+		paint.setStrokeWidth(Kido.px(2.8f));
 		canvas.drawPath(path, paint);
 		if (playing && !paused) {
 			phase++;
+			beatPulse *= 0.82f;
 			postInvalidateDelayed(FRAME_DELAY_MS);
+		} else {
+			beatPulse = 0f;
 		}
-	}
-
-	private void drawLabels(Canvas canvas, float width, float height) {
-		paint.setStyle(Paint.Style.FILL);
-		paint.setTypeface(Kido.mono);
-		paint.setTextSize(Kido.px(22));
-		paint.setColor(Kido.withAlpha(Kido.DIM, 0.8f));
-		paint.setTextAlign(Paint.Align.LEFT);
-		canvas.drawText("OSCILLOSCOPE // LIVE SIGNAL", Kido.px(82), Kido.px(88), paint);
-		paint.setTextAlign(Paint.Align.RIGHT);
-		canvas.drawText(playing && !paused ? "SIGNAL LOCKED" : paused ? "SIGNAL HOLD" : "SIGNAL STANDBY",
-				width - Kido.px(82), Kido.px(88), paint);
-		paint.setTextAlign(Paint.Align.LEFT);
-		paint.setTextSize(Kido.px(18));
-		canvas.drawText("32-BAND INPUT  /  96-POINT TRACE", Kido.px(82), height - Kido.px(54), paint);
 	}
 
 	@Override protected void onDraw(Canvas canvas) {
@@ -193,8 +187,6 @@ final class AudioVisualizerView3 extends View {
 		float width = getWidth();
 		float height = getHeight();
 		if (width <= 0 || height <= 0) return;
-		drawGrid(canvas, width, height);
 		drawTrace(canvas, width, height);
-		drawLabels(canvas, width, height);
 	}
 }
