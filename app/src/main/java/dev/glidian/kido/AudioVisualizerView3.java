@@ -16,14 +16,14 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
-/** Rainmeter-inspired wide radial spectrum driven by Kido Radio frequency bands. */
+/** Arcade skyline visualizer driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
 	private static final int BANDS = 32;
-	private static final int SPOKES = 64;
+	private static final int SEGMENTS = 18;
 	private final float[] levels = new float[BANDS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final RectF oval = new RectF();
+	private final RectF rect = new RectF();
 	private String songTitle = "";
 	private String artistName = "";
 	private String stationName = "";
@@ -137,13 +137,12 @@ final class AudioVisualizerView3 extends View {
 		canvas.drawText(fitted, x, baseline, textPaint);
 	}
 
-	private void drawOval(Canvas canvas, float cx, float cy, float rx, float ry,
-			int color, float alpha, float strokeWidth) {
+	private void line(Canvas canvas, float x1, float y1, float x2, float y2,
+			int color, float alpha, float stroke) {
 		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(strokeWidth));
+		paint.setStrokeWidth(Kido.px(stroke));
 		paint.setColor(Kido.withAlpha(color, alpha));
-		oval.set(cx - rx, cy - ry, cx + rx, cy + ry);
-		canvas.drawOval(oval, paint);
+		canvas.drawLine(x1, y1, x2, y2, paint);
 	}
 
 	@Override protected void onDraw(Canvas canvas) {
@@ -155,74 +154,93 @@ final class AudioVisualizerView3 extends View {
 		if (width <= 0 || height <= 0) return;
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		float cx = width * 0.5f;
-		float cy = height * 0.49f;
+		float left = width * 0.055f;
+		float right = width * 0.945f;
+		float horizon = height * 0.57f;
+		float baseline = height * 0.83f;
+		float usableWidth = right - left;
+		float slotWidth = usableWidth / BANDS;
+		float barWidth = Math.min(slotWidth * 0.62f, Kido.px(25));
+		float segmentHeight = Kido.px(10);
+		float segmentGap = Kido.px(5);
+		float stackHeight = SEGMENTS * (segmentHeight + segmentGap);
 
-		// Elliptical geometry uses the available widescreen area instead of leaving empty side margins.
-		float innerRadiusX = Math.min(width * 0.205f, Kido.px(390));
-		float innerRadiusY = Math.min(height * 0.225f, Kido.px(245));
-		float outerRadiusX = width * 0.455f;
-		float outerRadiusY = Math.min(height * 0.455f, Kido.px(475));
-		float maxLengthX = outerRadiusX - innerRadiusX;
-		float maxLengthY = outerRadiusY - innerRadiusY;
-
-		drawOval(canvas, cx, cy, innerRadiusX - Kido.px(12),
-				innerRadiusY - Kido.px(10), color, 0.20f, 1.5f);
-		drawOval(canvas, cx, cy, innerRadiusX, innerRadiusY, color, 0.48f, 2f);
-		drawOval(canvas, cx, cy, outerRadiusX + Kido.px(14),
-				outerRadiusY + Kido.px(12), color, 0.18f, 1f);
-
-		// Sixty-four radial spokes reuse the 32 live bands on both halves of the ellipse.
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeCap(Paint.Cap.ROUND);
-		paint.setStrokeWidth(Kido.px(5));
-		for (int i = 0; i < SPOKES; i++) {
-			float level = levels[i % BANDS];
-			double angle = (Math.PI * 2.0 * i / SPOKES) - Math.PI / 2.0;
-			float dx = (float) Math.cos(angle);
-			float dy = (float) Math.sin(angle);
-			float startX = cx + dx * (innerRadiusX + Kido.px(7));
-			float startY = cy + dy * (innerRadiusY + Kido.px(7));
-			float endX = startX + dx * (Kido.px(10) + level * maxLengthX);
-			float endY = startY + dy * (Kido.px(10) + level * maxLengthY);
-			paint.setColor(Kido.withAlpha(color, 0.22f + level * 0.78f));
-			canvas.drawLine(startX, startY, endX, endY, paint);
+		// Arcade stage framing and a restrained perspective floor.
+		line(canvas, left, horizon, right, horizon, color, 0.52f, 2f);
+		line(canvas, left, baseline + Kido.px(7), right, baseline + Kido.px(7),
+				color, 0.36f, 1f);
+		for (int i = 0; i <= 8; i++) {
+			float x = left + usableWidth * i / 8f;
+			line(canvas, x, horizon, width * 0.5f + (x - width * 0.5f) * 1.32f,
+					height, color, 0.12f, 1f);
 		}
-		paint.setStrokeCap(Paint.Cap.BUTT);
-
-		// Sparse outer index marks reinforce the instrument-like Rainmeter framing.
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(2));
-		for (int i = 0; i < SPOKES; i += 4) {
-			double angle = (Math.PI * 2.0 * i / SPOKES) - Math.PI / 2.0;
-			float dx = (float) Math.cos(angle);
-			float dy = (float) Math.sin(angle);
-			float x1 = cx + dx * (outerRadiusX + Kido.px(22));
-			float y1 = cy + dy * (outerRadiusY + Kido.px(18));
-			float x2 = cx + dx * (outerRadiusX + Kido.px(i % 8 == 0 ? 32 : 26));
-			float y2 = cy + dy * (outerRadiusY + Kido.px(i % 8 == 0 ? 28 : 22));
-			paint.setColor(Kido.withAlpha(color, i % 8 == 0 ? 0.68f : 0.32f));
-			canvas.drawLine(x1, y1, x2, y2, paint);
+		for (int i = 1; i <= 5; i++) {
+			float t = i / 5f;
+			float y = horizon + (height - horizon) * t * t;
+			line(canvas, left, y, right, y, color, 0.10f + t * 0.08f, 1f);
 		}
 
-		// A wider quiet centre gives track metadata room to breathe.
+		// Thirty-two segmented towers form an arcade skyline; each tower is one live frequency band.
+		for (int i = 0; i < BANDS; i++) {
+			float level = levels[i];
+			int lit = Math.min(SEGMENTS, Math.round(level * SEGMENTS));
+			float centerX = left + slotWidth * (i + 0.5f);
+			float x1 = centerX - barWidth * 0.5f;
+			float x2 = centerX + barWidth * 0.5f;
+
+			for (int segment = 0; segment < SEGMENTS; segment++) {
+				float y2 = baseline - segment * (segmentHeight + segmentGap);
+				float y1 = y2 - segmentHeight;
+				rect.set(x1, y1, x2, y2);
+				if (segment < lit) {
+					paint.setStyle(Paint.Style.FILL);
+					float intensity = 0.42f + 0.58f * (segment + 1f) / Math.max(1, lit);
+					paint.setColor(Kido.withAlpha(color, intensity));
+					canvas.drawRect(rect, paint);
+					if (segment == lit - 1) {
+						paint.setStyle(Paint.Style.STROKE);
+						paint.setStrokeWidth(Kido.px(1.5f));
+						paint.setColor(Kido.CREAM);
+						canvas.drawRect(rect, paint);
+					}
+				} else if (segment == 0) {
+					paint.setStyle(Paint.Style.STROKE);
+					paint.setStrokeWidth(Kido.px(1f));
+					paint.setColor(Kido.withAlpha(color, 0.20f));
+					canvas.drawRect(rect, paint);
+				}
+			}
+			// A narrow vertical spine makes each tower read like a game HUD meter.
+			line(canvas, centerX, baseline + Kido.px(12), centerX,
+					baseline + Kido.px(25), color, 0.55f, 2f);
+		}
+
+		// Compact mission-style readout sits above the skyline, away from the active meters.
+		float panelTop = height * 0.19f;
+		float panelBottom = height * 0.43f;
+		float panelWidth = Math.min(width * 0.54f, Kido.px(900));
+		float panelLeft = width * 0.5f - panelWidth * 0.5f;
+		float panelRight = width * 0.5f + panelWidth * 0.5f;
+		rect.set(panelLeft, panelTop, panelRight, panelBottom);
 		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.VOID);
-		oval.set(cx - innerRadiusX + Kido.px(18), cy - innerRadiusY + Kido.px(14),
-				cx + innerRadiusX - Kido.px(18), cy + innerRadiusY - Kido.px(14));
-		canvas.drawOval(oval, paint);
-		drawOval(canvas, cx, cy, innerRadiusX - Kido.px(20),
-				innerRadiusY - Kido.px(16), color, 0.24f, 1f);
+		paint.setColor(Kido.withAlpha(Kido.VOID, 0.88f));
+		canvas.drawRect(rect, paint);
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeWidth(Kido.px(1.5f));
+		paint.setColor(Kido.withAlpha(color, 0.56f));
+		canvas.drawRect(rect, paint);
+		float corner = Kido.px(18);
+		line(canvas, panelLeft, panelTop, panelLeft + corner, panelTop, color, 0.95f, 3f);
+		line(canvas, panelRight - corner, panelBottom, panelRight, panelBottom, color, 0.95f, 3f);
 
-		float centreWidth = innerRadiusX * 1.62f;
 		String station = stationName.isEmpty() ? "KIDO RADIO" : stationName.toUpperCase(Locale.ROOT);
 		String title = songTitle.isEmpty() ? "AWAITING TRACK" : songTitle.toUpperCase(Locale.ROOT);
 		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName.toUpperCase(Locale.ROOT);
-		drawText(canvas, station, cx, cy - Kido.px(58), 20,
-				Kido.withAlpha(color, 0.85f), Kido.mono, centreWidth);
-		drawText(canvas, title, cx, cy + Kido.px(2), 34,
-				Kido.CREAM, Kido.condBold, centreWidth);
-		drawText(canvas, artist, cx, cy + Kido.px(48), 19,
-				Kido.DIM, Kido.mono, centreWidth);
+		drawText(canvas, "AUDIO SIGNAL // LIVE", width * 0.5f, panelTop + Kido.px(31),
+				16, Kido.withAlpha(color, 0.90f), Kido.mono, panelWidth - Kido.px(36));
+		drawText(canvas, title, width * 0.5f, panelTop + Kido.px(83),
+				32, Kido.CREAM, Kido.condBold, panelWidth - Kido.px(44));
+		drawText(canvas, station + "  /  " + artist, width * 0.5f,
+				panelTop + Kido.px(119), 17, Kido.DIM, Kido.mono, panelWidth - Kido.px(44));
 	}
 }
