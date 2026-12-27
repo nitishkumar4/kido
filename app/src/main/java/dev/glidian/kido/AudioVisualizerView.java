@@ -35,19 +35,23 @@ final class AudioVisualizerView extends View {
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
-	private String lastPlaybackState = "";
+	private boolean active;
+	private boolean playing;
+	private boolean paused;
 	private long backgroundPulseStart;
 	private int backgroundPulseType;
 	private static final long BACKGROUND_PULSE_DURATION_MS = 500L;
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingState = value(intent.getStringExtra("state"));
-			if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
-					&& !incomingState.equals(lastPlaybackState)) {
-				if ("PAUSED".equals(incomingState) && "PLAYING".equals(lastPlaybackState)) startBackgroundPulse(2);
-				else if ("PLAYING".equals(incomingState) && "PAUSED".equals(lastPlaybackState)) startBackgroundPulse(3);
+			if (!incomingState.isEmpty()) {
+				boolean wasPlaying = playing;
+				boolean wasPaused = paused;
+				playing = "PLAYING".equals(incomingState);
+				paused = "PAUSED".equals(incomingState);
+				if (active && wasPlaying && paused) startBackgroundPulse(2);
+				else if (active && wasPaused && playing) startBackgroundPulse(3);
 			}
-			if (!incomingState.isEmpty()) lastPlaybackState = incomingState;
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
 				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
@@ -59,7 +63,7 @@ final class AudioVisualizerView extends View {
 			}
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
-			invalidate();
+			if (active) invalidate();
 		}
 	};
 
@@ -102,6 +106,20 @@ final class AudioVisualizerView extends View {
 	}
 
 	void setSpectrumActive(boolean active) {
+		setRenderingActive(active);
+		setSpectrumServiceActive(active);
+	}
+
+	void setRenderingActive(boolean active) {
+		this.active = active;
+		if (!active) {
+			backgroundPulseStart = 0L;
+			backgroundPulseType = 0;
+		}
+		invalidate();
+	}
+
+	void setSpectrumServiceActive(boolean active) {
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
 	}
@@ -217,6 +235,7 @@ final class AudioVisualizerView extends View {
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
+		if (!active) return;
 		long elapsed = backgroundPulseStart == 0L ? BACKGROUND_PULSE_DURATION_MS
 				: SystemClock.uptimeMillis() - backgroundPulseStart;
 		boolean pulsing = elapsed < BACKGROUND_PULSE_DURATION_MS;
