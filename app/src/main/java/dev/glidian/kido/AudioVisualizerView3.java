@@ -7,21 +7,20 @@ import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.os.Build;
 import android.view.View;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
-import java.util.Random;
 
-/** Beat-reactive pixel pattern driven by Kido Radio frequency bands. */
+/** Evangelion-inspired tactical spectrum display driven directly by Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
-	private static final int COLUMNS = 36;
-	private static final int ROWS = 20;
-	private final boolean[] cells = new boolean[COLUMNS * ROWS];
+	private static final int BANDS = 32;
+	private final float[] levels = new float[BANDS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-	private final Random random = new Random();
+	private final Path hexagon = new Path();
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
 	private boolean dynamicColors;
@@ -29,7 +28,7 @@ final class AudioVisualizerView3 extends View {
 	private boolean playing;
 	private boolean receiverRegistered;
 	private float bassEnvelope;
-	private float previousBass;
+	private float beatPulse;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
@@ -41,14 +40,17 @@ final class AudioVisualizerView3 extends View {
 				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
 			}
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
-			if (incoming != null && incoming.length == 32) {
+			if (incoming != null && incoming.length == BANDS) {
 				float bass = 0f;
-				for (int i = 0; i < 6; i++) bass += incoming[i] / 30f;
+				for (int i = 0; i < BANDS; i++) {
+					float target = Math.max(0f, Math.min(1f, incoming[i] / 30f));
+					levels[i] += (target - levels[i]) * (target > levels[i] ? 0.62f : 0.24f);
+					if (i < 6) bass += target;
+				}
 				bass /= 6f;
-				bassEnvelope += (bass - bassEnvelope) * (bass > bassEnvelope ? 0.58f : 0.16f);
-				float beat = Math.max(0f, bass - previousBass);
-				previousBass = bass;
-				if (beat > 0.10f) updatePattern(Math.min(1f, beat * 3.2f + bassEnvelope * 0.25f));
+				float rise = Math.max(0f, bass - bassEnvelope);
+				beatPulse = Math.max(beatPulse, Math.min(1f, rise * 2.8f));
+				bassEnvelope += (bass - bassEnvelope) * (bass > bassEnvelope ? 0.55f : 0.18f);
 			}
 			if (active) invalidate();
 		}
@@ -61,7 +63,6 @@ final class AudioVisualizerView3 extends View {
 		setBackgroundColor(Color.TRANSPARENT);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
-		for (int i = 0; i < cells.length; i++) cells[i] = random.nextFloat() < 0.22f;
 	}
 
 	@Override protected void onAttachedToWindow() {
@@ -106,14 +107,6 @@ final class AudioVisualizerView3 extends View {
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", enabled));
 	}
 
-	private void updatePattern(float intensity) {
-		int changes = Math.max(8, Math.round(cells.length * (0.025f + intensity * 0.075f)));
-		for (int i = 0; i < changes; i++) {
-			int index = random.nextInt(cells.length);
-			cells[index] = !cells[index];
-		}
-	}
-
 	private static String value(String text) {
 		return text == null ? "" : text.trim();
 	}
@@ -136,6 +129,22 @@ final class AudioVisualizerView3 extends View {
 		}
 	}
 
+	private void drawHex(Canvas canvas, float cx, float cy, float radius, int color, float stroke) {
+		hexagon.reset();
+		for (int i = 0; i < 6; i++) {
+			double angle = Math.toRadians(-90 + i * 60);
+			float x = cx + (float) Math.cos(angle) * radius;
+			float y = cy + (float) Math.sin(angle) * radius;
+			if (i == 0) hexagon.moveTo(x, y);
+			else hexagon.lineTo(x, y);
+		}
+		hexagon.close();
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeWidth(Kido.px(stroke));
+		paint.setColor(color);
+		canvas.drawPath(hexagon, paint);
+	}
+
 	@Override protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
 		if (!active) return;
@@ -143,19 +152,39 @@ final class AudioVisualizerView3 extends View {
 		float height = getHeight();
 		if (width <= 0 || height <= 0) return;
 
-		float pitch = Math.min(width / COLUMNS, height / ROWS);
-		float size = pitch * 0.78f;
-		float left = (width - pitch * COLUMNS) * 0.5f;
-		float top = (height - pitch * ROWS) * 0.5f;
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
-		for (int row = 0; row < ROWS; row++) {
-			for (int column = 0; column < COLUMNS; column++) {
-				if (!cells[row * COLUMNS + column]) continue;
-				float x = left + column * pitch;
-				float y = top + row * pitch;
-				canvas.drawRect(x, y, x + size, y + size, paint);
-			}
+		float cx = width * 0.5f;
+		float cy = height * 0.5f;
+		float unit = Math.min(width, height);
+		float inner = unit * 0.17f;
+		float outer = unit * 0.43f;
+		int color = dynamicColors ? spectrumColor : Kido.AMBER;
+
+		// Quiet geometric framing: the spectrum itself remains the dominant element.
+		drawHex(canvas, cx, cy, outer + Kido.px(24), Kido.withAlpha(color, 0.20f), 1.5f);
+		drawHex(canvas, cx, cy, inner - Kido.px(12), Kido.withAlpha(color, 0.34f), 2f);
+
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeCap(Paint.Cap.SQUARE);
+		for (int i = 0; i < BANDS; i++) {
+			float value = levels[i];
+			float start = inner;
+			float end = inner + Kido.px(18) + value * (outer - inner - Kido.px(18));
+			double angle = Math.toRadians(-90 + i * (360.0 / BANDS));
+			float cos = (float) Math.cos(angle);
+			float sin = (float) Math.sin(angle);
+			paint.setColor(Kido.withAlpha(color, 0.30f + value * 0.70f));
+			paint.setStrokeWidth(Kido.px(5f + value * 5f));
+			canvas.drawLine(cx + cos * start, cy + sin * start,
+					cx + cos * end, cy + sin * end, paint);
 		}
+
+		// The central reactor responds to low frequencies, not random animation.
+		float coreRadius = unit * (0.075f + bassEnvelope * 0.025f + beatPulse * 0.035f);
+		paint.setStyle(Paint.Style.FILL);
+		paint.setColor(Kido.withAlpha(color, 0.10f + bassEnvelope * 0.18f + beatPulse * 0.28f));
+		canvas.drawCircle(cx, cy, coreRadius, paint);
+		drawHex(canvas, cx, cy, coreRadius * 1.55f, Kido.withAlpha(color, 0.90f), 3f);
+
+		beatPulse *= 0.78f;
 	}
 }
