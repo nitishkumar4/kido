@@ -19,7 +19,6 @@ import java.util.Random;
 final class AudioVisualizerView3 extends View {
 	private static final int COLUMNS = 36;
 	private static final int ROWS = 20;
-	private final int[] levels = new int[32];
 	private final boolean[] cells = new boolean[COLUMNS * ROWS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Random random = new Random();
@@ -43,9 +42,8 @@ final class AudioVisualizerView3 extends View {
 			}
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == levels.length) {
-				System.arraycopy(incoming, 0, levels, 0, levels.length);
 				float bass = 0f;
-				for (int i = 0; i < 6; i++) bass += levels[i] / 30f;
+				for (int i = 0; i < 6; i++) bass += incoming[i] / 30f;
 				bass /= 6f;
 				bassEnvelope += (bass - bassEnvelope) * (bass > bassEnvelope ? 0.58f : 0.16f);
 				float beat = Math.max(0f, bass - previousBass);
