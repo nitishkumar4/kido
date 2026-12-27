@@ -9,6 +9,8 @@ import android.os.SystemClock;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
@@ -18,7 +20,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 import java.util.Random;
 
-/** Audio-reactive field of 64 concentric-circle emitters driven by Kido Radio's spectrum. */
+/** Soft, audio-reactive ambient glow field for Kido Radio. */
 final class AudioVisualizerView extends View {
 	private static final int[] LEVELS = {
 		5, 8, 12, 9, 15, 19, 14, 11,
@@ -26,11 +28,12 @@ final class AudioVisualizerView extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	private static final int CIRCLE_COUNT = 64;
-	private static final long FRAME_DELAY_MS = 40L;
-	private static final long RIPPLE_CYCLE_MS = 1800L;
-	private final float[] circleX = new float[CIRCLE_COUNT];
-	private final float[] circleY = new float[CIRCLE_COUNT];
+	private static final int GLOW_COUNT = 8;
+	private static final long FRAME_DELAY_MS = 80L;
+	private final float[] glowX = new float[GLOW_COUNT];
+	private final float[] glowY = new float[GLOW_COUNT];
+	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
+	private int shaderColor;
 
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint metadataPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -59,7 +62,10 @@ final class AudioVisualizerView extends View {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
-				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
+				if (dynamicColors) {
+					spectrumColor = colorForTrack(songTitle);
+					shaderColor = 0;
+				}
 			}
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
@@ -75,11 +81,11 @@ final class AudioVisualizerView extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
-		// Stable random positions avoid a visible grid while keeping the field consistent.
+		// Fixed, softly scattered glow centres; positions never change during playback.
 		Random positions = new Random(0x4B49444FL);
-		for (int i = 0; i < CIRCLE_COUNT; i++) {
-			circleX[i] = 0.03f + positions.nextFloat() * 0.94f;
-			circleY[i] = 0.24f + positions.nextFloat() * 0.72f;
+		for (int i = 0; i < GLOW_COUNT; i++) {
+			glowX[i] = 0.12f + positions.nextFloat() * 0.76f;
+			glowY[i] = 0.28f + positions.nextFloat() * 0.64f;
 		}
 	}
 
@@ -108,6 +114,7 @@ final class AudioVisualizerView extends View {
 	void setDynamicColors(boolean enabled) {
 		dynamicColors = enabled;
 		spectrumColor = enabled ? colorForTrack(songTitle) : Kido.AMBER;
+		shaderColor = 0;
 		invalidate();
 	}
 
@@ -138,46 +145,60 @@ final class AudioVisualizerView extends View {
 		}
 	}
 
+	@Override
+	protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
+		super.onSizeChanged(width, height, oldWidth, oldHeight);
+		shaderColor = 0;
+	}
+
+	private void prepareGlowShaders(float width, float height, int color) {
+		if (shaderColor == color && glowShaders[0] != null) return;
+		float radius = Math.min(width, height) * 0.42f;
+		for (int i = 0; i < GLOW_COUNT; i++) {
+			float cx = glowX[i] * width;
+			float cy = glowY[i] * height;
+			glowShaders[i] = new RadialGradient(cx, cy, radius,
+					new int[] { Kido.withAlpha(color, 0x58), Kido.withAlpha(color, 0) },
+					new float[] { 0f, 1f }, Shader.TileMode.CLAMP);
+		}
+		shaderColor = color;
+	}
+
 	private void drawCircleField(Canvas canvas) {
 		float width = getWidth();
 		float height = getHeight();
 		if (width <= 0 || height <= 0) return;
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		float opacity = paused ? 0.30f : 1f;
+		prepareGlowShaders(width, height, color);
 		long now = SystemClock.uptimeMillis();
-		float cycle = (now % RIPPLE_CYCLE_MS) / (float) RIPPLE_CYCLE_MS;
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeCap(Paint.Cap.ROUND);
-		paint.setStrokeWidth(Kido.px(1.25f));
+		float opacity = paused ? 0.35f : 1f;
+		float radius = Math.min(width, height) * 0.42f;
+		paint.setStyle(Paint.Style.FILL);
 
-		for (int i = 0; i < CIRCLE_COUNT; i++) {
-			// The decoder supplies 32 bands; each band drives two of the 64 circles.
-			int level = Math.max(0, Math.min(30, liveLevels[i / 2]));
-			if (level == 0) continue;
-
-			// Spectrum height controls how many expanding wavefronts each point emits.
-			int ringCount = 1 + (level * 7 / 30);
-			float cx = circleX[i] * width;
-			float cy = circleY[i] * height;
-			float maxRadius = Math.min(width, height) * 0.25f * (0.35f + level / 30f * 0.65f);
-			float alpha = (0.20f + level / 30f * 0.58f) * opacity;
-			float pointPhase = (cycle + (i * 0.618034f)) % 1f;
-
-			for (int ring = 0; ring < ringCount; ring++) {
-				// Each ring starts at the center, travels outward, then repeats.
-				float progress = (pointPhase + ring / (float) ringCount) % 1f;
-				float radius = Kido.px(1.5f) + progress * maxRadius;
-				float fade = 1f - progress * 0.72f;
-				paint.setColor(Kido.withAlpha(color, alpha * fade));
-				canvas.drawCircle(cx, cy, radius, paint);
+		for (int i = 0; i < GLOW_COUNT; i++) {
+			int level = 0;
+			for (int band = 0; band < 4; band++) {
+				level += Math.max(0, Math.min(30, liveLevels[i * 4 + band]));
 			}
-		}
+			float intensity = level / 120f;
+			float breath = (float) Math.sin(now / 2400.0 + i * 0.83) * 0.035f;
+			float scale = 0.76f + intensity * 0.20f + breath;
+			float cx = glowX[i] * width;
+			float cy = glowY[i] * height;
 
-		// Animate only while radio playback is active; no permanent idle redraw loop.
+			paint.setShader(glowShaders[i]);
+			paint.setAlpha((int) ((55f + intensity * 85f) * opacity));
+			canvas.save();
+			canvas.scale(scale, scale, cx, cy);
+			canvas.drawCircle(cx, cy, radius, paint);
+			canvas.restore();
+		}
+		paint.setShader(null);
+
+		// A slow, low-cost breathing animation runs only during playback.
 		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
-
 
 	private void drawMetadata(Canvas canvas) {
 		float left = Kido.px(80);
