@@ -5,10 +5,10 @@ import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.SystemClock;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
@@ -25,13 +25,27 @@ final class AudioVisualizerView extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	private static final int CORE_SECTORS = 8;
-	private static final int TICK_COUNT = 64;
+	private static final int RIPPLE_COUNT = 14;
+	private static final long RIPPLE_DURATION_MS = 1900L;
+	private static final long FRAME_DELAY_MS = 33L;
+
+	private static final class Ripple {
+		float x;
+		float y;
+		float maxRadius;
+		float strength;
+		long startedAt;
+		boolean active;
+	}
+
+	private final Ripple[] ripples = new Ripple[RIPPLE_COUNT];
+	private float spawnCredit;
+	private int randomState = 0x4B1D0;
+	private long lastRippleFrame;
 
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint metadataPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
-	private final Path bladePath = new Path();
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
 	private boolean dynamicColors;
@@ -48,6 +62,7 @@ final class AudioVisualizerView extends View {
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
 				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
+				if (!paused) updateRipples();
 			}
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.equals(songTitle)) {
@@ -68,6 +83,7 @@ final class AudioVisualizerView extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
+		for (int i = 0; i < ripples.length; i++) ripples[i] = new Ripple();
 	}
 
 	@Override
@@ -125,123 +141,108 @@ final class AudioVisualizerView extends View {
 		}
 	}
 
-	private float sectorEnergy(int sector) {
-		int first = sector * (liveLevels.length / CORE_SECTORS);
+	private float audioEnergy() {
 		int total = 0;
-		for (int i = first; i < first + liveLevels.length / CORE_SECTORS; i++) {
-			total += Math.max(0, Math.min(30, liveLevels[i]));
-		}
-		return total / (float) ((liveLevels.length / CORE_SECTORS) * 30);
+		for (int level : liveLevels) total += Math.max(0, Math.min(30, level));
+		return total / (float) (liveLevels.length * 30);
 	}
 
-	private void drawReactor(Canvas canvas) {
+	private int nextRandom() {
+		int value = randomState;
+		value ^= value << 13;
+		value ^= value >>> 17;
+		value ^= value << 5;
+		randomState = value;
+		return value & 0x7fffffff;
+	}
+
+	private void updateRipples() {
+		float energy = audioEnergy();
+		// One opportunity per audio update; stronger signal builds spawn credit faster.
+		spawnCredit += energy * 0.62f;
+		if (spawnCredit >= 1f) {
+			spawnCredit -= 1f;
+			spawnRipple(energy);
+		}
+	}
+
+	private void spawnRipple(float energy) {
+		Ripple target = null;
+		long oldest = Long.MAX_VALUE;
+		for (Ripple ripple : ripples) {
+			if (!ripple.active) {
+				target = ripple;
+				break;
+			}
+			if (ripple.startedAt < oldest) {
+				oldest = ripple.startedAt;
+				target = ripple;
+			}
+		}
+		if (target == null) return;
+
+		// Keep the metadata corner clear while spreading drops across the display.
+		float x = 0.14f + (nextRandom() % 7201) / 10000f;
+		float y = 0.27f + (nextRandom() % 5701) / 10000f;
+		target.x = x;
+		target.y = y;
+		target.maxRadius = Kido.px(90 + (nextRandom() % 120)) * (0.75f + energy * 0.5f);
+		target.strength = 0.35f + energy * 0.65f;
+		target.startedAt = SystemClock.uptimeMillis();
+		target.active = true;
+	}
+
+	private void drawRipples(Canvas canvas) {
+		long now = SystemClock.uptimeMillis();
 		float width = getWidth();
 		float height = getHeight();
 		if (width <= 0 || height <= 0) return;
 
-		float cx = width * 0.5f;
-		float cy = height * 0.59f;
-		float radius = Math.min(width * 0.29f, height * 0.34f);
-		float energy = 0f;
-		for (int i = 0; i < CORE_SECTORS; i++) energy += sectorEnergy(i);
-		energy /= CORE_SECTORS;
-
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		float opacity = paused ? 0.28f : 1f;
-
+		boolean hasActiveRipples = false;
 		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeCap(Paint.Cap.SQUARE);
-		paint.setStrokeWidth(Kido.px(1.5f));
-		paint.setColor(Kido.withAlpha(color, 0.22f * opacity));
-		canvas.drawCircle(cx, cy, radius + Kido.px(35), paint);
-		canvas.drawCircle(cx, cy, radius + Kido.px(23), paint);
-		paint.setStrokeWidth(Kido.px(2));
-		paint.setColor(Kido.withAlpha(color, 0.72f * opacity));
-		canvas.drawCircle(cx, cy, radius + Kido.px(9), paint);
+		paint.setStrokeCap(Paint.Cap.ROUND);
 
-		// Calibrated perimeter marks; their length follows nearby audio energy.
-		float tickInner = radius + Kido.px(15);
-		for (int i = 0; i < TICK_COUNT; i++) {
-			double angle = Math.toRadians(-90 + i * (360.0 / TICK_COUNT));
-			float localEnergy = sectorEnergy(i * CORE_SECTORS / TICK_COUNT);
-			float length = Kido.px(i % 4 == 0 ? 12 : 5) + Kido.px(7) * localEnergy;
-			float x1 = cx + (float) Math.cos(angle) * tickInner;
-			float y1 = cy + (float) Math.sin(angle) * tickInner;
-			float x2 = cx + (float) Math.cos(angle) * (tickInner + length);
-			float y2 = cy + (float) Math.sin(angle) * (tickInner + length);
-			paint.setStrokeWidth(Kido.px(i % 4 == 0 ? 2 : 1));
-			paint.setColor(Kido.withAlpha(color, (i % 4 == 0 ? 0.78f : 0.32f) * opacity));
-			canvas.drawLine(x1, y1, x2, y2, paint);
+		for (Ripple ripple : ripples) {
+			if (!ripple.active) continue;
+			float progress = (now - ripple.startedAt) / (float) RIPPLE_DURATION_MS;
+			if (progress >= 1f) {
+				ripple.active = false;
+				continue;
+			}
+			hasActiveRipples = true;
+			float fade = 1f - progress;
+			float cx = ripple.x * width;
+			float cy = ripple.y * height;
+			float radius = ripple.maxRadius * progress;
+
+			// A pair of fine expanding wavefronts gives each drop a soft, watery read.
+			paint.setStrokeWidth(Kido.px(1.6f));
+			paint.setColor(Kido.withAlpha(color, 0.58f * fade * ripple.strength));
+			canvas.drawCircle(cx, cy, radius, paint);
+
+			float secondProgress = Math.max(0f, progress - 0.24f);
+			if (secondProgress > 0f) {
+				paint.setStrokeWidth(Kido.px(1.1f));
+				paint.setColor(Kido.withAlpha(color, 0.30f * fade * ripple.strength));
+				canvas.drawCircle(cx, cy, ripple.maxRadius * secondProgress, paint);
+			}
+
+			if (!paused && progress < 0.18f) {
+				paint.setStyle(Paint.Style.FILL);
+				paint.setColor(Kido.withAlpha(Kido.CREAM,
+						0.34f * (1f - progress / 0.18f) * ripple.strength));
+				canvas.drawCircle(cx, cy, Kido.px(2.2f), paint);
+				paint.setStyle(Paint.Style.STROKE);
+			}
 		}
 
-		// Eight overlapping iris blades open and close with their audio-band group.
-		for (int i = 0; i < CORE_SECTORS; i++) {
-			float level = sectorEnergy(i);
-			float inner = radius * (0.34f + level * 0.22f);
-			double start = Math.toRadians(-90 + i * 45 + 4);
-			double end = Math.toRadians(-90 + (i + 1) * 45 - 4);
-			double innerStart = start + Math.toRadians(10);
-			double innerEnd = end - Math.toRadians(10);
-
-			float ox1 = cx + (float) Math.cos(start) * radius;
-			float oy1 = cy + (float) Math.sin(start) * radius;
-			float ox2 = cx + (float) Math.cos(end) * radius;
-			float oy2 = cy + (float) Math.sin(end) * radius;
-			float ix1 = cx + (float) Math.cos(innerStart) * inner;
-			float iy1 = cy + (float) Math.sin(innerStart) * inner;
-			float ix2 = cx + (float) Math.cos(innerEnd) * inner;
-			float iy2 = cy + (float) Math.sin(innerEnd) * inner;
-
-			bladePath.reset();
-			bladePath.moveTo(ox1, oy1);
-			bladePath.lineTo(ox2, oy2);
-			bladePath.lineTo(ix2, iy2);
-			bladePath.lineTo(ix1, iy1);
-			bladePath.close();
-
-			paint.setStyle(Paint.Style.FILL);
-			paint.setColor(Kido.withAlpha(color, (0.035f + level * 0.09f) * opacity));
-			canvas.drawPath(bladePath, paint);
-			paint.setStyle(Paint.Style.STROKE);
-			paint.setStrokeWidth(Kido.px(2));
-			paint.setColor(Kido.withAlpha(color, (0.38f + level * 0.48f) * opacity));
-			canvas.drawPath(bladePath, paint);
-
-			// Short inner-edge highlight makes each blade read as a machined part.
-			paint.setStrokeWidth(Kido.px(3));
-			paint.setColor(Kido.withAlpha(Kido.CREAM, (0.12f + level * 0.36f) * opacity));
-			canvas.drawLine(ix1, iy1, ix2, iy2, paint);
-		}
-
-		// Central aperture and its restrained concentric hardware.
-		float aperture = radius * (0.27f + energy * 0.12f);
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.VOID);
-		canvas.drawCircle(cx, cy, aperture + Kido.px(5), paint);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(2));
-		paint.setColor(Kido.withAlpha(color, 0.9f * opacity));
-		canvas.drawCircle(cx, cy, aperture, paint);
-		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(Kido.withAlpha(Kido.CREAM, 0.28f * opacity));
-		canvas.drawCircle(cx, cy, aperture * 0.72f, paint);
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.withAlpha(color, (0.08f + energy * 0.16f) * opacity));
-		canvas.drawCircle(cx, cy, aperture * 0.62f, paint);
-		paint.setColor(Kido.withAlpha(Kido.CREAM, 0.7f * opacity));
-		canvas.drawCircle(cx, cy, Kido.px(3), paint);
-
-		// Four fixed registration notches anchor the otherwise circular assembly.
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(2));
-		paint.setColor(Kido.withAlpha(color, 0.75f * opacity));
-		for (int i = 0; i < 4; i++) {
-			double angle = Math.toRadians(-45 + i * 90);
-			float x1 = cx + (float) Math.cos(angle) * (radius + Kido.px(25));
-			float y1 = cy + (float) Math.sin(angle) * (radius + Kido.px(25));
-			float x2 = cx + (float) Math.cos(angle) * (radius + Kido.px(38));
-			float y2 = cy + (float) Math.sin(angle) * (radius + Kido.px(38));
-			canvas.drawLine(x1, y1, x2, y2, paint);
+		if (hasActiveRipples) {
+			long elapsed = now - lastRippleFrame;
+			if (elapsed >= FRAME_DELAY_MS) {
+				lastRippleFrame = now;
+				postInvalidateDelayed(FRAME_DELAY_MS);
+			}
 		}
 	}
 
@@ -282,7 +283,7 @@ final class AudioVisualizerView extends View {
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		drawReactor(canvas);
+		drawRipples(canvas);
 		drawMetadata(canvas);
 	}
 }
