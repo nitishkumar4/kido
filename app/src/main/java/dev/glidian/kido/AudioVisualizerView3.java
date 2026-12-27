@@ -15,15 +15,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
-/** NERV-style synchronization monitor driven by Radio frequency bands. */
+/** Rainmeter-inspired radial spectrum driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
 	private static final int BANDS = 32;
-	private static final int SEGMENTS = 12;
-	private static final int CHANNELS = 3;
-	private static final int[] CHANNEL_START = { 0, 6, 18 };
-	private static final int[] CHANNEL_END = { 6, 18, 32 };
-	private static final String[] CHANNEL_NAMES = { "LOW FREQUENCY", "MID FREQUENCY", "HIGH FREQUENCY" };
-
+	private static final int SPOKES = 64;
 	private final float[] levels = new float[BANDS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -34,34 +29,23 @@ final class AudioVisualizerView3 extends View {
 	private boolean dynamicColors;
 	private boolean active;
 	private boolean receiverRegistered;
-	private float bassEnvelope;
-	private float syncRate;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
-			String incomingArtist = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
-			String incomingStation = value(intent.getStringExtra(RadioService.EXTRA_NAME));
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
 				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
 			}
-			artistName = incomingArtist;
-			stationName = incomingStation;
+			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
+			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
 
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == BANDS) {
-				float bass = 0f;
-				float total = 0f;
 				for (int i = 0; i < BANDS; i++) {
 					float target = Math.max(0f, Math.min(1f, incoming[i] / 30f));
 					levels[i] += (target - levels[i]) * (target > levels[i] ? 0.68f : 0.22f);
-					total += target;
-					if (i < 6) bass += target;
 				}
-				bass /= 6f;
-				bassEnvelope += (bass - bassEnvelope) * (bass > bassEnvelope ? 0.72f : 0.16f);
-				syncRate += (total / BANDS * 100f - syncRate) * 0.28f;
 			}
 			if (active) invalidate();
 		}
@@ -74,6 +58,7 @@ final class AudioVisualizerView3 extends View {
 		setBackgroundColor(Kido.VOID);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
+		textPaint.setTextAlign(Paint.Align.CENTER);
 		textPaint.setSubpixelText(true);
 	}
 
@@ -140,143 +125,91 @@ final class AudioVisualizerView3 extends View {
 		}
 	}
 
-	private void text(Canvas canvas, String value, float x, float baseline,
-			float size, int color, android.graphics.Typeface typeface) {
+	private void drawText(Canvas canvas, String value, float x, float baseline,
+			float size, int color, android.graphics.Typeface typeface, float maxWidth) {
 		textPaint.setTypeface(typeface);
 		textPaint.setTextSize(Kido.px(size));
 		textPaint.setColor(color);
-		canvas.drawText(value, x, baseline, textPaint);
+		String fitted = TextUtils.ellipsize(value, textPaint, maxWidth,
+				TextUtils.TruncateAt.END).toString();
+		canvas.drawText(fitted, x, baseline, textPaint);
 	}
 
-	private void rule(Canvas canvas, float x1, float y1, float x2, float y2, int color, float width) {
+	private void drawRing(Canvas canvas, float cx, float cy, float radius,
+			int color, float alpha, float strokeWidth) {
 		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(width));
-		paint.setColor(color);
-		canvas.drawLine(x1, y1, x2, y2, paint);
-	}
-
-	private void drawChannel(Canvas canvas, int channel, float centerX, float top,
-			float width, float height, int color) {
-		int start = CHANNEL_START[channel];
-		int end = CHANNEL_END[channel];
-		float average = 0f;
-		for (int i = start; i < end; i++) average += levels[i];
-		average /= end - start;
-
-		float gap = Kido.px(5);
-		float segmentHeight = (height - gap * (SEGMENTS - 1)) / SEGMENTS;
-		float segmentWidth = width / (end - start);
-		for (int i = 0; i < SEGMENTS; i++) {
-			float threshold = (i + 1f) / SEGMENTS;
-			float activity = 0f;
-			for (int band = start; band < end; band++) {
-				activity += levels[band] > threshold ? 1f : 0f;
-			}
-			activity /= end - start;
-			for (int band = start; band < end; band++) {
-				float level = levels[band];
-				float x = centerX - width / 2f + (band - start) * segmentWidth;
-				float y = top + height - segmentHeight - i * (segmentHeight + gap);
-				boolean lit = level >= threshold;
-				paint.setStyle(Paint.Style.FILL);
-				paint.setColor(lit ? Kido.withAlpha(color, 0.45f + level * 0.55f)
-						: Kido.withAlpha(color, 0.075f));
-				canvas.drawRect(x, y, x + segmentWidth - Kido.px(4),
-						y + segmentHeight, paint);
-			}
-		}
-
-		float markerY = top + height - average * height;
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(color);
-		canvas.drawRect(centerX - width / 2f, markerY, centerX + width / 2f,
-				markerY + Kido.px(3), paint);
-	}
-
-	private void drawMetadata(Canvas canvas, float width, float height, int color) {
-		float left = Kido.px(92);
-		float top = height - Kido.px(210);
-		float available = width - left * 2f;
-
-		rule(canvas, left, top, width - left, top, Kido.withAlpha(color, 0.55f), 2f);
-		text(canvas, "NOW PLAYING  //  " + (stationName.isEmpty() ? "RADIO LINK" : stationName.toUpperCase(Locale.ROOT)),
-				left, top + Kido.px(34), 23, color, Kido.mono);
-
-		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA" : songTitle.toUpperCase(Locale.ROOT);
-		textPaint.setTypeface(Kido.condBold);
-		textPaint.setTextSize(Kido.px(47));
-		String displayTitle = TextUtils.ellipsize(title, textPaint, available, TextUtils.TruncateAt.END).toString();
-		text(canvas, displayTitle, left, top + Kido.px(94), 47, Kido.CREAM, Kido.condBold);
-
-		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName.toUpperCase(Locale.ROOT);
-		textPaint.setTypeface(Kido.mono);
-		textPaint.setTextSize(Kido.px(25));
-		String displayArtist = TextUtils.ellipsize(artist, textPaint, available, TextUtils.TruncateAt.END).toString();
-		text(canvas, "ARTIST  //  " + displayArtist, left, top + Kido.px(137), 25, Kido.DIM, Kido.mono);
+		paint.setStrokeWidth(Kido.px(strokeWidth));
+		paint.setColor(Kido.withAlpha(color, alpha));
+		canvas.drawCircle(cx, cy, radius, paint);
 	}
 
 	@Override protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
 		if (!active) return;
+
 		float width = getWidth();
 		float height = getHeight();
 		if (width <= 0 || height <= 0) return;
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		float left = Kido.px(150);
-		float right = width - left;
-		float top = Kido.px(190);
-		float chartBottom = height - Kido.px(285);
-		float chartHeight = chartBottom - top;
-		float channelGap = Kido.px(70);
-		float channelWidth = (right - left - channelGap * 2f) / CHANNELS;
-		float channelHeight = chartHeight - Kido.px(72);
+		float cx = width * 0.5f;
+		float cy = height * 0.47f;
+		float innerRadius = Kido.px(205);
+		float maxLength = Kido.px(138);
+		float outerRadius = innerRadius + maxLength;
 
-		// NERV diagnostic header and angular instrument frame.
-		text(canvas, "NERV // SYNCHRONIZATION MONITOR", left, Kido.px(100), 28, color, Kido.mono);
-		text(canvas, "AUDIO ANALYSIS SYSTEM  /  LIVE", left, Kido.px(139), 19,
-				Kido.withAlpha(color, 0.62f), Kido.mono);
-		text(canvas, String.format(Locale.ROOT, "%02d%%", Math.max(0, Math.min(99, Math.round(syncRate)))),
-				right - Kido.px(104), Kido.px(113), 42, Kido.CREAM, Kido.condBold);
-		text(canvas, "SYNC RATE", right - Kido.px(104), Kido.px(141), 17, color, Kido.mono);
+		// Fine circular guides give the spectrum the feel of a Rainmeter instrument skin.
+		drawRing(canvas, cx, cy, innerRadius - Kido.px(12), color, 0.20f, 1.5f);
+		drawRing(canvas, cx, cy, innerRadius, color, 0.48f, 2f);
+		drawRing(canvas, cx, cy, outerRadius + Kido.px(18), color, 0.18f, 1f);
 
-		rule(canvas, left, Kido.px(158), right, Kido.px(158), Kido.withAlpha(color, 0.55f), 2f);
-		float bracket = Kido.px(18);
-		rule(canvas, left, top, left + bracket, top, color, 3f);
-		rule(canvas, left, top, left, chartBottom, color, 3f);
-		rule(canvas, right - bracket, top, right, top, color, 3f);
-		rule(canvas, right, top, right, chartBottom, color, 3f);
+		// Sixty-four radial spokes reuse the 32 live bands on both halves of the circle.
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeCap(Paint.Cap.ROUND);
+		paint.setStrokeWidth(Kido.px(5));
+		for (int i = 0; i < SPOKES; i++) {
+			int band = i % BANDS;
+			float level = levels[band];
+			double angle = (Math.PI * 2.0 * i / SPOKES) - Math.PI / 2.0;
+			float dx = (float) Math.cos(angle);
+			float dy = (float) Math.sin(angle);
+			float startRadius = innerRadius + Kido.px(7);
+			float endRadius = startRadius + Kido.px(10) + level * maxLength;
+			paint.setColor(Kido.withAlpha(color, 0.22f + level * 0.78f));
+			canvas.drawLine(cx + dx * startRadius, cy + dy * startRadius,
+					cx + dx * endRadius, cy + dy * endRadius, paint);
+		}
+		paint.setStrokeCap(Paint.Cap.BUTT);
 
-		for (int channel = 0; channel < CHANNELS; channel++) {
-			float x = left + channel * (channelWidth + channelGap);
-			float center = x + channelWidth / 2f;
-			text(canvas, "0" + (channel + 1), x, top + Kido.px(28), 22, color, Kido.mono);
-			text(canvas, CHANNEL_NAMES[channel], x + Kido.px(42), top + Kido.px(28),
-					18, Kido.CREAM, Kido.mono);
-			drawChannel(canvas, channel, center, top + Kido.px(52),
-					channelWidth, channelHeight, color);
-			text(canvas, String.format(Locale.ROOT, "%02d", Math.round(
-					averageLevel(channel) * 100f)), x, chartBottom - Kido.px(8),
-					19, Kido.withAlpha(color, 0.8f), Kido.mono);
-			if (channel < CHANNELS - 1) {
-				float dividerX = x + channelWidth + channelGap / 2f;
-				rule(canvas, dividerX, top + Kido.px(8), dividerX, chartBottom,
-						Kido.withAlpha(color, 0.20f), 1f);
-			}
+		// Small outer index marks keep the circle legible without competing with the bars.
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeWidth(Kido.px(2));
+		for (int i = 0; i < SPOKES; i += 4) {
+			double angle = (Math.PI * 2.0 * i / SPOKES) - Math.PI / 2.0;
+			float dx = (float) Math.cos(angle);
+			float dy = (float) Math.sin(angle);
+			float r1 = outerRadius + Kido.px(27);
+			float r2 = r1 + Kido.px(i % 8 == 0 ? 9 : 4);
+			paint.setColor(Kido.withAlpha(color, i % 8 == 0 ? 0.68f : 0.32f));
+			canvas.drawLine(cx + dx * r1, cy + dy * r1,
+					cx + dx * r2, cy + dy * r2, paint);
 		}
 
-		float pulseHeight = Kido.px(8) + bassEnvelope * Kido.px(30);
+		// The centre stays quiet so track information remains readable on a TV.
 		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.withAlpha(color, 0.20f + bassEnvelope * 0.75f));
-		canvas.drawRect(left, chartBottom + Kido.px(22), left + (right - left) * bassEnvelope,
-				chartBottom + Kido.px(22) + pulseHeight, paint);
+		paint.setColor(Kido.VOID);
+		canvas.drawCircle(cx, cy, innerRadius - Kido.px(20), paint);
+		drawRing(canvas, cx, cy, innerRadius - Kido.px(20), color, 0.24f, 1f);
 
-		drawMetadata(canvas, width, height, color);
-	}
-
-	private float averageLevel(int channel) {
-		float total = 0f;
-		for (int i = CHANNEL_START[channel]; i < CHANNEL_END[channel]; i++) total += levels[i];
-		return total / (CHANNEL_END[channel] - CHANNEL_START[channel]);
+		float centreWidth = Kido.px(300);
+		String station = stationName.isEmpty() ? "KIDO RADIO" : stationName.toUpperCase(Locale.ROOT);
+		String title = songTitle.isEmpty() ? "AWAITING TRACK" : songTitle.toUpperCase(Locale.ROOT);
+		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE" : artistName.toUpperCase(Locale.ROOT);
+		drawText(canvas, station, cx, cy - Kido.px(58), 20,
+				Kido.withAlpha(color, 0.85f), Kido.mono, centreWidth);
+		drawText(canvas, title, cx, cy + Kido.px(2), 34,
+				Kido.CREAM, Kido.condBold, centreWidth);
+		drawText(canvas, artist, cx, cy + Kido.px(43), 19,
+				Kido.DIM, Kido.mono, centreWidth);
 	}
 }
