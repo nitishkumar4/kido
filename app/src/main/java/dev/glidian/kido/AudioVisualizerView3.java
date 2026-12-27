@@ -15,7 +15,6 @@ final class AudioVisualizerView3 extends View {
 	private static final int POINTS = 96;
 	private static final long FRAME_DELAY_MS = 50L;
 	private final int[] levels = new int[32];
-	private final float[] wave = new float[POINTS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Path path = new Path();
 	private boolean active;
@@ -112,7 +111,6 @@ final class AudioVisualizerView3 extends View {
 			float carrier = (float) Math.sin(i * 0.24f + time);
 			float detail = (float) Math.sin(i * 0.071f - time * 0.63f) * 0.16f;
 			float y = centerY - (carrier + detail) * amplitude * envelope * gain;
-			wave[i] = y;
 			float x = i * pointStep;
 			if (i == 0) path.moveTo(x, y);
 			else path.lineTo(x, y);
@@ -126,11 +124,6 @@ final class AudioVisualizerView3 extends View {
 		paint.setStrokeWidth(Kido.px(1.8f));
 		paint.setColor(Kido.AMBER);
 		canvas.drawPath(path, paint);
-		paint.setStyle(Paint.Style.FILL);
-		paint.setColor(Kido.withAlpha(Kido.CREAM, 0.5f));
-		for (int i = 0; i < POINTS; i += 12) {
-			canvas.drawCircle(i * pointStep, wave[i], Kido.px(3), paint);
-		}
 		if (playing && !paused) {
 			phase++;
 			postInvalidateDelayed(FRAME_DELAY_MS);
