@@ -1429,7 +1429,7 @@ public class KidoActivity extends Activity {
     }
 
     private boolean navigateAdjacentRoom(int from, int direction) {
-        // AV1 is a Radio companion: keep the left edge inside Radio unless playback is active.
+        // AV1 and AV2 are Radio companions and remain unavailable while playback is idle.
         if (from == 7 && direction == View.FOCUS_LEFT && !radioPlaying) return true;
         Room target = adjacentRoom(roomById(from), direction);
         if (target == null) return false;
@@ -1443,7 +1443,7 @@ public class KidoActivity extends Activity {
      * before considering the equally short route up through Apps.
      */
     private void navigateToRoom(int target) {
-        // Prevent history or any alternate route from opening AV1 while Radio is idle.
+        // Prevent history or alternate routes from opening either visualizer while Radio is idle.
         if ((target == 8 || target == 9) && !radioPlaying) return;
         switch (target) {
             case 0:
@@ -1507,9 +1507,7 @@ public class KidoActivity extends Activity {
         else if (currentRoom == 5) roomRoot = timelineView;
         else if (currentRoom == 6) roomRoot = metroView;
         else if (currentRoom == 7) roomRoot = radioView;
-        else if (currentRoom == 8) roomRoot = audioVisualizerView;
-        else if (currentRoom == 9) roomRoot = audioVisualizerView2;
-
+        
         if (roomRoot instanceof ViewGroup) {
             View next = ((ViewGroup) roomRoot).focusSearch(current, direction);
             if (next != null && next != current && roomForView(next) == currentRoom) {
