@@ -207,16 +207,30 @@ final class AudioVisualizerView2 extends View {
 				: songTitle.toUpperCase(Locale.ROOT);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
-		titlePaint.setTextAlign(Paint.Align.CENTER);
-		titlePaint.setTextSize(Kido.px(48));
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.74f));
-		titlePaint.setShadowLayer(Kido.px(8), 0, 0, Kido.withAlpha(Kido.VOID, 0.65f));
-		String display = TextUtils.ellipsize(title, titlePaint,
-				getWidth() - Kido.px(240), TextUtils.TruncateAt.END).toString();
+		titlePaint.setTextAlign(Paint.Align.LEFT);
+		titlePaint.setTextSize(Kido.px(112));
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.30f));
+		float width = getWidth();
+		float textWidth = titlePaint.measureText(title);
 		Paint.FontMetrics metrics = titlePaint.getFontMetrics();
 		float baseline = getHeight() / 2f - (metrics.ascent + metrics.descent) / 2f;
-		canvas.drawText(display, getWidth() / 2f, baseline, titlePaint);
-		titlePaint.clearShadowLayer();
+
+		if (textWidth <= width * 0.92f) {
+			canvas.drawText(title, (width - textWidth) / 2f, baseline, titlePaint);
+			return;
+		}
+
+		// Long titles drift slowly across the full-width layer, looping without a visible jump.
+		float gap = Kido.px(180);
+		float cycle = textWidth + gap;
+		float speed = Kido.px(28);
+		float offset = (SystemClock.uptimeMillis() / 1000f * speed) % cycle;
+		canvas.save();
+		canvas.clipRect(0, 0, width, getHeight());
+		float x = width - offset;
+		canvas.drawText(title, x, baseline, titlePaint);
+		canvas.drawText(title, x + cycle, baseline, titlePaint);
+		canvas.restore();
 	}
 
 	@Override
