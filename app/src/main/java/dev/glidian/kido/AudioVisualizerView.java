@@ -31,6 +31,7 @@ final class AudioVisualizerView extends View {
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
+	private boolean dynamicColors;
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
@@ -54,7 +55,7 @@ final class AudioVisualizerView extends View {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
-				spectrumColor = colorForTrack(songTitle);
+				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
 			}
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
@@ -67,6 +68,8 @@ final class AudioVisualizerView extends View {
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setBackgroundColor(Kido.VOID);
+		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
+				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
 	}
 
@@ -90,6 +93,12 @@ final class AudioVisualizerView extends View {
 			receiverRegistered = false;
 		}
 		super.onDetachedFromWindow();
+	}
+
+	void setDynamicColors(boolean enabled) {
+		dynamicColors = enabled;
+		spectrumColor = enabled ? colorForTrack(songTitle) : Kido.AMBER;
+		invalidate();
 	}
 
 	void setSpectrumActive(boolean active) {
@@ -198,7 +207,7 @@ final class AudioVisualizerView extends View {
 			float barWidth, float segmentHeight) {
 		float segmentStep = Kido.px(10);
 		float gap = Kido.px(3);
-		paint.setColor(spectrumColor);
+		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
 		for (int i = 0; i < level; i++) {
 			float top = baseline - (i + 1) * segmentStep + gap;
 			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
