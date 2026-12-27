@@ -3081,7 +3081,7 @@ public class KidoActivity extends Activity {
                 ? (inputServiceEnabled() ? R.string.menu_home_intercept_on : R.string.menu_home_intercept_needs_service)
                 : R.string.menu_home_intercept_off), "homeintercept"});
         rows.add(new String[]{"音楽", str(prefs.getBoolean("nowplaying", false) ? R.string.menu_np_on : R.string.menu_np_off), "nowplaying"});
-        rows.add(new String[]{"色彩", prefs.getBoolean("visualizer_dynamic_colors", false) ? "DYNAMIC" : "THEME", "visualizercolors"});
+        rows.add(new String[]{"SPECTRUM COLOR", prefs.getBoolean("visualizer_dynamic_colors", false) ? "DYNAMIC" : "THEME", "visualizercolors"});
         rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
 
 		rows.add(new String[]{"整列",
