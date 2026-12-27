@@ -210,7 +210,7 @@ final class AudioVisualizerView2 extends View {
 		titlePaint.setTypeface(Kido.condBold);
 		titlePaint.setTextAlign(Paint.Align.LEFT);
 		titlePaint.setTextSize(Kido.px(112));
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.50f));
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.20f));
 
 		int textWidth = (int) (getWidth() * 0.92f);
 		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
