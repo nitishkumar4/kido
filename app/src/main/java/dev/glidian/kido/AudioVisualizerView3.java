@@ -7,41 +7,35 @@ import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.os.Build;
 import android.view.View;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
+import java.util.Random;
 
-/** Minimal audio-reactive oscilloscope trace driven by Kido Radio frequency bands. */
+/** Beat-reactive pixel pattern driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
-	private static final int POINTS = 160;
-	private static final long FRAME_DELAY_MS = 80L;
+	private static final int COLUMNS = 36;
+	private static final int ROWS = 20;
 	private final int[] levels = new int[32];
+	private final boolean[] cells = new boolean[COLUMNS * ROWS];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-	private final Path path = new Path();
+	private final Random random = new Random();
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
 	private boolean dynamicColors;
 	private boolean active;
 	private boolean playing;
-	private boolean paused;
 	private boolean receiverRegistered;
-	private long phase;
 	private float bassEnvelope;
-	private float midEnvelope;
-	private float beatPulse;
 	private float previousBass;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String state = intent.getStringExtra("state");
-			if (state != null) {
-				playing = "PLAYING".equals(state);
-				paused = "PAUSED".equals(state);
-			}
+			if (state != null) playing = "PLAYING".equals(state);
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
@@ -53,13 +47,10 @@ final class AudioVisualizerView3 extends View {
 				float bass = 0f;
 				for (int i = 0; i < 6; i++) bass += levels[i] / 30f;
 				bass /= 6f;
-				float mids = 0f;
-				for (int i = 6; i < 19; i++) mids += levels[i] / 30f;
-				mids /= 13f;
 				bassEnvelope += (bass - bassEnvelope) * (bass > bassEnvelope ? 0.58f : 0.16f);
-				midEnvelope += (mids - midEnvelope) * (mids > midEnvelope ? 0.38f : 0.12f);
-				beatPulse = Math.max(beatPulse, Math.min(1f, Math.max(0f, bass - previousBass) * 3.2f));
+				float beat = Math.max(0f, bass - previousBass);
 				previousBass = bass;
+				if (beat > 0.10f) updatePattern(Math.min(1f, beat * 3.2f + bassEnvelope * 0.25f));
 			}
 			if (active) invalidate();
 		}
@@ -72,6 +63,7 @@ final class AudioVisualizerView3 extends View {
 		setBackgroundColor(Color.TRANSPARENT);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
+		for (int i = 0; i < cells.length; i++) cells[i] = random.nextFloat() < 0.22f;
 	}
 
 	@Override protected void onAttachedToWindow() {
@@ -116,6 +108,14 @@ final class AudioVisualizerView3 extends View {
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", enabled));
 	}
 
+	private void updatePattern(float intensity) {
+		int changes = Math.max(8, Math.round(cells.length * (0.025f + intensity * 0.075f)));
+		for (int i = 0; i < changes; i++) {
+			int index = random.nextInt(cells.length);
+			cells[index] = !cells[index];
+		}
+	}
+
 	private static String value(String text) {
 		return text == null ? "" : text.trim();
 	}
@@ -138,55 +138,26 @@ final class AudioVisualizerView3 extends View {
 		}
 	}
 
-	private void drawTrace(Canvas canvas, float width, float height) {
-		float centerY = height * 0.5f;
-		float amplitude = height * (0.035f + bassEnvelope * 0.31f
-				+ midEnvelope * 0.055f + beatPulse * 0.19f);
-		float pointStep = width / (POINTS - 1f);
-		float time = phase * 0.105f;
-		float bass = 0.16f + bassEnvelope * 0.84f;
-		float mids = 0.10f + midEnvelope * 0.90f;
-		path.reset();
-		for (int i = 0; i < POINTS; i++) {
-			float xNorm = i / (POINTS - 1f);
-			float x = i * pointStep;
-			float carrier = (float) Math.sin(xNorm * Math.PI * (5.0f + bass * 5.0f) + time);
-			float harmonic = (float) Math.sin(xNorm * Math.PI * (11.0f + mids * 7.0f) - time * 1.65f);
-			float texture = (float) Math.sin(xNorm * Math.PI * 23f + time * 0.72f);
-			float shape = carrier * 0.72f + harmonic * (0.16f + mids * 0.18f)
-					+ texture * (0.025f + beatPulse * 0.055f);
-			float y = centerY - shape * amplitude;
-			if (i == 0) path.moveTo(x, y);
-			else path.lineTo(x, y);
-		}
-		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeCap(Paint.Cap.ROUND);
-		paint.setStrokeJoin(Paint.Join.ROUND);
-		paint.setColor(Kido.withAlpha(color, 0.10f));
-		paint.setStrokeWidth(Kido.px(18));
-		canvas.drawPath(path, paint);
-		paint.setColor(Kido.withAlpha(color, 0.28f));
-		paint.setStrokeWidth(Kido.px(7));
-		canvas.drawPath(path, paint);
-		paint.setColor(color);
-		paint.setStrokeWidth(Kido.px(2.8f));
-		canvas.drawPath(path, paint);
-		if (playing && !paused) {
-			phase++;
-			beatPulse *= 0.82f;
-			postInvalidateDelayed(FRAME_DELAY_MS);
-		} else {
-			beatPulse = 0f;
-		}
-	}
-
 	@Override protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
 		if (!active) return;
 		float width = getWidth();
 		float height = getHeight();
 		if (width <= 0 || height <= 0) return;
-		drawTrace(canvas, width, height);
+
+		float pitch = Math.min(width / COLUMNS, height / ROWS);
+		float size = pitch * 0.78f;
+		float left = (width - pitch * COLUMNS) * 0.5f;
+		float top = (height - pitch * ROWS) * 0.5f;
+		paint.setStyle(Paint.Style.FILL);
+		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
+		for (int row = 0; row < ROWS; row++) {
+			for (int column = 0; column < COLUMNS; column++) {
+				if (!cells[row * COLUMNS + column]) continue;
+				float x = left + column * pitch;
+				float y = top + row * pitch;
+				canvas.drawRect(x, y, x + size, y + size, paint);
+			}
+		}
 	}
 }
