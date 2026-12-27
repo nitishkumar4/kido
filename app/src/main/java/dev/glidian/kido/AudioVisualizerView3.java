@@ -13,7 +13,7 @@ import android.view.View;
 /** Minimal audio-reactive oscilloscope trace driven by Kido Radio frequency bands. */
 final class AudioVisualizerView3 extends View {
 	private static final int POINTS = 96;
-	private static final long FRAME_DELAY_MS = 50L;
+	private static final long FRAME_DELAY_MS = 80L;
 	private final int[] levels = new int[32];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Path path = new Path();
