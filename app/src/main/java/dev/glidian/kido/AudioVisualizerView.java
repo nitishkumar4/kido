@@ -9,8 +9,6 @@ import android.os.SystemClock;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
@@ -18,9 +16,8 @@ import android.view.View;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
-import java.util.Random;
 
-/** Soft, audio-reactive ambient glow field for Kido Radio. */
+/** Full-screen mirrored 64-bar spectrum driven by 32 Kido Radio frequency bands. */
 final class AudioVisualizerView extends View {
 	private static final int[] LEVELS = {
 		5, 8, 12, 9, 15, 19, 14, 11,
@@ -28,12 +25,6 @@ final class AudioVisualizerView extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	private static final int GLOW_COUNT = 16;
-	private static final long FRAME_DELAY_MS = 80L;
-	private final float[] glowX = new float[GLOW_COUNT];
-	private final float[] glowY = new float[GLOW_COUNT];
-	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
-	private int shaderColor;
 
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint metadataPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -41,20 +32,22 @@ final class AudioVisualizerView extends View {
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
 	private boolean dynamicColors;
-	private boolean paused;
-	private boolean playing;
 	private String artistName = "";
 	private String stationName = "";
 	private boolean receiverRegistered;
-
+	private String lastPlaybackState = "";
+	private long backgroundPulseStart;
+	private int backgroundPulseType;
+	private static final long BACKGROUND_PULSE_DURATION_MS = 500L;
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
-			String state = value(intent.getStringExtra("state"));
-			if (!state.isEmpty()) {
-				paused = "PAUSED".equals(state);
-				playing = "PLAYING".equals(state);
+			String incomingState = value(intent.getStringExtra("state"));
+			if (!incomingState.isEmpty() && !lastPlaybackState.isEmpty()
+					&& !incomingState.equals(lastPlaybackState)) {
+				if ("PAUSED".equals(incomingState) && "PLAYING".equals(lastPlaybackState)) startBackgroundPulse(2);
+				else if ("PLAYING".equals(incomingState) && "PAUSED".equals(lastPlaybackState)) startBackgroundPulse(3);
 			}
-
+			if (!incomingState.isEmpty()) lastPlaybackState = incomingState;
 			int[] incoming = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (incoming != null && incoming.length == liveLevels.length) {
 				System.arraycopy(incoming, 0, liveLevels, 0, liveLevels.length);
@@ -62,10 +55,7 @@ final class AudioVisualizerView extends View {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
-				if (dynamicColors) {
-					spectrumColor = colorForTrack(songTitle);
-					shaderColor = 0;
-				}
+				if (dynamicColors) spectrumColor = colorForTrack(songTitle);
 			}
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
 			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
@@ -81,12 +71,6 @@ final class AudioVisualizerView extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
-		// Fixed, softly scattered glow centres; positions never change during playback.
-		Random positions = new Random(0x4B49444FL);
-		for (int i = 0; i < GLOW_COUNT; i++) {
-			glowX[i] = 0.04f + positions.nextFloat() * 0.92f;
-			glowY[i] = 0.06f + positions.nextFloat() * 0.88f;
-		}
 	}
 
 	@Override
@@ -114,7 +98,6 @@ final class AudioVisualizerView extends View {
 	void setDynamicColors(boolean enabled) {
 		dynamicColors = enabled;
 		spectrumColor = enabled ? colorForTrack(songTitle) : Kido.AMBER;
-		shaderColor = 0;
 		invalidate();
 	}
 
@@ -145,59 +128,46 @@ final class AudioVisualizerView extends View {
 		}
 	}
 
-	@Override
-	protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
-		super.onSizeChanged(width, height, oldWidth, oldHeight);
-		shaderColor = 0;
+	private void startBackgroundPulse(int type) {
+		backgroundPulseType = type;
+		backgroundPulseStart = SystemClock.uptimeMillis();
+		postInvalidateOnAnimation();
 	}
 
-	private void prepareGlowShaders(float width, float height, int color) {
-		if (shaderColor == color && glowShaders[0] != null) return;
-		float radius = Math.min(width, height) * 0.42f;
-		for (int i = 0; i < GLOW_COUNT; i++) {
-			float cx = glowX[i] * width;
-			float cy = glowY[i] * height;
-			glowShaders[i] = new RadialGradient(cx, cy, radius,
-					new int[] { Kido.withAlpha(color, 0x58), Kido.withAlpha(color, 0) },
-					new float[] { 0f, 1f }, Shader.TileMode.CLAMP);
-		}
-		shaderColor = color;
-	}
-
-	private void drawCircleField(Canvas canvas) {
+	private void drawBackground(Canvas canvas, float progress, int pulseType) {
 		float width = getWidth();
 		float height = getHeight();
-		if (width <= 0 || height <= 0) return;
-
-		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		prepareGlowShaders(width, height, color);
-		long now = SystemClock.uptimeMillis();
-		float opacity = paused ? 0.35f : 1f;
-		float radius = Math.min(width, height) * 0.42f;
-		paint.setStyle(Paint.Style.FILL);
-
-		for (int i = 0; i < GLOW_COUNT; i++) {
-			int level = 0;
-			for (int band = 0; band < 2; band++) {
-				level += Math.max(0, Math.min(30, liveLevels[i * 2 + band]));
-			}
-			float intensity = level / 60f;
-			float breath = (float) Math.sin(now / 2400.0 + i * 0.83) * 0.035f;
-			float scale = 0.76f + intensity * 0.20f + breath;
-			float cx = glowX[i] * width;
-			float cy = glowY[i] * height;
-
-			paint.setShader(glowShaders[i]);
-			paint.setAlpha((int) ((55f + intensity * 85f) * opacity));
-			canvas.save();
-			canvas.scale(scale, scale, cx, cy);
-			canvas.drawCircle(cx, cy, radius, paint);
-			canvas.restore();
+		float spacing = Kido.px(80);
+		float majorSpacing = spacing * 2f;
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeWidth(Kido.px(1));
+		paint.setColor(0x1835E879);
+		for (float x = 0; x <= width; x += spacing) {
+			canvas.drawLine(x, 0, x, height, paint);
 		}
-		paint.setShader(null);
+		for (float y = 0; y <= height; y += spacing) {
+			canvas.drawLine(0, y, width, y, paint);
+		}
 
-		// A slow, low-cost breathing animation runs only during playback.
-		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
+		// Theme-colored plus marks at the intersections of each 2x2 cell group.
+		paint.setStyle(Paint.Style.STROKE);
+		paint.setStrokeWidth(Kido.px(1.5f));
+		paint.setStrokeCap(Paint.Cap.SQUARE);
+		float arm = Kido.px(5);
+		float envelope = (float) Math.sin(progress * Math.PI);
+		float pauseDim = pulseType == 2 ? 1f - envelope * 0.45f : 1f;
+		for (float x = 0; x <= width; x += majorSpacing) {
+			for (float y = 0; y <= height; y += majorSpacing) {
+				float pulse = 0f;
+				if (pulseType == 3) {
+					pulse = envelope * 0.65f;
+				}
+				float alpha = Math.min(1f, (0.72f + pulse * 0.9f) * pauseDim);
+				paint.setColor(Kido.withAlpha(Kido.AMBER, alpha));
+				canvas.drawLine(x - arm, y, x + arm, y, paint);
+				canvas.drawLine(x, y - arm, x, y + arm, paint);
+			}
+		}
 	}
 
 	private void drawMetadata(Canvas canvas) {
@@ -219,7 +189,7 @@ final class AudioVisualizerView extends View {
 		metadataPaint.setTextSize(Kido.px(48));
 		metadataPaint.setColor(Kido.CREAM);
 		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA"
-			: songTitle.toUpperCase(Locale.ROOT);
+				: songTitle.toUpperCase(java.util.Locale.ROOT);
 		String titleDisplay = TextUtils.ellipsize(title, metadataPaint,
 				getWidth() - left - Kido.px(80), TextUtils.TruncateAt.END).toString();
 		canvas.drawText(titleDisplay, left, top + Kido.px(86), metadataPaint);
@@ -228,16 +198,49 @@ final class AudioVisualizerView extends View {
 		metadataPaint.setTextSize(Kido.px(26));
 		metadataPaint.setColor(Kido.DIM);
 		String artist = artistName.isEmpty() ? "ARTIST UNAVAILABLE"
-			: artistName.toUpperCase(Locale.ROOT);
+				: artistName.toUpperCase(java.util.Locale.ROOT);
 		String artistDisplay = TextUtils.ellipsize(artist, metadataPaint,
 				getWidth() - left - Kido.px(160), TextUtils.TruncateAt.END).toString();
 		canvas.drawText(artistDisplay, left, top + Kido.px(132), metadataPaint);
+	}
+	private void drawBar(Canvas canvas, float x, int level, float baseline,
+			float barWidth, float segmentHeight) {
+		float segmentStep = Kido.px(10);
+		float gap = Kido.px(3);
+		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
+		for (int i = 0; i < level; i++) {
+			float top = baseline - (i + 1) * segmentStep + gap;
+			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
+		}
 	}
 
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		drawCircleField(canvas);
+		long elapsed = backgroundPulseStart == 0L ? BACKGROUND_PULSE_DURATION_MS
+				: SystemClock.uptimeMillis() - backgroundPulseStart;
+		boolean pulsing = elapsed < BACKGROUND_PULSE_DURATION_MS;
+		float pulseProgress = pulsing ? elapsed / (float) BACKGROUND_PULSE_DURATION_MS : 1f;
+		drawBackground(canvas, pulseProgress, pulsing ? backgroundPulseType : 0);
+		if (pulsing) postInvalidateOnAnimation();
+		else backgroundPulseType = 0;
+		paint.setStyle(Paint.Style.FILL);
 		drawMetadata(canvas);
+
+		final int count = LEVELS.length;
+		final float center = getWidth() / 2f;
+		final float pitch = getWidth() / (count * 2f);
+		final float centerGap = Kido.px(15);
+		final float halfGap = centerGap / 2f;
+		final float barWidth = pitch - centerGap;
+		final float baseline = getHeight();
+		final float segmentHeight = Kido.px(7);
+		for (int i = 0; i < count; i++) {
+			int level = liveLevels[i];
+			float offset = halfGap + i * pitch;
+			drawBar(canvas, center - offset - barWidth, level, baseline, barWidth, segmentHeight);
+			drawBar(canvas, center + offset, level, baseline, barWidth, segmentHeight);
+		}
+
 	}
 }
