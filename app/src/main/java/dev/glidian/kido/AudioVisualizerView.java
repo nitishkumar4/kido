@@ -28,7 +28,7 @@ final class AudioVisualizerView extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	private static final int GLOW_COUNT = 8;
+	private static final int GLOW_COUNT = 16;
 	private static final long FRAME_DELAY_MS = 80L;
 	private final float[] glowX = new float[GLOW_COUNT];
 	private final float[] glowY = new float[GLOW_COUNT];
@@ -84,8 +84,8 @@ final class AudioVisualizerView extends View {
 		// Fixed, softly scattered glow centres; positions never change during playback.
 		Random positions = new Random(0x4B49444FL);
 		for (int i = 0; i < GLOW_COUNT; i++) {
-			glowX[i] = 0.12f + positions.nextFloat() * 0.76f;
-			glowY[i] = 0.28f + positions.nextFloat() * 0.64f;
+			glowX[i] = 0.04f + positions.nextFloat() * 0.92f;
+			glowY[i] = 0.06f + positions.nextFloat() * 0.88f;
 		}
 	}
 
@@ -178,10 +178,10 @@ final class AudioVisualizerView extends View {
 
 		for (int i = 0; i < GLOW_COUNT; i++) {
 			int level = 0;
-			for (int band = 0; band < 4; band++) {
-				level += Math.max(0, Math.min(30, liveLevels[i * 4 + band]));
+			for (int band = 0; band < 2; band++) {
+				level += Math.max(0, Math.min(30, liveLevels[i * 2 + band]));
 			}
-			float intensity = level / 120f;
+			float intensity = level / 60f;
 			float breath = (float) Math.sin(now / 2400.0 + i * 0.83) * 0.035f;
 			float scale = 0.76f + intensity * 0.20f + breath;
 			float cx = glowX[i] * width;
