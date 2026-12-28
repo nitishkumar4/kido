@@ -198,22 +198,6 @@ final class AudioVisualizerView2 extends View {
 				.setAlignment(Layout.Alignment.ALIGN_CENTER)
 				.setIncludePad(false)
 				.build();
-		float widestLine = 0f;
-		for (int i = 0; i < layout.getLineCount(); i++) {
-			widestLine = Math.max(widestLine, layout.getLineWidth(i));
-		}
-		float horizontalPadding = Kido.px(28f);
-		float verticalPadding = Kido.px(18f);
-		float boxWidth = widestLine + horizontalPadding * 2f;
-		float boxHeight = layout.getHeight() + verticalPadding * 2f;
-		float boxLeft = (getWidth() - boxWidth) / 2f;
-		float boxTop = (getHeight() - boxHeight) / 2f;
-		titleBoxPaint.setStyle(Paint.Style.STROKE);
-		titleBoxPaint.setStrokeWidth(Kido.px(7f));
-		titleBoxPaint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
-		canvas.drawRoundRect(boxLeft, boxTop, boxLeft + boxWidth, boxTop + boxHeight,
-				Kido.px(8f), Kido.px(8f), titleBoxPaint);
-
 		canvas.save();
 		canvas.translate((getWidth() - textWidth) / 2f,
 				(getHeight() - layout.getHeight()) / 2f);
