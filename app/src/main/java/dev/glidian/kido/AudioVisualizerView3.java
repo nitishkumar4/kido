@@ -4,10 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.text.TextPaint;
 import android.view.View;
 
@@ -26,8 +24,7 @@ final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworks = new ArrayList<>();
-	private final List<Bitmap> artworkBitmaps = new ArrayList<>();
-	private Bitmap currentArtworkBitmap;
+	private String artwork = "";
 	private String songTitle = "";
 	private int artworkColor = Kido.AMBER;
 	private boolean dynamicColors;
@@ -126,7 +123,6 @@ final class AudioVisualizerView3 extends View {
 						firstLine = false;
 					}
 					artworks.add(content.toString());
-					artworkBitmaps.add(null);
 				} catch (IOException ignored) {
 					// Skip an artwork that cannot be read.
 				}
@@ -145,12 +141,7 @@ final class AudioVisualizerView3 extends View {
 
 	private void showArtwork(int index) {
 		currentArtworkIndex = index;
-		Bitmap bitmap = artworkBitmaps.get(index);
-		if (bitmap == null) {
-			bitmap = createArtworkBitmap(artworks.get(index));
-			artworkBitmaps.set(index, bitmap);
-		}
-		currentArtworkBitmap = bitmap;
+		artwork = artworks.get(index);
 		invalidate();
 	}
 
@@ -182,8 +173,11 @@ final class AudioVisualizerView3 extends View {
 		gridPaint.setStyle(Paint.Style.FILL);
 	}
 
-	private Bitmap createArtworkBitmap(String artwork) {
-		if (artwork.isEmpty()) return null;
+	@Override protected void onDraw(Canvas canvas) {
+		super.onDraw(canvas);
+		if (!active) return;
+		drawBackground(canvas);
+		if (artwork.isEmpty()) return;
 
 		String[] lines = artwork.split("\\n", -1);
 		textPaint.setTextSize(Kido.px(18));
@@ -193,32 +187,25 @@ final class AudioVisualizerView3 extends View {
 		}
 		Paint.FontMetrics metrics = textPaint.getFontMetrics();
 		float lineHeight = metrics.descent - metrics.ascent;
-		if (widestLine <= 0f || lineHeight <= 0f) return null;
+		if (widestLine <= 0f || lineHeight <= 0f) return;
 
-		int bitmapWidth = Math.max(1, (int) Math.ceil(widestLine));
-		int bitmapHeight = Math.max(1, (int) Math.ceil(lineHeight * lines.length));
-		Bitmap bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888);
-		Canvas bitmapCanvas = new Canvas(bitmap);
+		float insetX = getWidth() * 0.01f;
+		float insetY = getHeight() * 0.01f;
+		float availableWidth = getWidth() - insetX * 2f;
+		float availableHeight = getHeight() - insetY * 2f;
+		float scaleX = availableWidth / widestLine;
+		float scaleY = availableHeight / (lineHeight * lines.length);
+
+		canvas.save();
+		canvas.translate(insetX, insetY);
+		canvas.scale(scaleX, scaleY);
 		textPaint.setColor(Kido.CREAM);
 		float baseline = -metrics.ascent;
 		for (String line : lines) {
 			float lineWidth = textPaint.measureText(line);
-			bitmapCanvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
+			canvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
-		return bitmap;
-	}
-
-	@Override protected void onDraw(Canvas canvas) {
-		super.onDraw(canvas);
-		if (!active) return;
-		drawBackground(canvas);
-		if (currentArtworkBitmap == null || currentArtworkBitmap.isRecycled()) return;
-
-		float insetX = getWidth() * 0.01f;
-		float insetY = getHeight() * 0.01f;
-		RectF destination = new RectF(
-				insetX, insetY, getWidth() - insetX, getHeight() - insetY);
-		canvas.drawBitmap(currentArtworkBitmap, null, destination, null);
+		canvas.restore();
 	}
 }
