@@ -229,11 +229,16 @@ final class AudioVisualizerView2 extends View {
 		float left = (getWidth() - boxWidth) / 2f;
 		float top = (getHeight() - layout.getHeight()) / 2f;
 		int boxColor = dynamicColors ? spectrumColor : Kido.AMBER;
+		float boxTop = top - verticalPadding;
+		float boxBottom = top + layout.getHeight() + verticalPadding;
+		titleBoxPaint.setStyle(Paint.Style.FILL);
+		titleBoxPaint.setColor(Kido.withAlpha(Kido.VOID, 0.88f));
+		canvas.drawRoundRect(left, boxTop, left + boxWidth, boxBottom,
+				Kido.px(8), Kido.px(8), titleBoxPaint);
 		titleBoxPaint.setStyle(Paint.Style.STROKE);
-		titleBoxPaint.setStrokeWidth(Kido.px(2f));
-		titleBoxPaint.setColor(Kido.withAlpha(boxColor, 0.82f));
-		canvas.drawRoundRect(left, top - verticalPadding,
-				left + boxWidth, top + layout.getHeight() + verticalPadding,
+		titleBoxPaint.setStrokeWidth(Kido.px(3f));
+		titleBoxPaint.setColor(Kido.withAlpha(boxColor, 1f));
+		canvas.drawRoundRect(left, boxTop, left + boxWidth, boxBottom,
 				Kido.px(8), Kido.px(8), titleBoxPaint);
 		canvas.save();
 		canvas.translate((getWidth() - textWidth) / 2f, top);
