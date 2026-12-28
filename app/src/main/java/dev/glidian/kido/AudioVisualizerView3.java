@@ -37,10 +37,16 @@ final class AudioVisualizerView3 extends View {
 		@Override public void onReceive(Context context, Intent intent) {
 			int[] levels = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (levels != null && levels.length > 0) {
-				float amplitude = 0f;
-				for (int level : levels) amplitude += Math.max(0, level);
-				amplitude = Math.min(1f, amplitude / (levels.length * 30f));
-				chromaticIntensity = chromaticIntensity * 0.65f + amplitude * 0.35f;
+				float peak = 0f;
+				float average = 0f;
+				for (int level : levels) {
+					float normalized = Math.max(0, Math.min(30, level)) / 30f;
+					peak = Math.max(peak, normalized);
+					average += normalized;
+				}
+				average /= levels.length;
+				float amplitude = Math.min(1f, Math.max(peak, average * 2.5f));
+				chromaticIntensity = chromaticIntensity * 0.55f + amplitude * 0.45f;
 				if (active) invalidate();
 			}
 
@@ -233,9 +239,9 @@ final class AudioVisualizerView3 extends View {
 		canvas.save();
 		canvas.translate(0f, top);
 		canvas.scale(scale, scale);
-		float offset = Kido.px(3f) * chromaticIntensity;
-		float channelAlpha = 0.25f + chromaticIntensity * 0.35f;
-		if (offset > 0.1f) {
+		float offset = Kido.px(8f) * chromaticIntensity;
+		float channelAlpha = 0.2f + chromaticIntensity * 0.65f;
+		if (offset > Kido.px(0.5f)) {
 			textPaint.setColor(Kido.withAlpha(0xFFFF334F, channelAlpha));
 			drawArtworkLines(canvas, lines, widestLine, lineHeight, -offset);
 			textPaint.setColor(Kido.withAlpha(0xFF00DFFF, channelAlpha));
