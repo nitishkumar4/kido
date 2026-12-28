@@ -18,11 +18,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworkFiles = new ArrayList<>();
+	private final Map<String, List<int[]>> artworkTitleRegions = new HashMap<>();
+	private List<int[]> titleRegions = Collections.emptyList();
 	private String artwork = "";
 	private String songTitle = "";
 	private int artworkColor = Kido.AMBER;
@@ -134,10 +138,32 @@ final class AudioVisualizerView3 extends View {
 				firstLine = false;
 			}
 			artwork = content.toString();
+			titleRegions = artworkTitleRegions.get(currentArtworkFile);
+			if (titleRegions == null) {
+				titleRegions = findTitleRegions(artwork);
+				artworkTitleRegions.put(currentArtworkFile, titleRegions);
+			}
 		} catch (IOException ignored) {
 			artwork = "";
+			titleRegions = Collections.emptyList();
 		}
 		invalidate();
+	}
+
+	private static List<int[]> findTitleRegions(String artwork) {
+		List<int[]> regions = new ArrayList<>();
+		String[] lines = artwork.split("\\n", -1);
+		int start = -1;
+		for (int i = 0; i < lines.length; i++) {
+			if (lines[i].trim().isEmpty()) {
+				if (start < 0) start = i;
+			} else if (start >= 0) {
+				regions.add(new int[]{start, i});
+				start = -1;
+			}
+		}
+		if (start >= 0) regions.add(new int[]{start, lines.length});
+		return regions;
 	}
 
 	private void drawBackground(Canvas canvas) {
@@ -175,6 +201,39 @@ final class AudioVisualizerView3 extends View {
 		backgroundPaint.setStyle(Paint.Style.FILL);
 	}
 
+	private void drawSongTitle(Canvas canvas, float totalHeight, float lineHeight,
+			float widthScale, float heightScale) {
+		if (songTitle.isEmpty() || titleRegions.isEmpty()) return;
+
+		float maxWidth = getWidth() * 0.9f / widthScale;
+		float baseSize = Kido.px(18);
+		for (float size = baseSize; size >= Kido.px(8); size -= Kido.px(2)) {
+			textPaint.setTextSize(size);
+			float titleWidth = textPaint.measureText(songTitle);
+			Paint.FontMetrics titleMetrics = textPaint.getFontMetrics();
+			float titleHeight = titleMetrics.descent - titleMetrics.ascent;
+			if (titleWidth > maxWidth) continue;
+
+			int[] bestRegion = null;
+			float bestHeight = 0f;
+			for (int[] region : titleRegions) {
+				float availableHeight = (region[1] - region[0]) * lineHeight;
+				if (availableHeight >= titleHeight && availableHeight > bestHeight) {
+					bestRegion = region;
+					bestHeight = availableHeight;
+				}
+			}
+			if (bestRegion == null) continue;
+
+			float centerY = -totalHeight * 0.5f
+					+ (bestRegion[0] + bestRegion[1]) * 0.5f * lineHeight;
+			float titleBaseline = centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f;
+			textPaint.setColor(Kido.CREAM);
+			canvas.drawText(songTitle, -titleWidth * 0.5f, titleBaseline, textPaint);
+			return;
+		}
+	}
+
 	private static String value(String text) {
 		return text == null ? "" : text.trim();
 	}
@@ -208,6 +267,7 @@ final class AudioVisualizerView3 extends View {
 			canvas.drawText(line, -lineWidth * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
+		drawSongTitle(canvas, totalHeight, lineHeight, widthScale, heightScale);
 		canvas.restore();
 	}
 }
