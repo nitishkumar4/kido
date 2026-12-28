@@ -46,7 +46,6 @@ final class AudioVisualizerView3 extends View {
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
-		setBackgroundColor(Kido.VOID);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
