@@ -236,8 +236,8 @@ final class AudioVisualizerView2 extends View {
 		canvas.drawRoundRect(left, boxTop, left + boxWidth, boxBottom,
 				Kido.px(8), Kido.px(8), titleBoxPaint);
 		titleBoxPaint.setStyle(Paint.Style.STROKE);
-		titleBoxPaint.setStrokeWidth(Kido.px(3f));
-		titleBoxPaint.setColor(Kido.withAlpha(boxColor, 1f));
+		titleBoxPaint.setStrokeWidth(Kido.px(7f));
+		titleBoxPaint.setColor(Color.WHITE);
 		canvas.drawRoundRect(left, boxTop, left + boxWidth, boxBottom,
 				Kido.px(8), Kido.px(8), titleBoxPaint);
 		canvas.save();
