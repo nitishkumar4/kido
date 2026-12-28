@@ -141,12 +141,12 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawBackground(Canvas canvas) {
-		float spacing = Kido.px(80);
-		float majorSpacing = spacing * 2f;
+		float spacing = Kido.px(28);
+		float majorSpacing = spacing * 5f;
 		Paint backgroundPaint = textPaint;
 		backgroundPaint.setStyle(Paint.Style.STROKE);
-		backgroundPaint.setStrokeWidth(Kido.px(1));
-		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.10f));
+		backgroundPaint.setStrokeWidth(Kido.px(0.7f));
+		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.09f));
 		for (float x = 0; x <= getWidth(); x += spacing) {
 			canvas.drawLine(x, 0, x, getHeight(), backgroundPaint);
 		}
@@ -154,7 +154,16 @@ final class AudioVisualizerView3 extends View {
 			canvas.drawLine(0, y, getWidth(), y, backgroundPaint);
 		}
 
-		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.38f));
+		backgroundPaint.setStrokeWidth(Kido.px(1.1f));
+		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.17f));
+		for (float x = 0; x <= getWidth(); x += majorSpacing) {
+			canvas.drawLine(x, 0, x, getHeight(), backgroundPaint);
+		}
+		for (float y = 0; y <= getHeight(); y += majorSpacing) {
+			canvas.drawLine(0, y, getWidth(), y, backgroundPaint);
+		}
+
+		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.48f));
 		backgroundPaint.setStrokeWidth(Kido.px(1.5f));
 		float arm = Kido.px(5);
 		for (float x = 0; x <= getWidth(); x += majorSpacing) {
