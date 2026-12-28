@@ -29,6 +29,7 @@ final class AudioVisualizerView3 extends View {
 	private int artworkColor = Kido.AMBER;
 	private boolean dynamicColors;
 	private boolean active;
+	private boolean rendered;
 	private boolean receiverRegistered;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -85,10 +86,18 @@ final class AudioVisualizerView3 extends View {
 	}
 
 
-	private Runnable afterNextDraw;
+	private Runnable afterRendered;
 
-	void runAfterNextDraw(Runnable action) {
-		afterNextDraw = action;
+	boolean isRendered() {
+		return rendered;
+	}
+
+	void runWhenRendered(Runnable action) {
+		if (rendered) {
+			action.run();
+			return;
+		}
+		afterRendered = action;
 		invalidate();
 	}
 
@@ -99,6 +108,7 @@ final class AudioVisualizerView3 extends View {
 
 	void setRenderingActive(boolean enabled) {
 		active = enabled;
+		if (enabled) rendered = false;
 		invalidate();
 	}
 
@@ -150,6 +160,7 @@ final class AudioVisualizerView3 extends View {
 	private void showArtwork(int index) {
 		currentArtworkIndex = index;
 		artwork = artworks.get(index);
+		rendered = false;
 		invalidate();
 	}
 
@@ -185,7 +196,10 @@ final class AudioVisualizerView3 extends View {
 		super.onDraw(canvas);
 		if (!active) return;
 		drawBackground(canvas);
-		if (artwork.isEmpty()) return;
+		if (artwork.isEmpty()) {
+			markRendered();
+			return;
+		}
 
 		String[] lines = artwork.split("\\n", -1);
 		textPaint.setTextSize(Kido.px(18));
@@ -195,7 +209,10 @@ final class AudioVisualizerView3 extends View {
 		}
 		Paint.FontMetrics metrics = textPaint.getFontMetrics();
 		float lineHeight = metrics.descent - metrics.ascent;
-		if (widestLine <= 0f || lineHeight <= 0f) return;
+		if (widestLine <= 0f || lineHeight <= 0f) {
+			markRendered();
+			return;
+		}
 
 		float insetX = getWidth() * 0.01f;
 		float insetY = getHeight() * 0.01f;
@@ -216,9 +233,14 @@ final class AudioVisualizerView3 extends View {
 		}
 		canvas.restore();
 
-		if (afterNextDraw != null) {
-			Runnable action = afterNextDraw;
-			afterNextDraw = null;
+		markRendered();
+	}
+
+	private void markRendered() {
+		rendered = true;
+		if (afterRendered != null) {
+			Runnable action = afterRendered;
+			afterRendered = null;
 			postOnAnimation(action);
 		}
 	}
