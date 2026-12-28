@@ -202,34 +202,34 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawSongTitle(Canvas canvas, float totalHeight, float lineHeight,
-			float widthScale) {
+			float heightScale) {
 		if (songTitle.isEmpty() || titleRegions.isEmpty()) return;
 
-		float maxWidth = getWidth() * 0.9f / widthScale;
-		float baseSize = Kido.px(18);
-		for (float size = baseSize; size >= Kido.px(8); size -= Kido.px(2)) {
+		float maxWidth = getWidth() * 0.9f;
+		int[] bestRegion = null;
+		float bestHeight = 0f;
+		for (int[] region : titleRegions) {
+			float availableHeight = (region[1] - region[0]) * lineHeight * heightScale;
+			if (availableHeight > bestHeight) {
+				bestRegion = region;
+				bestHeight = availableHeight;
+			}
+		}
+		if (bestRegion == null) return;
+
+		float centerY = getHeight() * 0.5f
+				+ (-totalHeight * 0.5f
+				+ (bestRegion[0] + bestRegion[1]) * 0.5f * lineHeight) * heightScale;
+		for (float size = Kido.px(34); size >= Kido.px(20); size -= Kido.px(2)) {
 			textPaint.setTextSize(size);
 			float titleWidth = textPaint.measureText(songTitle);
 			Paint.FontMetrics titleMetrics = textPaint.getFontMetrics();
 			float titleHeight = titleMetrics.descent - titleMetrics.ascent;
-			if (titleWidth > maxWidth) continue;
+			if (titleWidth > maxWidth || titleHeight > bestHeight) continue;
 
-			int[] bestRegion = null;
-			float bestHeight = 0f;
-			for (int[] region : titleRegions) {
-				float availableHeight = (region[1] - region[0]) * lineHeight;
-				if (availableHeight >= titleHeight && availableHeight > bestHeight) {
-					bestRegion = region;
-					bestHeight = availableHeight;
-				}
-			}
-			if (bestRegion == null) continue;
-
-			float centerY = -totalHeight * 0.5f
-					+ (bestRegion[0] + bestRegion[1]) * 0.5f * lineHeight;
-			float titleBaseline = centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f;
 			textPaint.setColor(Kido.CREAM);
-			canvas.drawText(songTitle, -titleWidth * 0.5f, titleBaseline, textPaint);
+			canvas.drawText(songTitle, (getWidth() - titleWidth) * 0.5f,
+					centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f, textPaint);
 			return;
 		}
 	}
@@ -267,7 +267,7 @@ final class AudioVisualizerView3 extends View {
 			canvas.drawText(line, -lineWidth * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
-		drawSongTitle(canvas, totalHeight, lineHeight, widthScale);
 		canvas.restore();
+		drawSongTitle(canvas, totalHeight, lineHeight, heightScale);
 	}
 }
