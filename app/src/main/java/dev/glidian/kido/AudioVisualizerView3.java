@@ -121,7 +121,7 @@ final class AudioVisualizerView3 extends View {
 					String line;
 					boolean firstLine = true;
 					while ((line = reader.readLine()) != null) {
-						if (!firstLine) content.append('\\n');
+						if (!firstLine) content.append('\n');
 						content.append(line);
 						firstLine = false;
 					}
