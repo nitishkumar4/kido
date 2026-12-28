@@ -154,6 +154,7 @@ final class AudioVisualizerView3 extends View {
 			canvas.drawLine(0, y, getWidth(), y, backgroundPaint);
 		}
 
+		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.38f));
 		backgroundPaint.setStrokeWidth(Kido.px(1.5f));
 		float arm = Kido.px(5);
 		for (float x = 0; x <= getWidth(); x += majorSpacing) {
