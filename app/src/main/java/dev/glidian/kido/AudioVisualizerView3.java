@@ -219,7 +219,7 @@ final class AudioVisualizerView3 extends View {
 		if (afterNextDraw != null) {
 			Runnable action = afterNextDraw;
 			afterNextDraw = null;
-			post(action);
+			postOnAnimation(action);
 		}
 	}
 }
