@@ -35,9 +35,19 @@ final class AudioVisualizerView3 extends View {
 	private static final long TYPEWRITER_DURATION_MS = 1800L;
 	private long revealStartTime;
 	private int revealedCharacters;
+	private float bassZoom = 1f;
+	private float targetBassZoom = 1f;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
+			int[] spectrum = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
+			if (spectrum != null && spectrum.length > 0) {
+				int bassTotal = 0;
+				int bassBands = Math.min(6, spectrum.length);
+				for (int i = 0; i < bassBands; i++) bassTotal += spectrum[i];
+				float bass = bassTotal / (float) (bassBands * 30);
+				targetBassZoom = 1f + Math.min(1f, bass) * 0.45f;
+			}
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				boolean firstTrack = songTitle.isEmpty();
@@ -177,7 +187,8 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawBackground(Canvas canvas) {
-		float spacing = Kido.px(28);
+		bassZoom += (targetBassZoom - bassZoom) * 0.22f;
+		float spacing = Kido.px(28) * bassZoom;
 		gridPaint.setStyle(Paint.Style.STROKE);
 		gridPaint.setStrokeWidth(Kido.px(0.9f));
 		for (int i = 0; i * spacing <= getWidth(); i++) {
@@ -262,6 +273,7 @@ final class AudioVisualizerView3 extends View {
 
 		markRendered();
 		if (revealedCharacters < artwork.length()) postInvalidateOnAnimation();
+		if (Math.abs(targetBassZoom - bassZoom) > 0.005f) postInvalidateOnAnimation();
 	}
 
 	private void markRendered() {
