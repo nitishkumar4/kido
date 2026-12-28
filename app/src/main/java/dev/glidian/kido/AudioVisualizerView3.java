@@ -43,7 +43,7 @@ final class AudioVisualizerView3 extends View {
 					bass += Math.max(0, Math.min(30, levels[i])) / 30f;
 				}
 				bass /= bassBands;
-				float targetScale = 0.96f + bass * 0.12f;
+				float targetScale = 0.85f + bass * 0.30f;
 				gridScale = gridScale * 0.72f + targetScale * 0.28f;
 				if (active) invalidate();
 			}
