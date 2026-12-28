@@ -36,9 +36,10 @@ final class AudioVisualizerView3 extends View {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
+				boolean firstTrack = songTitle.isEmpty();
 				songTitle = incomingTitle;
 				if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
-				showNextArtwork();
+				if (!firstTrack) showNextArtwork();
 			}
 			if (active) invalidate();
 		}
