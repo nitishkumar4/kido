@@ -119,9 +119,11 @@ final class AudioVisualizerView3 extends View {
 						new InputStreamReader(input, StandardCharsets.UTF_8))) {
 			StringBuilder content = new StringBuilder();
 			String line;
+			boolean firstLine = true;
 			while ((line = reader.readLine()) != null) {
-				if (content.length() > 0) content.append('\n');
+				if (!firstLine) content.append('\n');
 				content.append(line);
+				firstLine = false;
 			}
 			artwork = content.toString();
 		} catch (IOException ignored) {
