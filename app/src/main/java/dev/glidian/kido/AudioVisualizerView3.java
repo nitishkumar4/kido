@@ -216,16 +216,13 @@ final class AudioVisualizerView3 extends View {
 			return;
 		}
 
-		float insetX = getWidth() * 0.01f;
-		float insetY = getHeight() * 0.01f;
-		float availableWidth = getWidth() - insetX * 2f;
-		float availableHeight = getHeight() - insetY * 2f;
-		float scaleX = availableWidth / widestLine;
-		float scaleY = availableHeight / (lineHeight * lines.length);
+		float scale = getWidth() / widestLine;
+		float artworkHeight = lineHeight * lines.length * scale;
+		float top = (getHeight() - artworkHeight) * 0.5f;
 
 		canvas.save();
-		canvas.translate(insetX, insetY);
-		canvas.scale(scaleX, scaleY);
+		canvas.translate(0f, top);
+		canvas.scale(scale, scale);
 		textPaint.setColor(Kido.CREAM);
 		float baseline = -metrics.ascent;
 		for (String line : lines) {
