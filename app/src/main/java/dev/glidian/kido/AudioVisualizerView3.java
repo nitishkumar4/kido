@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
@@ -205,6 +206,7 @@ final class AudioVisualizerView3 extends View {
 			float heightScale) {
 		if (songTitle.isEmpty() || titleRegions.isEmpty()) return;
 
+		String title = songTitle.toUpperCase(Locale.ROOT);
 		float maxWidth = getWidth() * 0.9f;
 		int[] bestRegion = null;
 		float bestHeight = 0f;
@@ -220,15 +222,15 @@ final class AudioVisualizerView3 extends View {
 		float centerY = getHeight() * 0.5f
 				+ (-totalHeight * 0.5f
 				+ (bestRegion[0] + bestRegion[1]) * 0.5f * lineHeight) * heightScale;
-		for (float size = Kido.px(34); size >= Kido.px(20); size -= Kido.px(2)) {
+		for (float size = Kido.px(56); size >= Kido.px(24); size -= Kido.px(2)) {
 			textPaint.setTextSize(size);
-			float titleWidth = textPaint.measureText(songTitle);
+			float titleWidth = textPaint.measureText(title);
 			Paint.FontMetrics titleMetrics = textPaint.getFontMetrics();
 			float titleHeight = titleMetrics.descent - titleMetrics.ascent;
 			if (titleWidth > maxWidth || titleHeight > bestHeight) continue;
 
-			textPaint.setColor(Kido.CREAM);
-			canvas.drawText(songTitle, (getWidth() - titleWidth) * 0.5f,
+			textPaint.setColor(artworkColor);
+			canvas.drawText(title, (getWidth() - titleWidth) * 0.5f,
 					centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f, textPaint);
 			return;
 		}
