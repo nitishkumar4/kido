@@ -141,32 +141,28 @@ final class AudioVisualizerView3 extends View {
 		if (!active || artwork.isEmpty()) return;
 
 		String[] lines = artwork.split("\\n", -1);
-		float availableWidth = getWidth() * 0.98f;
-		float availableHeight = getHeight() * 0.98f;
-		float fontSize = Kido.px(18);
-
-		textPaint.setTextSize(fontSize);
+		textPaint.setTextSize(Kido.px(18));
 		float widestLine = 0f;
 		for (String line : lines) widestLine = Math.max(widestLine, textPaint.measureText(line));
 		Paint.FontMetrics metrics = textPaint.getFontMetrics();
 		float lineHeight = metrics.descent - metrics.ascent;
 		if (widestLine <= 0f || lineHeight <= 0f) return;
 
-		// Scale up as well as down so a 16:9 artwork fills the TV instead of staying small.
-		float widthScale = availableWidth / widestLine;
-		float heightScale = availableHeight / (lineHeight * lines.length);
-		fontSize *= Math.min(widthScale, heightScale);
-
-		textPaint.setTextSize(fontSize);
-		metrics = textPaint.getFontMetrics();
-		lineHeight = metrics.descent - metrics.ascent;
 		float totalHeight = lineHeight * lines.length;
-		float baseline = (getHeight() - totalHeight) * 0.5f - metrics.ascent;
+		float widthScale = getWidth() * 0.98f / widestLine;
+		float heightScale = getHeight() * 0.98f / totalHeight;
+
+		// Stretch each axis independently so the ASCII grid fills the 16:9 screen.
+		canvas.save();
+		canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f);
+		canvas.scale(widthScale, heightScale);
 		textPaint.setColor(Kido.CREAM);
+		float baseline = -totalHeight * 0.5f - metrics.ascent;
 		for (String line : lines) {
 			float lineWidth = textPaint.measureText(line);
-			canvas.drawText(line, (getWidth() - lineWidth) * 0.5f, baseline, textPaint);
+			canvas.drawText(line, -lineWidth * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
+		canvas.restore();
 	}
 }
