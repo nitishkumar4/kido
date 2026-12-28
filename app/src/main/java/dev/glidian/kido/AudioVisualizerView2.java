@@ -217,6 +217,13 @@ final class AudioVisualizerView2 extends View {
 		canvas.save();
 		canvas.translate((getWidth() - textWidth) / 2f,
 				(getHeight() - layout.getHeight()) / 2f);
+		titlePaint.setStyle(Paint.Style.STROKE);
+		titlePaint.setStrokeJoin(Paint.Join.ROUND);
+		titlePaint.setStrokeWidth(Kido.px(2f));
+		titlePaint.setColor(android.graphics.Color.WHITE);
+		layout.draw(canvas);
+		titlePaint.setStyle(Paint.Style.FILL);
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 		layout.draw(canvas);
 		canvas.restore();
 	}
