@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.os.Build;
 import android.text.TextPaint;
 import android.view.View;
 
@@ -26,8 +25,6 @@ final class AudioVisualizerView3 extends View {
 	private final List<String> artworkFiles = new ArrayList<>();
 	private String artwork = "";
 	private String songTitle = "";
-	private final int[] liveLevels = new int[32];
-	private boolean hasSpectrumData;
 	private int artworkColor = Kido.AMBER;
 	private boolean dynamicColors;
 	private boolean active;
@@ -36,17 +33,10 @@ final class AudioVisualizerView3 extends View {
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
-			int[] levels = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
-			if (levels != null && levels.length == liveLevels.length) {
-				System.arraycopy(levels, 0, liveLevels, 0, liveLevels.length);
-				hasSpectrumData = true;
-			}
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
 				if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
 				showNextArtwork();
-			} else if (active && levels != null) {
-				invalidate();
 			}
 		}
 	};
@@ -69,7 +59,7 @@ final class AudioVisualizerView3 extends View {
 	@Override protected void onAttachedToWindow() {
 		super.onAttachedToWindow();
 		IntentFilter filter = new IntentFilter(RadioService.ACTION_VISUALIZER_DATA);
-		if (Build.VERSION.SDK_INT >= 33) {
+		if (android.os.Build.VERSION.SDK_INT >= 33) {
 			getContext().registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
 		} else {
 			getContext().registerReceiver(receiver, filter);
@@ -211,69 +201,14 @@ final class AudioVisualizerView3 extends View {
 		canvas.save();
 		canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f);
 		canvas.scale(widthScale, heightScale);
+		textPaint.setColor(Kido.CREAM);
 		float baseline = -totalHeight * 0.5f - metrics.ascent;
-		float rowPosition = 0f;
 		for (String line : lines) {
-			drawReactiveLine(canvas, line, -textPaint.measureText(line) * 0.5f,
-					baseline, rowPosition / Math.max(1, lines.length - 1));
+			float lineWidth = textPaint.measureText(line);
+			canvas.drawText(line, -lineWidth * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
-			rowPosition++;
 		}
 		canvas.restore();
 	}
 
-	private void drawReactiveLine(Canvas canvas, String line, float startX,
-			float baseline, float rowPosition) {
-		if (line.isEmpty()) return;
-		if (!hasSpectrumData) {
-			textPaint.setColor(Kido.CREAM);
-			canvas.drawText(line, startX, baseline, textPaint);
-			return;
-		}
-
-		int zone = rowPosition >= 0.70f ? 0 : rowPosition >= 0.30f ? 1 : 2;
-		float characterWidth = textPaint.measureText("M");
-		int runStart = -1;
-		int runBucket = -1;
-		for (int i = 0; i <= line.length(); i++) {
-			int bucket = -1;
-			if (i < line.length() && line.charAt(i) != ' ') {
-				float horizontalPosition = (i + 0.5f) / line.length();
-				int band;
-				if (zone == 0) {
-					band = 0;
-				} else if (zone == 1) {
-					band = 6 + Math.min(12, (int) (horizontalPosition * 13f));
-				} else {
-					band = 19 + Math.min(12, (int) (horizontalPosition * 13f));
-				}
-				int level = zone == 0 ? bassLevel() : liveLevels[band];
-				float intensity = Math.max(0f, Math.min(30f, level)) / 30f;
-				bucket = 2 + Math.round(intensity * 6f);
-			}
-
-			if (bucket != runBucket) {
-				if (runStart >= 0) {
-					drawCharacterRun(canvas, line, runStart, i, startX, baseline,
-							runBucket, characterWidth);
-				}
-				runStart = bucket >= 0 ? i : -1;
-				runBucket = bucket;
-			}
-		}
-	}
-
-	private int bassLevel() {
-		int total = 0;
-		for (int i = 0; i < 6; i++) total += liveLevels[i];
-		return total / 6;
-	}
-
-	private void drawCharacterRun(Canvas canvas, String line, int start, int end,
-			float startX, float baseline, int bucket, float characterWidth) {
-		float brightness = bucket / 8f;
-		textPaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f + brightness * 0.75f));
-		canvas.drawText(line.substring(start, end),
-				startX + start * characterWidth, baseline, textPaint);
-	}
 }
