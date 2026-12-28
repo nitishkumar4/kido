@@ -26,19 +26,12 @@ final class AudioVisualizerView3 extends View {
 	private String artwork = "";
 	private String songTitle = "";
 	private int artworkColor = Kido.AMBER;
-	private final int[] bassLevels = new int[8];
-	private boolean hasSpectrumData;
 	private boolean dynamicColors;
 	private boolean active;
 	private boolean receiverRegistered;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
-			int[] levels = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
-			if (levels != null && levels.length >= bassLevels.length) {
-				System.arraycopy(levels, 0, bassLevels, 0, bassLevels.length);
-				hasSpectrumData = true;
-			}
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
@@ -173,16 +166,11 @@ final class AudioVisualizerView3 extends View {
 
 		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.48f));
 		backgroundPaint.setStrokeWidth(Kido.px(1.5f));
-		float arm = Kido.px(10);
-		int column = 0;
-		for (float x = 0; x <= getWidth(); x += majorSpacing, column++) {
-			int row = 0;
-			for (float y = 0; y <= getHeight(); y += majorSpacing, row++) {
-				float intensity = hasSpectrumData
-						? bassLevels[(column * 3 + row * 5) & 7] / 30f : 0.45f;
-				float markerArm = arm * (hasSpectrumData ? 0.25f + intensity * 6f : 1f);
-				canvas.drawLine(x - markerArm, y, x + markerArm, y, backgroundPaint);
-				canvas.drawLine(x, y - markerArm, x, y + markerArm, backgroundPaint);
+		float arm = Kido.px(5);
+		for (float x = 0; x <= getWidth(); x += majorSpacing) {
+			for (float y = 0; y <= getHeight(); y += majorSpacing) {
+				canvas.drawLine(x - arm, y, x + arm, y, backgroundPaint);
+				canvas.drawLine(x, y - arm, x, y + arm, backgroundPaint);
 			}
 		}
 		backgroundPaint.setStyle(Paint.Style.FILL);
