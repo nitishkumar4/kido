@@ -141,21 +141,21 @@ final class AudioVisualizerView3 extends View {
 		if (!active || artwork.isEmpty()) return;
 
 		String[] lines = artwork.split("\\n", -1);
-		float availableWidth = getWidth() * 0.96f;
-		float availableHeight = getHeight() * 0.96f;
+		float availableWidth = getWidth() * 0.98f;
+		float availableHeight = getHeight() * 0.98f;
 		float fontSize = Kido.px(18);
-		Paint.FontMetrics metrics;
 
 		textPaint.setTextSize(fontSize);
 		float widestLine = 0f;
 		for (String line : lines) widestLine = Math.max(widestLine, textPaint.measureText(line));
-		metrics = textPaint.getFontMetrics();
+		Paint.FontMetrics metrics = textPaint.getFontMetrics();
 		float lineHeight = metrics.descent - metrics.ascent;
-		if (widestLine > availableWidth) fontSize *= availableWidth / widestLine;
-		if (lineHeight * lines.length > availableHeight) {
-			fontSize = Math.min(fontSize, availableHeight / lines.length
-					/ (metrics.descent - metrics.ascent) * fontSize);
-		}
+		if (widestLine <= 0f || lineHeight <= 0f) return;
+
+		// Scale up as well as down so a 16:9 artwork fills the TV instead of staying small.
+		float widthScale = availableWidth / widestLine;
+		float heightScale = availableHeight / (lineHeight * lines.length);
+		fontSize *= Math.min(widthScale, heightScale);
 
 		textPaint.setTextSize(fontSize);
 		metrics = textPaint.getFontMetrics();
