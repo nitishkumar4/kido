@@ -24,6 +24,7 @@ import java.util.List;
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworks = new ArrayList<>();
 	private Bitmap artworkBitmap;
 	private String songTitle = "";
@@ -193,9 +194,35 @@ final class AudioVisualizerView3 extends View {
 		return text == null ? "" : text.trim();
 	}
 
+	private void drawBackground(Canvas canvas) {
+		float spacing = Kido.px(28);
+		float majorSpacing = spacing * 5f;
+		gridPaint.setStyle(Paint.Style.STROKE);
+		gridPaint.setStrokeWidth(Kido.px(0.7f));
+		gridPaint.setColor(Kido.withAlpha(artworkColor, 0.09f));
+		for (float x = 0; x <= getWidth(); x += spacing) {
+			canvas.drawLine(x, 0, x, getHeight(), gridPaint);
+		}
+		for (float y = 0; y <= getHeight(); y += spacing) {
+			canvas.drawLine(0, y, getWidth(), y, gridPaint);
+		}
+
+		gridPaint.setStrokeWidth(Kido.px(1.1f));
+		gridPaint.setColor(Kido.withAlpha(artworkColor, 0.17f));
+		for (float x = 0; x <= getWidth(); x += majorSpacing) {
+			canvas.drawLine(x, 0, x, getHeight(), gridPaint);
+		}
+		for (float y = 0; y <= getHeight(); y += majorSpacing) {
+			canvas.drawLine(0, y, getWidth(), y, gridPaint);
+		}
+		gridPaint.setStyle(Paint.Style.FILL);
+	}
+
 	@Override protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		if (!active || artworkBitmap == null || artworkBitmap.isRecycled()) return;
+		if (!active) return;
+		drawBackground(canvas);
+		if (artworkBitmap == null || artworkBitmap.isRecycled()) return;
 
 		float insetX = getWidth() * 0.01f;
 		float insetY = getHeight() * 0.01f;
