@@ -83,7 +83,7 @@ final class AudioVisualizerView3 extends View {
 		invalidate();
 	}
 
-		void setSpectrumActive(boolean enabled) {
+	void setSpectrumActive(boolean enabled) {
 		setRenderingActive(enabled);
 		setSpectrumServiceActive(enabled);
 	}
@@ -141,50 +141,13 @@ final class AudioVisualizerView3 extends View {
 		invalidate();
 	}
 
-	private void drawBackground(Canvas canvas) {
-		float spacing = Kido.px(28);
-		float majorSpacing = spacing * 5f;
-		Paint backgroundPaint = textPaint;
-		backgroundPaint.setStyle(Paint.Style.STROKE);
-		backgroundPaint.setStrokeWidth(Kido.px(0.7f));
-		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.09f));
-		for (float x = 0; x <= getWidth(); x += spacing) {
-			canvas.drawLine(x, 0, x, getHeight(), backgroundPaint);
-		}
-		for (float y = 0; y <= getHeight(); y += spacing) {
-			canvas.drawLine(0, y, getWidth(), y, backgroundPaint);
-		}
-
-		backgroundPaint.setStrokeWidth(Kido.px(1.1f));
-		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.17f));
-		for (float x = 0; x <= getWidth(); x += majorSpacing) {
-			canvas.drawLine(x, 0, x, getHeight(), backgroundPaint);
-		}
-		for (float y = 0; y <= getHeight(); y += majorSpacing) {
-			canvas.drawLine(0, y, getWidth(), y, backgroundPaint);
-		}
-
-		backgroundPaint.setColor(Kido.withAlpha(artworkColor, 0.48f));
-		backgroundPaint.setStrokeWidth(Kido.px(1.5f));
-		float arm = Kido.px(5);
-		for (float x = 0; x <= getWidth(); x += majorSpacing) {
-			for (float y = 0; y <= getHeight(); y += majorSpacing) {
-				canvas.drawLine(x - arm, y, x + arm, y, backgroundPaint);
-				canvas.drawLine(x, y - arm, x, y + arm, backgroundPaint);
-			}
-		}
-		backgroundPaint.setStyle(Paint.Style.FILL);
-	}
-
 	private static String value(String text) {
 		return text == null ? "" : text.trim();
 	}
 
 	@Override protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		if (!active) return;
-		drawBackground(canvas);
-		if (artwork.isEmpty()) return;
+		if (!active || artwork.isEmpty()) return;
 
 		String[] lines = artwork.split("\\n", -1);
 		textPaint.setTextSize(Kido.px(18));
@@ -211,5 +174,4 @@ final class AudioVisualizerView3 extends View {
 		}
 		canvas.restore();
 	}
-
 }
