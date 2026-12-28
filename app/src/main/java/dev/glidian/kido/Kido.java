@@ -449,6 +449,23 @@ final class Kido {
         return out;
     }
 
+    /** Stable bright accent color derived from a track title for all audio visualizers. */
+    static int visualizerColorForTrack(String title) {
+        if (title == null || title.isEmpty()) return AMBER;
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(title.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            int rgb = Color.rgb(digest[0] & 0xFF, digest[1] & 0xFF, digest[2] & 0xFF);
+            float[] hsv = new float[3];
+            Color.colorToHSV(rgb, hsv);
+            hsv[1] = Math.max(0.72f, Math.min(0.95f, hsv[1]));
+            hsv[2] = Math.max(0.82f, Math.min(0.95f, hsv[2]));
+            return Color.HSVToColor(0xE6, hsv);
+        } catch (java.security.NoSuchAlgorithmException ignored) {
+            return AMBER;
+        }
+    }
+
     static int withAlpha(int color, float alpha) {
         return (Math.round(alpha * 255) << 24) | (color & 0x00FFFFFF);
     }
