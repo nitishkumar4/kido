@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.text.TextPaint;
 import android.view.View;
@@ -14,6 +15,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -25,6 +29,8 @@ final class AudioVisualizerView3 extends View {
 	private final List<String> artworkFiles = new ArrayList<>();
 	private String artwork = "";
 	private String songTitle = "";
+	private int artworkColor = Kido.AMBER;
+	private boolean dynamicColors;
 	private boolean active;
 	private boolean receiverRegistered;
 
@@ -33,6 +39,7 @@ final class AudioVisualizerView3 extends View {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
+				if (dynamicColors) artworkColor = colorForTrack(songTitle);
 				showNextArtwork();
 			}
 		}
@@ -43,6 +50,9 @@ final class AudioVisualizerView3 extends View {
 		setFocusable(true);
 		setFocusableInTouchMode(true);
 		setBackgroundColor(Kido.VOID);
+		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
+				.getBoolean("visualizer_dynamic_colors", false);
+		if (dynamicColors) artworkColor = colorForTrack(songTitle);
 		textPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
@@ -71,7 +81,27 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	void setDynamicColors(boolean enabled) {
-		// AV3 uses the artwork's original monochrome appearance.
+		dynamicColors = enabled;
+		artworkColor = enabled ? colorForTrack(songTitle) : Kido.AMBER;
+		invalidate();
+	}
+
+	private static int colorForTrack(String title) {
+		if (title.isEmpty()) return Kido.AMBER;
+		try {
+			byte[] digest = MessageDigest.getInstance("SHA-256")
+					.digest(title.getBytes(StandardCharsets.UTF_8));
+			String hex = String.format(Locale.ROOT, "%02x%02x%02x",
+					digest[0] & 0xFF, digest[1] & 0xFF, digest[2] & 0xFF);
+			int rgb = Color.parseColor("#" + hex);
+			float[] hsv = new float[3];
+			Color.colorToHSV(rgb, hsv);
+			hsv[1] = Math.max(0.72f, Math.min(0.95f, hsv[1]));
+			hsv[2] = Math.max(0.82f, Math.min(0.95f, hsv[2]));
+			return Color.HSVToColor(0xE6, hsv);
+		} catch (NoSuchAlgorithmException ignored) {
+			return Kido.AMBER;
+		}
 	}
 
 	void setSpectrumActive(boolean enabled) {
@@ -156,7 +186,7 @@ final class AudioVisualizerView3 extends View {
 		canvas.save();
 		canvas.translate(getWidth() * 0.5f, getHeight() * 0.5f);
 		canvas.scale(widthScale, heightScale);
-		textPaint.setColor(Kido.CREAM);
+		textPaint.setColor(artworkColor);
 		float baseline = -totalHeight * 0.5f - metrics.ascent;
 		for (String line : lines) {
 			float lineWidth = textPaint.measureText(line);
