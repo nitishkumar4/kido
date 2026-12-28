@@ -7,7 +7,6 @@ import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.TextPaint;
-import android.os.SystemClock;
 import android.view.View;
 
 import java.io.BufferedReader;
@@ -32,22 +31,9 @@ final class AudioVisualizerView3 extends View {
 	private boolean active;
 	private boolean rendered;
 	private boolean receiverRegistered;
-	private static final long TYPEWRITER_DURATION_MS = 1800L;
-	private long revealStartTime;
-	private int revealedCharacters;
-	private float bassZoom = 1f;
-	private float targetBassZoom = 1f;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
-			int[] spectrum = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
-			if (spectrum != null && spectrum.length > 0) {
-				int total = 0;
-				for (int level : spectrum) total += level;
-				float amplitude = total / (float) (spectrum.length * 30);
-				targetBassZoom = 1f + Math.min(1f, amplitude) * 0.45f;
-				if (active) invalidate();
-			}
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				boolean firstTrack = songTitle.isEmpty();
@@ -176,8 +162,6 @@ final class AudioVisualizerView3 extends View {
 	private void showArtwork(int index) {
 		currentArtworkIndex = index;
 		artwork = artworks.get(index);
-		revealedCharacters = 0;
-		revealStartTime = 0L;
 		rendered = false;
 		invalidate();
 	}
@@ -187,8 +171,7 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawBackground(Canvas canvas) {
-		bassZoom += (targetBassZoom - bassZoom) * 0.22f;
-		float spacing = Kido.px(28) * bassZoom;
+		float spacing = Kido.px(28);
 		gridPaint.setStyle(Paint.Style.STROKE);
 		gridPaint.setStrokeWidth(Kido.px(0.9f));
 		for (int i = 0; i * spacing <= getWidth(); i++) {
@@ -244,36 +227,19 @@ final class AudioVisualizerView3 extends View {
 		float artworkHeight = lineHeight * lines.length * scale;
 		float top = (getHeight() - artworkHeight) * 0.5f;
 
-		if (revealedCharacters < artwork.length()) {
-			if (revealStartTime == 0L) revealStartTime = SystemClock.uptimeMillis();
-			long elapsed = SystemClock.uptimeMillis() - revealStartTime;
-			revealedCharacters = Math.min(artwork.length(),
-					(int) (artwork.length() * Math.min(1f, elapsed / (float) TYPEWRITER_DURATION_MS)));
-		}
-
 		canvas.save();
 		canvas.translate(0f, top);
 		canvas.scale(scale, scale);
 		textPaint.setColor(Kido.CREAM);
 		float baseline = -metrics.ascent;
-		int remaining = revealedCharacters;
 		for (String line : lines) {
-			int visibleLength = Math.min(line.length(), remaining);
-			if (visibleLength > 0) {
-				String visibleLine = line.substring(0, visibleLength);
-				float lineWidth = textPaint.measureText(line);
-				canvas.drawText(visibleLine, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
-			}
-			remaining -= visibleLength;
-			if (remaining <= 0) break;
-			remaining--;
+			float lineWidth = textPaint.measureText(line);
+			canvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
 		canvas.restore();
 
 		markRendered();
-		if (revealedCharacters < artwork.length()) postInvalidateOnAnimation();
-		if (Math.abs(targetBassZoom - bassZoom) > 0.005f) postInvalidateOnAnimation();
 	}
 
 	private void markRendered() {
