@@ -202,7 +202,7 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawSongTitle(Canvas canvas, float totalHeight, float lineHeight,
-			float widthScale, float heightScale) {
+			float widthScale) {
 		if (songTitle.isEmpty() || titleRegions.isEmpty()) return;
 
 		float maxWidth = getWidth() * 0.9f / widthScale;
@@ -267,7 +267,7 @@ final class AudioVisualizerView3 extends View {
 			canvas.drawText(line, -lineWidth * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
-		drawSongTitle(canvas, totalHeight, lineHeight, widthScale, heightScale);
+		drawSongTitle(canvas, totalHeight, lineHeight, widthScale);
 		canvas.restore();
 	}
 }
