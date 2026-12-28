@@ -2141,8 +2141,17 @@ public class KidoActivity extends Activity {
             handler.removeCallbacks(arrive);
             int visualizerX = z == 8 ? VISUALIZER_X : z == 9 ? VISUALIZER2_X : VISUALIZER3_X;
             int visualizerY = z == 8 ? VISUALIZER_Y : z == 9 ? VISUALIZER2_Y : VISUALIZER3_Y;
-            board.animate().translationX(-Kido.px(visualizerX)).translationY(-Kido.px(visualizerY))
-                    .setDuration(620).setInterpolator(fluid).start();
+            Runnable startTransition = () -> {
+                if (zone == z) {
+                    board.animate().translationX(-Kido.px(visualizerX)).translationY(-Kido.px(visualizerY))
+                            .setDuration(620).setInterpolator(fluid).start();
+                }
+            };
+            if (z == 10 && audioVisualizerView3 != null) {
+                audioVisualizerView3.runAfterNextDraw(startTransition);
+            } else {
+                startTransition.run();
+            }
             showAudioTab(true);
             log(z == 8 ? "SEC-09 // AUDIO VISUALIZER 1" : z == 9 ? "SEC-10 // AUDIO VISUALIZER 2" : "SEC-11 // AUDIO VISUALIZER 3");
             return;
