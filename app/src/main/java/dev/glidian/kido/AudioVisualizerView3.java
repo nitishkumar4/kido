@@ -84,6 +84,14 @@ final class AudioVisualizerView3 extends View {
 		invalidate();
 	}
 
+
+	private Runnable afterNextDraw;
+
+	void runAfterNextDraw(Runnable action) {
+		afterNextDraw = action;
+		invalidate();
+	}
+
 	void setSpectrumActive(boolean enabled) {
 		setRenderingActive(enabled);
 		setSpectrumServiceActive(enabled);
@@ -207,5 +215,11 @@ final class AudioVisualizerView3 extends View {
 			baseline += lineHeight;
 		}
 		canvas.restore();
+
+		if (afterNextDraw != null) {
+			Runnable action = afterNextDraw;
+			afterNextDraw = null;
+			post(action);
+		}
 	}
 }
