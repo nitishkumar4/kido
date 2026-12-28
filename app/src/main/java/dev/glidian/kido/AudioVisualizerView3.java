@@ -176,13 +176,13 @@ final class AudioVisualizerView3 extends View {
 		gridPaint.setStrokeWidth(Kido.px(0.9f));
 		for (int i = 0; i * spacing <= getWidth(); i++) {
 			float x = i * spacing;
-			float alpha = i % 4 == 0 ? 0.28f : 0.22f;
+			float alpha = i % 4 == 0 ? 0.15f : 0.22f;
 			gridPaint.setColor(Kido.withAlpha(artworkColor, alpha));
 			canvas.drawLine(x, 0, x, getHeight(), gridPaint);
 		}
 		for (int i = 0; i * spacing <= getHeight(); i++) {
 			float y = i * spacing;
-			float alpha = i % 4 == 0 ? 0.28f : 0.22f;
+			float alpha = i % 4 == 0 ? 0.15f : 0.22f;
 			gridPaint.setColor(Kido.withAlpha(artworkColor, alpha));
 			canvas.drawLine(0, y, getWidth(), y, gridPaint);
 		}
