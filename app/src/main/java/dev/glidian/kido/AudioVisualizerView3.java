@@ -42,11 +42,11 @@ final class AudioVisualizerView3 extends View {
 		@Override public void onReceive(Context context, Intent intent) {
 			int[] spectrum = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
 			if (spectrum != null && spectrum.length > 0) {
-				int bassTotal = 0;
-				int bassBands = Math.min(6, spectrum.length);
-				for (int i = 0; i < bassBands; i++) bassTotal += spectrum[i];
-				float bass = bassTotal / (float) (bassBands * 30);
-				targetBassZoom = 1f + Math.min(1f, bass) * 0.45f;
+				int total = 0;
+				for (int level : spectrum) total += level;
+				float amplitude = total / (float) (spectrum.length * 30);
+				targetBassZoom = 1f + Math.min(1f, amplitude) * 0.45f;
+				if (active) invalidate();
 			}
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
