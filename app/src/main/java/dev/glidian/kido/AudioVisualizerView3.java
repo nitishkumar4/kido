@@ -217,16 +217,8 @@ final class AudioVisualizerView3 extends View {
 
 		float insetX = getWidth() * 0.01f;
 		float insetY = getHeight() * 0.01f;
-		float availableWidth = getWidth() - insetX * 2f;
-		float availableHeight = getHeight() - insetY * 2f;
-		float scale = Math.min(
-				availableWidth / currentArtworkBitmap.getWidth(),
-				availableHeight / currentArtworkBitmap.getHeight());
-		float drawWidth = currentArtworkBitmap.getWidth() * scale;
-		float drawHeight = currentArtworkBitmap.getHeight() * scale;
-		float left = (getWidth() - drawWidth) * 0.5f;
-		float top = (getHeight() - drawHeight) * 0.5f;
-		canvas.drawBitmap(currentArtworkBitmap, null,
-				new RectF(left, top, left + drawWidth, top + drawHeight), null);
+		RectF destination = new RectF(
+				insetX, insetY, getWidth() - insetX, getHeight() - insetY);
+		canvas.drawBitmap(currentArtworkBitmap, null, destination, null);
 	}
 }
