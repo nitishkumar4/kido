@@ -201,15 +201,37 @@ final class AudioVisualizerView2 extends View {
 		canvas.save();
 		canvas.translate((getWidth() - textWidth) / 2f,
 				(getHeight() - layout.getHeight()) / 2f);
+
 		titlePaint.setStyle(Paint.Style.STROKE);
 		titlePaint.setStrokeJoin(Paint.Join.ROUND);
 		titlePaint.setStrokeWidth(Kido.px(2f));
 		titlePaint.setColor(android.graphics.Color.WHITE);
 		layout.draw(canvas);
+
+		int lastChar = title.length() - 1;
+		while (lastChar >= 0 && Character.isWhitespace(title.charAt(lastChar))) lastChar--;
+		if (lastChar >= 0) {
+			int lastWordStart = lastChar;
+			while (lastWordStart > 0 && !Character.isWhitespace(title.charAt(lastWordStart - 1))) {
+				lastWordStart--;
+			}
+			int lastLine = layout.getLineForOffset(lastWordStart);
+			float wordStartX = layout.getPrimaryHorizontal(lastWordStart);
+			float wordEndX = layout.getPrimaryHorizontal(lastChar + 1);
+			float lineTop = layout.getLineTop(lastLine);
+			float lineBottom = layout.getLineBottom(lastLine);
+			float strokePadding = Kido.px(4f);
+			canvas.save();
+			canvas.clipRect(Math.min(wordStartX, wordEndX) - strokePadding,
+					lineTop, Math.max(wordStartX, wordEndX) + strokePadding, lineBottom);
+			titlePaint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
+			layout.draw(canvas);
+			canvas.restore();
+		}
+
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 		layout.draw(canvas);
-		canvas.restore();
 	}
 
 	@Override
