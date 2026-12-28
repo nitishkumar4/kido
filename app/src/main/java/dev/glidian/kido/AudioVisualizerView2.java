@@ -36,6 +36,7 @@ final class AudioVisualizerView2 extends View {
 	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final Paint titleBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
@@ -218,9 +219,24 @@ final class AudioVisualizerView2 extends View {
 				.setAlignment(Layout.Alignment.ALIGN_CENTER)
 				.setIncludePad(false)
 				.build();
+		float maxLineWidth = 0f;
+		for (int i = 0; i < layout.getLineCount(); i++) {
+			maxLineWidth = Math.max(maxLineWidth, layout.getLineWidth(i));
+		}
+		float horizontalPadding = Kido.px(28);
+		float verticalPadding = Kido.px(18);
+		float boxWidth = Math.min(getWidth() * 0.96f, maxLineWidth + horizontalPadding * 2f);
+		float left = (getWidth() - boxWidth) / 2f;
+		float top = (getHeight() - layout.getHeight()) / 2f;
+		int boxColor = dynamicColors ? spectrumColor : Kido.AMBER;
+		titleBoxPaint.setStyle(Paint.Style.STROKE);
+		titleBoxPaint.setStrokeWidth(Kido.px(2f));
+		titleBoxPaint.setColor(Kido.withAlpha(boxColor, 0.82f));
+		canvas.drawRoundRect(left, top - verticalPadding,
+				left + boxWidth, top + layout.getHeight() + verticalPadding,
+				Kido.px(8), Kido.px(8), titleBoxPaint);
 		canvas.save();
-		canvas.translate((getWidth() - textWidth) / 2f,
-				(getHeight() - layout.getHeight()) / 2f);
+		canvas.translate((getWidth() - textWidth) / 2f, top);
 		layout.draw(canvas);
 		canvas.restore();
 	}
