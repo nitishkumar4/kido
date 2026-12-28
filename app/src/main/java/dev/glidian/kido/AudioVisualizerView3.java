@@ -180,10 +180,7 @@ final class AudioVisualizerView3 extends View {
 			for (float y = 0; y <= getHeight(); y += majorSpacing, row++) {
 				float intensity = hasSpectrumData
 						? bassLevels[(column * 3 + row * 5) & 7] / 30f : 0.45f;
-				float alpha = hasSpectrumData ? 0.12f + intensity * 0.82f : 0.48f;
-				float markerArm = arm * (hasSpectrumData ? 0.7f + intensity * 0.7f : 1f);
-				backgroundPaint.setStrokeWidth(Kido.px(1.2f + intensity * 0.6f));
-				backgroundPaint.setColor(Kido.withAlpha(artworkColor, alpha));
+				float markerArm = arm * (hasSpectrumData ? 0.25f + intensity * 1.75f : 1f);
 				canvas.drawLine(x - markerArm, y, x + markerArm, y, backgroundPaint);
 				canvas.drawLine(x, y - markerArm, x, y + markerArm, backgroundPaint);
 			}
