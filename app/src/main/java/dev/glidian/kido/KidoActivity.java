@@ -2148,7 +2148,7 @@ public class KidoActivity extends Activity {
                 }
             };
             if (z == 10 && audioVisualizerView3 != null) {
-                audioVisualizerView3.runAfterNextDraw(startTransition);
+                audioVisualizerView3.runWhenRendered(startTransition);
             } else {
                 startTransition.run();
             }
