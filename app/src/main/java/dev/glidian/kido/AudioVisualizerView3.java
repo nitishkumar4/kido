@@ -7,6 +7,7 @@ import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.TextPaint;
+import android.os.SystemClock;
 import android.view.View;
 
 import java.io.BufferedReader;
@@ -31,6 +32,9 @@ final class AudioVisualizerView3 extends View {
 	private boolean active;
 	private boolean rendered;
 	private boolean receiverRegistered;
+	private static final long TYPEWRITER_DURATION_MS = 1800L;
+	private long revealStartTime;
+	private int revealedCharacters;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
@@ -162,6 +166,8 @@ final class AudioVisualizerView3 extends View {
 	private void showArtwork(int index) {
 		currentArtworkIndex = index;
 		artwork = artworks.get(index);
+		revealedCharacters = 0;
+		revealStartTime = 0L;
 		rendered = false;
 		invalidate();
 	}
@@ -227,19 +233,35 @@ final class AudioVisualizerView3 extends View {
 		float artworkHeight = lineHeight * lines.length * scale;
 		float top = (getHeight() - artworkHeight) * 0.5f;
 
+		if (revealedCharacters < artwork.length()) {
+			if (revealStartTime == 0L) revealStartTime = SystemClock.uptimeMillis();
+			long elapsed = SystemClock.uptimeMillis() - revealStartTime;
+			revealedCharacters = Math.min(artwork.length(),
+					(int) (artwork.length() * Math.min(1f, elapsed / (float) TYPEWRITER_DURATION_MS)));
+		}
+
 		canvas.save();
 		canvas.translate(0f, top);
 		canvas.scale(scale, scale);
 		textPaint.setColor(Kido.CREAM);
 		float baseline = -metrics.ascent;
+		int remaining = revealedCharacters;
 		for (String line : lines) {
-			float lineWidth = textPaint.measureText(line);
-			canvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
+			int visibleLength = Math.min(line.length(), remaining);
+			if (visibleLength > 0) {
+				String visibleLine = line.substring(0, visibleLength);
+				float lineWidth = textPaint.measureText(line);
+				canvas.drawText(visibleLine, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
+			}
+			remaining -= visibleLength;
+			if (remaining <= 0) break;
+			remaining--;
 			baseline += lineHeight;
 		}
 		canvas.restore();
 
 		markRendered();
+		if (revealedCharacters < artwork.length()) postInvalidateOnAnimation();
 	}
 
 	private void markRendered() {
