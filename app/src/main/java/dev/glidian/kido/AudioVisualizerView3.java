@@ -22,7 +22,7 @@ import java.util.List;
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final List<String> artworkFiles = new ArrayList<>();
+	private final List<String> artworks = new ArrayList<>();
 	private String artwork = "";
 	private String songTitle = "";
 	private int artworkColor = Kido.AMBER;
@@ -53,7 +53,7 @@ final class AudioVisualizerView3 extends View {
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
 		loadArtworkFiles();
-		if (!artworkFiles.isEmpty()) loadArtwork(0);
+		if (!artworks.isEmpty()) showArtwork(0);
 	}
 
 	@Override protected void onAttachedToWindow() {
@@ -101,42 +101,45 @@ final class AudioVisualizerView3 extends View {
 		try {
 			String[] files = getContext().getAssets().list("ascii-art");
 			if (files == null) return;
+			List<String> numberedFiles = new ArrayList<>();
 			for (String file : files) {
-				if (file.matches("\\d+\\.txt")) artworkFiles.add(file);
+				if (file.matches("\\d+\\.txt")) numberedFiles.add(file);
 			}
-			Collections.sort(artworkFiles, Comparator.comparingInt(file ->
+			Collections.sort(numberedFiles, Comparator.comparingInt(file ->
 					Integer.parseInt(file.substring(0, file.length() - 4))));
+
+			for (String file : numberedFiles) {
+				try (InputStream input = getContext().getAssets().open("ascii-art/" + file);
+						BufferedReader reader = new BufferedReader(
+								new InputStreamReader(input, StandardCharsets.UTF_8))) {
+					StringBuilder content = new StringBuilder();
+					String line;
+					boolean firstLine = true;
+					while ((line = reader.readLine()) != null) {
+						if (!firstLine) content.append('\\n');
+						content.append(line);
+						firstLine = false;
+					}
+					artworks.add(content.toString());
+				} catch (IOException ignored) {
+					// Skip an artwork that cannot be read.
+				}
+			}
 		} catch (IOException ignored) {
-			artworkFiles.clear();
+			artworks.clear();
 		}
 	}
+
+	private int currentArtworkIndex;
 
 	private void showNextArtwork() {
-		if (artworkFiles.isEmpty()) return;
-		int current = artworkFiles.indexOf(currentArtworkFile);
-		loadArtwork((current + 1) % artworkFiles.size());
+		if (artworks.isEmpty()) return;
+		showArtwork((currentArtworkIndex + 1) % artworks.size());
 	}
 
-	private String currentArtworkFile = "";
-
-	private void loadArtwork(int index) {
-		currentArtworkFile = artworkFiles.get(index);
-		try (InputStream input = getContext().getAssets()
-				.open("ascii-art/" + currentArtworkFile);
-				BufferedReader reader = new BufferedReader(
-						new InputStreamReader(input, StandardCharsets.UTF_8))) {
-			StringBuilder content = new StringBuilder();
-			String line;
-			boolean firstLine = true;
-			while ((line = reader.readLine()) != null) {
-				if (!firstLine) content.append('\n');
-				content.append(line);
-				firstLine = false;
-			}
-			artwork = content.toString();
-		} catch (IOException ignored) {
-			artwork = "";
-		}
+	private void showArtwork(int index) {
+		currentArtworkIndex = index;
+		artwork = artworks.get(index);
 		invalidate();
 	}
 
