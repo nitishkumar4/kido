@@ -40,8 +40,9 @@ final class AudioVisualizerView3 extends View {
 				songTitle = incomingTitle;
 				if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
 				if (!firstTrack) showNextArtwork();
+				else rendered = false;
 			}
-			if (active) invalidate();
+			if (active && !rendered) invalidate();
 		}
 	};
 
@@ -82,6 +83,7 @@ final class AudioVisualizerView3 extends View {
 	void setDynamicColors(boolean enabled) {
 		dynamicColors = enabled;
 		artworkColor = enabled ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
+		rendered = false;
 		invalidate();
 	}
 
