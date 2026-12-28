@@ -18,17 +18,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Locale;
 
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworkFiles = new ArrayList<>();
-	private final Map<String, List<int[]>> artworkTitleRegions = new HashMap<>();
-	private List<int[]> titleRegions = Collections.emptyList();
 	private String artwork = "";
 	private String songTitle = "";
 	private int artworkColor = Kido.AMBER;
@@ -56,8 +50,6 @@ final class AudioVisualizerView3 extends View {
 				.getBoolean("visualizer_dynamic_colors", false);
 		if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
 		textPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
-		titlePaint.setTypeface(Kido.condBold);
-		titlePaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
 		loadArtworkFiles();
@@ -142,32 +134,10 @@ final class AudioVisualizerView3 extends View {
 				firstLine = false;
 			}
 			artwork = content.toString();
-			titleRegions = artworkTitleRegions.get(currentArtworkFile);
-			if (titleRegions == null) {
-				titleRegions = findTitleRegions(artwork);
-				artworkTitleRegions.put(currentArtworkFile, titleRegions);
-			}
 		} catch (IOException ignored) {
 			artwork = "";
-			titleRegions = Collections.emptyList();
 		}
 		invalidate();
-	}
-
-	private static List<int[]> findTitleRegions(String artwork) {
-		List<int[]> regions = new ArrayList<>();
-		String[] lines = artwork.split("\\n", -1);
-		int start = -1;
-		for (int i = 0; i < lines.length; i++) {
-			if (lines[i].trim().isEmpty()) {
-				if (start < 0) start = i;
-			} else if (start >= 0) {
-				regions.add(new int[]{start, i});
-				start = -1;
-			}
-		}
-		if (start >= 0) regions.add(new int[]{start, lines.length});
-		return regions;
 	}
 
 	private void drawBackground(Canvas canvas) {
@@ -205,40 +175,6 @@ final class AudioVisualizerView3 extends View {
 		backgroundPaint.setStyle(Paint.Style.FILL);
 	}
 
-	private void drawSongTitle(Canvas canvas, float totalHeight, float lineHeight,
-			float heightScale) {
-		if (songTitle.isEmpty() || titleRegions.isEmpty()) return;
-
-		String title = songTitle.toUpperCase(Locale.ROOT);
-		float maxWidth = getWidth() * 0.9f;
-		int[] bestRegion = null;
-		float bestHeight = 0f;
-		for (int[] region : titleRegions) {
-			float availableHeight = (region[1] - region[0]) * lineHeight * heightScale;
-			if (availableHeight > bestHeight) {
-				bestRegion = region;
-				bestHeight = availableHeight;
-			}
-		}
-		if (bestRegion == null) return;
-
-		float centerY = getHeight() * 0.5f
-				+ (-totalHeight * 0.5f
-				+ (bestRegion[0] + bestRegion[1]) * 0.5f * lineHeight) * heightScale;
-		for (float size = Kido.px(56); size >= Kido.px(24); size -= Kido.px(2)) {
-			titlePaint.setTextSize(size);
-			float titleWidth = titlePaint.measureText(title);
-			Paint.FontMetrics titleMetrics = titlePaint.getFontMetrics();
-			float titleHeight = titleMetrics.descent - titleMetrics.ascent;
-			if (titleWidth > maxWidth || titleHeight > bestHeight) continue;
-
-			titlePaint.setColor(artworkColor);
-			canvas.drawText(title, (getWidth() - titleWidth) * 0.5f,
-					centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f, titlePaint);
-			return;
-		}
-	}
-
 	private static String value(String text) {
 		return text == null ? "" : text.trim();
 	}
@@ -273,6 +209,5 @@ final class AudioVisualizerView3 extends View {
 			baseline += lineHeight;
 		}
 		canvas.restore();
-		drawSongTitle(canvas, totalHeight, lineHeight, heightScale);
 	}
 }
