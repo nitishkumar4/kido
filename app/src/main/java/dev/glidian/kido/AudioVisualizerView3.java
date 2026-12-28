@@ -31,9 +31,19 @@ final class AudioVisualizerView3 extends View {
 	private boolean active;
 	private boolean rendered;
 	private boolean receiverRegistered;
+	private float chromaticIntensity;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
+			int[] levels = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
+			if (levels != null && levels.length > 0) {
+				float amplitude = 0f;
+				for (int level : levels) amplitude += Math.max(0, level);
+				amplitude = Math.min(1f, amplitude / (levels.length * 30f));
+				chromaticIntensity = chromaticIntensity * 0.65f + amplitude * 0.35f;
+				if (active) invalidate();
+			}
+
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				boolean firstTrack = songTitle.isEmpty();
@@ -223,16 +233,30 @@ final class AudioVisualizerView3 extends View {
 		canvas.save();
 		canvas.translate(0f, top);
 		canvas.scale(scale, scale);
-		textPaint.setColor(Kido.CREAM);
-		float baseline = -metrics.ascent;
-		for (String line : lines) {
-			float lineWidth = textPaint.measureText(line);
-			canvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
-			baseline += lineHeight;
+		float offset = Kido.px(3f) * chromaticIntensity;
+		float channelAlpha = 0.25f + chromaticIntensity * 0.35f;
+		if (offset > 0.1f) {
+			textPaint.setColor(Kido.withAlpha(0xFFFF334F, channelAlpha));
+			drawArtworkLines(canvas, lines, widestLine, lineHeight, -offset);
+			textPaint.setColor(Kido.withAlpha(0xFF00DFFF, channelAlpha));
+			drawArtworkLines(canvas, lines, widestLine, lineHeight, offset);
 		}
+		textPaint.setColor(Kido.CREAM);
+		drawArtworkLines(canvas, lines, widestLine, lineHeight, 0f);
 		canvas.restore();
 
 		markRendered();
+	}
+
+	private void drawArtworkLines(Canvas canvas, String[] lines, float widestLine,
+			float lineHeight, float horizontalOffset) {
+		float baseline = -textPaint.getFontMetrics().ascent;
+		for (String line : lines) {
+			float lineWidth = textPaint.measureText(line);
+			canvas.drawText(line, (widestLine - lineWidth) * 0.5f + horizontalOffset,
+					baseline, textPaint);
+			baseline += lineHeight;
+		}
 	}
 
 	private void markRendered() {
