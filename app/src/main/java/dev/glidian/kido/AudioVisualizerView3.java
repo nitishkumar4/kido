@@ -4,10 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.text.TextPaint;
 import android.view.View;
 
@@ -26,7 +24,7 @@ final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworks = new ArrayList<>();
-	private Bitmap artworkBitmap;
+	private String artwork = "";
 	private String songTitle = "";
 	private int artworkColor = Kido.AMBER;
 	private boolean dynamicColors;
@@ -69,7 +67,6 @@ final class AudioVisualizerView3 extends View {
 			getContext().registerReceiver(receiver, filter);
 		}
 		receiverRegistered = true;
-		if (artworkBitmap == null && !artworks.isEmpty()) renderArtwork();
 	}
 
 	@Override protected void onDetachedFromWindow() {
@@ -78,7 +75,6 @@ final class AudioVisualizerView3 extends View {
 			getContext().unregisterReceiver(receiver);
 			receiverRegistered = false;
 		}
-		releaseArtworkBitmap();
 		super.onDetachedFromWindow();
 	}
 
@@ -145,49 +141,8 @@ final class AudioVisualizerView3 extends View {
 
 	private void showArtwork(int index) {
 		currentArtworkIndex = index;
-		renderArtwork();
-	}
-
-	private void renderArtwork() {
-		if (artworks.isEmpty()) return;
-
-		String artwork = artworks.get(currentArtworkIndex);
-		String[] lines = artwork.split("\\n", -1);
-		textPaint.setTextSize(Kido.px(18));
-		float widestLine = 0f;
-		for (String line : lines) {
-			widestLine = Math.max(widestLine, textPaint.measureText(line));
-		}
-		Paint.FontMetrics metrics = textPaint.getFontMetrics();
-		float lineHeight = metrics.descent - metrics.ascent;
-		if (widestLine <= 0f || lineHeight <= 0f) {
-			releaseArtworkBitmap();
-			invalidate();
-			return;
-		}
-
-		int bitmapWidth = Math.max(1, (int) Math.ceil(widestLine));
-		int bitmapHeight = Math.max(1, (int) Math.ceil(lineHeight * lines.length));
-		Bitmap nextBitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888);
-		Canvas bitmapCanvas = new Canvas(nextBitmap);
-		textPaint.setColor(Kido.CREAM);
-		float baseline = -metrics.ascent;
-		for (String line : lines) {
-			float lineWidth = textPaint.measureText(line);
-			bitmapCanvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
-			baseline += lineHeight;
-		}
-
-		releaseArtworkBitmap();
-		artworkBitmap = nextBitmap;
+		artwork = artworks.get(index);
 		invalidate();
-	}
-
-	private void releaseArtworkBitmap() {
-		if (artworkBitmap != null) {
-			artworkBitmap.recycle();
-			artworkBitmap = null;
-		}
 	}
 
 	private static String value(String text) {
@@ -222,12 +177,35 @@ final class AudioVisualizerView3 extends View {
 		super.onDraw(canvas);
 		if (!active) return;
 		drawBackground(canvas);
-		if (artworkBitmap == null || artworkBitmap.isRecycled()) return;
+		if (artwork.isEmpty()) return;
+
+		String[] lines = artwork.split("\\n", -1);
+		textPaint.setTextSize(Kido.px(18));
+		float widestLine = 0f;
+		for (String line : lines) {
+			widestLine = Math.max(widestLine, textPaint.measureText(line));
+		}
+		Paint.FontMetrics metrics = textPaint.getFontMetrics();
+		float lineHeight = metrics.descent - metrics.ascent;
+		if (widestLine <= 0f || lineHeight <= 0f) return;
 
 		float insetX = getWidth() * 0.01f;
 		float insetY = getHeight() * 0.01f;
-		RectF destination = new RectF(
-				insetX, insetY, getWidth() - insetX, getHeight() - insetY);
-		canvas.drawBitmap(artworkBitmap, null, destination, null);
+		float availableWidth = getWidth() - insetX * 2f;
+		float availableHeight = getHeight() - insetY * 2f;
+		float scaleX = availableWidth / widestLine;
+		float scaleY = availableHeight / (lineHeight * lines.length);
+
+		canvas.save();
+		canvas.translate(insetX, insetY);
+		canvas.scale(scaleX, scaleY);
+		textPaint.setColor(Kido.CREAM);
+		float baseline = -metrics.ascent;
+		for (String line : lines) {
+			float lineWidth = textPaint.measureText(line);
+			canvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
+			baseline += lineHeight;
+		}
+		canvas.restore();
 	}
 }
