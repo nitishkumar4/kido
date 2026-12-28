@@ -31,9 +31,23 @@ final class AudioVisualizerView3 extends View {
 	private boolean active;
 	private boolean rendered;
 	private boolean receiverRegistered;
+	private float gridScale = 1f;
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
+			int[] levels = intent.getIntArrayExtra(RadioService.EXTRA_SPECTRUM);
+			if (levels != null && levels.length > 0) {
+				int bassBands = Math.min(8, levels.length);
+				float bass = 0f;
+				for (int i = 0; i < bassBands; i++) {
+					bass += Math.max(0, Math.min(30, levels[i])) / 30f;
+				}
+				bass /= bassBands;
+				float targetScale = 0.96f + bass * 0.12f;
+				gridScale = gridScale * 0.72f + targetScale * 0.28f;
+				if (active) invalidate();
+			}
+
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				boolean firstTrack = songTitle.isEmpty();
@@ -171,27 +185,30 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawBackground(Canvas canvas) {
+		canvas.save();
+		canvas.scale(gridScale, gridScale, getWidth() * 0.5f, getHeight() * 0.5f);
 		float spacing = Kido.px(28);
 		float majorSpacing = spacing * 5f;
 		gridPaint.setStyle(Paint.Style.STROKE);
 		gridPaint.setStrokeWidth(Kido.px(0.9f));
 		gridPaint.setColor(Kido.withAlpha(artworkColor, 0.15f));
-		for (float x = 0; x <= getWidth(); x += spacing) {
+		for (float x = -getWidth(); x <= getWidth() * 2f; x += spacing) {
 			canvas.drawLine(x, 0, x, getHeight(), gridPaint);
 		}
-		for (float y = 0; y <= getHeight(); y += spacing) {
+		for (float y = -getHeight(); y <= getHeight() * 2f; y += spacing) {
 			canvas.drawLine(0, y, getWidth(), y, gridPaint);
 		}
 
 		gridPaint.setStrokeWidth(Kido.px(1.4f));
 		gridPaint.setColor(Kido.withAlpha(artworkColor, 0.28f));
-		for (float x = 0; x <= getWidth(); x += majorSpacing) {
+		for (float x = -getWidth(); x <= getWidth() * 2f; x += majorSpacing) {
 			canvas.drawLine(x, 0, x, getHeight(), gridPaint);
 		}
-		for (float y = 0; y <= getHeight(); y += majorSpacing) {
+		for (float y = -getHeight(); y <= getHeight() * 2f; y += majorSpacing) {
 			canvas.drawLine(0, y, getWidth(), y, gridPaint);
 		}
 		gridPaint.setStyle(Paint.Style.FILL);
+		canvas.restore();
 	}
 
 	@Override protected void onDraw(Canvas canvas) {
