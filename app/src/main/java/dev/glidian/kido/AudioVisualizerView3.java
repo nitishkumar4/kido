@@ -25,6 +25,7 @@ import java.util.Locale;
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworkFiles = new ArrayList<>();
 	private final Map<String, List<int[]>> artworkTitleRegions = new HashMap<>();
 	private List<int[]> titleRegions = Collections.emptyList();
@@ -55,6 +56,8 @@ final class AudioVisualizerView3 extends View {
 				.getBoolean("visualizer_dynamic_colors", false);
 		if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
 		textPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
+		titlePaint.setTypeface(Kido.condBold);
+		titlePaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
 		loadArtworkFiles();
@@ -223,15 +226,15 @@ final class AudioVisualizerView3 extends View {
 				+ (-totalHeight * 0.5f
 				+ (bestRegion[0] + bestRegion[1]) * 0.5f * lineHeight) * heightScale;
 		for (float size = Kido.px(56); size >= Kido.px(24); size -= Kido.px(2)) {
-			textPaint.setTextSize(size);
-			float titleWidth = textPaint.measureText(title);
-			Paint.FontMetrics titleMetrics = textPaint.getFontMetrics();
+			titlePaint.setTextSize(size);
+			float titleWidth = titlePaint.measureText(title);
+			Paint.FontMetrics titleMetrics = titlePaint.getFontMetrics();
 			float titleHeight = titleMetrics.descent - titleMetrics.ascent;
 			if (titleWidth > maxWidth || titleHeight > bestHeight) continue;
 
-			textPaint.setColor(artworkColor);
+			titlePaint.setColor(artworkColor);
 			canvas.drawText(title, (getWidth() - titleWidth) * 0.5f,
-					centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f, textPaint);
+					centerY - (titleMetrics.ascent + titleMetrics.descent) * 0.5f, titlePaint);
 			return;
 		}
 	}
