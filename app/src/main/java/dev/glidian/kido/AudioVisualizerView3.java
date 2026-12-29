@@ -34,6 +34,8 @@ final class AudioVisualizerView3 extends View {
 	private boolean rendered;
 	private boolean receiverRegistered;
 	private long titleScrollStartTime;
+	private long titleScrollPausedAt;
+	private boolean playbackPaused;
 
 	private static final class Artwork {
 		final String content;
@@ -49,6 +51,17 @@ final class AudioVisualizerView3 extends View {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			String incomingArtist = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
+			String playbackState = intent.getStringExtra("state");
+			if (playbackState != null) {
+				boolean nowPaused = "PAUSED".equals(playbackState);
+				if (nowPaused && !playbackPaused) {
+					titleScrollPausedAt = SystemClock.uptimeMillis();
+				} else if (!nowPaused && playbackPaused && titleScrollPausedAt > 0L) {
+					titleScrollStartTime += SystemClock.uptimeMillis() - titleScrollPausedAt;
+					titleScrollPausedAt = 0L;
+				}
+				playbackPaused = nowPaused;
+			}
 			boolean metadataChanged = !incomingTitle.equals(songTitle) || !incomingArtist.equals(artistName);
 			artistName = incomingArtist;
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
@@ -289,7 +302,7 @@ final class AudioVisualizerView3 extends View {
 		canvas.restore();
 		textPaint.setTypeface(originalTypeface);
 
-		if (active) postInvalidateDelayed(33);
+		if (active && !playbackPaused) postInvalidateDelayed(33);
 	}
 
 	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
