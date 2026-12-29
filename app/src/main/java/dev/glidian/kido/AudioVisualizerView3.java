@@ -22,11 +22,9 @@ import java.util.List;
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final List<String> artworks = new ArrayList<>();
 	private String artwork = "";
 	private String songTitle = "";
-	private int artworkColor = Kido.AMBER;
 	private boolean dynamicColors;
 	private boolean active;
 	private boolean rendered;
@@ -38,7 +36,6 @@ final class AudioVisualizerView3 extends View {
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				boolean firstTrack = songTitle.isEmpty();
 				songTitle = incomingTitle;
-				if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
 				if (!firstTrack) showNextArtwork();
 				else rendered = false;
 			}
@@ -52,7 +49,6 @@ final class AudioVisualizerView3 extends View {
 		setFocusableInTouchMode(true);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
-		if (dynamicColors) artworkColor = Kido.visualizerColorForTrack(songTitle);
 		textPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
@@ -82,7 +78,6 @@ final class AudioVisualizerView3 extends View {
 
 	void setDynamicColors(boolean enabled) {
 		dynamicColors = enabled;
-		artworkColor = enabled ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
 		rendered = false;
 		invalidate();
 	}
@@ -170,41 +165,9 @@ final class AudioVisualizerView3 extends View {
 		return text == null ? "" : text.trim();
 	}
 
-	private void drawBackground(Canvas canvas) {
-		float spacing = Kido.px(28);
-		gridPaint.setStyle(Paint.Style.STROKE);
-		gridPaint.setStrokeWidth(Kido.px(0.9f));
-		for (int i = 0; i * spacing <= getWidth(); i++) {
-			float x = i * spacing;
-			float alpha = i % 4 == 0 ? 0.32f : 0.15f;
-			gridPaint.setColor(Kido.withAlpha(artworkColor, alpha));
-			canvas.drawLine(x, 0, x, getHeight(), gridPaint);
-		}
-		for (int i = 0; i * spacing <= getHeight(); i++) {
-			float y = i * spacing;
-			float alpha = i % 4 == 0 ? 0.32f : 0.15f;
-			gridPaint.setColor(Kido.withAlpha(artworkColor, alpha));
-			canvas.drawLine(0, y, getWidth(), y, gridPaint);
-		}
-
-		gridPaint.setColor(Kido.withAlpha(artworkColor, 0.32f));
-		gridPaint.setStrokeWidth(Kido.px(1.2f));
-		float arm = Kido.px(2.5f);
-		for (int x = 0; x * spacing <= getWidth(); x += 4) {
-			for (int y = 0; y * spacing <= getHeight(); y += 4) {
-				float cx = x * spacing;
-				float cy = y * spacing;
-				canvas.drawLine(cx - arm, cy, cx + arm, cy, gridPaint);
-				canvas.drawLine(cx, cy - arm, cx, cy + arm, gridPaint);
-			}
-		}
-		gridPaint.setStyle(Paint.Style.FILL);
-	}
-
 	@Override protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
 		if (!active) return;
-		drawBackground(canvas);
 		if (artwork.isEmpty()) {
 			markRendered();
 			return;
