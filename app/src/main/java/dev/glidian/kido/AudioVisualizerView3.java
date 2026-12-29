@@ -269,8 +269,7 @@ final class AudioVisualizerView3 extends View {
 		float baseline = -metrics.ascent;
 		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
 				? getHeight() : getWidth();
-		boolean horizontal = titlePosition == 'U' || titlePosition == 'D';
-		float gap = Kido.px(horizontal ? 32 : 160);
+		float gap = Kido.px(32);
 		float cycleWidth = textWidth + gap;
 		float speed = Kido.px(80);
 		float elapsed = SystemClock.uptimeMillis() - titleScrollStartTime;
