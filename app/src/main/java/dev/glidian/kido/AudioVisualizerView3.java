@@ -234,7 +234,7 @@ final class AudioVisualizerView3 extends View {
 
 		Typeface originalTypeface = textPaint.getTypeface();
 		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
-		textPaint.setTextSize(Kido.px(32));
+		textPaint.setTextSize(Kido.px(60));
 		String displayTitle = songTitle.toUpperCase(java.util.Locale.ROOT);
 		String displayArtist = artistName.toUpperCase(java.util.Locale.ROOT);
 		String separator = displayArtist.isEmpty() ? "" : " ";
@@ -267,7 +267,7 @@ final class AudioVisualizerView3 extends View {
 						displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
 				break;
 			case 'U':
-				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
+				drawTitleAndArtist(canvas, 0f, baseline, displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
 				break;
 			case 'R':
 			default:
