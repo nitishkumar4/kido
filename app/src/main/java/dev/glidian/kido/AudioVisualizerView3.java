@@ -274,7 +274,7 @@ final class AudioVisualizerView3 extends View {
 				canvas.save();
 				canvas.translate(getWidth(), 0f);
 				canvas.rotate(90f);
-				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
+				drawTitleAndArtist(canvas, 0f, baseline, displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
 				canvas.restore();
 				break;
 		}
