@@ -27,6 +27,7 @@ final class AudioVisualizerView3 extends View {
 	private String artwork = "";
 	private char titlePosition = 'R';
 	private String songTitle = "";
+	private String artistName = "";
 	private boolean dynamicColors;
 	private boolean active;
 	private boolean rendered;
@@ -45,12 +46,16 @@ final class AudioVisualizerView3 extends View {
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
+			String incomingArtist = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
+			boolean metadataChanged = !incomingTitle.equals(songTitle) || !incomingArtist.equals(artistName);
+			artistName = incomingArtist;
 			if (!incomingTitle.isEmpty() && !incomingTitle.equals(songTitle)) {
 				boolean firstTrack = songTitle.isEmpty();
 				songTitle = incomingTitle;
 				if (!firstTrack) showNextArtwork();
 				else rendered = false;
 			}
+			if (metadataChanged) rendered = false;
 			if (active && !rendered) invalidate();
 		}
 	};
@@ -230,41 +235,58 @@ final class AudioVisualizerView3 extends View {
 		Typeface originalTypeface = textPaint.getTypeface();
 		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
 		textPaint.setTextSize(Kido.px(32));
+		String separator = artistName.isEmpty() ? "" : " ";
+		float titleWidth = textPaint.measureText(songTitle);
+		float separatorWidth = textPaint.measureText(separator);
+		float artistWidth = textPaint.measureText(artistName);
+		float totalWidth = titleWidth + separatorWidth + artistWidth;
 		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
 				? getHeight() : getWidth();
-		float titleWidth = textPaint.measureText(songTitle);
-		if (titleWidth > availableLength && titleWidth > 0f) {
-			textPaint.setTextSize(textPaint.getTextSize() * availableLength / titleWidth);
+		if (totalWidth > availableLength && totalWidth > 0f) {
+			textPaint.setTextSize(textPaint.getTextSize() * availableLength / totalWidth);
+			 titleWidth = textPaint.measureText(songTitle);
+			separatorWidth = textPaint.measureText(separator);
 		}
 
 		Paint.FontMetrics metrics = textPaint.getFontMetrics();
 		float baseline = -metrics.ascent;
-		textPaint.setColor(Kido.CREAM);
+		float artistColor = dynamicColors ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
 
 		switch (titlePosition) {
 			case 'L':
 				canvas.save();
 				canvas.translate(0f, getHeight());
 				canvas.rotate(-90f);
-				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
 				canvas.restore();
 				break;
 			case 'D':
-				canvas.drawText(songTitle, 0f, getHeight() - metrics.descent, textPaint);
+				drawTitleAndArtist(canvas, 0f, getHeight() - metrics.descent,
+						titleWidth, separatorWidth, artistColor);
 				break;
 			case 'U':
-				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
 				break;
 			case 'R':
 			default:
 				canvas.save();
 				canvas.translate(getWidth(), 0f);
 				canvas.rotate(90f);
-				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
 				canvas.restore();
 				break;
 		}
 		textPaint.setTypeface(originalTypeface);
+	}
+
+	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
+			float titleWidth, float separatorWidth, float artistColor) {
+		textPaint.setColor(Kido.CREAM);
+		canvas.drawText(songTitle, x, baseline, textPaint);
+		if (!artistName.isEmpty()) {
+			textPaint.setColor((int) artistColor);
+			canvas.drawText(artistName, x + titleWidth + separatorWidth, baseline, textPaint);
+		}
 	}
 
 	private void markRendered() {
