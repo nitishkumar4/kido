@@ -269,7 +269,8 @@ final class AudioVisualizerView3 extends View {
 		float baseline = -metrics.ascent;
 		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
 				? getHeight() : getWidth();
-		float gap = Kido.px(160);
+		boolean horizontal = titlePosition == 'U' || titlePosition == 'D';
+		float gap = Kido.px(horizontal ? 32 : 160);
 		float cycleWidth = textWidth + gap;
 		float speed = Kido.px(80);
 		float elapsed = SystemClock.uptimeMillis() - titleScrollStartTime;
@@ -294,8 +295,7 @@ final class AudioVisualizerView3 extends View {
 				break;
 		}
 		canvas.clipRect(0f, 0f, availableLength, getHeight());
-		for (int i = 0; i < 2; i++) {
-			float x = i * cycleWidth - offset;
+		for (float x = -cycleWidth - offset; x < availableLength + cycleWidth; x += cycleWidth) {
 			drawTitleAndArtist(canvas, x, baseline, displayTitle, displayArtist,
 					titleWidth, separatorWidth, artistColor);
 		}
