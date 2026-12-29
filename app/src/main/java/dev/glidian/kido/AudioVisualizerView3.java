@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.view.View;
+import android.os.SystemClock;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -32,6 +33,7 @@ final class AudioVisualizerView3 extends View {
 	private boolean active;
 	private boolean rendered;
 	private boolean receiverRegistered;
+	private long titleScrollStartTime;
 
 	private static final class Artwork {
 		final String content;
@@ -55,7 +57,10 @@ final class AudioVisualizerView3 extends View {
 				if (!firstTrack) showNextArtwork();
 				else rendered = false;
 			}
-			if (metadataChanged) rendered = false;
+			if (metadataChanged) {
+				titleScrollStartTime = SystemClock.uptimeMillis();
+				rendered = false;
+			}
 			if (active && !rendered) invalidate();
 		}
 	};
@@ -233,61 +238,67 @@ final class AudioVisualizerView3 extends View {
 		if (songTitle.isEmpty()) return;
 
 		Typeface originalTypeface = textPaint.getTypeface();
-		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
-		textPaint.setTextSize(Kido.px(60));
+		textPaint.setTypeface(Kido.condBold);
+		textPaint.setTextSize(Kido.px(112));
 		String displayTitle = songTitle.toUpperCase(java.util.Locale.ROOT);
 		String displayArtist = artistName.toUpperCase(java.util.Locale.ROOT);
 		String separator = displayArtist.isEmpty() ? "" : " ";
 		float titleWidth = textPaint.measureText(displayTitle);
 		float separatorWidth = textPaint.measureText(separator);
 		float artistWidth = textPaint.measureText(displayArtist);
-		float totalWidth = titleWidth + separatorWidth + artistWidth;
-		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
-				? getHeight() : getWidth();
-		if (totalWidth > availableLength && totalWidth > 0f) {
-			textPaint.setTextSize(textPaint.getTextSize() * availableLength / totalWidth);
-			 titleWidth = textPaint.measureText(displayTitle);
-			separatorWidth = textPaint.measureText(separator);
+		float textWidth = titleWidth + separatorWidth + artistWidth;
+		if (textWidth <= 0f) {
+			textPaint.setTypeface(originalTypeface);
+			return;
 		}
 
 		Paint.FontMetrics metrics = textPaint.getFontMetrics();
 		float baseline = -metrics.ascent;
-		float artistColor = dynamicColors ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
+		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
+				? getHeight() : getWidth();
+		float gap = Kido.px(160);
+		float cycleWidth = textWidth + gap;
+		float speed = Kido.px(80);
+		float elapsed = SystemClock.uptimeMillis() - titleScrollStartTime;
+		float offset = (elapsed * speed / 1000f) % cycleWidth;
+		int artistColor = dynamicColors ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
 
+		canvas.save();
 		switch (titlePosition) {
 			case 'L':
-				canvas.save();
 				canvas.translate(0f, getHeight());
 				canvas.rotate(-90f);
-				drawTitleAndArtist(canvas, 0f, baseline, displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
-				canvas.restore();
-				break;
-			case 'D':
-				drawTitleAndArtist(canvas, 0f, getHeight() - metrics.descent,
-						displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
-				break;
-			case 'U':
-				drawTitleAndArtist(canvas, 0f, baseline, displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
 				break;
 			case 'R':
-			default:
-				canvas.save();
 				canvas.translate(getWidth(), 0f);
 				canvas.rotate(90f);
-				drawTitleAndArtist(canvas, 0f, baseline, displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
-				canvas.restore();
+				break;
+			case 'D':
+				baseline = getHeight() - metrics.descent;
+				break;
+			case 'U':
+			default:
 				break;
 		}
+		canvas.clipRect(0f, 0f, availableLength, getHeight());
+		for (int i = 0; i < 2; i++) {
+			float x = i * cycleWidth - offset;
+			drawTitleAndArtist(canvas, x, baseline, displayTitle, displayArtist,
+					titleWidth, separatorWidth, artistColor);
+		}
+		canvas.restore();
 		textPaint.setTypeface(originalTypeface);
+
+		if (active) postInvalidateDelayed(33);
 	}
 
 	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
 			String displayTitle, String displayArtist, float titleWidth,
-			float separatorWidth, float artistColor) {
-		textPaint.setColor(Kido.CREAM);
+			float separatorWidth, int artistColor) {
+		textPaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 		canvas.drawText(displayTitle, x, baseline, textPaint);
 		if (!displayArtist.isEmpty()) {
-			textPaint.setColor((int) artistColor);
+			textPaint.setColor(Kido.withAlpha(artistColor, 0.25f));
 			canvas.drawText(displayArtist, x + titleWidth + separatorWidth, baseline, textPaint);
 		}
 	}
