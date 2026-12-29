@@ -235,16 +235,18 @@ final class AudioVisualizerView3 extends View {
 		Typeface originalTypeface = textPaint.getTypeface();
 		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
 		textPaint.setTextSize(Kido.px(32));
-		String separator = artistName.isEmpty() ? "" : " ";
-		float titleWidth = textPaint.measureText(songTitle);
+		String displayTitle = songTitle.toUpperCase(java.util.Locale.ROOT);
+		String displayArtist = artistName.toUpperCase(java.util.Locale.ROOT);
+		String separator = displayArtist.isEmpty() ? "" : " ";
+		float titleWidth = textPaint.measureText(displayTitle);
 		float separatorWidth = textPaint.measureText(separator);
-		float artistWidth = textPaint.measureText(artistName);
+		float artistWidth = textPaint.measureText(displayArtist);
 		float totalWidth = titleWidth + separatorWidth + artistWidth;
 		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
 				? getHeight() : getWidth();
 		if (totalWidth > availableLength && totalWidth > 0f) {
 			textPaint.setTextSize(textPaint.getTextSize() * availableLength / totalWidth);
-			 titleWidth = textPaint.measureText(songTitle);
+			 titleWidth = textPaint.measureText(displayTitle);
 			separatorWidth = textPaint.measureText(separator);
 		}
 
@@ -257,12 +259,12 @@ final class AudioVisualizerView3 extends View {
 				canvas.save();
 				canvas.translate(0f, getHeight());
 				canvas.rotate(-90f);
-				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
+				drawTitleAndArtist(canvas, 0f, baseline, displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
 				canvas.restore();
 				break;
 			case 'D':
 				drawTitleAndArtist(canvas, 0f, getHeight() - metrics.descent,
-						titleWidth, separatorWidth, artistColor);
+						displayTitle, displayArtist, titleWidth, separatorWidth, artistColor);
 				break;
 			case 'U':
 				drawTitleAndArtist(canvas, 0f, baseline, titleWidth, separatorWidth, artistColor);
@@ -280,12 +282,13 @@ final class AudioVisualizerView3 extends View {
 	}
 
 	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
-			float titleWidth, float separatorWidth, float artistColor) {
+			String displayTitle, String displayArtist, float titleWidth,
+			float separatorWidth, float artistColor) {
 		textPaint.setColor(Kido.CREAM);
-		canvas.drawText(songTitle, x, baseline, textPaint);
-		if (!artistName.isEmpty()) {
+		canvas.drawText(displayTitle, x, baseline, textPaint);
+		if (!displayArtist.isEmpty()) {
 			textPaint.setColor((int) artistColor);
-			canvas.drawText(artistName, x + titleWidth + separatorWidth, baseline, textPaint);
+			canvas.drawText(displayArtist, x + titleWidth + separatorWidth, baseline, textPaint);
 		}
 	}
 
