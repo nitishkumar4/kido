@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.view.View;
 
@@ -60,7 +61,7 @@ final class AudioVisualizerView3 extends View {
 		setFocusableInTouchMode(true);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
-		textPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
+		textPaint.setTypeface(Typeface.MONOSPACE);
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
 		loadArtworkFiles();
@@ -226,7 +227,9 @@ final class AudioVisualizerView3 extends View {
 	private void drawSongTitle(Canvas canvas) {
 		if (songTitle.isEmpty()) return;
 
-		textPaint.setTextSize(Kido.px(30));
+		Typeface originalTypeface = textPaint.getTypeface();
+		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+		textPaint.setTextSize(Kido.px(32));
 		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
 				? getHeight() : getWidth();
 		float titleWidth = textPaint.measureText(songTitle);
@@ -247,11 +250,7 @@ final class AudioVisualizerView3 extends View {
 				canvas.restore();
 				break;
 			case 'D':
-				canvas.save();
-				canvas.translate(getWidth(), getHeight());
-				canvas.rotate(180f);
-				canvas.drawText(songTitle, 0f, baseline, textPaint);
-				canvas.restore();
+				canvas.drawText(songTitle, 0f, getHeight() - metrics.descent, textPaint);
 				break;
 			case 'U':
 				canvas.drawText(songTitle, 0f, baseline, textPaint);
@@ -265,6 +264,7 @@ final class AudioVisualizerView3 extends View {
 				canvas.restore();
 				break;
 		}
+		textPaint.setTypeface(originalTypeface);
 	}
 
 	private void markRendered() {
