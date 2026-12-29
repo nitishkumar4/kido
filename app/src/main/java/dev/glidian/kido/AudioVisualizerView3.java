@@ -22,13 +22,24 @@ import java.util.List;
 /** Full-screen ASCII artwork display that changes artwork with the current track. */
 final class AudioVisualizerView3 extends View {
 	private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final List<String> artworks = new ArrayList<>();
+	private final List<Artwork> artworks = new ArrayList<>();
 	private String artwork = "";
+	private char titlePosition = 'R';
 	private String songTitle = "";
 	private boolean dynamicColors;
 	private boolean active;
 	private boolean rendered;
 	private boolean receiverRegistered;
+
+	private static final class Artwork {
+		final String content;
+		final char titlePosition;
+
+		Artwork(String content, char titlePosition) {
+			this.content = content;
+			this.titlePosition = titlePosition;
+		}
+	}
 
 	private final BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
@@ -120,10 +131,12 @@ final class AudioVisualizerView3 extends View {
 			if (files == null) return;
 			List<String> numberedFiles = new ArrayList<>();
 			for (String file : files) {
-				if (file.matches("\\d+\\.txt")) numberedFiles.add(file);
+				if (file.matches("\\d+[LDRU]\\.txt")) numberedFiles.add(file);
 			}
-			Collections.sort(numberedFiles, Comparator.comparingInt(file ->
-					Integer.parseInt(file.substring(0, file.length() - 4))));
+			Collections.sort(numberedFiles, Comparator.comparingInt(file -> {
+				int positionIndex = file.length() - 5;
+				return Integer.parseInt(file.substring(0, positionIndex));
+			}));
 
 			for (String file : numberedFiles) {
 				try (InputStream input = getContext().getAssets().open("ascii-art/" + file);
@@ -137,7 +150,9 @@ final class AudioVisualizerView3 extends View {
 						content.append(line);
 						firstLine = false;
 					}
-					artworks.add(content.toString());
+					int positionIndex = file.length() - 5;
+					char position = file.charAt(positionIndex);
+					artworks.add(new Artwork(content.toString(), position));
 				} catch (IOException ignored) {
 					// Skip an artwork that cannot be read.
 				}
@@ -156,7 +171,9 @@ final class AudioVisualizerView3 extends View {
 
 	private void showArtwork(int index) {
 		currentArtworkIndex = index;
-		artwork = artworks.get(index);
+		Artwork selected = artworks.get(index);
+		artwork = selected.content;
+		titlePosition = selected.titlePosition;
 		rendered = false;
 		invalidate();
 	}
@@ -202,7 +219,52 @@ final class AudioVisualizerView3 extends View {
 		}
 		canvas.restore();
 
+		drawSongTitle(canvas);
 		markRendered();
+	}
+
+	private void drawSongTitle(Canvas canvas) {
+		if (songTitle.isEmpty()) return;
+
+		textPaint.setTextSize(Kido.px(30));
+		float availableLength = (titlePosition == 'L' || titlePosition == 'R')
+				? getHeight() : getWidth();
+		float titleWidth = textPaint.measureText(songTitle);
+		if (titleWidth > availableLength && titleWidth > 0f) {
+			textPaint.setTextSize(textPaint.getTextSize() * availableLength / titleWidth);
+		}
+
+		Paint.FontMetrics metrics = textPaint.getFontMetrics();
+		float baseline = -metrics.ascent;
+		textPaint.setColor(Kido.CREAM);
+
+		switch (titlePosition) {
+			case 'L':
+				canvas.save();
+				canvas.translate(0f, getHeight());
+				canvas.rotate(-90f);
+				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				canvas.restore();
+				break;
+			case 'D':
+				canvas.save();
+				canvas.translate(getWidth(), getHeight());
+				canvas.rotate(180f);
+				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				canvas.restore();
+				break;
+			case 'U':
+				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				break;
+			case 'R':
+			default:
+				canvas.save();
+				canvas.translate(getWidth(), 0f);
+				canvas.rotate(90f);
+				canvas.drawText(songTitle, 0f, baseline, textPaint);
+				canvas.restore();
+				break;
+		}
 	}
 
 	private void markRendered() {
