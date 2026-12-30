@@ -7,7 +7,6 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.os.SystemClock;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
@@ -16,8 +15,6 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.view.View;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 import java.util.Random;
 
@@ -35,6 +32,7 @@ final class AudioVisualizerView2 extends View {
 	private final float[] glowY = new float[GLOW_COUNT];
 	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+	private final Paint titleBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
@@ -61,7 +59,7 @@ final class AudioVisualizerView2 extends View {
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
 				if (dynamicColors) {
-					spectrumColor = colorForTrack(songTitle);
+					spectrumColor = Kido.visualizerColorForTrack(songTitle);
 					shaderColor = 0;
 				}
 			}
@@ -108,7 +106,7 @@ final class AudioVisualizerView2 extends View {
 
 	void setDynamicColors(boolean enabled) {
 		dynamicColors = enabled;
-		spectrumColor = enabled ? colorForTrack(songTitle) : Kido.AMBER;
+		spectrumColor = enabled ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
 		shaderColor = 0;
 		invalidate();
 	}
@@ -132,25 +130,7 @@ final class AudioVisualizerView2 extends View {
 		return text == null ? "" : text.trim();
 	}
 
-	private static int colorForTrack(String title) {
-		if (title.isEmpty()) return Kido.AMBER;
-		try {
-			byte[] digest = MessageDigest.getInstance("SHA-256")
-					.digest(title.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			String hex = String.format(Locale.ROOT, "%02x%02x%02x",
-					digest[0] & 0xFF, digest[1] & 0xFF, digest[2] & 0xFF);
-			int rgb = Color.parseColor("#" + hex);
-			float[] hsv = new float[3];
-			Color.colorToHSV(rgb, hsv);
-			hsv[1] = Math.max(0.72f, Math.min(0.95f, hsv[1]));
-			hsv[2] = Math.max(0.82f, Math.min(0.95f, hsv[2]));
-			return Color.HSVToColor(0xE6, hsv);
-		} catch (NoSuchAlgorithmException ignored) {
-			return Kido.AMBER;
-		}
-	}
-
-	@Override
+		@Override
 	protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
 		super.onSizeChanged(width, height, oldWidth, oldHeight);
 		shaderColor = 0;
@@ -210,7 +190,7 @@ final class AudioVisualizerView2 extends View {
 		titlePaint.setTypeface(Kido.condBold);
 		titlePaint.setTextAlign(Paint.Align.LEFT);
 		titlePaint.setTextSize(Kido.px(112));
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.15f));
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 
 		int textWidth = (int) (getWidth() * 0.92f);
 		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
@@ -221,8 +201,31 @@ final class AudioVisualizerView2 extends View {
 		canvas.save();
 		canvas.translate((getWidth() - textWidth) / 2f,
 				(getHeight() - layout.getHeight()) / 2f);
+
+		titlePaint.setStyle(Paint.Style.FILL);
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 		layout.draw(canvas);
-		canvas.restore();
+
+		int lastChar = title.length() - 1;
+		while (lastChar >= 0 && Character.isWhitespace(title.charAt(lastChar))) lastChar--;
+		if (lastChar >= 0) {
+			int lastWordStart = lastChar;
+			while (lastWordStart > 0 && !Character.isWhitespace(title.charAt(lastWordStart - 1))) {
+				lastWordStart--;
+			}
+			int lastLine = layout.getLineForOffset(lastWordStart);
+			float wordStartX = layout.getPrimaryHorizontal(lastWordStart);
+			float wordEndX = layout.getPrimaryHorizontal(lastChar + 1);
+			float lineTop = layout.getLineTop(lastLine);
+			float lineBottom = layout.getLineBottom(lastLine);
+			canvas.save();
+			canvas.clipRect(Math.min(wordStartX, wordEndX), lineTop,
+					Math.max(wordStartX, wordEndX), lineBottom);
+			titlePaint.setColor(Kido.withAlpha(
+					dynamicColors ? spectrumColor : Kido.AMBER, 0.25f));
+			layout.draw(canvas);
+			canvas.restore();
+		}
 	}
 
 	@Override
