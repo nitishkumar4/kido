@@ -84,7 +84,7 @@ final class AudioVisualizerView3 extends View {
 		setFocusableInTouchMode(true);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
-		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+		textPaint.setTypeface(Typeface.MONOSPACE);
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
 		loadArtworkFiles();
@@ -235,7 +235,6 @@ final class AudioVisualizerView3 extends View {
 		canvas.translate(0f, top);
 		canvas.scale(scale, scale);
 		textPaint.setColor(Kido.CREAM);
-		textPaint.setFakeBoldText(true);
 		float baseline = -metrics.ascent;
 		for (String line : lines) {
 			float lineWidth = textPaint.measureText(line);
@@ -312,10 +311,10 @@ final class AudioVisualizerView3 extends View {
 	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
 			String displayTitle, String displayArtist, float titleWidth,
 			float separatorWidth, int artistColor) {
-		textPaint.setColor(Kido.CREAM);
+		textPaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 		canvas.drawText(displayTitle, x, baseline, textPaint);
 		if (!displayArtist.isEmpty()) {
-			textPaint.setColor(artistColor);
+			textPaint.setColor(Kido.withAlpha(artistColor, 0.25f));
 			canvas.drawText(displayArtist, x + titleWidth + separatorWidth, baseline, textPaint);
 		}
 	}
