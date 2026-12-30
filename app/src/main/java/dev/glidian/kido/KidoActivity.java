@@ -92,8 +92,8 @@ public class KidoActivity extends Activity {
     private static final int CALENDAR_X = 1920, CALENDAR_Y = 1180;
     private static final int RADIO_X = -1920, RADIO_Y = 0;
     private static final int VISUALIZER_X = -3840, VISUALIZER_Y = 0;
-    private static final int VISUALIZER2_X = -5760, VISUALIZER2_Y = 0;
-    private static final int VISUALIZER3_X = -7680, VISUALIZER3_Y = 0;
+    private static final int VISUALIZER2_X = -3840, VISUALIZER2_Y = 1080;
+    private static final int VISUALIZER3_X = -3840, VISUALIZER3_Y = 2160;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
