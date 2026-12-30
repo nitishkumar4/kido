@@ -189,7 +189,7 @@ final class AudioVisualizerView2 extends View {
 		float margin = Kido.px(112);
 		int textWidth = (int) (getWidth() * 0.72f);
 		titlePaint.setStyle(Paint.Style.FILL);
-		titlePaint.setTypeface(Kido.condBold);
+		titlePaint.setTypeface(Kido.mincho);
 		titlePaint.setTextAlign(Paint.Align.LEFT);
 		titlePaint.setTextSize(Kido.px(76));
 		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.32f));
