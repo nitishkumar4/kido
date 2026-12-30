@@ -234,7 +234,7 @@ final class AudioVisualizerView extends View {
 		final float halfGap = centerGap / 2f;
 		final float barWidth = pitch - centerGap;
 		final float baseline = getHeight();
-		final float segmentHeight = Kido.px(7);
+		final float segmentHeight = Kido.px(10);
 		for (int i = 0; i < count; i++) {
 			int level = liveLevels[i];
 			float offset = halfGap + i * pitch;
