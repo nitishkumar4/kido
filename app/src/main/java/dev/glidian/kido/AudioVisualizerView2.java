@@ -205,6 +205,10 @@ final class AudioVisualizerView2 extends View {
 		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
 
+	private long nowForBorder() {
+		return SystemClock.uptimeMillis();
+	}
+
 	private void drawTrackTitle(Canvas canvas) {
 		float centerX = getWidth() * 0.5f;
 		float centerY = getHeight() * 0.5f;
@@ -233,8 +237,57 @@ final class AudioVisualizerView2 extends View {
 		paint.setShader(null);
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1.5f));
+		paint.setStrokeJoin(Paint.Join.ROUND);
+		paint.setStrokeCap(Paint.Cap.ROUND);
 		paint.setColor(Kido.visualizerColorForTrack(songTitle));
-		canvas.drawRect(left, top, right, bottom, paint);
+
+		// Thirty-two perimeter points let each edge respond to its matching audio band.
+		android.graphics.Path fluidBorder = new android.graphics.Path();
+		float borderWidth = right - left;
+		float borderHeight = bottom - top;
+		float[] pointX = new float[32];
+		float[] pointY = new float[32];
+		for (int i = 0; i < 32; i++) {
+			int edge = i / 8;
+			float t = (i % 8) / 8f;
+			float x;
+			float y;
+			float normalX = 0f;
+			float normalY = 0f;
+			if (edge == 0) {
+				x = left + borderWidth * t;
+				y = top;
+				normalY = -1f;
+			} else if (edge == 1) {
+				x = right;
+				y = top + borderHeight * t;
+				normalX = 1f;
+			} else if (edge == 2) {
+				x = right - borderWidth * t;
+				y = bottom;
+				normalY = 1f;
+			} else {
+				x = left;
+				y = bottom - borderHeight * t;
+				normalX = -1f;
+			}
+			float energy = Math.max(0, Math.min(30, liveLevels[i])) / 30f;
+			float ripple = (float) Math.sin(nowForBorder() / 620.0 + i * 0.71) * 0.10f;
+			float displacement = Kido.px(2f + energy * 13f + ripple * 3f);
+			pointX[i] = x + normalX * displacement;
+			pointY[i] = y + normalY * displacement;
+		}
+		float startX = (pointX[31] + pointX[0]) * 0.5f;
+		float startY = (pointY[31] + pointY[0]) * 0.5f;
+		fluidBorder.moveTo(startX, startY);
+		for (int i = 0; i < 32; i++) {
+			int next = (i + 1) % 32;
+			float midX = (pointX[i] + pointX[next]) * 0.5f;
+			float midY = (pointY[i] + pointY[next]) * 0.5f;
+			fluidBorder.quadTo(pointX[i], pointY[i], midX, midY);
+		}
+		fluidBorder.close();
+		canvas.drawPath(fluidBorder, paint);
 		paint.setStyle(Paint.Style.FILL);
 
 		canvas.drawText(displayTitle, centerX, centerY - (metrics.ascent + metrics.descent) * 0.5f,
