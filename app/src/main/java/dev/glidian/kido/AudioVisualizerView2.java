@@ -205,11 +205,8 @@ final class AudioVisualizerView2 extends View {
 		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
 
-	private long nowForBorder() {
-		return SystemClock.uptimeMillis();
-	}
-
 	private void drawTrackTitle(Canvas canvas) {
+		long borderTime = SystemClock.uptimeMillis();
 		float centerX = getWidth() * 0.5f;
 		float centerY = getHeight() * 0.5f;
 		float maxTextWidth = getWidth() * 0.72f;
@@ -272,7 +269,7 @@ final class AudioVisualizerView2 extends View {
 				normalX = -1f;
 			}
 			float energy = Math.max(0, Math.min(30, liveLevels[i])) / 30f;
-			float ripple = (float) Math.sin(nowForBorder() / 620.0 + i * 0.71) * 0.10f;
+			float ripple = (float) Math.sin(borderTime / 620.0 + i * 0.71) * 0.10f;
 			float displacement = Kido.px(2f + energy * 13f + ripple * 3f);
 			pointX[i] = x + normalX * displacement;
 			pointY[i] = y + normalY * displacement;
