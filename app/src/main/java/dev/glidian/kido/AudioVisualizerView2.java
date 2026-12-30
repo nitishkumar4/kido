@@ -38,6 +38,7 @@ final class AudioVisualizerView2 extends View {
 	private String songTitle = "";
 	private int spectrumColor = Kido.AMBER;
 	private int shaderColor;
+	private int complementaryShaderColor;
 	private boolean dynamicColors;
 	private boolean paused;
 	private boolean playing;
@@ -136,17 +137,28 @@ final class AudioVisualizerView2 extends View {
 		shaderColor = 0;
 	}
 
-	private void prepareGlowShaders(float width, float height, int color) {
-		if (shaderColor == color && glowShaders[0] != null) return;
+	private static int complementaryColor(int color) {
+		float[] hsv = new float[3];
+		android.graphics.Color.colorToHSV(color, hsv);
+		hsv[0] = (hsv[0] + 180f) % 360f;
+		return android.graphics.Color.HSVToColor(android.graphics.Color.alpha(color), hsv);
+	}
+
+	private void prepareGlowShaders(float width, float height, int color,
+			int complementaryColor) {
+		if (shaderColor == color && complementaryShaderColor == complementaryColor
+				&& glowShaders[0] != null) return;
 		float radius = Math.min(width, height) * 0.42f;
 		for (int i = 0; i < GLOW_COUNT; i++) {
 			float cx = glowX[i] * width;
 			float cy = glowY[i] * height;
+			int glowColor = (i & 1) == 0 ? color : complementaryColor;
 			glowShaders[i] = new RadialGradient(cx, cy, radius,
-					new int[] { Kido.withAlpha(color, 0x58), Kido.withAlpha(color, 0) },
+					new int[] { Kido.withAlpha(glowColor, 0x58), Kido.withAlpha(glowColor, 0) },
 					new float[] { 0f, 1f }, Shader.TileMode.CLAMP);
 		}
 		shaderColor = color;
+		complementaryShaderColor = complementaryColor;
 	}
 
 	private void drawGlowField(Canvas canvas) {
@@ -155,7 +167,8 @@ final class AudioVisualizerView2 extends View {
 		if (width <= 0 || height <= 0) return;
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		prepareGlowShaders(width, height, color);
+		int complementary = complementaryColor(color);
+		prepareGlowShaders(width, height, color, complementary);
 		long now = SystemClock.uptimeMillis();
 		float opacity = paused ? 0.35f : 1f;
 		float radius = Math.min(width, height) * 0.42f;
