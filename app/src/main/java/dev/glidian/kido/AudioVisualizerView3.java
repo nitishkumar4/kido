@@ -311,10 +311,10 @@ final class AudioVisualizerView3 extends View {
 	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
 			String displayTitle, String displayArtist, float titleWidth,
 			float separatorWidth, int artistColor) {
-		textPaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
+		textPaint.setColor(Kido.withAlpha(Kido.CREAM, 0.80f));
 		canvas.drawText(displayTitle, x, baseline, textPaint);
 		if (!displayArtist.isEmpty()) {
-			textPaint.setColor(Kido.withAlpha(artistColor, 0.25f));
+			textPaint.setColor(Kido.withAlpha(artistColor, 0.80f));
 			canvas.drawText(displayArtist, x + titleWidth + separatorWidth, baseline, textPaint);
 		}
 	}
