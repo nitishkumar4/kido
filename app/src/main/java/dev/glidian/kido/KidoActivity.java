@@ -1306,12 +1306,17 @@ public class KidoActivity extends Activity {
         int anchorId = audioVisualizerAnchor2 != null ? audioVisualizerAnchor2.getId() : View.generateViewId();
         if (audioVisualizerAnchor2 != null) board.removeView(audioVisualizerAnchor2);
         audioVisualizerAnchor2 = null;
-        audioVisualizerView2 = new AudioVisualizerView2(this);
-        audioVisualizerView2.setId(anchorId);
+        FrameLayout av2Clip = new FrameLayout(this);
+        av2Clip.setClipChildren(true);
+        av2Clip.setClipToPadding(true);
         FrameLayout.LayoutParams room = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
         room.leftMargin = Kido.px(VISUALIZER2_X);
         room.topMargin = Kido.px(VISUALIZER2_Y);
-        board.addView(audioVisualizerView2, room);
+        board.addView(av2Clip, room);
+        audioVisualizerView2 = new AudioVisualizerView2(this);
+        audioVisualizerView2.setId(anchorId);
+        av2Clip.addView(audioVisualizerView2, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         audioVisualizerView2.setOnFocusChangeListener((view, hasFocus) -> {
             if (!hasFocus) return;
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
