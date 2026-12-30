@@ -216,7 +216,7 @@ final class AudioVisualizerView2 extends View {
 		titlePaint.setTypeface(Kido.condBold);
 		titlePaint.setTextAlign(Paint.Align.CENTER);
 		titlePaint.setTextSize(Kido.px(76));
-		titlePaint.setColor(Kido.CREAM);
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.30f));
 		String displayTitle = TextUtils.ellipsize(title, titlePaint,
 				maxTextWidth, TextUtils.TruncateAt.END).toString();
 
