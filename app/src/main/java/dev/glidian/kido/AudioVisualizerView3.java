@@ -39,6 +39,7 @@ final class AudioVisualizerView3 extends View {
 	private long titleScrollStartTime;
 	private long titleScrollPausedAt;
 	private boolean playbackPaused;
+	private boolean titleAnimationActive;
 
 	private static final class Artwork {
 		final String content;
@@ -147,7 +148,15 @@ final class AudioVisualizerView3 extends View {
 
 	void setRenderingActive(boolean enabled) {
 		active = enabled;
+		if (!enabled) titleAnimationActive = false;
 		if (enabled) rendered = false;
+		invalidate();
+	}
+
+	void startTitleAnimation() {
+		if (!active || playbackPaused || titleAnimationActive) return;
+		titleAnimationActive = true;
+		titleScrollStartTime = SystemClock.uptimeMillis();
 		invalidate();
 	}
 
@@ -282,7 +291,8 @@ final class AudioVisualizerView3 extends View {
 		float gap = Kido.px(32);
 		float cycleWidth = textWidth + gap;
 		float speed = Kido.px(80);
-		float elapsed = SystemClock.uptimeMillis() - titleScrollStartTime;
+		float elapsed = titleAnimationActive
+				? SystemClock.uptimeMillis() - titleScrollStartTime : 0L;
 		float offset = (elapsed * speed / 1000f) % cycleWidth;
 		int artistColor = dynamicColors ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
 
@@ -312,7 +322,7 @@ final class AudioVisualizerView3 extends View {
 		textPaint.setTypeface(originalTypeface);
 			textPaint.setFakeBoldText(originalFakeBold);
 
-		if (active && !playbackPaused) postInvalidateDelayed(33);
+		if (active && titleAnimationActive && !playbackPaused) postInvalidateDelayed(33);
 	}
 
 	private void drawTitleAndArtist(Canvas canvas, float x, float baseline,
