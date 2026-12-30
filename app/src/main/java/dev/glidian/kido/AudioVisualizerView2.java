@@ -186,46 +186,37 @@ final class AudioVisualizerView2 extends View {
 	private void drawTrackTitle(Canvas canvas) {
 		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA"
 				: songTitle.toUpperCase(Locale.ROOT);
+		float margin = Kido.px(112);
+		int textWidth = (int) (getWidth() * 0.72f);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
 		titlePaint.setTextAlign(Paint.Align.LEFT);
-		titlePaint.setTextSize(Kido.px(112));
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
+		titlePaint.setTextSize(Kido.px(76));
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.32f));
 
-		int textWidth = (int) (getWidth() * 0.92f);
 		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
 				titlePaint, textWidth)
-				.setAlignment(Layout.Alignment.ALIGN_CENTER)
+				.setAlignment(Layout.Alignment.ALIGN_NORMAL)
 				.setIncludePad(false)
+				.setMaxLines(2)
+				.setEllipsize(android.text.TextUtils.TruncateAt.END)
 				.build();
+
+		float left = margin;
+		float top = getHeight() * 0.68f;
 		canvas.save();
-		canvas.translate((getWidth() - textWidth) / 2f,
-				(getHeight() - layout.getHeight()) / 2f);
-
-		titlePaint.setStyle(Paint.Style.FILL);
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
+		canvas.translate(left, top);
 		layout.draw(canvas);
+		canvas.restore();
 
-		int lastChar = title.length() - 1;
-		while (lastChar >= 0 && Character.isWhitespace(title.charAt(lastChar))) lastChar--;
-		if (lastChar >= 0) {
-			int lastWordStart = lastChar;
-			while (lastWordStart > 0 && !Character.isWhitespace(title.charAt(lastWordStart - 1))) {
-				lastWordStart--;
-			}
-			int lastLine = layout.getLineForOffset(lastWordStart);
-			float wordStartX = layout.getPrimaryHorizontal(lastWordStart);
-			float wordEndX = layout.getPrimaryHorizontal(lastChar + 1);
-			float lineTop = layout.getLineTop(lastLine);
-			float lineBottom = layout.getLineBottom(lastLine);
-			canvas.save();
-			canvas.clipRect(Math.min(wordStartX, wordEndX), lineTop,
-					Math.max(wordStartX, wordEndX), lineBottom);
-			titlePaint.setColor(Kido.withAlpha(
-					dynamicColors ? spectrumColor : Kido.AMBER, 0.25f));
-			layout.draw(canvas);
-			canvas.restore();
-		}
+		float lineY = top + layout.getHeight() + Kido.px(22);
+		float lineWidth = Math.min(textWidth * 0.42f, Kido.px(280));
+		titleBoxPaint.setShader(null);
+		titleBoxPaint.setStyle(Paint.Style.FILL);
+		titleBoxPaint.setColor(Kido.withAlpha(
+				dynamicColors ? spectrumColor : Kido.AMBER, 0.38f));
+		canvas.drawRoundRect(left, lineY, left + lineWidth, lineY + Kido.px(4),
+				Kido.px(2), Kido.px(2), titleBoxPaint);
 	}
 
 	@Override
