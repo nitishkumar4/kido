@@ -13,6 +13,7 @@ import android.graphics.Shader;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import android.text.TextUtils;
 import android.view.View;
 
 import java.util.Locale;
@@ -34,8 +35,12 @@ final class AudioVisualizerView2 extends View {
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint titleBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final TextPaint artistPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final TextPaint stationPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
+	private String artistName = "";
+	private String stationName = "";
 	private int spectrumColor = Kido.AMBER;
 	private int shaderColor;
 	private int complementaryShaderColor;
@@ -64,6 +69,8 @@ final class AudioVisualizerView2 extends View {
 					shaderColor = 0;
 				}
 			}
+			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
+			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
 			if (active) invalidate();
 		}
 	};
@@ -76,6 +83,8 @@ final class AudioVisualizerView2 extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		titlePaint.setTextAlign(Paint.Align.CENTER);
+		artistPaint.setTextAlign(Paint.Align.CENTER);
+		stationPaint.setTextAlign(Paint.Align.CENTER);
 		Random positions = new Random(0x4B49444FL);
 		for (int i = 0; i < GLOW_COUNT; i++) {
 			glowX[i] = 0.04f + positions.nextFloat() * 0.92f;
@@ -197,26 +206,64 @@ final class AudioVisualizerView2 extends View {
 	}
 
 	private void drawTrackTitle(Canvas canvas) {
+		float centerX = getWidth() * 0.5f;
+		float centerY = getHeight() * 0.5f;
+		float contentWidth = getWidth() * 0.76f;
+
 		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA"
 				: songTitle.toUpperCase(Locale.ROOT);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
-		titlePaint.setTextAlign(Paint.Align.LEFT);
-		titlePaint.setTextSize(Kido.px(112));
+		titlePaint.setTextAlign(Paint.Align.CENTER);
+		titlePaint.setTextSize(Kido.px(76));
 		titlePaint.setColor(Kido.withAlpha(
 				dynamicColors ? spectrumColor : Kido.CREAM, 0.25f));
+		String displayTitle = TextUtils.ellipsize(title, titlePaint,
+				contentWidth, TextUtils.TruncateAt.END).toString();
 
-		int textWidth = (int) (getWidth() * 0.92f);
-		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
-				titlePaint, textWidth)
-				.setAlignment(Layout.Alignment.ALIGN_CENTER)
-				.setIncludePad(false)
-				.build();
-		canvas.save();
-		canvas.translate((getWidth() - textWidth) / 2f,
-				(getHeight() - layout.getHeight()) / 2f);
-		layout.draw(canvas);
-		canvas.restore();
+		artistPaint.setStyle(Paint.Style.FILL);
+		artistPaint.setTypeface(Kido.mono);
+		artistPaint.setTextAlign(Paint.Align.CENTER);
+		artistPaint.setTextSize(Kido.px(25));
+		artistPaint.setColor(Kido.withAlpha(Kido.CREAM, 0.58f));
+		String artist = artistName.isEmpty() ? "" : artistName.toUpperCase(Locale.ROOT);
+		String displayArtist = TextUtils.ellipsize(artist, artistPaint,
+				contentWidth, TextUtils.TruncateAt.END).toString();
+
+		stationPaint.setStyle(Paint.Style.FILL);
+		stationPaint.setTypeface(Kido.mono);
+		stationPaint.setTextAlign(Paint.Align.CENTER);
+		stationPaint.setTextSize(Kido.px(18));
+		stationPaint.setColor(Kido.withAlpha(Kido.AMBER, 0.72f));
+		String station = stationName.isEmpty() ? "KIDO RADIO"
+				: stationName.toUpperCase(Locale.ROOT);
+		String displayStation = TextUtils.ellipsize(station, stationPaint,
+				contentWidth, TextUtils.TruncateAt.END).toString();
+
+		Paint.FontMetrics titleMetrics = titlePaint.getFontMetrics();
+		Paint.FontMetrics artistMetrics = artistPaint.getFontMetrics();
+		Paint.FontMetrics stationMetrics = stationPaint.getFontMetrics();
+		float titleHeight = titleMetrics.descent - titleMetrics.ascent;
+		float artistHeight = artist.isEmpty() ? 0f
+				: artistMetrics.descent - artistMetrics.ascent;
+		float stationHeight = stationMetrics.descent - stationMetrics.ascent;
+		float titleGap = artist.isEmpty() ? 0f : Kido.px(18);
+		float stationGap = Kido.px(30);
+		float totalHeight = stationHeight + stationGap + titleHeight + titleGap + artistHeight;
+		float top = centerY - totalHeight * 0.5f;
+
+		float stationBaseline = top - stationMetrics.ascent;
+		canvas.drawText(displayStation, centerX, stationBaseline, stationPaint);
+
+		float titleTop = top + stationHeight + stationGap;
+		float titleBaseline = titleTop - titleMetrics.ascent;
+		canvas.drawText(displayTitle, centerX, titleBaseline, titlePaint);
+
+		if (!artist.isEmpty()) {
+			float artistTop = titleTop + titleHeight + titleGap;
+			float artistBaseline = artistTop - artistMetrics.ascent;
+			canvas.drawText(displayArtist, centerX, artistBaseline, artistPaint);
+		}
 	}
 
 	@Override
