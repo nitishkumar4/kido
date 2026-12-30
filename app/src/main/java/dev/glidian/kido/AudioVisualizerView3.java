@@ -86,7 +86,8 @@ final class AudioVisualizerView3 extends View {
 				.getBoolean("visualizer_dynamic_colors", false);
 		textPaint.setTypeface(Typeface.MONOSPACE);
 		textPaint.setTextAlign(Paint.Align.LEFT);
-		textPaint.setSubpixelText(false);
+		textPaint.setSubpixelText(true);
+		textPaint.setHinting(Paint.HINTING_ON);
 		loadArtworkFiles();
 		if (!artworks.isEmpty()) showArtwork(0);
 	}
@@ -215,7 +216,8 @@ final class AudioVisualizerView3 extends View {
 		}
 
 		String[] lines = artwork.split("\\n", -1);
-		textPaint.setTextSize(Kido.px(18));
+		float baseTextSize = Kido.px(18);
+		textPaint.setTextSize(baseTextSize);
 		float widestLine = 0f;
 		for (String line : lines) {
 			widestLine = Math.max(widestLine, textPaint.measureText(line));
@@ -227,21 +229,22 @@ final class AudioVisualizerView3 extends View {
 			return;
 		}
 
-		float scale = getWidth() / widestLine;
-		float artworkHeight = lineHeight * lines.length * scale;
+		float widthScale = getWidth() / widestLine;
+		float heightScale = getHeight() / (lineHeight * lines.length);
+		float scale = Math.min(widthScale, heightScale);
+		textPaint.setTextSize(baseTextSize * scale);
+		metrics = textPaint.getFontMetrics();
+		lineHeight = metrics.descent - metrics.ascent;
+		float artworkHeight = lineHeight * lines.length;
 		float top = (getHeight() - artworkHeight) * 0.5f;
 
-		canvas.save();
-		canvas.translate(0f, top);
-		canvas.scale(scale, scale);
 		textPaint.setColor(Kido.CREAM);
-		float baseline = -metrics.ascent;
+		float baseline = top - metrics.ascent;
 		for (String line : lines) {
 			float lineWidth = textPaint.measureText(line);
-			canvas.drawText(line, (widestLine - lineWidth) * 0.5f, baseline, textPaint);
+			canvas.drawText(line, (getWidth() - lineWidth) * 0.5f, baseline, textPaint);
 			baseline += lineHeight;
 		}
-		canvas.restore();
 
 		drawSongTitle(canvas);
 		markRendered();
