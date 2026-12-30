@@ -217,7 +217,6 @@ final class AudioVisualizerView extends View {
 	@Override
 	protected void onDraw(Canvas canvas) {
 		super.onDraw(canvas);
-		canvas.drawColor(Kido.VOID);
 		if (!active) return;
 		long elapsed = backgroundPulseStart == 0L ? BACKGROUND_PULSE_DURATION_MS
 				: SystemClock.uptimeMillis() - backgroundPulseStart;
