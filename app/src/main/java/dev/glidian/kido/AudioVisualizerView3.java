@@ -84,7 +84,7 @@ final class AudioVisualizerView3 extends View {
 		setFocusableInTouchMode(true);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
-		textPaint.setTypeface(Typeface.MONOSPACE);
+		textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
 		textPaint.setTextAlign(Paint.Align.LEFT);
 		textPaint.setSubpixelText(false);
 		loadArtworkFiles();
