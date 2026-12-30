@@ -3,6 +3,7 @@ package dev.glidian.kido;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
@@ -37,6 +38,23 @@ final class Backdrop {
             path.close();
         }
         c.drawPath(path, p);
+
+        // Give shared hex vertices a brighter, subtle highlight.
+        Paint intersections = new Paint(Paint.ANTI_ALIAS_FLAG);
+        intersections.setStyle(Paint.Style.FILL);
+        intersections.setColor(Color.argb(
+                Math.min(255, Color.alpha(color) * 3),
+                Color.red(color), Color.green(color), Color.blue(color)));
+        float radius = Math.max(1f, Kido.px(2f));
+        for (float[] o : centers) {
+            float x = o[0], y = o[1];
+            c.drawCircle(x, y - 2 * u, radius, intersections);
+            c.drawCircle(x + w / 2f, y - u, radius, intersections);
+            c.drawCircle(x + w / 2f, y + u, radius, intersections);
+            c.drawCircle(x, y + 2 * u, radius, intersections);
+            c.drawCircle(x - w / 2f, y + u, radius, intersections);
+            c.drawCircle(x - w / 2f, y - u, radius, intersections);
+        }
         return tiled(res, bmp);
     }
 
