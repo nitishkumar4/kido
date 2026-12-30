@@ -2138,10 +2138,6 @@ public class KidoActivity extends Activity {
         }
         if (z != 8 && z != 9 && z != 10 && !musicActive) audioTabActive = false;
         if (z == 8 || z == 9 || z == 10) {
-            // Keep the destination visualizer above previously-created neighboring rooms if their bounds overlap.
-            if (z == 8 && audioVisualizerView != null) audioVisualizerView.bringToFront();
-            else if (z == 9 && audioVisualizerView2 != null) audioVisualizerView2.bringToFront();
-            else if (z == 10 && audioVisualizerView3 != null) audioVisualizerView3.bringToFront();
             handler.removeCallbacks(arrive);
             int visualizerX = z == 8 ? VISUALIZER_X : z == 9 ? VISUALIZER2_X : VISUALIZER3_X;
             int visualizerY = z == 8 ? VISUALIZER_Y : z == 9 ? VISUALIZER2_Y : VISUALIZER3_Y;
