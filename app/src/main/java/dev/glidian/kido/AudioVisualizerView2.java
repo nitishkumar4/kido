@@ -203,7 +203,8 @@ final class AudioVisualizerView2 extends View {
 		titlePaint.setTypeface(Kido.condBold);
 		titlePaint.setTextAlign(Paint.Align.LEFT);
 		titlePaint.setTextSize(Kido.px(112));
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
+		titlePaint.setColor(Kido.withAlpha(
+				dynamicColors ? spectrumColor : Kido.CREAM, 0.25f));
 
 		int textWidth = (int) (getWidth() * 0.92f);
 		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
@@ -214,31 +215,8 @@ final class AudioVisualizerView2 extends View {
 		canvas.save();
 		canvas.translate((getWidth() - textWidth) / 2f,
 				(getHeight() - layout.getHeight()) / 2f);
-
-		titlePaint.setStyle(Paint.Style.FILL);
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.25f));
 		layout.draw(canvas);
-
-		int lastChar = title.length() - 1;
-		while (lastChar >= 0 && Character.isWhitespace(title.charAt(lastChar))) lastChar--;
-		if (lastChar >= 0) {
-			int lastWordStart = lastChar;
-			while (lastWordStart > 0 && !Character.isWhitespace(title.charAt(lastWordStart - 1))) {
-				lastWordStart--;
-			}
-			int lastLine = layout.getLineForOffset(lastWordStart);
-			float wordStartX = layout.getPrimaryHorizontal(lastWordStart);
-			float wordEndX = layout.getPrimaryHorizontal(lastChar + 1);
-			float lineTop = layout.getLineTop(lastLine);
-			float lineBottom = layout.getLineBottom(lastLine);
-			canvas.save();
-			canvas.clipRect(Math.min(wordStartX, wordEndX), lineTop,
-					Math.max(wordStartX, wordEndX), lineBottom);
-			titlePaint.setColor(Kido.withAlpha(
-					dynamicColors ? spectrumColor : Kido.AMBER, 0.25f));
-			layout.draw(canvas);
-			canvas.restore();
-		}
+		canvas.restore();
 	}
 
 	@Override
