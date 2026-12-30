@@ -11,9 +11,6 @@ import android.graphics.Paint;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.LayerDrawable;
 
 import java.util.Locale;
 
@@ -71,10 +68,7 @@ final class AudioVisualizerView extends View {
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
-		setBackground(new LayerDrawable(new Drawable[]{
-				new ColorDrawable(Kido.VOID),
-				Backdrop.hexGrid(getResources(), Kido.withAlpha(Kido.AMBER, 0.07f))
-		}));
+		setBackgroundColor(Kido.VOID);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
