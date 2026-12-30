@@ -2106,6 +2106,9 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
+        if (previousZone == 10 && z != 10 && audioVisualizerView3 != null) {
+            audioVisualizerView3.stopTitleAnimation();
+        }
         if (hud != null) hud.setVisibility(z == 8 || z == 9 || z == 10 ? View.GONE : View.VISIBLE);
         // Keep the outgoing visualizer rendered until the board finishes its slide.
         if (audioVisualizerView != null) {
