@@ -207,7 +207,9 @@ final class AudioVisualizerView extends View {
 		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
 		for (int i = 0; i < level; i++) {
 			float top = baseline - (i + 1) * segmentStep + gap;
-			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
+			float diameter = Math.min(barWidth, segmentHeight);
+			canvas.drawCircle(x + barWidth / 2f, top + segmentHeight / 2f,
+					diameter / 2f, paint);
 		}
 	}
 
