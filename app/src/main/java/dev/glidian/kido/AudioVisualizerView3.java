@@ -235,6 +235,7 @@ final class AudioVisualizerView3 extends View {
 		canvas.translate(0f, top);
 		canvas.scale(scale, scale);
 		textPaint.setColor(Kido.CREAM);
+		textPaint.setFakeBoldText(true);
 		float baseline = -metrics.ascent;
 		for (String line : lines) {
 			float lineWidth = textPaint.measureText(line);
@@ -251,6 +252,8 @@ final class AudioVisualizerView3 extends View {
 		if (songTitle.isEmpty()) return;
 
 		Typeface originalTypeface = textPaint.getTypeface();
+		boolean originalFakeBold = textPaint.isFakeBoldText();
+		textPaint.setFakeBoldText(false);
 		textPaint.setTypeface(Kido.condBold);
 		textPaint.setTextSize(Kido.px(112));
 		String displayTitle = songTitle.toUpperCase(java.util.Locale.ROOT);
@@ -262,6 +265,7 @@ final class AudioVisualizerView3 extends View {
 		float textWidth = titleWidth + separatorWidth + artistWidth;
 		if (textWidth <= 0f) {
 			textPaint.setTypeface(originalTypeface);
+			textPaint.setFakeBoldText(originalFakeBold);
 			return;
 		}
 
@@ -300,6 +304,7 @@ final class AudioVisualizerView3 extends View {
 		}
 		canvas.restore();
 		textPaint.setTypeface(originalTypeface);
+			textPaint.setFakeBoldText(originalFakeBold);
 
 		if (active && !playbackPaused) postInvalidateDelayed(33);
 	}
