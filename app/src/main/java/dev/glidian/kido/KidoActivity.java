@@ -129,7 +129,6 @@ public class KidoActivity extends Activity {
     private MetroView metroView;
     private RadioView radioView;
     private AudioVisualizerView audioVisualizerView;
-    private View audioVisualizerVoidCover;
     private AudioVisualizerView2 audioVisualizerView2;
     private AudioVisualizerView3 audioVisualizerView3;
     private boolean radioPlaying;
@@ -1256,11 +1255,6 @@ public class KidoActivity extends Activity {
                 + (creationFinishedAt - creationStartedAt) + "ms");
     }
 
-    private void syncAudioVisualizerLayers() {
-        if (audioVisualizerVoidCover != null) board.bringChildToFront(audioVisualizerVoidCover);
-        if (audioVisualizerView != null) board.bringChildToFront(audioVisualizerView);
-    }
-
     private void buildAudioVisualizerView() {
         int anchorId = audioVisualizerAnchor != null ? audioVisualizerAnchor.getId() : View.generateViewId();
         if (audioVisualizerAnchor != null) board.removeView(audioVisualizerAnchor);
@@ -1271,16 +1265,6 @@ public class KidoActivity extends Activity {
         room.leftMargin = Kido.px(VISUALIZER_X);
         room.topMargin = Kido.px(VISUALIZER_Y);
         board.addView(audioVisualizerView, room);
-
-        // Extend AV1's opaque void over AV2 while panning into AV1, keeping AV2's glow underneath.
-        audioVisualizerVoidCover = new View(this);
-        audioVisualizerVoidCover.setBackgroundColor(Kido.VOID);
-        audioVisualizerVoidCover.setVisibility(View.GONE);
-        FrameLayout.LayoutParams voidRoom = new FrameLayout.LayoutParams(Kido.px(1920), Kido.px(1080));
-        voidRoom.leftMargin = Kido.px(VISUALIZER2_X);
-        voidRoom.topMargin = Kido.px(VISUALIZER2_Y);
-        board.addView(audioVisualizerVoidCover, voidRoom);
-        syncAudioVisualizerLayers();
 
         audioVisualizerView.setOnFocusChangeListener((view, hasFocus) -> {
             if (!hasFocus) return;
@@ -1328,7 +1312,6 @@ public class KidoActivity extends Activity {
         room.leftMargin = Kido.px(VISUALIZER2_X);
         room.topMargin = Kido.px(VISUALIZER2_Y);
         board.addView(audioVisualizerView2, room);
-        syncAudioVisualizerLayers();
         audioVisualizerView2.setOnFocusChangeListener((view, hasFocus) -> {
             if (!hasFocus) return;
             boolean byKey = SystemClock.uptimeMillis() - lastKeyAt < 400;
@@ -2124,16 +2107,6 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
-        if (z == 8 && audioVisualizerVoidCover != null) {
-            audioVisualizerVoidCover.setVisibility(View.VISIBLE);
-        }
-        if (previousZone == 8 && z != 8 && audioVisualizerVoidCover != null) {
-            handler.postDelayed(() -> {
-                if (zone != 8 && audioVisualizerVoidCover != null) {
-                    audioVisualizerVoidCover.setVisibility(View.GONE);
-                }
-            }, 620L);
-        }
         if (previousZone == 10 && z != 10 && audioVisualizerView3 != null) {
             audioVisualizerView3.stopTitleAnimation();
         }
