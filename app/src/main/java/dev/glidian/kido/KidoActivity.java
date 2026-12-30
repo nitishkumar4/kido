@@ -2143,8 +2143,17 @@ public class KidoActivity extends Activity {
             int visualizerY = z == 8 ? VISUALIZER_Y : z == 9 ? VISUALIZER2_Y : VISUALIZER3_Y;
             Runnable startTransition = () -> {
                 if (zone == z) {
-                    board.animate().translationX(-Kido.px(visualizerX)).translationY(-Kido.px(visualizerY))
-                            .setDuration(620).setInterpolator(fluid).start();
+                    android.view.ViewPropertyAnimator animator = board.animate()
+                            .translationX(-Kido.px(visualizerX)).translationY(-Kido.px(visualizerY))
+                            .setDuration(620).setInterpolator(fluid);
+                    if (z == 10 && audioVisualizerView3 != null) {
+                        animator.withEndAction(() -> {
+                            if (zone == 10 && audioVisualizerView3 != null) {
+                                audioVisualizerView3.startTitleAnimation();
+                            }
+                        });
+                    }
+                    animator.start();
                 }
             };
             if (z == 10 && audioVisualizerView3 != null) {
