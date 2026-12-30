@@ -10,13 +10,10 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import android.text.Layout;
-import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.view.View;
 
 import java.util.Locale;
-import java.util.Random;
 
 /** Ambient audio-reactive glow visualizer with a centered track title. */
 final class AudioVisualizerView2 extends View {
@@ -26,10 +23,16 @@ final class AudioVisualizerView2 extends View {
 		17, 13, 19, 27, 23, 16, 12, 20,
 		28, 24, 18, 13, 21, 29, 25, 18
 	};
-	private static final int GLOW_COUNT = 16;
-	private static final long FRAME_DELAY_MS = 80L;
-	private final float[] glowX = new float[GLOW_COUNT];
-	private final float[] glowY = new float[GLOW_COUNT];
+	private static final int GLOW_COUNT = 8;
+	private static final long FRAME_DELAY_MS = 96L;
+	private static final float[] GLOW_X = {
+		0.12f, 0.30f, 0.50f, 0.70f, 0.88f, 0.22f, 0.78f, 0.50f
+	};
+	private static final float[] GLOW_Y = {
+		0.30f, 0.72f, 0.22f, 0.72f, 0.30f, 0.48f, 0.48f, 0.84f
+	};
+	private final float[] glowX = GLOW_X.clone();
+	private final float[] glowY = GLOW_Y.clone();
 	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint titleBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -76,11 +79,7 @@ final class AudioVisualizerView2 extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		titlePaint.setTextAlign(Paint.Align.CENTER);
-		Random positions = new Random(0x4B49444FL);
-		for (int i = 0; i < GLOW_COUNT; i++) {
-			glowX[i] = 0.04f + positions.nextFloat() * 0.92f;
-			glowY[i] = 0.06f + positions.nextFloat() * 0.88f;
-		}
+
 	}
 
 	@Override
@@ -148,7 +147,7 @@ final class AudioVisualizerView2 extends View {
 			int complementaryColor) {
 		if (shaderColor == color && complementaryShaderColor == complementaryColor
 				&& glowShaders[0] != null) return;
-		float radius = Math.min(width, height) * 0.42f;
+		float radius = Math.min(width, height) * 0.48f;
 		for (int i = 0; i < GLOW_COUNT; i++) {
 			float cx = glowX[i] * width;
 			float cy = glowY[i] * height;
@@ -180,13 +179,13 @@ final class AudioVisualizerView2 extends View {
 				level += Math.max(0, Math.min(30, liveLevels[i * 2 + band]));
 			}
 			float intensity = level / 60f;
-			float breath = (float) Math.sin(now / 2400.0 + i * 0.83) * 0.035f;
-			float scale = 0.76f + intensity * 0.20f + breath;
+			float breath = (float) Math.sin(now / 3200.0 + i * 0.72) * 0.025f;
+			float scale = 0.84f + intensity * 0.14f + breath;
 			float cx = glowX[i] * width;
 			float cy = glowY[i] * height;
 
 			paint.setShader(glowShaders[i]);
-			paint.setAlpha((int) ((55f + intensity * 85f) * opacity));
+			paint.setAlpha((int) ((68f + intensity * 72f) * opacity));
 			canvas.save();
 			canvas.scale(scale, scale, cx, cy);
 			canvas.drawCircle(cx, cy, radius, paint);
@@ -201,22 +200,16 @@ final class AudioVisualizerView2 extends View {
 				: songTitle.toUpperCase(Locale.ROOT);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
-		titlePaint.setTextAlign(Paint.Align.LEFT);
-		titlePaint.setTextSize(Kido.px(112));
+		titlePaint.setTextAlign(Paint.Align.CENTER);
+		titlePaint.setTextSize(Kido.px(104));
 		titlePaint.setColor(Kido.withAlpha(
 				dynamicColors ? spectrumColor : Kido.CREAM, 0.25f));
 
-		int textWidth = (int) (getWidth() * 0.92f);
-		StaticLayout layout = StaticLayout.Builder.obtain(title, 0, title.length(),
-				titlePaint, textWidth)
-				.setAlignment(Layout.Alignment.ALIGN_CENTER)
-				.setIncludePad(false)
-				.build();
-		canvas.save();
-		canvas.translate((getWidth() - textWidth) / 2f,
-				(getHeight() - layout.getHeight()) / 2f);
-		layout.draw(canvas);
-		canvas.restore();
+		String displayTitle = android.text.TextUtils.ellipsize(title, titlePaint,
+				getWidth() * 0.84f, android.text.TextUtils.TruncateAt.END).toString();
+		Paint.FontMetrics metrics = titlePaint.getFontMetrics();
+		float baseline = getHeight() * 0.5f - (metrics.ascent + metrics.descent) * 0.5f;
+		canvas.drawText(displayTitle, getWidth() * 0.5f, baseline, titlePaint);
 	}
 
 	@Override
