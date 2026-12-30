@@ -160,6 +160,10 @@ final class AudioVisualizerView3 extends View {
 		invalidate();
 	}
 
+	void stopTitleAnimation() {
+		titleAnimationActive = false;
+	}
+
 	void setSpectrumServiceActive(boolean enabled) {
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", enabled));
