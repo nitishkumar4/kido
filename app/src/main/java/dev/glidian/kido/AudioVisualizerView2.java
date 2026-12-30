@@ -205,57 +205,6 @@ final class AudioVisualizerView2 extends View {
 		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
 
-	private void drawBroadcastHud(Canvas canvas) {
-		float width = getWidth();
-		float height = getHeight();
-		float margin = Kido.px(72);
-		float top = Kido.px(62);
-		float bottom = height - Kido.px(62);
-		int accent = dynamicColors ? spectrumColor : Kido.AMBER;
-
-		paint.setShader(null);
-		paint.setStyle(Paint.Style.STROKE);
-		paint.setStrokeWidth(Kido.px(1));
-		paint.setColor(Kido.withAlpha(accent, 0.32f));
-		canvas.drawLine(margin, top + Kido.px(26), width - margin, top + Kido.px(26), paint);
-		canvas.drawLine(margin, bottom - Kido.px(26), width - margin, bottom - Kido.px(26), paint);
-
-		float corner = Kido.px(24);
-		float inset = Kido.px(10);
-		float[][] points = {
-			{margin, top, 1, 1}, {width - margin, top, -1, 1},
-			{margin, bottom, 1, -1}, {width - margin, bottom, -1, -1}
-		};
-		for (float[] point : points) {
-			float x = point[0], y = point[1], dx = point[2], dy = point[3];
-			canvas.drawLine(x, y, x + dx * corner, y, paint);
-			canvas.drawLine(x, y, x, y + dy * corner, paint);
-		}
-		paint.setStyle(Paint.Style.FILL);
-		paint.setTypeface(Kido.mono);
-		paint.setTextAlign(Paint.Align.LEFT);
-		paint.setTextSize(Kido.px(17));
-		paint.setColor(Kido.withAlpha(Kido.CREAM, 0.68f));
-		canvas.drawText("K I D O   /   F R E Q U E N C Y   M O D U L A T O R",
-				margin + inset, top, paint);
-		paint.setTextAlign(Paint.Align.RIGHT);
-		paint.setColor(Kido.withAlpha(accent, 0.86f));
-		canvas.drawText(playing && !paused ? "●  TRANSMISSION LIVE" : "○  STANDBY",
-				width - margin - inset, top, paint);
-
-		int total = 0;
-		for (int level : liveLevels) total += Math.max(0, Math.min(30, level));
-		int signal = Math.min(100, Math.round(total * 100f / (liveLevels.length * 30f)));
-		paint.setTextAlign(Paint.Align.LEFT);
-		paint.setColor(Kido.withAlpha(Kido.CREAM, 0.52f));
-		canvas.drawText("AMBIENT FIELD  /  " + String.format(Locale.ROOT, "%02d", signal) + "%",
-				margin + inset, bottom, paint);
-		paint.setTextAlign(Paint.Align.RIGHT);
-		canvas.drawText("AV 02     •     KIDO SYSTEMS", width - margin - inset, bottom, paint);
-		paint.setTextAlign(Paint.Align.LEFT);
-		paint.setStyle(Paint.Style.FILL);
-	}
-
 	private void drawTrackTitle(Canvas canvas) {
 		float centerX = getWidth() * 0.5f;
 		float centerY = getHeight() * 0.5f;
@@ -322,7 +271,6 @@ final class AudioVisualizerView2 extends View {
 		super.onDraw(canvas);
 		if (!active) return;
 		drawGlowField(canvas);
-		drawBroadcastHud(canvas);
 		drawTrackTitle(canvas);
 	}
 }
