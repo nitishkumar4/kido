@@ -202,8 +202,8 @@ final class AudioVisualizerView extends View {
 	}
 	private void drawBar(Canvas canvas, float x, int level, float baseline,
 			float barWidth, float segmentHeight) {
-		float segmentStep = Kido.px(10);
-		float gap = Kido.px(3);
+		float segmentStep = Kido.px(17);
+		float gap = Kido.px(2);
 		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
 		for (int i = 0; i < level; i++) {
 			float top = baseline - (i + 1) * segmentStep + gap;
@@ -234,7 +234,7 @@ final class AudioVisualizerView extends View {
 		final float halfGap = centerGap / 2f;
 		final float barWidth = pitch - centerGap;
 		final float baseline = getHeight();
-		final float segmentHeight = Kido.px(10);
+		final float segmentHeight = Kido.px(13);
 		for (int i = 0; i < count; i++) {
 			int level = liveLevels[i];
 			float offset = halfGap + i * pitch;
