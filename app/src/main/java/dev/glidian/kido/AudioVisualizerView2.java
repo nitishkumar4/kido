@@ -35,7 +35,6 @@ final class AudioVisualizerView2 extends View {
 	private final float[] glowY = GLOW_Y.clone();
 	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-	private final Paint titleBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
@@ -79,7 +78,6 @@ final class AudioVisualizerView2 extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		titlePaint.setTextAlign(Paint.Align.CENTER);
-
 	}
 
 	@Override
@@ -130,7 +128,7 @@ final class AudioVisualizerView2 extends View {
 		return text == null ? "" : text.trim();
 	}
 
-		@Override
+	@Override
 	protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
 		super.onSizeChanged(width, height, oldWidth, oldHeight);
 		shaderColor = 0;
@@ -170,7 +168,7 @@ final class AudioVisualizerView2 extends View {
 		prepareGlowShaders(width, height, color, complementary);
 		long now = SystemClock.uptimeMillis();
 		float opacity = paused ? 0.35f : 1f;
-		float radius = Math.min(width, height) * 0.42f;
+		float radius = Math.min(width, height) * 0.48f;
 		paint.setStyle(Paint.Style.FILL);
 
 		for (int i = 0; i < GLOW_COUNT; i++) {
