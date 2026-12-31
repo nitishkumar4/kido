@@ -2077,6 +2077,10 @@ public class KidoActivity extends Activity {
         }
         zone = z;
         if (hud != null) hud.setVisibility(z == 8 || z == 9 ? View.GONE : View.VISIBLE);
+        // Freeze AV2's continuous glow redraws while the board is moving; resume after arrival.
+        if (audioVisualizerView2 != null && (previousZone == 9 || z == 9)) {
+            audioVisualizerView2.setTransitioning(true);
+        }
         // Keep the outgoing visualizer rendered until the board finishes its slide.
         if (audioVisualizerView != null) {
             if (previousZone == 8 && z != 8) audioVisualizerView.setSpectrumServiceActive(false);
@@ -2106,7 +2110,12 @@ public class KidoActivity extends Activity {
                 if (zone == z) {
                     android.view.ViewPropertyAnimator animator = board.animate()
                             .translationX(-Kido.px(visualizerX)).translationY(-Kido.px(visualizerY))
-                            .setDuration(620).setInterpolator(fluid);
+                            .setDuration(620).setInterpolator(fluid)
+                            .withEndAction(() -> {
+                                if (z == 9 && zone == 9 && audioVisualizerView2 != null) {
+                                    audioVisualizerView2.setTransitioning(false);
+                                }
+                            });
                     animator.start();
                 }
             };
