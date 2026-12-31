@@ -741,8 +741,8 @@ public class KidoActivity extends Activity {
         read.addView(readName);
         place(z, read, 122, 880, 1676, 74);
 
-        place(z, text("◀ 放送  MODULATOR     ▼ 設定  SYSTEM     ▲ 再生  NOW PLAYING", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, 820, -1);
-        place(z, hint(), 950, 976, 250, -1);
+        place(z, text("◀ 放送  MODULATOR     ▼ 設定  SYSTEM", Kido.condBold, 26, Kido.DIM, 0.14f), 122, 966, 700, -1);
+        place(z, hint(), 720, 976, 480, -1);
         TextView right = text("▶ " + "アプリ " + str(R.string.zone_apps_tab), Kido.condBold, 26, Kido.DIM, 0.14f);
         right.setGravity(Gravity.END);
         place(z, right, 1300, 966, 500, -1);
