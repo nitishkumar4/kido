@@ -54,6 +54,7 @@ final class AudioVisualizerView2 extends View {
 	private boolean playing;
 	private boolean receiverRegistered;
 	private boolean active;
+	private boolean transitioning;
 
 	private final BroadcastReceiver spectrumReceiver = new BroadcastReceiver() {
 		@Override public void onReceive(Context context, Intent intent) {
@@ -143,6 +144,12 @@ final class AudioVisualizerView2 extends View {
 		invalidate();
 	}
 
+	void setTransitioning(boolean transitioning) {
+		if (this.transitioning == transitioning) return;
+		this.transitioning = transitioning;
+		invalidate();
+	}
+
 	void setSpectrumServiceActive(boolean active) {
 		getContext().startService(new Intent(getContext(), RadioService.class)
 				.setAction(RadioService.ACTION_VISUALIZER_ACTIVE).putExtra("active", active));
@@ -157,6 +164,14 @@ final class AudioVisualizerView2 extends View {
 		super.onSizeChanged(width, height, oldWidth, oldHeight);
 		shaderColor = 0;
 		titleLayoutDirty = true;
+		if (width > 0 && height > 0) {
+			int color = dynamicColors ? spectrumColor : Kido.AMBER;
+			if (cachedGlowColor != color) {
+				cachedGlowColor = color;
+				cachedComplementaryColor = complementaryColor(color);
+			}
+			prepareGlowShaders(width, height, color, cachedComplementaryColor);
+		}
 	}
 
 	private static int complementaryColor(int color) {
@@ -219,7 +234,7 @@ final class AudioVisualizerView2 extends View {
 			canvas.restore();
 		}
 		paint.setShader(null);
-		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
+		if (playing && !paused && !transitioning) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
 
 	private void updateTitleLayout() {
