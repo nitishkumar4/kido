@@ -159,10 +159,10 @@ public class KidoActivity extends Activity {
     private int[] musicHudVisibility;
     private String previousFooterZone;
     private GradientDrawable plateBg, subBg;
-    private final TextView[] tabText = new TextView[11];
+    private final TextView[] tabText = new TextView[10];
     private final GlowView[] zoneGlow = new GlowView[3];
     private GlowView plateHalo;
-    private final GradientDrawable[] tabBg = new GradientDrawable[11];
+    private final GradientDrawable[] tabBg = new GradientDrawable[10];
     private boolean audioTabActive;
     private TextView dateText;
     private View menuOrigin;
