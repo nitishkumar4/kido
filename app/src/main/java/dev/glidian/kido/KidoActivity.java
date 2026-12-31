@@ -92,7 +92,7 @@ public class KidoActivity extends Activity {
     private static final int CALENDAR_X = 1920, CALENDAR_Y = 1180;
     private static final int RADIO_X = -1920, RADIO_Y = 0;
     private static final int VISUALIZER_X = -3840, VISUALIZER_Y = 0;
-    private static final int VISUALIZER2_X = -3840, VISUALIZER2_Y = 1080;
+    private static final int VISUALIZER2_X = -1920, VISUALIZER2_Y = 1080;
     private static final int[] ZONE_TITLES = {R.string.zone_main, R.string.zone_apps, R.string.zone_system};
     private static final int[] ZONE_TABS = {R.string.zone_main_tab, R.string.zone_apps_tab, R.string.zone_system_tab};
     // The section tabs under the clock: left edge, step from one tab to the next, and tab width. The data block and
@@ -1560,9 +1560,9 @@ public class KidoActivity extends Activity {
         place(hud, dataValues, TAB_X + 148, 76, 220, -1);
         buildNowPlaying(hud);
 
-        // Five-column, three-row map: AV1 above AV2 at the far left; RADIO / MAIN / APPS, SYS / CALENDAR / METRO, TIMELINE.
+        // Five-column, three-row map: AV1 at the far left; AV2 directly below RADIO.
         int[] tabRows = {2, 0, 0, 0, 1, 1, 1, 0, 0, 1};
-        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1, 0, 0};
+        int[] tabColumns = {3, 2, 2, 3, 2, 3, 4, 1, 0, 1};
         for (int i = 0; i < 10; i++) {
             int x = TAB_X + tabColumns[i] * TAB_STEP;
             int y = 204 + tabRows[i] * 44;
