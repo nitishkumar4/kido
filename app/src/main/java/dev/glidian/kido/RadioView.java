@@ -173,7 +173,7 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
-		TextView avHint = text("◀  音響可視化  AUDIO VISUALIZER     ▲ 再生  NOW PLAYING", Kido.condBold, 26, Kido.DIM);
+		TextView avHint = text("◀  再生  NOW PLAYING     ▼ 音響可視化  AUDIO VISUALIZER", Kido.condBold, 26, Kido.DIM);
 		avHint.setLetterSpacing(0.14f);
 		avHint.setGravity(Gravity.START);
 		place(this, avHint, 122, 952, 1120, -1);
