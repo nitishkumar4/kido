@@ -10,8 +10,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import android.text.Layout;
-import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.View;
@@ -33,13 +31,11 @@ final class AudioVisualizerView2 extends View {
 	private final float[] glowY = new float[GLOW_COUNT];
 	private final RadialGradient[] glowShaders = new RadialGradient[GLOW_COUNT];
 	private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-	private final Paint titleBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final TextPaint artistPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-	private final TextPaint stationPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final float[] borderPointX = new float[32];
 	private final float[] borderPointY = new float[32];
 	private final android.graphics.Path fluidBorder = new android.graphics.Path();
+	private final Paint.FontMetrics titleMetrics = new Paint.FontMetrics();
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
 	private String artistName = "";
@@ -47,6 +43,14 @@ final class AudioVisualizerView2 extends View {
 	private int spectrumColor = Kido.AMBER;
 	private int shaderColor;
 	private int complementaryShaderColor;
+	private int cachedGlowColor;
+	private int cachedComplementaryColor;
+	private int cachedBorderColor;
+	private String cachedDisplayTitle = "";
+	private float cachedTitleWidth;
+	private float cachedTitleHeight;
+	private float cachedTitleBaselineOffset;
+	private boolean titleLayoutDirty = true;
 	private boolean dynamicColors;
 	private boolean paused;
 	private boolean playing;
@@ -67,9 +71,12 @@ final class AudioVisualizerView2 extends View {
 			String incomingTitle = value(intent.getStringExtra(RadioService.EXTRA_TRACK_TITLE));
 			if (!incomingTitle.equals(songTitle)) {
 				songTitle = incomingTitle;
+				cachedBorderColor = Kido.visualizerColorForTrack(songTitle);
+				titleLayoutDirty = true;
 				if (dynamicColors) {
-					spectrumColor = Kido.visualizerColorForTrack(songTitle);
+					spectrumColor = cachedBorderColor;
 					shaderColor = 0;
+					cachedGlowColor = 0;
 				}
 			}
 			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
@@ -86,8 +93,11 @@ final class AudioVisualizerView2 extends View {
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		titlePaint.setTextAlign(Paint.Align.CENTER);
-		artistPaint.setTextAlign(Paint.Align.CENTER);
-		stationPaint.setTextAlign(Paint.Align.CENTER);
+		titlePaint.setStyle(Paint.Style.FILL);
+		titlePaint.setTypeface(Kido.condBold);
+		titlePaint.setTextAlign(Paint.Align.CENTER);
+		titlePaint.setTextSize(Kido.px(76));
+		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.30f));
 		Random positions = new Random(0x4B49444FL);
 		for (int i = 0; i < GLOW_COUNT; i++) {
 			glowX[i] = 0.04f + positions.nextFloat() * 0.92f;
@@ -120,6 +130,8 @@ final class AudioVisualizerView2 extends View {
 	void setDynamicColors(boolean enabled) {
 		dynamicColors = enabled;
 		spectrumColor = enabled ? Kido.visualizerColorForTrack(songTitle) : Kido.AMBER;
+		cachedBorderColor = Kido.visualizerColorForTrack(songTitle);
+		cachedGlowColor = 0;
 		shaderColor = 0;
 		invalidate();
 	}
@@ -147,6 +159,7 @@ final class AudioVisualizerView2 extends View {
 	protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
 		super.onSizeChanged(width, height, oldWidth, oldHeight);
 		shaderColor = 0;
+		titleLayoutDirty = true;
 	}
 
 	private static int complementaryColor(int color) {
@@ -179,7 +192,11 @@ final class AudioVisualizerView2 extends View {
 		if (width <= 0 || height <= 0) return;
 
 		int color = dynamicColors ? spectrumColor : Kido.AMBER;
-		int complementary = complementaryColor(color);
+		if (cachedGlowColor != color) {
+			cachedGlowColor = color;
+			cachedComplementaryColor = complementaryColor(color);
+		}
+		int complementary = cachedComplementaryColor;
 		prepareGlowShaders(width, height, color, complementary);
 		long now = SystemClock.uptimeMillis();
 		float opacity = paused ? 0.35f : 1f;
@@ -208,46 +225,44 @@ final class AudioVisualizerView2 extends View {
 		if (playing && !paused) postInvalidateDelayed(FRAME_DELAY_MS);
 	}
 
-	private void drawTrackTitle(Canvas canvas) {
-		long borderTime = SystemClock.uptimeMillis();
-		float centerX = getWidth() * 0.5f;
-		float centerY = getHeight() * 0.5f;
-		float maxTextWidth = getWidth() * 0.72f;
-
+	private void updateTitleLayout() {
+		if (!titleLayoutDirty) return;
 		String title = songTitle.isEmpty() ? "AWAITING TRACK METADATA"
 				: songTitle.toUpperCase(Locale.ROOT);
-		titlePaint.setStyle(Paint.Style.FILL);
-		titlePaint.setTypeface(Kido.condBold);
-		titlePaint.setTextAlign(Paint.Align.CENTER);
-		titlePaint.setTextSize(Kido.px(76));
-		titlePaint.setColor(Kido.withAlpha(Kido.CREAM, 0.30f));
-		String displayTitle = TextUtils.ellipsize(title, titlePaint,
-				maxTextWidth, TextUtils.TruncateAt.END).toString();
+		cachedDisplayTitle = TextUtils.ellipsize(title, titlePaint,
+				getWidth() * 0.72f, TextUtils.TruncateAt.END).toString();
+		titlePaint.getFontMetrics(titleMetrics);
+		cachedTitleWidth = titlePaint.measureText(cachedDisplayTitle);
+		cachedTitleHeight = titleMetrics.descent - titleMetrics.ascent;
+		cachedTitleBaselineOffset = -(titleMetrics.ascent + titleMetrics.descent) * 0.5f;
+		titleLayoutDirty = false;
+	}
 
-		Paint.FontMetrics metrics = titlePaint.getFontMetrics();
-		float textWidth = titlePaint.measureText(displayTitle);
-		float textHeight = metrics.descent - metrics.ascent;
+	private void drawTrackTitle(Canvas canvas) {
+		updateTitleLayout();
+		float centerX = getWidth() * 0.5f;
+		float centerY = getHeight() * 0.5f;
 		float horizontalPadding = Kido.px(38);
 		float verticalPadding = Kido.px(24);
-		float left = centerX - (textWidth + horizontalPadding * 2f) * 0.5f;
-		float top = centerY - (textHeight + verticalPadding * 2f) * 0.5f;
-		float right = centerX + (textWidth + horizontalPadding * 2f) * 0.5f;
-		float bottom = centerY + (textHeight + verticalPadding * 2f) * 0.5f;
+		float left = centerX - (cachedTitleWidth + horizontalPadding * 2f) * 0.5f;
+		float top = centerY - (cachedTitleHeight + verticalPadding * 2f) * 0.5f;
+		float right = centerX + (cachedTitleWidth + horizontalPadding * 2f) * 0.5f;
+		float bottom = centerY + (cachedTitleHeight + verticalPadding * 2f) * 0.5f;
 
 		paint.setShader(null);
 		paint.setStyle(Paint.Style.STROKE);
 		paint.setStrokeWidth(Kido.px(1.5f));
 		paint.setStrokeJoin(Paint.Join.ROUND);
 		paint.setStrokeCap(Paint.Cap.ROUND);
-		paint.setColor(Kido.visualizerColorForTrack(songTitle));
+		paint.setColor(cachedBorderColor);
 
-		// Thirty-two perimeter points let each edge respond to its matching audio band.
 		fluidBorder.reset();
 		float borderWidth = right - left;
 		float borderHeight = bottom - top;
+		long borderTime = SystemClock.uptimeMillis();
 		for (int i = 0; i < 32; i++) {
 			int edge = i / 8;
-			float t = (i % 8) / 8f;
+			float t = (i % 8) * 0.125f;
 			float x;
 			float y;
 			float normalX = 0f;
@@ -288,8 +303,7 @@ final class AudioVisualizerView2 extends View {
 		canvas.drawPath(fluidBorder, paint);
 		paint.setStyle(Paint.Style.FILL);
 
-		canvas.drawText(displayTitle, centerX, centerY - (metrics.ascent + metrics.descent) * 0.5f,
-				titlePaint);
+		canvas.drawText(cachedDisplayTitle, centerX, centerY + cachedTitleBaselineOffset, titlePaint);
 	}
 
 	@Override
