@@ -38,8 +38,6 @@ final class AudioVisualizerView2 extends View {
 	private final Paint.FontMetrics titleMetrics = new Paint.FontMetrics();
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
-	private String artistName = "";
-	private String stationName = "";
 	private int spectrumColor = Kido.AMBER;
 	private int shaderColor;
 	private int complementaryShaderColor;
@@ -79,8 +77,6 @@ final class AudioVisualizerView2 extends View {
 					cachedGlowColor = 0;
 				}
 			}
-			artistName = value(intent.getStringExtra(RadioService.EXTRA_ARTIST));
-			stationName = value(intent.getStringExtra(RadioService.EXTRA_NAME));
 			if (active) invalidate();
 		}
 	};
@@ -92,6 +88,7 @@ final class AudioVisualizerView2 extends View {
 		setBackgroundColor(Kido.VOID);
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
+		cachedBorderColor = Kido.visualizerColorForTrack(songTitle);
 		titlePaint.setTextAlign(Paint.Align.CENTER);
 		titlePaint.setStyle(Paint.Style.FILL);
 		titlePaint.setTypeface(Kido.condBold);
