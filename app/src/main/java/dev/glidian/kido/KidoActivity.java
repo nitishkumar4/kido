@@ -2096,6 +2096,7 @@ public class KidoActivity extends Activity {
             handler.postDelayed(() -> {
                 if (zone != 9 && audioVisualizerView2 != null) audioVisualizerView2.setRenderingActive(false);
             }, 620L);
+        }
         if (z != 8 && z != 9 && !musicActive) audioTabActive = false;
         if (z == 8 || z == 9) {
             handler.removeCallbacks(arrive);
