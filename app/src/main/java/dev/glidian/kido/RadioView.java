@@ -496,7 +496,7 @@ public final class RadioView extends FrameLayout {
 					30, foreground, 24, 90, Paint.Align.LEFT, false);
 			drawRadioGlyph(canvas, Kido.px(24), Kido.px(158),
 					Kido.px(268), Kido.px(114),
-					focused ? 0xFF021A0A : playing ? Kido.RED : Kido.AMBER);
+					empty ? Kido.DIM : focused ? 0xFF021A0A : playing ? Kido.RED : Kido.AMBER);
 			drawText(canvas, empty ? "UNASSIGNED" : "FM " +
 					String.format(Locale.ROOT, "%02d", number), Kido.mono,
 					21, focused ? 0xFF021A0A : Kido.DIM, 24, 288, Paint.Align.LEFT, false);
