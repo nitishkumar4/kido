@@ -275,14 +275,14 @@ final class AudioVisualizerView2 extends View {
 			borderPointX[i] = x + normalX * displacement;
 			borderPointY[i] = y + normalY * displacement;
 		}
-		float startX = (pointX[31] + pointX[0]) * 0.5f;
-		float startY = (pointY[31] + pointY[0]) * 0.5f;
+		float startX = (borderPointX[31] + borderPointX[0]) * 0.5f;
+		float startY = (borderPointY[31] + borderPointY[0]) * 0.5f;
 		fluidBorder.moveTo(startX, startY);
 		for (int i = 0; i < 32; i++) {
 			int next = (i + 1) % 32;
-			float midX = (pointX[i] + pointX[next]) * 0.5f;
-			float midY = (pointY[i] + pointY[next]) * 0.5f;
-			fluidBorder.quadTo(pointX[i], pointY[i], midX, midY);
+			float midX = (borderPointX[i] + borderPointX[next]) * 0.5f;
+			float midY = (borderPointY[i] + borderPointY[next]) * 0.5f;
+			fluidBorder.quadTo(borderPointX[i], borderPointY[i], midX, midY);
 		}
 		fluidBorder.close();
 		canvas.drawPath(fluidBorder, paint);
