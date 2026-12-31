@@ -11,6 +11,9 @@ import android.graphics.Paint;
 import android.text.TextUtils;
 import android.text.TextPaint;
 import android.view.View;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 
 import java.util.Locale;
 
@@ -68,7 +71,9 @@ final class AudioVisualizerView extends View {
 		super(context);
 		setFocusable(true);
 		setFocusableInTouchMode(true);
-		setBackgroundColor(Kido.VOID);
+		setBackground(new LayerDrawable(new Drawable[]{
+				new ColorDrawable(Kido.VOID)
+		}));
 		dynamicColors = getContext().getSharedPreferences("kido", Context.MODE_PRIVATE)
 				.getBoolean("visualizer_dynamic_colors", false);
 		metadataPaint.setTextAlign(Paint.Align.CENTER);
@@ -202,12 +207,15 @@ final class AudioVisualizerView extends View {
 	}
 	private void drawBar(Canvas canvas, float x, int level, float baseline,
 			float barWidth, float segmentHeight) {
-		float segmentStep = Kido.px(10);
-		float gap = Kido.px(3);
-		paint.setColor(dynamicColors ? spectrumColor : Kido.AMBER);
+		float segmentStep = Kido.px(17);
+		float gap = Kido.px(2);
 		for (int i = 0; i < level; i++) {
+			paint.setColor(i == level - 1 ? Kido.CREAM
+					: (dynamicColors ? spectrumColor : Kido.AMBER));
 			float top = baseline - (i + 1) * segmentStep + gap;
-			canvas.drawRect(x, top, x + barWidth, top + segmentHeight, paint);
+			float diameter = Math.min(barWidth, segmentHeight);
+			canvas.drawCircle(x + barWidth / 2f, top + segmentHeight / 2f,
+					diameter / 2f, paint);
 		}
 	}
 
@@ -232,7 +240,7 @@ final class AudioVisualizerView extends View {
 		final float halfGap = centerGap / 2f;
 		final float barWidth = pitch - centerGap;
 		final float baseline = getHeight();
-		final float segmentHeight = Kido.px(7);
+		final float segmentHeight = Kido.px(13);
 		for (int i = 0; i < count; i++) {
 			int level = liveLevels[i];
 			float offset = halfGap + i * pitch;

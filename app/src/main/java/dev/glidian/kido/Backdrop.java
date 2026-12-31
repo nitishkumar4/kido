@@ -37,6 +37,7 @@ final class Backdrop {
             path.close();
         }
         c.drawPath(path, p);
+
         return tiled(res, bmp);
     }
 

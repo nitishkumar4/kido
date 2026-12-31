@@ -173,10 +173,10 @@ public final class RadioView extends FrameLayout {
 		infoParams.topMargin = Kido.px(830);
 		addView(strip, infoParams);
 
-		TextView avHint = text("◀  音響可視化  AUDIO VISUALIZER", Kido.condBold, 26, Kido.DIM);
+		TextView avHint = text("◀  再生  NOW PLAYING     ▼ 音響可視化  AUDIO VISUALIZER", Kido.condBold, 26, Kido.DIM);
 		avHint.setLetterSpacing(0.14f);
 		avHint.setGravity(Gravity.START);
-		place(this, avHint, 122, 952, 600, -1);
+		place(this, avHint, 122, 952, 1120, -1);
 
 		TextView mainHint = text("▶  主要  MAIN", Kido.condBold, 26, Kido.DIM);
 		mainHint.setLetterSpacing(0.14f);
@@ -496,7 +496,8 @@ public final class RadioView extends FrameLayout {
 					30, foreground, 24, 90, Paint.Align.LEFT, false);
 			drawRadioGlyph(canvas, Kido.px(24), Kido.px(158),
 					Kido.px(268), Kido.px(114),
-					focused ? 0xFF021A0A : playing ? Kido.RED : Kido.AMBER);
+					focused ? 0xFF021A0A : empty ? Kido.DIM : playing ? Kido.RED : Kido.AMBER,
+					empty);
 			drawText(canvas, empty ? "UNASSIGNED" : "FM " +
 					String.format(Locale.ROOT, "%02d", number), Kido.mono,
 					21, focused ? 0xFF021A0A : Kido.DIM, 24, 288, Paint.Align.LEFT, false);
@@ -505,7 +506,7 @@ public final class RadioView extends FrameLayout {
 					292, 288, Paint.Align.RIGHT, false);
 		}
 
-		private void drawRadioGlyph(Canvas canvas, float x, float y, float width, float height, int color) {
+		private void drawRadioGlyph(Canvas canvas, float x, float y, float width, float height, int color, boolean empty) {
 			float scale = Math.min(width / 200f, height / 110f);
 			canvas.save();
 			canvas.translate(x + (width - 200 * scale) / 2f,
@@ -523,11 +524,13 @@ public final class RadioView extends FrameLayout {
 			path.lineTo(36, 48);
 			path.close();
 			canvas.drawPath(path, stroke);
-			path.reset();
-			path.moveTo(72, 32);
-			path.lineTo(104, 8);
-			path.lineTo(148, 8);
-			canvas.drawPath(path, stroke);
+			if (!empty) {
+				path.reset();
+				path.moveTo(72, 32);
+				path.lineTo(104, 8);
+				path.lineTo(148, 8);
+				canvas.drawPath(path, stroke);
+			}
 			canvas.drawCircle(76, 65, 19, stroke);
 			iconFill.setColor(color);
 			canvas.drawCircle(76, 65, 5, iconFill);
