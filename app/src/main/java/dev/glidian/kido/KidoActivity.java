@@ -2095,11 +2095,11 @@ public class KidoActivity extends Activity {
         if (previousZone == 8 && z != 8) {
             handler.postDelayed(() -> {
                 if (zone != 8 && audioVisualizerView != null) audioVisualizerView.setRenderingActive(false);
-            }, 620L);
+            }, 300L);
         } else if (previousZone == 9 && z != 9) {
             handler.postDelayed(() -> {
                 if (zone != 9 && audioVisualizerView2 != null) audioVisualizerView2.setRenderingActive(false);
-            }, 620L);
+            }, 300L);
         }
         if (z != 8 && z != 9 && !musicActive) audioTabActive = false;
         if (z == 8 || z == 9) {
@@ -2110,7 +2110,7 @@ public class KidoActivity extends Activity {
                 if (zone == z) {
                     android.view.ViewPropertyAnimator animator = board.animate()
                             .translationX(-Kido.px(visualizerX)).translationY(-Kido.px(visualizerY))
-                            .setDuration(620).setInterpolator(fluid)
+                            .setDuration(300).setInterpolator(fluid)
                             .withEndAction(() -> {
                                 if (z == 9 && zone == 9 && audioVisualizerView2 != null) {
                                     audioVisualizerView2.setTransitioning(false);
@@ -2127,7 +2127,7 @@ public class KidoActivity extends Activity {
         if (z == 7) {
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(RADIO_X)).translationY(-Kido.px(RADIO_Y))
-                    .setDuration(620).setInterpolator(fluid).withEndAction(() -> {
+                    .setDuration(300).setInterpolator(fluid).withEndAction(() -> {
                         intro(7);
                         if (onPanEnd != null) onPanEnd.run();
                     }).start();
@@ -2139,7 +2139,7 @@ public class KidoActivity extends Activity {
         if (z == 6) {
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(METRO_X)).translationY(-Kido.px(METRO_Y))
-                    .setDuration(620).setInterpolator(fluid).withEndAction(() -> {
+                    .setDuration(300).setInterpolator(fluid).withEndAction(() -> {
                         if (metroView != null) metroView.intro();
                         if (onPanEnd != null) onPanEnd.run();
                     }).start();
@@ -2153,7 +2153,7 @@ public class KidoActivity extends Activity {
             if (timelineView != null) timelineView.resetToToday();
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(TIMELINE_X)).translationY(-Kido.px(TIMELINE_Y))
-                    .setDuration(620).setInterpolator(fluid).withEndAction(() -> {
+                    .setDuration(300).setInterpolator(fluid).withEndAction(() -> {
                         intro(5);
                         if (onPanEnd != null) onPanEnd.run();
                     }).start();
@@ -2166,7 +2166,7 @@ public class KidoActivity extends Activity {
         if (z == 4) {
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(CALENDAR_X)).translationY(-Kido.px(CALENDAR_Y))
-                    .setDuration(620).setInterpolator(fluid).withEndAction(onPanEnd).start();
+                    .setDuration(300).setInterpolator(fluid).withEndAction(onPanEnd).start();
             showTabs(4);
             footerZone.setText("SEC-06 // EVENT ARCHIVE");
             log(str(R.string.log_sector, 6, "EVENT ARCHIVE"));
@@ -2177,7 +2177,7 @@ public class KidoActivity extends Activity {
             // Music is the fourth room, but owns its own view, intro and focus glow.
             handler.removeCallbacks(arrive);
             board.animate().translationX(-Kido.px(ZONES[z][0])).translationY(-Kido.px(ZONES[z][1]))
-                    .setDuration(620).setInterpolator(fluid).withEndAction(() -> {
+                    .setDuration(300).setInterpolator(fluid).withEndAction(() -> {
                         if (musicActive && musicView != null) {
                             musicView.intro();
                         }
@@ -2186,7 +2186,7 @@ public class KidoActivity extends Activity {
             return;
         }
         board.animate().translationX(-Kido.px(ZONES[z][0])).translationY(-Kido.px(ZONES[z][1]))
-                .setDuration(620).setInterpolator(fluid).withEndAction(onPanEnd).start();
+                .setDuration(300).setInterpolator(fluid).withEndAction(onPanEnd).start();
         showTabs(z);
         footerZone.setText("SEC-0" + (z + 1) + " // " + str(ZONE_TABS[z]));
         log(str(R.string.log_sector, z + 1, str(ZONE_TITLES[z])));
