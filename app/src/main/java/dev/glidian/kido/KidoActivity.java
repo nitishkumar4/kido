@@ -1569,7 +1569,7 @@ public class KidoActivity extends Activity {
             FrameLayout tab = new FrameLayout(this);
             tabBg[i] = box(Kido.withAlpha(Kido.GREEN, 0.1f), Kido.withAlpha(Kido.GREEN, 0.45f), 2);
             tab.setBackground(tabBg[i]);
-            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : i == 8 ? "AV1" : i == 9 ? "AV2" : str(ZONE_TABS[i - 2]);
+            String tabLabel = i == 0 ? "SEQN" : i == 1 ? "AUDIO" : i == 5 ? "EVENT" : i == 6 ? "METRO" : i == 7 ? "RADIO" : i == 8 ? "NOW" : i == 9 ? "AV-02" : str(ZONE_TABS[i - 2]);
             tabText[i] = text(tabLabel, Kido.condBold, 18, Kido.withAlpha(Kido.LIME, 0.85f), 0.1f);
             tabText[i].setGravity(Gravity.CENTER);
             tabText[i].setSingleLine(true);
