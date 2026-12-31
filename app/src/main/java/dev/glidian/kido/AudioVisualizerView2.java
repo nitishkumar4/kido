@@ -37,6 +37,9 @@ final class AudioVisualizerView2 extends View {
 	private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint artistPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 	private final TextPaint stationPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+	private final float[] borderPointX = new float[32];
+	private final float[] borderPointY = new float[32];
+	private final android.graphics.Path fluidBorder = new android.graphics.Path();
 	private final int[] liveLevels = LEVELS.clone();
 	private String songTitle = "";
 	private String artistName = "";
@@ -239,11 +242,9 @@ final class AudioVisualizerView2 extends View {
 		paint.setColor(Kido.visualizerColorForTrack(songTitle));
 
 		// Thirty-two perimeter points let each edge respond to its matching audio band.
-		android.graphics.Path fluidBorder = new android.graphics.Path();
+		fluidBorder.reset();
 		float borderWidth = right - left;
 		float borderHeight = bottom - top;
-		float[] pointX = new float[32];
-		float[] pointY = new float[32];
 		for (int i = 0; i < 32; i++) {
 			int edge = i / 8;
 			float t = (i % 8) / 8f;
@@ -271,8 +272,8 @@ final class AudioVisualizerView2 extends View {
 			float energy = Math.max(0, Math.min(30, liveLevels[i])) / 30f;
 			float ripple = (float) Math.sin(borderTime / 620.0 + i * 0.71) * 0.10f;
 			float displacement = Kido.px(2f + energy * 13f + ripple * 3f);
-			pointX[i] = x + normalX * displacement;
-			pointY[i] = y + normalY * displacement;
+			borderPointX[i] = x + normalX * displacement;
+			borderPointY[i] = y + normalY * displacement;
 		}
 		float startX = (pointX[31] + pointX[0]) * 0.5f;
 		float startY = (pointY[31] + pointY[0]) * 0.5f;
