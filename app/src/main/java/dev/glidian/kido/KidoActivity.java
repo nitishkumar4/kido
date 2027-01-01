@@ -170,6 +170,7 @@ public class KidoActivity extends Activity {
     private boolean mainOrderChanged;
     private boolean holding;
     private boolean mediaLongPressTriggered;
+    private boolean mediaLongPressPending;
     private KeyEvent mediaKeyDownEvent;
     private final Runnable mediaLongPress = () -> {
         mediaLongPressTriggered = true;
@@ -2558,18 +2559,27 @@ public class KidoActivity extends Activity {
             restoreSonyScreen();
             return true;
         }
-        if (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+        int keyCode = event.getKeyCode();
+        boolean mediaTransportKey = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
+                || keyCode == KeyEvent.KEYCODE_MEDIA_STOP
+                || keyCode == KeyEvent.KEYCODE_MEDIA_NEXT
+                || keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+        if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
             if (down && event.getRepeatCount() == 0) {
                 mediaLongPressTriggered = false;
+                mediaLongPressPending = true;
                 handler.removeCallbacks(mediaLongPress);
                 if (mediaKeyDownEvent != null) mediaKeyDownEvent.recycle();
                 mediaKeyDownEvent = KeyEvent.obtain(event);
-                handler.postDelayed(mediaLongPress, 700);
+                handler.postDelayed(mediaLongPress, 400);
                 return true;
             }
             if (down) return true;
             if (up) {
                 handler.removeCallbacks(mediaLongPress);
+                mediaLongPressPending = false;
                 if (mediaLongPressTriggered) {
                     mediaLongPressTriggered = false;
                     if (mediaKeyDownEvent != null) {
@@ -2578,7 +2588,7 @@ public class KidoActivity extends Activity {
                     }
                     return true;
                 }
-                // A short press is replayed only after release confirms it wasn't a long press.
+                // Replay only a genuine short press, after the long-press window has ended.
                 if (mediaKeyDownEvent != null) {
                     KeyEvent shortPressDown = mediaKeyDownEvent;
                     mediaKeyDownEvent = null;
@@ -2588,6 +2598,8 @@ public class KidoActivity extends Activity {
                 }
                 return true;
             }
+        } else if (mediaTransportKey && (mediaLongPressPending || mediaLongPressTriggered)) {
+            return true;
         }
         if (down) {
             lastKeyAt = SystemClock.uptimeMillis();
