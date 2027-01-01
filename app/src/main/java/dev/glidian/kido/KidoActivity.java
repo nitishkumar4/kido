@@ -169,9 +169,9 @@ public class KidoActivity extends Activity {
     private boolean appsChanged;
     private boolean mainOrderChanged;
     private boolean holding;
-    private boolean muteLongPressTriggered;
-    private final Runnable muteLongPress = () -> {
-        muteLongPressTriggered = true;
+    private boolean mediaLongPressTriggered;
+    private final Runnable mediaLongPress = () -> {
+        mediaLongPressTriggered = true;
         if (SonyTvControl.getPsk(this) == null) showSonyTvSetupDialog();
         else turnSonyScreenOff();
     };
@@ -338,7 +338,7 @@ public class KidoActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        handler.removeCallbacks(muteLongPress);
+        handler.removeCallbacks(mediaLongPress);
         cancelAppVisualPreparation();
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
@@ -2549,21 +2549,21 @@ public class KidoActivity extends Activity {
         // A key press wakes the panel after picture-off. Consume it so it does not
         // accidentally activate the focused item while the display is returning.
         if (prefs != null && prefs.getBoolean("sony_screen_off", false) && down) {
-            handler.removeCallbacks(muteLongPress);
+            handler.removeCallbacks(mediaLongPress);
             restoreSonyScreen();
             return true;
         }
-        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_MUTE) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
             if (down && event.getRepeatCount() == 0) {
-                muteLongPressTriggered = false;
-                handler.removeCallbacks(muteLongPress);
-                handler.postDelayed(muteLongPress, 700);
+                mediaLongPressTriggered = false;
+                handler.removeCallbacks(mediaLongPress);
+                handler.postDelayed(mediaLongPress, 700);
             } else if (down && event.getRepeatCount() > 0) {
                 return true;
             } else if (up) {
-                handler.removeCallbacks(muteLongPress);
-                if (muteLongPressTriggered) {
-                    muteLongPressTriggered = false;
+                handler.removeCallbacks(mediaLongPress);
+                if (mediaLongPressTriggered) {
+                    mediaLongPressTriggered = false;
                     return true;
                 }
             }
