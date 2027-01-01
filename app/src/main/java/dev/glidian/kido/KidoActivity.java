@@ -3537,71 +3537,52 @@ public class KidoActivity extends Activity {
 
     /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */
     private void renameApp(App app) {
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setTextSize(24);
-        input.setTextColor(Kido.CREAM);
-        input.setHintTextColor(Kido.DIM);        input.setHint(str(R.string.rename_hint));
-        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));        input.setSelectAllOnFocus(true);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        input.setText(app.displayName());
-        input.setSelection(input.length());
+        KidoDialog dialog = new KidoDialog(this, str(R.string.rename_app), "APPLICATION // DISPLAY NAME");
+        dialog.addField("DISPLAY NAME", str(R.string.rename_hint), app.displayName(),
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, false);
+        dialog.setPrimaryAction(str(R.string.save).toUpperCase(Locale.ROOT), d -> {
+            String name = d.getValue(0);
+            app.customName = name.isEmpty() ? null : name;
+            SharedPreferences.Editor edit = prefs.edit();
+            String key = "app_name:" + app.pkg;
+            if (app.customName == null) edit.remove(key);
+            else edit.putString(key, app.customName);
+            edit.apply();
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.rename_app)
-                .setView(input)
-                .setPositiveButton(R.string.save, (d, which) -> {
-                    String name = input.getText().toString().trim();
-                    app.customName = name.isEmpty() ? null : name;
-                    SharedPreferences.Editor edit = prefs.edit();
-                    String key = "app_name:" + app.pkg;
-                    if (app.customName == null) edit.remove(key);
-                    else edit.putString(key, app.customName);
-                    edit.apply();
-
-                    for (HexView hex : hexViews) {
-                        Item item = (Item) hex.getTag();
-                        if (item.app != null && item.app.pkg.equals(app.pkg)) {
-                            hex.setDisplayName(app.displayName());
-                        }
-                    }
-                    for (TextView line : linkRows) {
-                        App linked = (App) line.getTag();
-                        if (linked != null) {
-                            boolean focused = getCurrentFocus() != null && getCurrentFocus().getTag() instanceof Item
-                                    && ((Item) getCurrentFocus().getTag()).app == linked;
-                            line.setText((focused ? "▶ " : "  ") + "CH." + linked.ch + " "
-                                    + linked.displayName().toUpperCase(Locale.ROOT));
-                        }
-                    }
-                    View current = getCurrentFocus();
-                    if (current != null && current.getTag() instanceof Item) {
-                        Item item = (Item) current.getTag();
-                        if (item.zone == 1 && item.app == app) showStatus(current);
-                    }
-                    log("RENAMED // " + app.displayName().toUpperCase(Locale.ROOT));
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .create();
+            for (HexView hex : hexViews) {
+                Item item = (Item) hex.getTag();
+                if (item.app != null && item.app.pkg.equals(app.pkg)) {
+                    hex.setDisplayName(app.displayName());
+                }
+            }
+            for (TextView line : linkRows) {
+                App linked = (App) line.getTag();
+                if (linked != null) {
+                    boolean focused = getCurrentFocus() != null && getCurrentFocus().getTag() instanceof Item
+                            && ((Item) getCurrentFocus().getTag()).app == linked;
+                    line.setText((focused ? "▶ " : "  ") + "CH." + linked.ch + " "
+                            + linked.displayName().toUpperCase(Locale.ROOT));
+                }
+            }
+            View current = getCurrentFocus();
+            if (current != null && current.getTag() instanceof Item) {
+                Item item = (Item) current.getTag();
+                if (item.zone == 1 && item.app == app) showStatus(current);
+            }
+            log("RENAMED // " + app.displayName().toUpperCase(Locale.ROOT));
+            d.dismiss();
+        });
+        dialog.setSecondaryAction(str(R.string.cancel).toUpperCase(Locale.ROOT), KidoDialog::dismiss);
+        EditText input = dialog.getInput(0);
+        input.setSelectAllOnFocus(true);
         input.setOnEditorActionListener((v, actionId, event) -> {
             boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
                     && event.getAction() == KeyEvent.ACTION_UP;
             if (actionId == EditorInfo.IME_ACTION_DONE || enter) {
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                dialog.performPrimaryAction();
                 return true;
             }
             return false;
-        });
-        dialog.setOnShowListener(d -> {
-            input.requestFocus();
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-            }
-            input.post(() -> {
-                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-                if (imm != null) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
-            });
         });
         dialog.show();
     }
