@@ -342,6 +342,15 @@ public class KidoActivity extends Activity {
         super.onDestroy();
     }
 
+    private void updateVisualizerKeepScreenOn() {
+        boolean keepScreenOn = resumed && (zone == 8 || zone == 9);
+        if (keepScreenOn) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    }
+
     // ---------------------------------------------------------------- building
 
     /** Builds System after the first frame has had three display frames to render. */
@@ -2076,6 +2085,7 @@ public class KidoActivity extends Activity {
             }
         }
         zone = z;
+        updateVisualizerKeepScreenOn();
         if (hud != null) hud.setVisibility(z == 8 || z == 9 ? View.GONE : View.VISIBLE);
         // Freeze AV2's continuous glow redraws while the board is moving; resume after arrival.
         if (audioVisualizerView2 != null && (previousZone == 9 || z == 9)) {
@@ -3045,6 +3055,7 @@ public class KidoActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        updateVisualizerKeepScreenOn();
 
         boolean themeChanged = false;
 
@@ -3083,6 +3094,7 @@ public class KidoActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        updateVisualizerKeepScreenOn();
         handler.removeCallbacks(goIdle);
         handler.removeCallbacks(dataTick);
         handler.removeCallbacks(meterTick);
