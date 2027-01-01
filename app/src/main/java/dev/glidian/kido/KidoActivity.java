@@ -3217,12 +3217,9 @@ public class KidoActivity extends Activity {
         rows.add(new String[]{"色彩", str(prefs.getBoolean("visualizer_dynamic_colors", false)
                 ? R.string.menu_visualizer_colors_dynamic : R.string.menu_visualizer_colors_theme), "visualizercolors"});
         rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
-        boolean sonyScreenOffEnabled = prefs.getBoolean("sony_screen_off_enabled", SonyTvControl.getPsk(this) != null);
-        rows.add(new String[]{"画面", str(sonyScreenOffEnabled
-                ? R.string.menu_sony_screen_off_on : R.string.menu_sony_screen_off_off), "sonyscreenoff"});
-        if (sonyScreenOffEnabled) {
-            rows.add(new String[]{"認証", str(R.string.menu_sony_configure_psk), "sonypsk"});
-        }
+        boolean sonyPskConfigured = SonyTvControl.getPsk(this) != null;
+        rows.add(new String[]{"認証", str(sonyPskConfigured
+                ? R.string.menu_sony_configure_psk_enabled : R.string.menu_sony_configure_psk_disabled), "sonypsk"});
 
 		rows.add(new String[]{"整列",
 			str("recent".equals(prefs.getString("main_order", "manual"))
@@ -3272,18 +3269,6 @@ public class KidoActivity extends Activity {
                 if (audioVisualizerView != null) audioVisualizerView.setDynamicColors(dynamic);
                 if (audioVisualizerView2 != null) audioVisualizerView2.setDynamicColors(dynamic);
                 closeMenu();
-                return;
-            }
-            if (action.equals("sonyscreenoff")) {
-                boolean enabled = prefs.getBoolean("sony_screen_off_enabled", SonyTvControl.getPsk(this) != null);
-                closeMenu();
-                if (enabled) {
-                    prefs.edit().putBoolean("sony_screen_off_enabled", false).apply();
-                } else if (SonyTvControl.getPsk(this) == null) {
-                    showSonyTvSetupDialog(true);
-                } else {
-                    prefs.edit().putBoolean("sony_screen_off_enabled", true).apply();
-                }
                 return;
             }
             if (action.equals("sonypsk")) {
@@ -3493,7 +3478,7 @@ public class KidoActivity extends Activity {
     }
 
     private void showSonyTvSetupDialog(boolean enableAfterSave) {
-        KidoDialog dialog = new KidoDialog(this, "SONY BRAVIA LINK", "SYSTEM CONTROL // AUTHENTICATION");
+        KidoDialog dialog = new KidoDialog(this, "SONY BRAVIA LINK", getString(R.string.sony_setup_message));
         dialog.addField("認証鍵  //  PRE-SHARED KEY", getString(R.string.sony_psk_hint), "",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, true);
         dialog.setPrimaryAction(getString(R.string.sony_test_save), d -> {
