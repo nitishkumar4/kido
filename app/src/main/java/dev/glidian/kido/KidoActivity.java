@@ -2542,7 +2542,6 @@ public class KidoActivity extends Activity {
         // A key press wakes the panel after picture-off. Consume it so it does not
         // accidentally activate the focused item while the display is returning.
         if (prefs != null && prefs.getBoolean("sony_screen_off", false) && down) {
-            handler.removeCallbacks(mediaLongPress);
             restoreSonyScreen();
             return true;
         }
