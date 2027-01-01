@@ -3055,7 +3055,6 @@ public class KidoActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        updateVisualizerKeepScreenOn();
 
         boolean themeChanged = false;
 
@@ -3089,6 +3088,7 @@ public class KidoActivity extends Activity {
         } else if (lastFocused != null) {
             lastFocused.requestFocus();
         }
+        updateVisualizerKeepScreenOn();
     }
 
     @Override
