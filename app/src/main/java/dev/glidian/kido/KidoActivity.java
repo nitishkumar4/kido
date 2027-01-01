@@ -3101,10 +3101,8 @@ public class KidoActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         Intent launchIntent = getIntent();
         if (launchIntent != null && launchIntent.getBooleanExtra("show_sony_setup", false)) {
-            String setupError = launchIntent.getStringExtra("sony_setup_error");
             launchIntent.removeExtra("show_sony_setup");
-            launchIntent.removeExtra("sony_setup_error");
-            handler.post(() -> showSonyTvSetupDialog(true, setupError));
+            handler.post(this::showSonyTvSetupDialog);
         }
         handler.postDelayed(goIdle, IDLE_MS);
         handler.post(dataTick);
@@ -3280,11 +3278,10 @@ public class KidoActivity extends Activity {
             }
             if (action.equals("sonypsk")) {
                 closeMenu();
-                if (!sonyPskConfigured) {
+                if (!sonyPskConfigured || !prefs.getBoolean("sony_screen_off_enabled", true)) {
                     showSonyTvSetupDialog(true);
                 } else {
-                    boolean enabled = !prefs.getBoolean("sony_screen_off_enabled", true);
-                    prefs.edit().putBoolean("sony_screen_off_enabled", enabled).apply();
+                    prefs.edit().putBoolean("sony_screen_off_enabled", false).apply();
                 }
                 return;
             }
@@ -3490,10 +3487,6 @@ public class KidoActivity extends Activity {
     }
 
     private void showSonyTvSetupDialog(boolean enableAfterSave) {
-        showSonyTvSetupDialog(enableAfterSave, null);
-    }
-
-    private void showSonyTvSetupDialog(boolean enableAfterSave, String initialError) {
         KidoDialog dialog = new KidoDialog(this, "SONY BRAVIA LINK", getString(R.string.sony_setup_message));
         dialog.addField("認証鍵  //  PRE-SHARED KEY", getString(R.string.sony_psk_hint), "",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, true);
@@ -3527,9 +3520,6 @@ public class KidoActivity extends Activity {
         });
         dialog.setSecondaryAction(getString(R.string.cancel), KidoDialog::dismiss);
         dialog.show();
-        if (initialError != null && !initialError.isEmpty()) {
-            dialog.setError(getString(R.string.sony_auth_failed, initialError));
-        }
     }
 
     private void restoreSonyScreen() {
