@@ -163,6 +163,9 @@
     <string name="log_np_off">EN REPRODUCCIÓN NO</string>
     <string name="menu_logos_on">LOGOS: SÍ</string>
     <string name="menu_logos_off">LOGOS: NO</string>
+    <string name="menu_sony_screen_off_on">PANTALLA SONY: SÍ</string>
+    <string name="menu_sony_screen_off_off">PANTALLA SONY: NO</string>
+    <string name="menu_sony_configure_psk">CONFIGURAR PSK</string>
     <string name="menu_visualizer_colors_dynamic">COLOR DEL ESPECTRO: DINÁMICO</string>
     <string name="menu_visualizer_colors_theme">COLOR DEL ESPECTRO: TEMA</string>
     <string name="log_logos_on">LOGOS SÍ</string>
