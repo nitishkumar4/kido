@@ -67,7 +67,7 @@ public class RadioService extends Service {
         mediaSession.setCallback(new MediaSession.Callback() {
             @Override public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
                 KeyEvent event = mediaButtonIntent == null ? null
-                        : mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                        : (KeyEvent) mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
                 if (event == null || event.getKeyCode() != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
                     return super.onMediaButtonEvent(mediaButtonIntent);
                 }
