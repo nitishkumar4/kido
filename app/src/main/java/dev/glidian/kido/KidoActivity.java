@@ -342,7 +342,6 @@ public class KidoActivity extends Activity {
     protected void onDestroy() {
         handler.removeCallbacks(mediaLongPress);
         if (mediaKeyDownEvent != null) {
-            mediaKeyDownEvent.recycle();
             mediaKeyDownEvent = null;
         }
         cancelAppVisualPreparation();
@@ -2571,8 +2570,7 @@ public class KidoActivity extends Activity {
                 mediaLongPressTriggered = false;
                 mediaLongPressPending = true;
                 handler.removeCallbacks(mediaLongPress);
-                if (mediaKeyDownEvent != null) mediaKeyDownEvent.recycle();
-                mediaKeyDownEvent = KeyEvent.obtain(event);
+                mediaKeyDownEvent = new KeyEvent(event);
                 handler.postDelayed(mediaLongPress, 400);
                 return true;
             }
@@ -2583,7 +2581,6 @@ public class KidoActivity extends Activity {
                 if (mediaLongPressTriggered) {
                     mediaLongPressTriggered = false;
                     if (mediaKeyDownEvent != null) {
-                        mediaKeyDownEvent.recycle();
                         mediaKeyDownEvent = null;
                     }
                     return true;
@@ -2593,7 +2590,6 @@ public class KidoActivity extends Activity {
                     KeyEvent shortPressDown = mediaKeyDownEvent;
                     mediaKeyDownEvent = null;
                     boolean handled = super.dispatchKeyEvent(shortPressDown);
-                    shortPressDown.recycle();
                     return super.dispatchKeyEvent(event) || handled;
                 }
                 return true;
