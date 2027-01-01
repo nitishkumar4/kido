@@ -231,7 +231,7 @@
     <string name="eva_shortcut_home">HOME</string>
 
     <string name="sony_setup_title">SONY IP CONTROL REQUIRED</string>
-    <string name="sony_setup_message">To let KIDŌ turn your Sony TV screen off when you long-press the Media button, it needs permission to control the TV over your local network. On your TV, open Settings → Network &amp; Internet → Remote device settings → Control remotely (some models: Home network setup → IP control). Enable it, choose Pre-Shared Key authentication, and create a key. Enter that key below. KIDŌ uses it only to send the screen-off and screen-on commands, and stores it securely.</string>
+    <string name="sony_setup_message">On your Sony TV, open Settings → Network &amp; Internet → Remote device settings → Control remotely (or Home network setup → IP control on some models). Enable it, choose Pre-Shared Key authentication, create a key, and enter it below. This key grants KIDŌ remote system control for advanced features.</string>
     <string name="sony_psk_hint">PRE-SHARED KEY</string>
     <string name="sony_psk_required">Enter the key configured on your TV.</string>
     <string name="sony_test_save">TEST &amp; SAVE</string>
