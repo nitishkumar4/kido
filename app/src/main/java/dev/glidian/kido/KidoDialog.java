@@ -42,6 +42,7 @@ final class KidoDialog {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(Kido.px(34), Kido.px(18), Kido.px(34), Kido.px(18));
         panel.setBackground(background(0xFF050403, Kido.AMBER));
+        panel.setAlpha(0f); // Start hidden; fade in only after the window is positioned.
 
         LinearLayout heading = new LinearLayout(context);
         heading.setGravity(Gravity.BOTTOM | Gravity.CENTER_VERTICAL);
@@ -109,7 +110,6 @@ final class KidoDialog {
         }
 
         dialog.setOnShowListener(ignored -> {
-            panel.setAlpha(0f);
             panel.animate().cancel();
             panel.animate().alpha(1f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             if (!inputs.isEmpty()) {
