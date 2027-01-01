@@ -246,6 +246,7 @@ public class KidoActivity extends Activity {
     private int inputCount, channelCount, sysCheck = 41;
     private boolean resumed;
     private boolean sonyMediaReleaseSeen;
+    private boolean sonyScreenRestoreInProgress;
     private ValueAnimator alertPulse;
     private final List<String> logLines = new ArrayList<>();
 
@@ -3530,13 +3531,18 @@ public class KidoActivity extends Activity {
     }
 
     private void restoreSonyScreen() {
+        if (sonyScreenRestoreInProgress) return;
+
         String psk = SonyTvControl.getPsk(this);
         if (psk == null) {
             prefs.edit().putBoolean("sony_screen_off", false).apply();
             return;
         }
+
+        sonyScreenRestoreInProgress = true;
         String previousMode = prefs.getString("sony_previous_power_saving_mode", "off");
         SonyTvControl.restoreScreen(this, psk, previousMode, (success, ignored, error) -> runOnUiThread(() -> {
+            sonyScreenRestoreInProgress = false;
             if (isFinishing() || isDestroyed()) return;
             if (success) {
                 prefs.edit().putBoolean("sony_screen_off", false).apply();
