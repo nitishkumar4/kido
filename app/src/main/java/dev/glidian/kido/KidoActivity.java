@@ -3221,7 +3221,9 @@ public class KidoActivity extends Activity {
                 ? R.string.menu_visualizer_colors_dynamic : R.string.menu_visualizer_colors_theme), "visualizercolors"});
         rows.add(new String[]{"標記", str(prefs.getBoolean("logos", true) ? R.string.menu_logos_on : R.string.menu_logos_off), "logos"});
         boolean sonyPskConfigured = SonyTvControl.getPsk(this) != null;
-        rows.add(new String[]{"認証", str(sonyPskConfigured
+        boolean sonyScreenOffEnabled = sonyPskConfigured
+                && prefs.getBoolean("sony_screen_off_enabled", true);
+        rows.add(new String[]{"認証", str(sonyScreenOffEnabled
                 ? R.string.menu_sony_configure_psk_enabled : R.string.menu_sony_configure_psk_disabled), "sonypsk"});
 
 		rows.add(new String[]{"整列",
@@ -3276,7 +3278,12 @@ public class KidoActivity extends Activity {
             }
             if (action.equals("sonypsk")) {
                 closeMenu();
-                showSonyTvSetupDialog(false);
+                if (!sonyPskConfigured) {
+                    showSonyTvSetupDialog(true);
+                } else {
+                    boolean enabled = !prefs.getBoolean("sony_screen_off_enabled", true);
+                    prefs.edit().putBoolean("sony_screen_off_enabled", enabled).apply();
+                }
                 return;
             }
             if (action.equals("logos")) {
@@ -3477,7 +3484,7 @@ public class KidoActivity extends Activity {
     }
 
     private void showSonyTvSetupDialog() {
-        showSonyTvSetupDialog(false);
+        showSonyTvSetupDialog(true);
     }
 
     private void showSonyTvSetupDialog(boolean enableAfterSave) {
