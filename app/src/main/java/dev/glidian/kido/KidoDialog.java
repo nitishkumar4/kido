@@ -35,7 +35,7 @@ final class KidoDialog {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
         FrameLayout frame = new FrameLayout(context);
-        frame.setPadding(Kido.px(12), Kido.px(12), Kido.px(12), Kido.px(12));
+        frame.setPadding(Kido.px(12), 0, Kido.px(12), 0);
         // Keep the inset around the panel transparent; the dialog window handles fullscreen dimming.
 
         panel = new LinearLayout(context);
@@ -89,23 +89,29 @@ final class KidoDialog {
         frame.addView(panel, panelParams);
         dialog.setContentView(frame);
         dialog.setCancelable(true);
+
+        // Set the final window geometry before the first frame is displayed.
+        // This prevents the dialog appearing at the default position and then moving.
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.setWindowAnimations(0);
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.width = Kido.px(744);
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            params.x = 0;
+            params.y = 0;
+            window.setAttributes(params);
+            // The panel itself has a fixed 24dp top margin inside the window.
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+                    | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+
         dialog.setOnShowListener(ignored -> {
             panel.setAlpha(0f);
             panel.animate().cancel();
             panel.animate().alpha(1f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-            Window window = dialog.getWindow();
-            if (window != null) {
-                window.setBackgroundDrawableResource(android.R.color.transparent);
-                window.setWindowAnimations(0);
-                window.setLayout(Kido.px(744), WindowManager.LayoutParams.WRAP_CONTENT);
-                window.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-                WindowManager.LayoutParams params = window.getAttributes();
-                params.y = Kido.px(24);
-                window.setAttributes(params);
-                // Keep the dialog fixed at the top; the TV keyboard must not recenter or pan it.
-                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
-                        | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-            }
             if (!inputs.isEmpty()) {
                 EditText input = inputs.get(0);
                 input.requestFocus();
