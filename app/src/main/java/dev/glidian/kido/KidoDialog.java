@@ -28,6 +28,7 @@ final class KidoDialog {
     private final List<EditText> inputs = new ArrayList<>();
     private final TextView errorView;
     private final List<TextView> actions = new ArrayList<>();
+    private TextView primaryAction;
 
     KidoDialog(Context context, String title, String subtitle) {
         this.context = context;
@@ -204,7 +205,11 @@ final class KidoDialog {
     }
 
     void setPrimaryAction(String label, Consumer<KidoDialog> action) {
-        addAction(label, actionContainer, action);
+        primaryAction = addAction(label, actionContainer, action);
+    }
+
+    void performPrimaryAction() {
+        if (primaryAction != null && primaryAction.isEnabled()) primaryAction.performClick();
     }
 
     void setSecondaryAction(String label, Consumer<KidoDialog> action) {
