@@ -76,7 +76,7 @@ public class RadioService extends Service {
                     if (event.getRepeatCount() == 0) {
                         mediaButtonLongPressTriggered = false;
                         handler.removeCallbacks(mediaButtonLongPress);
-                        handler.postDelayed(mediaButtonLongPress, 400L);
+                        handler.postDelayed(mediaButtonLongPress, 250L);
                     }
                     return true;
                 }
