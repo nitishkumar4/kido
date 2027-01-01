@@ -169,6 +169,12 @@ public class KidoActivity extends Activity {
     private boolean appsChanged;
     private boolean mainOrderChanged;
     private boolean holding;
+    private boolean muteLongPressTriggered;
+    private final Runnable muteLongPress = () -> {
+        muteLongPressTriggered = true;
+        if (SonyTvControl.getPsk(this) == null) showSonyTvSetupDialog();
+        else turnSonyScreenOff();
+    };
     private boolean metroOkLongPressHandled;
     private long lastMoveAt, landedAt;
     private View pendingStatus;
@@ -332,6 +338,7 @@ public class KidoActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacks(muteLongPress);
         cancelAppVisualPreparation();
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
@@ -2539,6 +2546,28 @@ public class KidoActivity extends Activity {
         handler.removeCallbacks(goIdle);
         handler.postDelayed(goIdle, IDLE_MS);
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN, up = event.getAction() == KeyEvent.ACTION_UP;
+        // A key press wakes the panel after picture-off. Consume it so it does not
+        // accidentally activate the focused item while the display is returning.
+        if (prefs != null && prefs.getBoolean("sony_screen_off", false) && down) {
+            handler.removeCallbacks(muteLongPress);
+            restoreSonyScreen();
+            return true;
+        }
+        if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_MUTE) {
+            if (down && event.getRepeatCount() == 0) {
+                muteLongPressTriggered = false;
+                handler.removeCallbacks(muteLongPress);
+                handler.postDelayed(muteLongPress, 700);
+            } else if (down && event.getRepeatCount() > 0) {
+                return true;
+            } else if (up) {
+                handler.removeCallbacks(muteLongPress);
+                if (muteLongPressTriggered) {
+                    muteLongPressTriggered = false;
+                    return true;
+                }
+            }
+        }
         if (down) {
             lastKeyAt = SystemClock.uptimeMillis();
             if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT && event.getRepeatCount() == 0) {
@@ -3431,6 +3460,88 @@ public class KidoActivity extends Activity {
         log(str(action.equals("unpin") ? R.string.log_unpinned : action.equals("pin") ? R.string.log_pinned : R.string.log_moved,
                 app.look.name.toUpperCase(Locale.ROOT)));
         rebuild(app.pkg);
+    }
+
+    private void showSonyTvSetupDialog() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextSize(22);
+        input.setTextColor(Kido.CREAM);
+        input.setHintTextColor(Kido.DIM);
+        input.setHint(R.string.sony_psk_hint);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.sony_setup_title)
+                .setMessage(R.string.sony_setup_message)
+                .setView(input)
+                .setPositiveButton(R.string.sony_test_save, null)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String psk = input.getText().toString().trim();
+            if (psk.isEmpty()) {
+                input.setError(getString(R.string.sony_psk_required));
+                return;
+            }
+            android.widget.Button save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            save.setEnabled(false);
+            SonyTvControl.validate(this, psk, (success, mode, error) -> runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                save.setEnabled(true);
+                if (!success) {
+                    Toast.makeText(this, getString(R.string.sony_auth_failed, error), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                SonyTvControl.savePsk(this, psk);
+                if (SonyTvControl.getPsk(this) == null) {
+                    Toast.makeText(this, R.string.sony_secure_storage_failed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                dialog.dismiss();
+                Toast.makeText(this, R.string.sony_setup_saved, Toast.LENGTH_SHORT).show();
+                turnSonyScreenOff();
+            }));
+        }));
+        dialog.show();
+        input.requestFocus();
+    }
+
+    private void turnSonyScreenOff() {
+        String psk = SonyTvControl.getPsk(this);
+        if (psk == null) {
+            showSonyTvSetupDialog();
+            return;
+        }
+        SonyTvControl.turnScreenOff(this, psk, (success, previousMode, error) -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (success) {
+                prefs.edit()
+                        .putString("sony_previous_power_saving_mode", previousMode)
+                        .putBoolean("sony_screen_off", true)
+                        .apply();
+            } else {
+                Toast.makeText(this, getString(R.string.sony_screen_off_failed, error), Toast.LENGTH_LONG).show();
+            }
+        }));
+    }
+
+    private void restoreSonyScreen() {
+        String psk = SonyTvControl.getPsk(this);
+        if (psk == null) {
+            prefs.edit().putBoolean("sony_screen_off", false).apply();
+            return;
+        }
+        String previousMode = prefs.getString("sony_previous_power_saving_mode", "off");
+        SonyTvControl.restoreScreen(this, psk, previousMode, (success, ignored, error) -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (success) {
+                prefs.edit().putBoolean("sony_screen_off", false).apply();
+            } else {
+                Toast.makeText(this, getString(R.string.sony_screen_on_failed, error), Toast.LENGTH_LONG).show();
+            }
+        }));
     }
 
     /** Edits an app's Apps-view label; the package name and Android launcher label remain unchanged. */
