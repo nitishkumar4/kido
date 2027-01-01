@@ -234,11 +234,6 @@ public class RadioService extends Service {
                         .apply();
             } else {
                 Log.e(TAG, "Sony picture-off failed: " + error);
-                Intent setup = new Intent(this, KidoActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        .putExtra("show_sony_setup", true)
-                        .putExtra("sony_setup_error", error);
-                startActivity(setup);
             }
         });
     }
