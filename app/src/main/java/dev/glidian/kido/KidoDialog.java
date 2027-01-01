@@ -1,0 +1,286 @@
+package dev.glidian.kido;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Lightweight, Settings-menu styled input dialog for TV remote navigation. */
+final class KidoDialog {
+    private final Context context;
+    private final Dialog dialog;
+    private final LinearLayout panel;
+    private final LinearLayout fields;
+    private final List<EditText> inputs = new ArrayList<>();
+    private final TextView errorView;
+    private final List<TextView> actions = new ArrayList<>();
+
+    KidoDialog(Context context, String title, String subtitle) {
+        this.context = context;
+        dialog = new Dialog(context);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        FrameLayout frame = new FrameLayout(context);
+        frame.setPadding(Kido.px(12), Kido.px(12), Kido.px(12), Kido.px(12));
+        frame.setBackgroundColor(0xD9000000);
+
+        panel = new LinearLayout(context);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(Kido.px(34), Kido.px(26), Kido.px(34), Kido.px(30));
+        panel.setBackground(background(0xFF050403, Kido.AMBER));
+
+        LinearLayout heading = new LinearLayout(context);
+        heading.setGravity(Gravity.BOTTOM | Gravity.CENTER_VERTICAL);
+        TextView kanji = text("操作", Kido.mincho, 58, Kido.AMBER);
+        heading.addView(kanji);
+        TextView options = text("INPUT", Kido.condBold, 34, Kido.INK);
+        LinearLayout.LayoutParams optionsParams = new LinearLayout.LayoutParams(-2, -2);
+        optionsParams.leftMargin = Kido.px(16);
+        heading.addView(options, optionsParams);
+        panel.addView(heading);
+
+        TextView subtitleView = text(subtitle, Kido.mono, 24, Kido.DIM);
+        subtitleView.setPadding(0, Kido.px(6), 0, Kido.px(18));
+        panel.addView(subtitleView);
+
+        TextView titleView = text(title, Kido.condBold, 30, Kido.CREAM);
+        titleView.setPadding(0, 0, 0, Kido.px(14));
+        panel.addView(titleView);
+
+        fields = new LinearLayout(context);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(context);
+        scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        scroll.addView(fields);
+        panel.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
+
+        errorView = text("", Kido.mono, 22, Kido.WARN);
+        errorView.setPadding(0, Kido.px(10), 0, Kido.px(4));
+        errorView.setVisibility(View.GONE);
+        panel.addView(errorView);
+
+        LinearLayout buttonRow = new LinearLayout(context);
+        buttonRow.setGravity(Gravity.CENTER_VERTICAL);
+        buttonRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams buttonRowParams = new LinearLayout.LayoutParams(-1, Kido.px(70));
+        buttonRowParams.topMargin = Kido.px(20);
+        panel.addView(buttonRow, buttonRowParams);
+        panel.setFocusableInTouchMode(true);
+
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
+                Kido.px(720), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        panelParams.topMargin = Kido.px(24);
+        frame.addView(panel, panelParams);
+        dialog.setContentView(frame);
+        dialog.setCancelable(true);
+        dialog.setOnShowListener(ignored -> {
+            Window window = dialog.getWindow();
+            if (window != null) {
+                window.setBackgroundDrawableResource(android.R.color.transparent);
+                window.setLayout(Kido.px(744), WindowManager.LayoutParams.WRAP_CONTENT);
+                window.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                WindowManager.LayoutParams params = window.getAttributes();
+                params.y = Kido.px(24);
+                window.setAttributes(params);
+                // Keep the dialog fixed at the top; the TV keyboard must not recenter or pan it.
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+                        | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
+            if (!inputs.isEmpty()) {
+                EditText input = inputs.get(0);
+                input.requestFocus();
+                input.post(() -> {
+                    InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if (imm != null && dialog.isShowing()) imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
+                });
+            } else panel.requestFocus();
+        });
+        buttonRow.setTag("actions");
+        actionContainer = buttonRow;
+    }
+
+    private final LinearLayout actionContainer;
+
+    void addField(String label, String hint, String value, int inputType, boolean masked) {
+        LinearLayout field = new LinearLayout(context);
+        field.setOrientation(LinearLayout.VERTICAL);
+        field.setPadding(0, 0, 0, Kido.px(14));
+
+        TextView caption = text(label, Kido.mono, 21, Kido.DIM);
+        caption.setPadding(Kido.px(2), 0, 0, Kido.px(6));
+        field.addView(caption);
+
+        LinearLayout inputRow = new LinearLayout(context);
+        inputRow.setGravity(Gravity.CENTER_VERTICAL);
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(22));
+        input.setTypeface(Kido.mono);
+        input.setTextColor(Kido.CREAM);
+        input.setHintTextColor(Kido.DIM);
+        input.setHint(hint);
+        input.setInputType(inputType);
+        input.setImeOptions((inputs.isEmpty() ? android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+                : android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+                | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setId(View.generateViewId());
+        if (!inputs.isEmpty()) {
+            EditText previous = inputs.get(inputs.size() - 1);
+            previous.setNextFocusDownId(input.getId());
+            input.setNextFocusUpId(previous.getId());
+        }
+        input.setPadding(Kido.px(18), Kido.px(12), Kido.px(18), Kido.px(12));
+        input.setBackground(background(Kido.PANEL, Kido.LINE));
+        input.setText(value == null ? "" : value);
+        input.setSelectAllOnFocus(false);
+        input.setOnFocusChangeListener((view, focused) -> {
+            view.setBackground(background(Kido.PANEL, focused ? Kido.FOCUS_RIM : Kido.LINE));
+            if (focused) {
+                caption.setTextColor(Kido.AMBER);
+            } else {
+                caption.setTextColor(Kido.DIM);
+            }
+        });
+        inputRow.addView(input, new LinearLayout.LayoutParams(0, Kido.px(62), 1f));
+        inputs.add(input);
+
+        if (masked) {
+            TextView toggle = text("SHOW", Kido.condBold, 22, Kido.AMBER);
+            toggle.setId(View.generateViewId());
+            toggle.setGravity(Gravity.CENTER);
+            toggle.setFocusable(true);
+            toggle.setClickable(true);
+            toggle.setPadding(Kido.px(16), 0, Kido.px(16), 0);
+            toggle.setOnClickListener(v -> {
+                boolean visible = (input.getInputType() & InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) != 0;
+                input.setInputType(InputType.TYPE_CLASS_TEXT | (visible
+                        ? InputType.TYPE_TEXT_VARIATION_PASSWORD
+                        : InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD));
+                input.setSelection(input.length());
+                toggle.setText(visible ? "SHOW" : "HIDE");
+            });
+            GradientDrawable toggleBg = background(Kido.PANEL, Kido.LINE);
+            toggle.setBackground(toggleBg);
+            toggle.setOnFocusChangeListener((v, focused) -> {
+                toggleBg.setColor(focused ? Kido.ORANGE : Kido.PANEL);
+                toggleBg.setStroke(Kido.px(2), focused ? Kido.FOCUS_RIM : Kido.LINE);
+                toggle.setTextColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
+            });
+            inputRow.addView(toggle, new LinearLayout.LayoutParams(Kido.px(112), Kido.px(62)));
+            input.setNextFocusRightId(toggle.getId());
+            toggle.setNextFocusLeftId(input.getId());
+        }
+        field.addView(inputRow);
+        fields.addView(field);
+    }
+
+    void setPrimaryAction(String label, Consumer<KidoDialog> action) {
+        addAction(label, actionContainer, action);
+    }
+
+    void setSecondaryAction(String label, Consumer<KidoDialog> action) {
+        addAction(label, actionContainer, action);
+    }
+
+    void setTertiaryAction(String label, Consumer<KidoDialog> action) {
+        addAction(label, actionContainer, action);
+    }
+
+    private TextView addAction(String label, LinearLayout row, Consumer<KidoDialog> action) {
+        TextView button = text(label, Kido.condBold, 26, Kido.CREAM);
+        button.setId(View.generateViewId());
+        button.setNextFocusRightId(button.getId());
+        if (!actions.isEmpty()) {
+            TextView previous = actions.get(actions.size() - 1);
+            previous.setNextFocusRightId(button.getId());
+            button.setNextFocusLeftId(previous.getId());
+        }
+        if (!inputs.isEmpty()) button.setNextFocusUpId(inputs.get(inputs.size() - 1).getId());
+        button.setGravity(Gravity.CENTER);
+        button.setFocusable(true);
+        button.setClickable(true);
+        button.setPadding(Kido.px(18), 0, Kido.px(18), 0);
+        GradientDrawable bg = background(Kido.PANEL, Kido.LINE);
+        button.setBackground(bg);
+        button.setOnFocusChangeListener((v, focused) -> {
+            bg.setColor(focused ? Kido.ORANGE : Kido.PANEL);
+            bg.setStroke(Kido.px(2), focused ? Kido.FOCUS_RIM : Kido.LINE);
+            button.setTextColor(focused ? Kido.DARK_TEXT : Kido.CREAM);
+        });
+        button.setOnClickListener(v -> action.accept(this));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -1, 1f);
+        if (row.getChildCount() > 0) params.leftMargin = Kido.px(10);
+        row.addView(button, params);
+        actions.add(button);
+        if (inputs.size() > 0 && actions.size() == 1) inputs.get(inputs.size() - 1).setNextFocusDownId(button.getId());
+        return button;
+    }
+
+    void setError(String message) {
+        errorView.setText(message == null ? "" : message);
+        errorView.setVisibility(message == null || message.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    void setBusy(boolean busy) {
+        for (TextView action : actions) {
+            action.setEnabled(!busy);
+            action.setAlpha(busy ? 0.45f : 1f);
+        }
+    }
+
+    String getValue(int index) {
+        return index >= 0 && index < inputs.size() ? inputs.get(index).getText().toString().trim() : "";
+    }
+
+    EditText getInput(int index) {
+        return index >= 0 && index < inputs.size() ? inputs.get(index) : null;
+    }
+
+    void show() {
+        dialog.show();
+    }
+
+    boolean isShowing() {
+        return dialog.isShowing();
+    }
+
+    void dismiss() {
+        InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null && !inputs.isEmpty()) imm.hideSoftInputFromWindow(inputs.get(0).getWindowToken(), 0);
+        dialog.dismiss();
+    }
+
+    private TextView text(String value, android.graphics.Typeface typeface, int size, int color) {
+        TextView view = new TextView(context);
+        view.setText(value);
+        view.setTypeface(typeface);
+        view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(size));
+        view.setTextColor(color);
+        view.setIncludeFontPadding(false);
+        return view;
+    }
+
+    private GradientDrawable background(int color, int stroke) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(Kido.px(2));
+        drawable.setStroke(Kido.px(2), stroke);
+        return drawable;
+    }
+}

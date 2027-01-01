@@ -1,7 +1,6 @@
 package dev.glidian.kido;
 
 import android.animation.ValueAnimator;
-import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -19,7 +18,6 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -284,46 +282,39 @@ public final class RadioView extends FrameLayout {
 	}
 
 	private void editStation(int index) {
-		LinearLayout fields = new LinearLayout(getContext());
-		fields.setOrientation(LinearLayout.VERTICAL);
-		fields.setPadding(Kido.px(20), Kido.px(12), Kido.px(20), Kido.px(4));
-		EditText name = new EditText(getContext());
-		name.setSingleLine(true);
-		name.setHint("Station name");
-		name.setText(stations.get(index).name);
-		EditText url = new EditText(getContext());
-		url.setSingleLine(true);
-		url.setHint("https://.../stream");
-		url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-		url.setText(stations.get(index).url);
-		fields.addView(name);
-		fields.addView(url);
-
-		AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
-				.setTitle("ADD RADIO STATION")
-				.setView(fields)
-				.setPositiveButton("SAVE", (dialog, which) -> {
-					String stationName = name.getText().toString().trim();
-					String stationUrl = url.getText().toString().trim();
-					if (stationName.isEmpty() || !(stationUrl.startsWith("http://")
-							|| stationUrl.startsWith("https://"))) {
-						new AlertDialog.Builder(getContext())
-								.setMessage("Enter a station name and a valid HTTP/HTTPS stream URL.")
-								.setPositiveButton("OK", null).show();
-						return;
-					}
-					stations.set(index, new Station(stationName, stationUrl));
-					getContext().getSharedPreferences("kido_radio", Context.MODE_PRIVATE).edit()
-							.putString("name_" + index, stationName)
-							.putString("url_" + index, stationUrl).apply();
-					selected = index;
-					updateSlot(index);
-					refreshInfo();
-					slots[index].requestFocus();
-				})
-				.setNegativeButton("CANCEL", null);
-		if (!stations.get(index).isEmpty()) {
-			builder.setNeutralButton("REMOVE", (dialog, which) -> {
+		Station current = stations.get(index);
+		KidoDialog dialog = new KidoDialog(getContext(), "RADIO STATION",
+				"FREQUENCY MODULATOR // FM 0" + (index + 1));
+		dialog.addField("局名  //  STATION NAME", "Station name", current.name,
+				InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, false);
+		dialog.addField("配信先  //  STREAM URL", "https://.../stream", current.url,
+				InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI, false);
+		dialog.setPrimaryAction("SAVE", d -> {
+			String stationName = d.getValue(0);
+			String stationUrl = d.getValue(1);
+			if (stationName.isEmpty()) {
+				d.setError("ENTER A STATION NAME.");
+				d.getInput(0).requestFocus();
+				return;
+			}
+			if (!(stationUrl.startsWith("http://") || stationUrl.startsWith("https://"))) {
+				d.setError("ENTER A VALID HTTP/HTTPS STREAM URL.");
+				d.getInput(1).requestFocus();
+				return;
+			}
+			stations.set(index, new Station(stationName, stationUrl));
+			getContext().getSharedPreferences("kido_radio", Context.MODE_PRIVATE).edit()
+					.putString("name_" + index, stationName)
+					.putString("url_" + index, stationUrl).apply();
+			selected = index;
+			updateSlot(index);
+			refreshInfo();
+			d.dismiss();
+			slots[index].post(() -> slots[index].requestFocus());
+		});
+		dialog.setSecondaryAction("CANCEL", KidoDialog::dismiss);
+		if (!current.isEmpty()) {
+			dialog.setTertiaryAction("REMOVE", d -> {
 				String oldUrl = stations.get(index).url;
 				stations.set(index, new Station("", ""));
 				getContext().getSharedPreferences("kido_radio", Context.MODE_PRIVATE).edit()
@@ -334,10 +325,11 @@ public final class RadioView extends FrameLayout {
 				}
 				updateSlot(index);
 				refreshInfo();
-				slots[index].requestFocus();
+				d.dismiss();
+				slots[index].post(() -> slots[index].requestFocus());
 			});
 		}
-		builder.show();
+		dialog.show();
 	}
 
 	private void refreshInfo() {

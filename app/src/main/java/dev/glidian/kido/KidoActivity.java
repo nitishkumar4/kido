@@ -3466,49 +3466,37 @@ public class KidoActivity extends Activity {
     }
 
     private void showSonyTvSetupDialog() {
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setTextSize(22);
-        input.setTextColor(Kido.CREAM);
-        input.setHintTextColor(Kido.DIM);
-        input.setHint(R.string.sony_psk_hint);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        input.setPadding(Kido.px(18), Kido.px(14), Kido.px(18), Kido.px(14));
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.sony_setup_title)
-                .setMessage(R.string.sony_setup_message)
-                .setView(input)
-                .setPositiveButton(R.string.sony_test_save, null)
-                .setNegativeButton(R.string.cancel, null)
-                .create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String psk = input.getText().toString().trim();
+        KidoDialog dialog = new KidoDialog(this, "SONY BRAVIA LINK", "SYSTEM CONTROL // AUTHENTICATION");
+        dialog.addField("認証鍵  //  PRE-SHARED KEY", getString(R.string.sony_psk_hint), "",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, true);
+        dialog.setPrimaryAction(getString(R.string.sony_test_save), d -> {
+            String psk = d.getValue(0);
             if (psk.isEmpty()) {
-                input.setError(getString(R.string.sony_psk_required));
+                d.setError(getString(R.string.sony_psk_required));
+                d.getInput(0).requestFocus();
                 return;
             }
-            android.widget.Button save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            save.setEnabled(false);
+            d.setError("");
+            d.setBusy(true);
             SonyTvControl.validate(this, psk, (success, mode, error) -> runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                save.setEnabled(true);
+                if (isFinishing() || isDestroyed() || !d.isShowing()) return;
+                d.setBusy(false);
                 if (!success) {
-                    Toast.makeText(this, getString(R.string.sony_auth_failed, error), Toast.LENGTH_LONG).show();
+                    d.setError(getString(R.string.sony_auth_failed, error));
                     return;
                 }
                 SonyTvControl.savePsk(this, psk);
                 if (SonyTvControl.getPsk(this) == null) {
-                    Toast.makeText(this, R.string.sony_secure_storage_failed, Toast.LENGTH_LONG).show();
+                    d.setError(getString(R.string.sony_secure_storage_failed));
                     return;
                 }
-                dialog.dismiss();
+                d.dismiss();
                 Toast.makeText(this, R.string.sony_setup_saved, Toast.LENGTH_SHORT).show();
                 turnSonyScreenOff();
             }));
-        }));
+        });
+        dialog.setSecondaryAction(getString(R.string.cancel), KidoDialog::dismiss);
         dialog.show();
-        input.requestFocus();
     }
 
     private void turnSonyScreenOff() {
