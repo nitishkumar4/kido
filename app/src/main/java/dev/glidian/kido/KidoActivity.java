@@ -2539,11 +2539,15 @@ public class KidoActivity extends Activity {
         handler.removeCallbacks(goIdle);
         handler.postDelayed(goIdle, IDLE_MS);
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN, up = event.getAction() == KeyEvent.ACTION_UP;
-        // A key press wakes the panel after picture-off. Consume it so it does not
-        // accidentally activate the focused item while the display is returning.
-        if (prefs != null && prefs.getBoolean("sony_screen_off", false) && down) {
-            restoreSonyScreen();
-            return true;
+        // Ignore the media-button sequence that initiated picture-off. Sony may
+        // keep sending repeat DOWN events until the button is released; those must
+        // not immediately wake the panel again.
+        if (prefs != null && prefs.getBoolean("sony_screen_off", false)) {
+            if (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) return true;
+            if (down) {
+                restoreSonyScreen();
+                return true;
+            }
         }
         if (down) {
             lastKeyAt = SystemClock.uptimeMillis();
