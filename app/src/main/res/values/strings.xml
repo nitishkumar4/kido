@@ -181,6 +181,9 @@
     <string name="log_np_off">NOW PLAYING OFF</string>
     <string name="menu_logos_on">LOGOS: ON</string>
     <string name="menu_logos_off">LOGOS: OFF</string>
+    <string name="menu_sony_screen_off_on">SONY SCREEN OFF: ON</string>
+    <string name="menu_sony_screen_off_off">SONY SCREEN OFF: OFF</string>
+    <string name="menu_sony_configure_psk">CONFIGURE PSK</string>
     <string name="menu_visualizer_colors_dynamic">SPECTRUM COLOR: DYNAMIC</string>
     <string name="menu_visualizer_colors_theme">SPECTRUM COLOR: THEME</string>
     <string name="log_logos_on">LOGOS ON</string>
