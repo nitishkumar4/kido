@@ -209,7 +209,7 @@
     <string name="eva_shortcut_home">INICIO</string>
 
     <string name="sony_setup_title">SE REQUIERE SONY IP CONTROL</string>
-    <string name="sony_setup_message">En el televisor, abre Ajustes → Red e Internet → Ajustes del dispositivo remoto → Control remoto (en algunos modelos: Configuración de red doméstica → Control IP). Actívalo, elige la autenticación mediante clave precompartida y crea una clave. Introduce esa misma clave abajo. KIDŌ la comprobará y la guardará de forma segura.</string>
+    <string name="sony_setup_message">Para que KIDŌ pueda apagar la pantalla de tu televisor Sony al mantener pulsado el botón Media, necesita permiso para controlar el televisor a través de tu red local. En el televisor, abre Ajustes → Red e Internet → Ajustes del dispositivo remoto → Control remoto (en algunos modelos: Configuración de red doméstica → Control IP). Actívalo, elige la autenticación mediante clave precompartida y crea una clave. Introduce esa clave abajo. KIDŌ la utiliza únicamente para enviar los comandos de apagar y encender la pantalla, y la guarda de forma segura.</string>
     <string name="sony_psk_hint">CLAVE PRECOMPARTIDA</string>
     <string name="sony_psk_required">Introduce la clave configurada en el televisor.</string>
     <string name="sony_test_save">PROBAR Y GUARDAR</string>
