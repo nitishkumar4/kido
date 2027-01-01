@@ -177,13 +177,16 @@ final class KidoDialog {
             toggle.setFocusable(true);
             toggle.setClickable(true);
             toggle.setPadding(Kido.px(16), 0, Kido.px(16), 0);
+            final boolean[] passwordVisible = {false};
             toggle.setOnClickListener(v -> {
-                boolean visible = (input.getInputType() & InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) != 0;
-                input.setInputType(InputType.TYPE_CLASS_TEXT | (visible
-                        ? InputType.TYPE_TEXT_VARIATION_PASSWORD
-                        : InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD));
-                input.setSelection(input.length());
-                toggle.setText(visible ? "SHOW" : "HIDE");
+                passwordVisible[0] = !passwordVisible[0];
+                int selection = input.getSelectionStart();
+                input.setTransformationMethod(passwordVisible[0]
+                        ? android.text.method.HideReturnsTransformationMethod.getInstance()
+                        : android.text.method.PasswordTransformationMethod.getInstance());
+                int end = Math.max(0, Math.min(selection, input.length()));
+                input.setSelection(end);
+                toggle.setText(passwordVisible[0] ? "HIDE" : "SHOW");
             });
             GradientDrawable toggleBg = background(Kido.PANEL, Kido.LINE);
             toggle.setBackground(toggleBg);
