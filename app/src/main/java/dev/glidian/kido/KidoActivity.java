@@ -2589,8 +2589,9 @@ public class KidoActivity extends Activity {
                 if (mediaKeyDownEvent != null) {
                     KeyEvent shortPressDown = mediaKeyDownEvent;
                     mediaKeyDownEvent = null;
-                    boolean handled = super.dispatchKeyEvent(shortPressDown);
-                    return super.dispatchKeyEvent(event) || handled;
+                    boolean downHandled = super.dispatchKeyEvent(shortPressDown);
+                    boolean upHandled = super.dispatchKeyEvent(event);
+                    return downHandled || upHandled;
                 }
                 return true;
             }
