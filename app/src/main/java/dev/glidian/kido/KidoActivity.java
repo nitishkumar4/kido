@@ -3053,9 +3053,7 @@ public class KidoActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (intent != null && intent.getBooleanExtra("show_sony_setup", false)) {
-            handler.post(this::showSonyTvSetupDialog);
-        }
+        setIntent(intent);
         // Pressing Home while already home: back to the first panel.
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
     }
@@ -3078,6 +3076,11 @@ public class KidoActivity extends Activity {
         }
         
         handler.removeCallbacksAndMessages(null);
+        Intent launchIntent = getIntent();
+        if (launchIntent != null && launchIntent.getBooleanExtra("show_sony_setup", false)) {
+            launchIntent.removeExtra("show_sony_setup");
+            handler.post(this::showSonyTvSetupDialog);
+        }
         handler.postDelayed(goIdle, IDLE_MS);
         handler.post(dataTick);
         launch.setVisibility(View.GONE);
