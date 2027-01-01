@@ -207,7 +207,7 @@
     <string name="eva_shortcut_home">INICIO</string>
 
     <string name="sony_setup_title">SE REQUIERE SONY IP CONTROL</string>
-    <string name="sony_setup_message">En el televisor, abre Ajustes → Red e Internet → Ajustes del dispositivo remoto → Control remoto. Actívalo, elige la autenticación mediante clave precompartida y crea una clave. Introduce esa misma clave abajo. KIDŌ la comprobará y la guardará de forma segura.</string>
+    <string name="sony_setup_message">En el televisor, abre Ajustes → Red e Internet → Ajustes del dispositivo remoto → Control remoto (en algunos modelos: Configuración de red doméstica → Control IP). Actívalo, elige la autenticación mediante clave precompartida y crea una clave. Introduce esa misma clave abajo. KIDŌ la comprobará y la guardará de forma segura.</string>
     <string name="sony_psk_hint">CLAVE PRECOMPARTIDA</string>
     <string name="sony_psk_required">Introduce la clave configurada en el televisor.</string>
     <string name="sony_test_save">PROBAR Y GUARDAR</string>
