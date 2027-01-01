@@ -195,6 +195,7 @@ public class KidoActivity extends Activity {
 
     private final List<View> favViews = new ArrayList<>();
     private final List<HexView> hexViews = new ArrayList<>();
+    private final Map<String, TextView> mainAppNameViews = new HashMap<>();
     // The honeycomb shows two rows at a time and slides up as focus goes down, so no hex is cut off.
     private static final int HEX_PITCH = 214;
     private int hiveTop;
@@ -416,6 +417,7 @@ public class KidoActivity extends Activity {
         musicReturn = null;
         favViews.clear();
         hexViews.clear();
+        mainAppNameViews.clear();
         hints.clear();
         sysViews.clear();
         netApps.clear();
@@ -803,6 +805,7 @@ public class KidoActivity extends Activity {
             name.setLineSpacing(0, 0.92f);
             place(c, name, 24, 110, 268, 180);
         }
+        mainAppNameViews.put(app.pkg, name);
         GlowView stripe = new GlowView(this, Kido.px(14), false);
         stripe.setColor(app.look.glow);
         place(c, stripe, 10, 286, 296, 38);
@@ -3548,6 +3551,18 @@ public class KidoActivity extends Activity {
             if (app.customName == null) edit.remove(key);
             else edit.putString(key, app.customName);
             edit.apply();
+
+            TextView mainName = mainAppNameViews.get(app.pkg);
+            if (mainName != null) {
+                mainName.setText(app.displayName().toUpperCase(Locale.ROOT));
+                if (app.look.emblem != 0) {
+                    mainName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(40));
+                    fitLine(mainName, Kido.px(268));
+                } else {
+                    mainName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Kido.px(50));
+                    fitWords(mainName, Kido.px(268));
+                }
+            }
 
             for (HexView hex : hexViews) {
                 Item item = (Item) hex.getTag();
