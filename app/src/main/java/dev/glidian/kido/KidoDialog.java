@@ -90,9 +90,13 @@ final class KidoDialog {
         dialog.setContentView(frame);
         dialog.setCancelable(true);
         dialog.setOnShowListener(ignored -> {
+            panel.setAlpha(0f);
+            panel.animate().cancel();
+            panel.animate().alpha(1f).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             Window window = dialog.getWindow();
             if (window != null) {
                 window.setBackgroundDrawableResource(android.R.color.transparent);
+                window.setWindowAnimations(0);
                 window.setLayout(Kido.px(744), WindowManager.LayoutParams.WRAP_CONTENT);
                 window.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
                 WindowManager.LayoutParams params = window.getAttributes();
@@ -261,9 +265,13 @@ final class KidoDialog {
     }
 
     void dismiss() {
+        if (!dialog.isShowing()) return;
         InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null && !inputs.isEmpty()) imm.hideSoftInputFromWindow(inputs.get(0).getWindowToken(), 0);
-        dialog.dismiss();
+        panel.animate().cancel();
+        panel.animate().alpha(0f).setDuration(160)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .withEndAction(dialog::dismiss).start();
     }
 
     private TextView text(String value, android.graphics.Typeface typeface, int size, int color) {
