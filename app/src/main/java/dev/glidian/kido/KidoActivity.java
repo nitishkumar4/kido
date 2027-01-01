@@ -170,6 +170,7 @@ public class KidoActivity extends Activity {
     private boolean mainOrderChanged;
     private boolean holding;
     private boolean mediaLongPressTriggered;
+    private KeyEvent mediaKeyDownEvent;
     private final Runnable mediaLongPress = () -> {
         mediaLongPressTriggered = true;
         if (SonyTvControl.getPsk(this) == null) showSonyTvSetupDialog();
@@ -339,6 +340,10 @@ public class KidoActivity extends Activity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacks(mediaLongPress);
+        if (mediaKeyDownEvent != null) {
+            mediaKeyDownEvent.recycle();
+            mediaKeyDownEvent = null;
+        }
         cancelAppVisualPreparation();
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
@@ -2557,15 +2562,31 @@ public class KidoActivity extends Activity {
             if (down && event.getRepeatCount() == 0) {
                 mediaLongPressTriggered = false;
                 handler.removeCallbacks(mediaLongPress);
+                if (mediaKeyDownEvent != null) mediaKeyDownEvent.recycle();
+                mediaKeyDownEvent = KeyEvent.obtain(event);
                 handler.postDelayed(mediaLongPress, 700);
-            } else if (down && event.getRepeatCount() > 0) {
                 return true;
-            } else if (up) {
+            }
+            if (down) return true;
+            if (up) {
                 handler.removeCallbacks(mediaLongPress);
                 if (mediaLongPressTriggered) {
                     mediaLongPressTriggered = false;
+                    if (mediaKeyDownEvent != null) {
+                        mediaKeyDownEvent.recycle();
+                        mediaKeyDownEvent = null;
+                    }
                     return true;
                 }
+                // A short press is replayed only after release confirms it wasn't a long press.
+                if (mediaKeyDownEvent != null) {
+                    KeyEvent shortPressDown = mediaKeyDownEvent;
+                    mediaKeyDownEvent = null;
+                    boolean handled = super.dispatchKeyEvent(shortPressDown);
+                    shortPressDown.recycle();
+                    return super.dispatchKeyEvent(event) || handled;
+                }
+                return true;
             }
         }
         if (down) {
