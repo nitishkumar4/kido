@@ -227,4 +227,15 @@
     <string name="eva_shortcuts_message">Navigation protocol ready.</string>
     <string name="eva_shortcut_back">BACK</string>
     <string name="eva_shortcut_home">HOME</string>
+
+    <string name="sony_setup_title">SONY IP CONTROL REQUIRED</string>
+    <string name="sony_setup_message">On your TV, open Settings → Network &amp; Internet → Remote device settings → Control remotely (some models: Home network setup → IP control). Enable it, choose Pre-Shared Key authentication, and create a key. Enter that same key below. KIDŌ will test it and store it securely.</string>
+    <string name="sony_psk_hint">PRE-SHARED KEY</string>
+    <string name="sony_psk_required">Enter the key configured on your TV.</string>
+    <string name="sony_test_save">TEST &amp; SAVE</string>
+    <string name="sony_setup_saved">SONY IP CONTROL CONFIGURED.</string>
+    <string name="sony_auth_failed">Could not authenticate with the TV: %s</string>
+    <string name="sony_screen_off_failed">Could not turn off the screen: %s</string>
+    <string name="sony_screen_on_failed">Could not restore the screen: %s</string>
+    <string name="sony_secure_storage_failed">Could not securely store the key on this device.</string>
 </resources>
