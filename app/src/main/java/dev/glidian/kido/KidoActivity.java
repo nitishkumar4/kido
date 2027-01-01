@@ -245,6 +245,7 @@ public class KidoActivity extends Activity {
     private long radioLandedAt;
     private int inputCount, channelCount, sysCheck = 41;
     private boolean resumed;
+    private boolean sonyMediaReleaseSeen;
     private ValueAnimator alertPulse;
     private final List<String> logLines = new ArrayList<>();
 
@@ -2543,8 +2544,22 @@ public class KidoActivity extends Activity {
         // keep sending repeat DOWN events until the button is released; those must
         // not immediately wake the panel again.
         if (prefs != null && prefs.getBoolean("sony_screen_off", false)) {
-            if (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) return true;
+            if (event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+                // Ignore the release/hold sequence that switched the screen off.
+                // Once released, the next fresh Media press can wake the TV.
+                if (up) {
+                    sonyMediaReleaseSeen = true;
+                    return true;
+                }
+                if (down && sonyMediaReleaseSeen && event.getRepeatCount() == 0) {
+                    sonyMediaReleaseSeen = false;
+                    restoreSonyScreen();
+                    return true;
+                }
+                return true;
+            }
             if (down) {
+                sonyMediaReleaseSeen = false;
                 restoreSonyScreen();
                 return true;
             }
