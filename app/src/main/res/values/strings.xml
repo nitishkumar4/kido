@@ -229,7 +229,7 @@
     <string name="eva_shortcut_home">HOME</string>
 
     <string name="sony_setup_title">SONY IP CONTROL REQUIRED</string>
-    <string name="sony_setup_message">On your TV, open Settings → Network &amp; Internet → Remote device settings → Control remotely. Enable it, choose Pre-Shared Key authentication, and create a key. Enter that same key below. KIDŌ will test it and store it securely.</string>
+    <string name="sony_setup_message">On your TV, open Settings → Network &amp; Internet → Remote device settings → Control remotely (some models: Home network setup → IP control). Enable it, choose Pre-Shared Key authentication, and create a key. Enter that same key below. KIDŌ will test it and store it securely.</string>
     <string name="sony_psk_hint">PRE-SHARED KEY</string>
     <string name="sony_psk_required">Enter the key configured on your TV.</string>
     <string name="sony_test_save">TEST &amp; SAVE</string>
