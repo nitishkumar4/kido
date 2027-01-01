@@ -55,6 +55,9 @@ public class RadioService extends Service {
     private Runnable pauseTimeout;
     private boolean mediaButtonLongPressTriggered;
     private final Runnable mediaButtonLongPress = () -> {
+        boolean enabled = getSharedPreferences("kido", MODE_PRIVATE)
+                .getBoolean("sony_screen_off_enabled", SonyTvControl.getPsk(this) != null);
+        if (!enabled) return;
         mediaButtonLongPressTriggered = true;
         requestSonyScreenOff();
     };
