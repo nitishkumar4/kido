@@ -36,7 +36,7 @@ final class KidoDialog {
 
         FrameLayout frame = new FrameLayout(context);
         frame.setPadding(Kido.px(12), Kido.px(12), Kido.px(12), Kido.px(12));
-        frame.setBackgroundColor(0xD9000000);
+        // Keep the inset around the panel transparent; the dialog window handles fullscreen dimming.
 
         panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
