@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
+import android.view.KeyEvent;
 import android.media.session.PlaybackState;
 import android.content.Intent;
 import android.os.Build;
@@ -52,6 +53,11 @@ public class RadioService extends Service {
     private boolean visualizerActive;
     private Runnable prepareTimeout;
     private Runnable pauseTimeout;
+    private boolean mediaButtonLongPressTriggered;
+    private final Runnable mediaButtonLongPress = () -> {
+        mediaButtonLongPressTriggered = true;
+        requestSonyScreenOff();
+    };
 
     @Override public void onCreate() {
         super.onCreate();
@@ -59,6 +65,35 @@ public class RadioService extends Service {
         mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS
                 | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         mediaSession.setCallback(new MediaSession.Callback() {
+            @Override public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
+                KeyEvent event = mediaButtonIntent == null ? null
+                        : mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                if (event == null || event.getKeyCode() != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+                    return super.onMediaButtonEvent(mediaButtonIntent);
+                }
+
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (event.getRepeatCount() == 0) {
+                        mediaButtonLongPressTriggered = false;
+                        handler.removeCallbacks(mediaButtonLongPress);
+                        handler.postDelayed(mediaButtonLongPress, 400L);
+                    }
+                    return true;
+                }
+
+                if (event.getAction() == KeyEvent.ACTION_UP) {
+                    handler.removeCallbacks(mediaButtonLongPress);
+                    if (mediaButtonLongPressTriggered) {
+                        mediaButtonLongPressTriggered = false;
+                    } else if (player != null) {
+                        if (playRequested) pause();
+                        else play(stationName, stationUrl);
+                    }
+                    return true;
+                }
+                return true;
+            }
+
             @Override public void onPlay() {
                 if (!stationUrl.isEmpty()) play(stationName, stationUrl);
             }
@@ -176,6 +211,28 @@ public class RadioService extends Service {
         metadataReader.start();
         armPrepareTimeout(newPlayer);
         newPlayer.start();
+    }
+
+    private void requestSonyScreenOff() {
+        String psk = SonyTvControl.getPsk(this);
+        if (psk == null) {
+            Intent setup = new Intent(this, KidoActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra("show_sony_setup", true);
+            startActivity(setup);
+            return;
+        }
+
+        SonyTvControl.turnScreenOff(this, psk, (success, previousMode, error) -> {
+            if (success) {
+                getSharedPreferences("kido", MODE_PRIVATE).edit()
+                        .putString("sony_previous_power_saving_mode", previousMode)
+                        .putBoolean("sony_screen_off", true)
+                        .apply();
+            } else {
+                Log.e(TAG, "Sony picture-off failed: " + error);
+            }
+        });
     }
 
     private void pause() {
@@ -348,6 +405,7 @@ public class RadioService extends Service {
     }
 
     @Override public void onDestroy() {
+        handler.removeCallbacks(mediaButtonLongPress);
         releasePlayer();
         if (mediaSession != null) {
             mediaSession.setActive(false);
