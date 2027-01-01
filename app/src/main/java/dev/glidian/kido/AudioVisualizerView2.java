@@ -141,7 +141,6 @@ final class AudioVisualizerView2 extends View {
 
 	void setRenderingActive(boolean active) {
 		this.active = active;
-		setKeepScreenOn(active);
 		invalidate();
 	}
 
