@@ -41,26 +41,26 @@ final class KidoDialog {
 
         panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(Kido.px(34), Kido.px(18), Kido.px(34), Kido.px(18));
+        panel.setPadding(Kido.px(38), Kido.px(24), Kido.px(38), Kido.px(24));
         panel.setBackground(background(0xFF050403, Kido.AMBER));
         panel.setAlpha(0f); // Start hidden; fade in only after the window is positioned.
 
         LinearLayout heading = new LinearLayout(context);
         heading.setGravity(Gravity.BOTTOM | Gravity.CENTER_VERTICAL);
-        TextView kanji = text("操作", Kido.mincho, 48, Kido.AMBER);
+        TextView kanji = text("操作", Kido.mincho, 50, Kido.AMBER);
         heading.addView(kanji);
-        TextView options = text("INPUT", Kido.condBold, 28, Kido.INK);
+        TextView options = text("INPUT", Kido.condBold, 29, Kido.INK);
         LinearLayout.LayoutParams optionsParams = new LinearLayout.LayoutParams(-2, -2);
-        optionsParams.leftMargin = Kido.px(12);
+        optionsParams.leftMargin = Kido.px(14);
         heading.addView(options, optionsParams);
         panel.addView(heading);
 
-        TextView subtitleView = text(subtitle, Kido.mono, 19, Kido.DIM);
-        subtitleView.setPadding(0, Kido.px(4), 0, Kido.px(10));
+        TextView subtitleView = text(subtitle, Kido.mono, 20, Kido.DIM);
+        subtitleView.setPadding(0, Kido.px(6), 0, Kido.px(14));
         panel.addView(subtitleView);
 
-        TextView titleView = text(title, Kido.condBold, 26, Kido.CREAM);
-        titleView.setPadding(0, 0, 0, Kido.px(8));
+        TextView titleView = text(title, Kido.condBold, 28, Kido.CREAM);
+        titleView.setPadding(0, 0, 0, Kido.px(12));
         panel.addView(titleView);
 
         fields = new LinearLayout(context);
@@ -80,13 +80,13 @@ final class KidoDialog {
         LinearLayout buttonRow = new LinearLayout(context);
         buttonRow.setGravity(Gravity.CENTER_VERTICAL);
         buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams buttonRowParams = new LinearLayout.LayoutParams(-1, Kido.px(60));
-        buttonRowParams.topMargin = Kido.px(12);
+        LinearLayout.LayoutParams buttonRowParams = new LinearLayout.LayoutParams(-1, Kido.px(64));
+        buttonRowParams.topMargin = Kido.px(16);
         panel.addView(buttonRow, buttonRowParams);
         panel.setFocusableInTouchMode(true);
 
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
-                Kido.px(720), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                Kido.px(760), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         panelParams.topMargin = Kido.px(24);
         frame.addView(panel, panelParams);
         dialog.setContentView(frame);
@@ -99,7 +99,7 @@ final class KidoDialog {
             window.setBackgroundDrawableResource(android.R.color.transparent);
             window.setWindowAnimations(0);
             WindowManager.LayoutParams params = window.getAttributes();
-            params.width = Kido.px(744);
+            params.width = Kido.px(784);
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
             params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
             params.x = 0;
@@ -131,10 +131,10 @@ final class KidoDialog {
     void addField(String label, String hint, String value, int inputType, boolean masked) {
         LinearLayout field = new LinearLayout(context);
         field.setOrientation(LinearLayout.VERTICAL);
-        field.setPadding(0, 0, 0, Kido.px(9));
+        field.setPadding(0, 0, 0, Kido.px(13));
 
-        TextView caption = text(label, Kido.mono, 18, Kido.DIM);
-        caption.setPadding(Kido.px(2), 0, 0, Kido.px(4));
+        TextView caption = text(label, Kido.mono, 19, Kido.DIM);
+        caption.setPadding(Kido.px(2), 0, 0, Kido.px(6));
         field.addView(caption);
 
         LinearLayout inputRow = new LinearLayout(context);
@@ -156,7 +156,7 @@ final class KidoDialog {
             previous.setNextFocusDownId(input.getId());
             input.setNextFocusUpId(previous.getId());
         }
-        input.setPadding(Kido.px(18), Kido.px(12), Kido.px(18), Kido.px(12));
+        input.setPadding(Kido.px(20), Kido.px(14), Kido.px(20), Kido.px(14));
         input.setBackground(background(Kido.PANEL, Kido.LINE));
         input.setText(value == null ? "" : value);
         input.setSelectAllOnFocus(false);
@@ -168,7 +168,7 @@ final class KidoDialog {
                 caption.setTextColor(Kido.DIM);
             }
         });
-        inputRow.addView(input, new LinearLayout.LayoutParams(0, Kido.px(56), 1f));
+        inputRow.addView(input, new LinearLayout.LayoutParams(0, Kido.px(60), 1f));
         inputs.add(input);
 
         if (masked) {
@@ -196,7 +196,7 @@ final class KidoDialog {
                 toggleBg.setStroke(Kido.px(2), focused ? Kido.FOCUS_RIM : Kido.LINE);
                 toggle.setTextColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
             });
-            inputRow.addView(toggle, new LinearLayout.LayoutParams(Kido.px(104), Kido.px(56)));
+            inputRow.addView(toggle, new LinearLayout.LayoutParams(Kido.px(112), Kido.px(60)));
             input.setNextFocusRightId(toggle.getId());
             toggle.setNextFocusLeftId(input.getId());
         }
@@ -221,7 +221,7 @@ final class KidoDialog {
     }
 
     private TextView addAction(String label, LinearLayout row, Consumer<KidoDialog> action) {
-        TextView button = text(label, Kido.condBold, 26, Kido.CREAM);
+        TextView button = text(label, Kido.condBold, 27, Kido.CREAM);
         button.setId(View.generateViewId());
         button.setNextFocusRightId(button.getId());
         if (!actions.isEmpty()) {
