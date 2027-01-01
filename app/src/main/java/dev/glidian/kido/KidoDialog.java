@@ -40,25 +40,25 @@ final class KidoDialog {
 
         panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(Kido.px(34), Kido.px(26), Kido.px(34), Kido.px(30));
+        panel.setPadding(Kido.px(34), Kido.px(18), Kido.px(34), Kido.px(18));
         panel.setBackground(background(0xFF050403, Kido.AMBER));
 
         LinearLayout heading = new LinearLayout(context);
         heading.setGravity(Gravity.BOTTOM | Gravity.CENTER_VERTICAL);
-        TextView kanji = text("操作", Kido.mincho, 58, Kido.AMBER);
+        TextView kanji = text("操作", Kido.mincho, 48, Kido.AMBER);
         heading.addView(kanji);
-        TextView options = text("INPUT", Kido.condBold, 34, Kido.INK);
+        TextView options = text("INPUT", Kido.condBold, 28, Kido.INK);
         LinearLayout.LayoutParams optionsParams = new LinearLayout.LayoutParams(-2, -2);
-        optionsParams.leftMargin = Kido.px(16);
+        optionsParams.leftMargin = Kido.px(12);
         heading.addView(options, optionsParams);
         panel.addView(heading);
 
-        TextView subtitleView = text(subtitle, Kido.mono, 24, Kido.DIM);
-        subtitleView.setPadding(0, Kido.px(6), 0, Kido.px(18));
+        TextView subtitleView = text(subtitle, Kido.mono, 19, Kido.DIM);
+        subtitleView.setPadding(0, Kido.px(4), 0, Kido.px(10));
         panel.addView(subtitleView);
 
-        TextView titleView = text(title, Kido.condBold, 30, Kido.CREAM);
-        titleView.setPadding(0, 0, 0, Kido.px(14));
+        TextView titleView = text(title, Kido.condBold, 26, Kido.CREAM);
+        titleView.setPadding(0, 0, 0, Kido.px(8));
         panel.addView(titleView);
 
         fields = new LinearLayout(context);
@@ -70,16 +70,16 @@ final class KidoDialog {
         scroll.addView(fields);
         panel.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
 
-        errorView = text("", Kido.mono, 22, Kido.WARN);
-        errorView.setPadding(0, Kido.px(10), 0, Kido.px(4));
+        errorView = text("", Kido.mono, 19, Kido.WARN);
+        errorView.setPadding(0, Kido.px(6), 0, Kido.px(2));
         errorView.setVisibility(View.GONE);
         panel.addView(errorView);
 
         LinearLayout buttonRow = new LinearLayout(context);
         buttonRow.setGravity(Gravity.CENTER_VERTICAL);
         buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams buttonRowParams = new LinearLayout.LayoutParams(-1, Kido.px(70));
-        buttonRowParams.topMargin = Kido.px(20);
+        LinearLayout.LayoutParams buttonRowParams = new LinearLayout.LayoutParams(-1, Kido.px(60));
+        buttonRowParams.topMargin = Kido.px(12);
         panel.addView(buttonRow, buttonRowParams);
         panel.setFocusableInTouchMode(true);
 
@@ -120,10 +120,10 @@ final class KidoDialog {
     void addField(String label, String hint, String value, int inputType, boolean masked) {
         LinearLayout field = new LinearLayout(context);
         field.setOrientation(LinearLayout.VERTICAL);
-        field.setPadding(0, 0, 0, Kido.px(14));
+        field.setPadding(0, 0, 0, Kido.px(9));
 
-        TextView caption = text(label, Kido.mono, 21, Kido.DIM);
-        caption.setPadding(Kido.px(2), 0, 0, Kido.px(6));
+        TextView caption = text(label, Kido.mono, 18, Kido.DIM);
+        caption.setPadding(Kido.px(2), 0, 0, Kido.px(4));
         field.addView(caption);
 
         LinearLayout inputRow = new LinearLayout(context);
@@ -157,7 +157,7 @@ final class KidoDialog {
                 caption.setTextColor(Kido.DIM);
             }
         });
-        inputRow.addView(input, new LinearLayout.LayoutParams(0, Kido.px(62), 1f));
+        inputRow.addView(input, new LinearLayout.LayoutParams(0, Kido.px(56), 1f));
         inputs.add(input);
 
         if (masked) {
@@ -182,7 +182,7 @@ final class KidoDialog {
                 toggleBg.setStroke(Kido.px(2), focused ? Kido.FOCUS_RIM : Kido.LINE);
                 toggle.setTextColor(focused ? Kido.DARK_TEXT : Kido.AMBER);
             });
-            inputRow.addView(toggle, new LinearLayout.LayoutParams(Kido.px(112), Kido.px(62)));
+            inputRow.addView(toggle, new LinearLayout.LayoutParams(Kido.px(104), Kido.px(56)));
             input.setNextFocusRightId(toggle.getId());
             toggle.setNextFocusLeftId(input.getId());
         }
