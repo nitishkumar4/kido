@@ -169,14 +169,6 @@ public class KidoActivity extends Activity {
     private boolean appsChanged;
     private boolean mainOrderChanged;
     private boolean holding;
-    private boolean mediaLongPressTriggered;
-    private boolean mediaLongPressPending;
-    private KeyEvent mediaKeyDownEvent;
-    private final Runnable mediaLongPress = () -> {
-        mediaLongPressTriggered = true;
-        if (SonyTvControl.getPsk(this) == null) showSonyTvSetupDialog();
-        else turnSonyScreenOff();
-    };
     private boolean metroOkLongPressHandled;
     private long lastMoveAt, landedAt;
     private View pendingStatus;
@@ -340,10 +332,6 @@ public class KidoActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        handler.removeCallbacks(mediaLongPress);
-        if (mediaKeyDownEvent != null) {
-            mediaKeyDownEvent = null;
-        }
         cancelAppVisualPreparation();
         musicBuildGeneration++;
         if (tvInputs != null) tvInputs.unregisterCallback(inputWatch);
@@ -2558,46 +2546,6 @@ public class KidoActivity extends Activity {
             restoreSonyScreen();
             return true;
         }
-        int keyCode = event.getKeyCode();
-        boolean mediaTransportKey = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
-                || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
-                || keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
-                || keyCode == KeyEvent.KEYCODE_MEDIA_STOP
-                || keyCode == KeyEvent.KEYCODE_MEDIA_NEXT
-                || keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS;
-        if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
-            if (down && event.getRepeatCount() == 0) {
-                mediaLongPressTriggered = false;
-                mediaLongPressPending = true;
-                handler.removeCallbacks(mediaLongPress);
-                mediaKeyDownEvent = new KeyEvent(event);
-                handler.postDelayed(mediaLongPress, 400);
-                return true;
-            }
-            if (down) return true;
-            if (up) {
-                handler.removeCallbacks(mediaLongPress);
-                mediaLongPressPending = false;
-                if (mediaLongPressTriggered) {
-                    mediaLongPressTriggered = false;
-                    if (mediaKeyDownEvent != null) {
-                        mediaKeyDownEvent = null;
-                    }
-                    return true;
-                }
-                // Replay only a genuine short press, after the long-press window has ended.
-                if (mediaKeyDownEvent != null) {
-                    KeyEvent shortPressDown = mediaKeyDownEvent;
-                    mediaKeyDownEvent = null;
-                    boolean downHandled = super.dispatchKeyEvent(shortPressDown);
-                    boolean upHandled = super.dispatchKeyEvent(event);
-                    return downHandled || upHandled;
-                }
-                return true;
-            }
-        } else if (mediaTransportKey && (mediaLongPressPending || mediaLongPressTriggered)) {
-            return true;
-        }
         if (down) {
             lastKeyAt = SystemClock.uptimeMillis();
             if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT && event.getRepeatCount() == 0) {
@@ -3106,6 +3054,9 @@ public class KidoActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra("show_sony_setup", false)) {
+            handler.post(this::showSonyTvSetupDialog);
+        }
         // Pressing Home while already home: back to the first panel.
         if (!favViews.isEmpty()) favViews.get(0).requestFocus();
     }
