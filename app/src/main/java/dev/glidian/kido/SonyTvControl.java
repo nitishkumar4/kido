@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.LinkAddress;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
@@ -141,14 +142,19 @@ final class SonyTvControl {
 
     private static String getTvAddress(Context context) throws IOException {
         ConnectivityManager manager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        Network network = manager == null ? null : manager.getActiveNetwork();
-        LinkProperties properties = network == null ? null : manager.getLinkProperties(network);
-        if (properties != null) {
-            for (LinkAddress link : properties.getLinkAddresses()) {
-                InetAddress address = link.getAddress();
-                if (address instanceof Inet4Address && !address.isLoopbackAddress()
-                        && !address.isLinkLocalAddress() && address.isSiteLocalAddress()) {
-                    return address.getHostAddress();
+        if (manager != null) {
+            for (Network network : manager.getAllNetworks()) {
+                NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+                if (capabilities == null || (!capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                        && !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))) continue;
+                LinkProperties properties = manager.getLinkProperties(network);
+                if (properties == null) continue;
+                for (LinkAddress link : properties.getLinkAddresses()) {
+                    InetAddress address = link.getAddress();
+                    if (address instanceof Inet4Address && !address.isLoopbackAddress()
+                            && !address.isLinkLocalAddress() && address.isSiteLocalAddress()) {
+                        return address.getHostAddress();
+                    }
                 }
             }
         }
@@ -184,7 +190,10 @@ final class SonyTvControl {
                 .put("version", "1.0");
         try {
             byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
-            connection.getOutputStream().write(bytes);
+            try (java.io.OutputStream output = connection.getOutputStream()) {
+                output.write(bytes);
+                output.flush();
+            }
             int status = connection.getResponseCode();
             InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
             StringBuilder responseText = new StringBuilder();
